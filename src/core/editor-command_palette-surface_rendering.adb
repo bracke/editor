@@ -78,7 +78,8 @@ package body Editor.Command_Palette.Surface_Rendering is
               then "Type to search commands"
               else ""),
          Empty_State    => To_Unbounded_String ("No matching commands"),
-         Title          => Null_Unbounded_String);
+         Title          => Null_Unbounded_String,
+         others         => <>);
       Editor.Executor.Command_Palette_Projection.Project_Guikit_Commands
         (State, Commands);
 

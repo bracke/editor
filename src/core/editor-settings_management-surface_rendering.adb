@@ -137,7 +137,8 @@ package body Editor.Settings_Management.Surface_Rendering is
           Title          => To_Unbounded_String ("Settings"),
           Status         => To_Unbounded_String (Status_Text (Snapshot)),
           Status_Is_Error => Snapshot.Invalid_Count > 0,
-          Switch_Tooltip  => Null_Unbounded_String));
+          Switch_Tooltip  => Null_Unbounded_String,
+          others          => <>));
       Guikit.Settings_Panel.Set_Fields (Panel, Fields);
       if Selected_Field_Index > 1 then
          Guikit.Settings_Panel.Move_Focus (Panel, Integer (Selected_Field_Index - 1));
