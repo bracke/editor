@@ -57,8 +57,6 @@ jobs:
           # everything compiles and the link then fails on -lXxf86vm.
           sudo apt-get install -y --no-install-recommends \
             libvulkan-dev \
-            libgdk-pixbuf-2.0-dev \
-            libglib2.0-dev \
             mesa-vulkan-drivers \
             fonts-dejavu-core \
             libxcursor-dev \
@@ -76,7 +74,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           brew update
-          brew install vulkan-headers vulkan-loader molten-vk glfw gdk-pixbuf
+          brew install vulkan-headers vulkan-loader molten-vk glfw
 
           # Homebrew on the x86_64 runner installs under /usr/local, which is not on the
           # linker's default search path.
@@ -101,8 +99,6 @@ jobs:
           pacman-key --populate msys2 || true
 
           packages="mingw-w64-x86_64-vulkan-loader
-                    mingw-w64-x86_64-glib2
-                    mingw-w64-x86_64-gdk-pixbuf2
                     mingw-w64-ucrt-x86_64-glfw"
 
           # The mirrors stall often enough to matter -- a sync dies on "less than 1
