@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Input_Bridge;
@@ -77,7 +76,7 @@ package body Editor.Search_Results.Surface_Rendering is
            Natural'Min (Editor.Search_Results.Row_Count (Snapshot), Max_Rows);
          Config_Panel : constant Guikit.List_Panel.List_Panel_Configuration :=
            (Title               => Null_Unbounded_String,
-            Empty_State         => To_Unbounded_String (Shown (Localization.Text ("ui.no_search_results"))),
+            Empty_State         => To_Unbounded_String (Localization.Text ("ui.no_search_results")),
             Line_Height         => Cell_H,
             Text_Padding        => Cell_W,
             Show_Alternate_Rows => False);
@@ -94,7 +93,7 @@ package body Editor.Search_Results.Surface_Rendering is
                     when others => False);
                --  A match row is the searched text; the others are the panel's own words.
                Label_Text : constant String :=
-                 (if Is_Match then To_String (Row.Display_Text) else Shown (To_String (Row.Display_Text)));
+                 (if Is_Match then To_String (Row.Display_Text) else To_String (Row.Display_Text));
             begin
                Rows.Append
                  (Guikit.List_Panel.List_Panel_Row'

@@ -1,7 +1,7 @@
 with AUnit.Test_Cases;
 
 --  The interface text: Editor.Localization's catalogues and their fallback,
---  Editor.Interface_Text's translation of the editor's English, and the sizes,
+--  messages translated by key with their values, and the sizes,
 --  numbers and dates Guikit.Display_Text writes for it.
 package Editor.Localization.Tests is
 

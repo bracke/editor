@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Editor.State_Semantic;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -40,10 +40,10 @@ package body Editor.Semantic_Popup.Surface_Rendering is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       else
-         return Text (Text'Last - Columns + 1 .. Text'Last);
+         return Editor.Interface_Text.Tail (Text, Columns);
       end if;
    end Tail_Text;
 
@@ -133,7 +133,7 @@ package body Editor.Semantic_Popup.Surface_Rendering is
          when Editor.State_Semantic.Semantic_Hover_Popup =>
             Push_Text
               (Text,
-               Tail_Text (Shown (To_String (Popup.Title)), Text_Cols),
+               Tail_Text (To_String (Popup.Title), Text_Cols),
                X + Float (Cell_W), Y,
                Title_Color);
             Push_Text
@@ -145,7 +145,7 @@ package body Editor.Semantic_Popup.Surface_Rendering is
          when Editor.State_Semantic.Semantic_Completion_Popup =>
             Push_Text
               (Text,
-               Tail_Text (Shown (To_String (Popup.Title)), Text_Cols),
+               Tail_Text (To_String (Popup.Title), Text_Cols),
                X + Float (Cell_W), Y,
                Title_Color);
             for I in 1 ..

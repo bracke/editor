@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Commands.Availability_Metadata;
 with Ada.Strings.Fixed;
@@ -33,12 +33,12 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns = 1 then
          return "~";
       else
-         return Text (Text'First .. Text'First + Columns - 2) & "~";
+         return Editor.Interface_Text.Head (Text, Columns - 1) & "~";
       end if;
    end Truncate_To_Columns;
 
@@ -47,7 +47,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
    is
    begin
       if Summary.Dirty_Count = 1 then
-         return "1 unsaved buffer";
+         return Localization.Text ("ui.pending_bar.one_unsaved_buffer");
       else
          return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Text (Summary.Dirty_Count));
       end if;
@@ -59,7 +59,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
    begin
       case Target.Kind is
          when Editor.Pending_Transitions.No_Pending_Transition =>
-            return "transition";
+            return Localization.Text ("ui.pending_bar.transition");
          when Editor.Pending_Transitions.Pending_Close_Buffer =>
             return Localization.Text ("ui.closing_buffer");
          when Editor.Pending_Transitions.Pending_Close_All_Buffers =>
@@ -318,7 +318,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
          Push_Text
            (Summary_Text,
             Truncate_To_Columns
-              (Shown_Parts (Editor.Pending_Transition_Bar.Display_Text (Snapshot), " - "), Max_Cols),
+              (Editor.Pending_Transition_Bar.Display_Text (Snapshot), Max_Cols),
             Text_X, Float (Editor.Pending_Transition_Bar.Bar_Y (Bar_Layout)),
             Guikit.Draw.Text_Color);
       end;
@@ -332,7 +332,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
             Label_Cols : constant Natural :=
               (if Rect.W > Integer (2 * Cell_W) then Natural (Rect.W) / Cell_W - 2 else 0);
             Label : constant String :=
-              Truncate_To_Columns (Shown (To_String (Info.Label)), Label_Cols);
+              Truncate_To_Columns (To_String (Info.Label), Label_Cols);
          begin
             Push_Text
               (Action_Text, Label,

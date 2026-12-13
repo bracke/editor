@@ -23,10 +23,10 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       else
-         return Ada.Strings.Fixed.Head (Text, Columns);
+         return Editor.Interface_Text.Head (Text, Columns);
       end if;
    end Truncate;
 
@@ -146,8 +146,7 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
 
       Push_Text
         (Text,
-         Truncate (Shown (
-           Localization.Text ("ui.terminal")) & "  " & Shown (To_String (Snapshot.Status_Label)), Text_Columns),
+         Truncate (Localization.Text ("ui.terminal") & "  " & To_String (Snapshot.Status_Label), Text_Columns),
          Float (Geometry.X + Cell_W),
          Float (Geometry.Y),
          Guikit.Draw.Text_Color);
@@ -194,7 +193,7 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
                           (if Detail_Text'Length > 0
                            then To_Unbounded_String (Detail_Text)
                            else Null_Unbounded_String),
-                        Shortcut         => To_Unbounded_String (Shown (To_String (Row.Status_Label))),
+                        Shortcut         => To_Unbounded_String (To_String (Row.Status_Label)),
                         Selected         => Row.Selected,
                         Enabled          => True,
                         Label_Color      => Guikit.Draw.Text_Color,
@@ -230,7 +229,7 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
 
       if Snapshot.Row_Count = 0 and then Output_Rows > 0 then
          Push_Text
-           (Text, Truncate (Shown (To_String (Snapshot.Empty_Message)), Text_Columns),
+           (Text, Truncate (To_String (Snapshot.Empty_Message), Text_Columns),
             Float (Geometry.X + Cell_W),
             Float (Geometry.Y + (Header_Rows + Task_Rows) * Cell_H),
             Guikit.Draw.Muted_Text_Color);

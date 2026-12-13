@@ -87,14 +87,14 @@ package body Editor.Commands.Descriptors is
      (Category : Command_Category) return String
    is
    begin
-      return Editor.Interface_Text.Shown (Category_Metadata.Category_Label (Category));
+      return Category_Metadata.Category_Label (Category);
    end Category_Label;
 
    function Discoverability_Category_Label
      (Id : Command_Id) return String
    is
    begin
-      return Editor.Interface_Text.Shown (Category_Metadata.Discoverability_Category_Label (Id));
+      return Category_Metadata.Discoverability_Category_Label (Id);
    end Discoverability_Category_Label;
 
    function Classification_Label

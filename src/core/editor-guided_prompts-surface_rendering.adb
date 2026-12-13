@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Layout;
@@ -39,10 +39,10 @@ package body Editor.Guided_Prompts.Surface_Rendering is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       else
-         return Text (Text'Last - Columns + 1 .. Text'Last);
+         return Editor.Interface_Text.Tail (Text, Columns);
       end if;
    end Tail_Text;
 
@@ -82,9 +82,9 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          then To_String (Snapshot.Captured_Chord_Label)
          else To_String (Snapshot.Input_Text));
       Header : constant String :=
-        Shown (To_String (Snapshot.Title)) & " [" & Shown (To_String (Snapshot.Target_Domain_Label)) & "]";
+        To_String (Snapshot.Title) & " [" & To_String (Snapshot.Target_Domain_Label) & "]";
       Action : constant String :=
-        Shown (To_String (Snapshot.Confirm_Label)) & " / " & Shown (To_String (Snapshot.Cancel_Label));
+        To_String (Snapshot.Confirm_Label) & " / " & To_String (Snapshot.Cancel_Label);
    begin
       Background_Rectangles.Clear;
       Button_Rectangles.Clear;
@@ -135,7 +135,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
       Push_Text
         (Text, Header, Float (G.X + Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text
-        (Text, Shown (Localization.Text ("ui.input")), Float (G.X + Cell_W), Float (G.Y + Cell_H),
+        (Text, Localization.Text ("ui.input"), Float (G.X + Cell_W), Float (G.Y + Cell_H),
          Guikit.Draw.Text_Color);
 
       declare
@@ -161,7 +161,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Guikit.Draw.Text_Color);
 
       Push_Text
-        (Text, Shown (To_String (Snapshot.Validation_Label)),
+        (Text, To_String (Snapshot.Validation_Label),
          Float (G.X + Cell_W), Float (G.Y + 2 * Cell_H),
          (if Snapshot.Validation = Editor.Guided_Prompts.Validation_Ready
           then Guikit.Draw.Text_Color
@@ -175,7 +175,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Push_Text
            (Text,
             Tail_Text
-              (Shown (Localization.Text ("ui.dir")) & " " & To_String (Snapshot.File_Picker_Current_Directory),
+              (Localization.Text ("ui.dir") & " " & To_String (Snapshot.File_Picker_Current_Directory),
                Natural'Max (1, G.Width / Cell_W - 2)),
             Float (G.X + Cell_W), Float (G.Y + 3 * Cell_H),
             Guikit.Draw.Muted_Text_Color);

@@ -58,9 +58,12 @@ Norwegian Bokmål, Persian, Portuguese, Spanish, Swedish, Urdu, Yiddish and
 Arabic -- machine-made and not yet reviewed) and, for the other locales, the
 weekday and relative-day names from CLDR. A regional locale falls back to its
 language and then to English. `Editor.Localization` is the facade over guikit's
-`Guikit.Localization`; `Editor.Interface_Text` shows the editor's English in
-the user's language where it is drawn, so the code, its tests and its
-keybinding files keep the English and the stable command names. File
+`Guikit.Localization`. The core asks it for every message by key, with the
+values (file names, symbols, counts, line numbers) as arguments, so a
+message is translated whole where it is made and fitted to the screen as
+translated; keybinding files keep the stable command names, and the tests
+run in English. Code that recognizes a message it made compares its English
+(`Editor.Localization.English_Of`) or a state, never translated text. File
 contents, compiler and build output, language keywords, stable command names,
 `--version` and tool/CI report lines are not translated. Right-to-left text is
 laid out and joined (`Guikit.Bidi`) but the frame is not mirrored: chrome and

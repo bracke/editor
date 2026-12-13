@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -79,7 +78,7 @@ package body Editor.Keybinding_Management.Surface_Rendering is
             Y => Natural (Float'Floor (Y)),
             Width => 0,
             Height => 0,
-            Text => To_Unbounded_String (Shown (Localization.Text ("ui.keybindings"))),
+            Text => To_Unbounded_String (Localization.Text ("ui.keybindings")),
             Color => Guikit.Draw.Text_Color,
             others => <>));
 
@@ -109,7 +108,7 @@ package body Editor.Keybinding_Management.Surface_Rendering is
                Y => Natural (Float'Floor (Y + Float (Cell_H))),
                Width => 0,
                Height => 0,
-               Text => To_Unbounded_String (Shown_Parts (To_String (Projection.Status_Line))),
+               Text => To_Unbounded_String (To_String (Projection.Status_Line)),
                Color => Guikit.Draw.Text_Color,
                others => <>));
       end if;

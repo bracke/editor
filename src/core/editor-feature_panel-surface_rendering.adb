@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Layout;
@@ -44,8 +43,8 @@ package body Editor.Feature_Panel.Surface_Rendering is
       declare
          Rows : Guikit.List_Panel.List_Panel_Row_Vectors.Vector;
          Config : constant Guikit.List_Panel.List_Panel_Configuration :=
-           (Title               => To_Unbounded_String (Shown_Parts (Editor.Feature_Panel.Snapshot_Header_Text (Snapshot))),
-            Empty_State         => To_Unbounded_String (Shown (Editor.Feature_Panel.Snapshot_Empty_Message (Snapshot))),
+           (Title               => To_Unbounded_String (Editor.Feature_Panel.Snapshot_Header_Text (Snapshot)),
+            Empty_State         => To_Unbounded_String (Editor.Feature_Panel.Snapshot_Empty_Message (Snapshot)),
             Line_Height         => Cell_H,
             Text_Padding        => Cell_W,
             Show_Alternate_Rows => True);

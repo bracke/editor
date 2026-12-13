@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -23,12 +23,12 @@ package body Editor.Quick_Open.Surface_Rendering is
       Columns : Natural) return String
    is
    begin
-      if Text'Length <= Columns then
+      if Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns <= 3 then
-         return Text (Text'First .. Text'First + Columns - 1);
+         return Editor.Interface_Text.Head (Text, Columns);
       else
-         return Text (Text'First .. Text'First + Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Text, Columns - 3) & "...";
       end if;
    end Truncate_Right;
 
@@ -68,16 +68,16 @@ package body Editor.Quick_Open.Surface_Rendering is
       end Append_Marker;
    begin
       if Candidate.Is_Open then
-         Append_Marker (Shown (Localization.Text ("ui.open")));
+         Append_Marker (Localization.Text ("ui.open"));
       end if;
       if Candidate.Is_Active then
-         Append_Marker (Shown (Localization.Text ("ui.active")));
+         Append_Marker (Localization.Text ("ui.active"));
       end if;
       if Candidate.Is_Dirty then
-         Append_Marker (Shown (Localization.Text ("ui.dirty")));
+         Append_Marker (Localization.Text ("ui.dirty"));
       end if;
       if Candidate.Is_Recent then
-         Append_Marker (Shown (Localization.Text ("ui.recent")));
+         Append_Marker (Localization.Text ("ui.recent"));
       end if;
       return To_String (Result);
    end Marker_Text;
@@ -204,8 +204,8 @@ package body Editor.Quick_Open.Surface_Rendering is
             Height => 0,
             Text => To_Unbounded_String
               ((if Length (Snapshot.Header_Text) > 0
-                then Shown (Localization.Text ("ui.quick_open")) & "  " & Shown_Parts (To_String (Snapshot.Header_Text))
-                else Shown (Localization.Text ("ui.quick_open")))),
+                then Localization.Text ("ui.quick_open") & "  " & To_String (Snapshot.Header_Text)
+                else Localization.Text ("ui.quick_open"))),
             Color => Guikit.Draw.Text_Color,
             others => <>));
 
@@ -257,7 +257,7 @@ package body Editor.Quick_Open.Surface_Rendering is
             Rows_Draw : Guikit.List_Panel.List_Panel_Row_Vectors.Vector;
             Config_Panel : constant Guikit.List_Panel.List_Panel_Configuration :=
               (Title               => Null_Unbounded_String,
-               Empty_State         => To_Unbounded_String (Shown (Empty_Text (Snapshot, State))),
+               Empty_State         => To_Unbounded_String (Empty_Text (Snapshot, State)),
                Line_Height         => Cell_H,
                Text_Padding        => Cell_W,
                Show_Alternate_Rows => True);

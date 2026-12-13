@@ -71,16 +71,6 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       end if;
    end Push_Field_Selection;
 
-   function Image_Of (Value : Natural) return String is
-      Raw : constant String := Natural'Image (Value);
-   begin
-      if Raw'Length > 0 and then Raw (Raw'First) = ' ' then
-         return Raw (Raw'First + 1 .. Raw'Last);
-      else
-         return Raw;
-      end if;
-   end Image_Of;
-
    function Match_Text
      (Snap : Editor.Render_Model.Render_Snapshot) return String
    is
@@ -103,10 +93,10 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       elsif Active_Count = 0 then
          return Localization.Text ("ui.no_matches");
       elsif Snap.Find_Selected_Match_Ordinal > 0 then
-         return Image_Of (Snap.Find_Selected_Match_Ordinal)
-           & "/" & Image_Of (Active_Count);
+         return Localization.Number (Snap.Find_Selected_Match_Ordinal)
+           & "/" & Localization.Number (Active_Count);
       elsif Active_Count = 1 then
-         return "1 match";
+         return Localization.Text ("ui.find_prompt.one_match");
       else
          return Localization.Text
                   ("ui.tpl.find_count_matches", "count",
@@ -144,13 +134,13 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Query_Snap : constant Editor.Input_Field.Field_Snapshot :=
         Snapshot.Active_Find_Field;
       Query_Text : constant String := To_String (Snapshot.Active_Find_Field.Visible_Text);
-      Match_Text_Value : constant String := Shown (Match_Text (Snapshot));
+      Match_Text_Value : constant String := Match_Text (Snapshot);
       Case_Text  : constant String :=
         (if Snapshot.Find_Visible then
-           Shown (if Snapshot.Find_Case_Sensitive then Localization.Text ("ui.case_sensitive") else
+           (if Snapshot.Find_Case_Sensitive then Localization.Text ("ui.case_sensitive") else
              Localization.Text ("ui.case_insensitive"))
            & "     "
-           & Shown (if Snapshot.Find_Whole_Word then Localization.Text ("ui.whole_word_on") else
+           & (if Snapshot.Find_Whole_Word then Localization.Text ("ui.whole_word_on") else
              Localization.Text ("ui.whole_word_off"))
          else "");
       Active_Renderable : constant Boolean :=
@@ -217,8 +207,8 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Push_Text (Text, "X", Float (G.X + 2 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, "<", Float (G.X + 7 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, ">", Float (G.X + 11 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
-      Push_Text (Text, Head (Shown (
-        Localization.Text ("ui.find")), 8), Float (G.X + 15 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
+      Push_Text (Text, Head (Localization.Text ("ui.find"), 8), Float (G.X + 15 * Cell_W), Float (G.Y),
+                 Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -255,7 +245,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
 
       if Snapshot.Replace_Visible then
          Push_Text
-           (Text, Head (Shown (Localization.Text ("ui.replace")), 8), Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
+           (Text, Head (Localization.Text ("ui.replace"), 8), Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
             Guikit.Draw.Text_Color);
          declare
             Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;

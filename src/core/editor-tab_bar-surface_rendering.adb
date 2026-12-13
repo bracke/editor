@@ -1,5 +1,5 @@
+with Editor.Interface_Text;
 with Editor.Contextual_Help;
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Buffers;
@@ -40,12 +40,12 @@ package body Editor.Tab_Bar.Surface_Rendering is
    begin
       if Max_Columns = 0 then
          return "";
-      elsif Text'Length <= Max_Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Max_Columns then
          return Text;
       elsif Max_Columns = 1 then
          return "~";
       else
-         return Text (Text'First .. Text'First + Max_Columns - 2) & "~";
+         return Editor.Interface_Text.Head (Text, Max_Columns - 1) & "~";
       end if;
    end Fit_Text;
 
@@ -108,7 +108,7 @@ package body Editor.Tab_Bar.Surface_Rendering is
          Push_Text
            (Inactive_Text,
             Fit_Text
-              (Shown (Editor.Contextual_Help.Empty_Open_Buffers_Text),
+              (Editor.Contextual_Help.Empty_Open_Buffers_Text,
                Bar_W / Cell_W),
             Float (Layout_Config.Origin_X + Padding_Cols * Cell_W),
             Float (Editor.Layout.Tab_Bar_Y (Layout_Config)),

@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.View;
@@ -110,7 +109,7 @@ package body Editor.Messages.Surface_Rendering is
                Push_Text
                  (Text,
                   Editor.Messages.Normalize_Text
-                    (Shown (Editor.Messages.Text (Message)), Text_Columns),
+                    (Editor.Messages.Text (Message), Text_Columns),
                   Float (Rect.X + Message_Layout.Cell_W),
                   Float (Rect.Y),
                   Foreground);

@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Settings;
@@ -16,12 +15,12 @@ package body Editor.Settings_Management.Surface_Rendering is
    procedure Append_Option
      (Values : in out Guikit.Settings_Panel.UString_Vectors.Vector;
       Labels : in out Guikit.Settings_Panel.UString_Vectors.Vector;
-      Text   : String)
+      Value  : String;
+      Label  : String)
    is
-      U : constant Guikit.Settings_Panel.UString := To_Unbounded_String (Text);
    begin
-      Values.Append (U);
-      Labels.Append (U);
+      Values.Append (To_Unbounded_String (Value));
+      Labels.Append (To_Unbounded_String (Label));
    end Append_Option;
 
    function Field_Kind_For
@@ -45,7 +44,7 @@ package body Editor.Settings_Management.Surface_Rendering is
       Field : Guikit.Settings_Panel.Field;
    begin
       Field.Key := To_Unbounded_String (To_String (Row.Key));
-      Field.Label := To_Unbounded_String (Shown (To_String (Row.Display_Name)));
+      Field.Label := To_Unbounded_String (To_String (Row.Display_Name));
       Field.Kind := Field_Kind_For (Row);
       Field.Value := To_Unbounded_String (To_String (Row.Current_Value));
       Field.Enabled := Row.Editable;
@@ -56,18 +55,33 @@ package body Editor.Settings_Management.Surface_Rendering is
 
       if Field.Kind = Guikit.Settings_Panel.Choice then
          if To_String (Row.Key) = Editor.Settings.Setting_Name_Theme then
-            Append_Option (Field.Option_Values, Field.Option_Labels, "dark");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "light");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "default");
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "dark", Localization.Text ("ui.settings_panel.option_dark"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "light", Localization.Text ("ui.settings_panel.option_light"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "default", Localization.Text
+                                                                      ("ui.settings_panel.option_default"));
          elsif To_String (Row.Key) = Editor.Settings.Setting_Name_Line_Numbers then
-            Append_Option (Field.Option_Values, Field.Option_Labels, "absolute");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "relative");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "hybrid");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "off");
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "absolute", Localization.Text
+                                                                       ("ui.settings_panel.option_absolute"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "relative", Localization.Text
+                                                                       ("ui.settings_panel.option_relative"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "hybrid", Localization.Text
+                                                                     ("ui.settings_panel.option_hybrid"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "off", Localization.Text ("ui.settings_panel.option_off"));
          elsif To_String (Row.Key) = Editor.Settings.Setting_Name_Cursor_Style then
-            Append_Option (Field.Option_Values, Field.Option_Labels, "bar");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "block");
-            Append_Option (Field.Option_Values, Field.Option_Labels, "underline");
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "bar", Localization.Text ("ui.settings_panel.option_bar"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "block", Localization.Text ("ui.settings_panel.option_block"));
+            Append_Option
+              (Field.Option_Values, Field.Option_Labels, "underline", Localization.Text
+                                                                        ("ui.settings_panel.option_underline"));
          end if;
       end if;
 
@@ -136,8 +150,8 @@ package body Editor.Settings_Management.Surface_Rendering is
       Guikit.Settings_Panel.Set_Configuration
         (Panel,
          (Line_Height    => Cell_H,
-          Title          => To_Unbounded_String (Shown (Localization.Text ("ui.settings"))),
-          Status         => To_Unbounded_String (Shown_Parts (Status_Text (Snapshot), " — ")),
+          Title          => To_Unbounded_String (Localization.Text ("ui.settings")),
+          Status         => To_Unbounded_String (Status_Text (Snapshot)),
           Status_Is_Error => Snapshot.Invalid_Count > 0,
           Switch_Tooltip  => Null_Unbounded_String,
           others          => <>));

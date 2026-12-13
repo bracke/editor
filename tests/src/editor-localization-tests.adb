@@ -69,20 +69,22 @@ package body Editor.Localization.Tests is
    procedure Test_Interface_Text (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Editor.Interface_Text;
-      German_Find : constant String := Shown ("Find: 3 matches", "de");
+      German_Open : constant String :=
+        Text ("ui.tpl.could_not_open_reason",
+              Arguments =>
+                [Argument_Of ("file", "main.adb"), Argument_Of ("reason", Text ("ui.file_not_found_lower", "de"))],
+              Locale    => "de");
    begin
-      Assert_Equal (Shown ("No project open", "en"), "No project open", "English stays as written");
-      Assert_Equal (Shown ("No project open", "de"), Text ("ui.no_project_open", "de"), "an exact text");
-      Assert_Equal (Shown ("No project open.", "de"), Text ("ui.no_project_open", "de") & ".",
-                    "its full stop is kept");
-      Assert_Equal (German_Find, Count_Text ("ui.tpl.find_matches", 3, "de"), "a count's template");
-      Assert (Contains (German_Find, "3") and then German_Find /= "Find: 3 matches", "German: " & German_Find);
-      Assert (Contains (Shown ("Find: 3 matches", "ar"), "٣"), "Arabic digits in a template");
-      Assert_Equal (Shown ("some text the catalogue lacks", "de"), "some text the catalogue lacks",
-                    "an unknown text stays English");
-      Assert_Equal (Shown ("No project open [ctx]", "de"), Text ("ui.no_project_open", "de") & " [ctx]",
-                    "a bracketed suffix is kept as written");
+      Assert_Equal (Keyed ("ui.no_project_open", "No project open", "en"), "No project open",
+                    "English stays as the code writes it");
+      Assert_Equal (Keyed ("ui.no_project_open", "No project open", "de"), Text ("ui.no_project_open", "de"),
+                    "a keyed text in German");
+      Assert_Equal (Keyed ("ui.no.such.key", "Something", "de"), "Something", "a key the catalogue lacks");
+      Assert (Contains (German_Open, "main.adb") and then not Contains (German_Open, "Could not open")
+              and then not Contains (German_Open, "file not found"),
+              "a message with a file name is German throughout: " & German_Open);
       Assert (Columns ("Größe") = 5, "columns count characters, not bytes");
+      Assert_Equal (Head ("Größe", 3), "Grö", "a head is cut between characters");
    end Test_Interface_Text;
 
    procedure Test_Sizes_And_Dates (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -113,7 +115,7 @@ package body Editor.Localization.Tests is
       Register_Routine (T, Test_Fallback'Access, "regional to language to English fallback");
       Register_Routine (T, Test_Arguments'Access, "a message with an argument");
       Register_Routine (T, Test_Counts'Access, "a count in each locale's digits");
-      Register_Routine (T, Test_Interface_Text'Access, "the editor's English shown in another language");
+      Register_Routine (T, Test_Interface_Text'Access, "interface text translated by key");
       Register_Routine (T, Test_Sizes_And_Dates'Access, "sizes, numbers and dates in en, de and ar");
    end Register_Tests;
 

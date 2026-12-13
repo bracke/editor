@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Buffer_Switcher.Config;
@@ -80,12 +80,12 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns = 1 then
          return "~";
       else
-         return Text (Text'First .. Text'First + Columns - 2) & "~";
+         return Editor.Interface_Text.Head (Text, Columns - 1) & "~";
       end if;
    end Truncate_Right;
 
@@ -154,7 +154,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
 
       Push_Text
         (Text,
-         Truncate_Right (Shown (To_String (Projection.Header_Text)), Text_Cols),
+         Truncate_Right (To_String (Projection.Header_Text), Text_Cols),
          Text_X, Float (G.Y),
          Guikit.Draw.Text_Color);
 
@@ -201,9 +201,8 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
            (Title               => Null_Unbounded_String,
             Empty_State         =>
               To_Unbounded_String
-                (Shown
-                   (Editor.Buffer_Switcher.Buffer_List_Empty_State_Label
-                      (State.Surface.Buffer_Switcher, Editor.Buffers.Global_Count))),
+                (Editor.Buffer_Switcher.Buffer_List_Empty_State_Label
+                      (State.Surface.Buffer_Switcher, Editor.Buffers.Global_Count)),
             Line_Height         => Cell_H,
             Text_Padding        => Cell_W,
             Show_Alternate_Rows => False);
@@ -234,7 +233,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
       if Length (Projection.Hint_Text) > 0 then
          Push_Text
            (Text,
-            Truncate_Right (Shown (To_String (Projection.Hint_Text)), Text_Cols),
+            Truncate_Right (To_String (Projection.Hint_Text), Text_Cols),
             Text_X, Float (Projection.Footer_Y),
             Guikit.Draw.Muted_Text_Color);
       end if;
@@ -246,14 +245,14 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
          begin
             if Length (Projection.Preview_Header) > 0 then
                Push_Text
-                 (Text, Shown (To_String (Projection.Preview_Header)),
+                 (Text, To_String (Projection.Preview_Header),
                   Text_X, Preview_Text_Y,
                   Guikit.Draw.Muted_Text_Color);
                Preview_Text_Y := Preview_Text_Y + Float (Cell_H);
             end if;
             if Length (Projection.Preview_Empty) > 0 then
                Push_Text
-                 (Text, Shown (To_String (Projection.Preview_Empty)),
+                 (Text, To_String (Projection.Preview_Empty),
                   Text_X, Preview_Text_Y,
                   Guikit.Draw.Muted_Text_Color);
             else

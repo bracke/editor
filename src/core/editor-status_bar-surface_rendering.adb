@@ -56,8 +56,8 @@ package body Editor.Status_Bar.Surface_Rendering is
       Text           : out Guikit.Draw.Text_Command_Vectors.Vector;
       Accessibility  : out Guikit.Draw.Accessibility_Node_Vectors.Vector)
    is
-      Left_Text  : constant String := Shown_Parts (Editor.Status_Bar.Format_Left (Snapshot));
-      Right_Text : constant String := Shown_Parts (Editor.Status_Bar.Format_Right (Snapshot));
+      Left_Text  : constant String := Editor.Status_Bar.Format_Left (Snapshot);
+      Right_Text : constant String := Editor.Status_Bar.Format_Right (Snapshot);
       Bar_H : constant Natural := Editor.Layout.Status_Bar_Height (Layout_Config);
       Bar_Y : constant Float := Float (Editor.Layout.Status_Bar_Y (Layout_Config, Viewport_Height));
       Bar_W : constant Natural := Editor.Layout.Status_Bar_Width (Layout_Config, Viewport_Width);
@@ -101,7 +101,7 @@ package body Editor.Status_Bar.Surface_Rendering is
            (Snapshot, Max_Cols);
          if Use_Compact then
             Compact_Text := To_Unbounded_String
-              (Shown_Parts (Editor.Status_Bar.Status_Layout_Compact (Snapshot, Max_Cols)));
+              (Editor.Status_Bar.Status_Layout_Compact (Snapshot, Max_Cols));
             Left_Cols := Length (Compact_Text);
          elsif Max_Cols >= 24 then
             Right_Cols := Natural'Min (Columns (Right_Text), Max_Cols / 2);

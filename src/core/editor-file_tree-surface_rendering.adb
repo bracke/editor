@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Buffers;
@@ -139,7 +138,7 @@ package body Editor.File_Tree.Surface_Rendering is
          Push_Text
            (Text,
             Editor.File_Tree_View.Truncate_Label
-              (Shown (Editor.Contextual_Help.Empty_File_Tree_Text (Snapshot.Has_Project)),
+              (Editor.Contextual_Help.Empty_File_Tree_Text (Snapshot.Has_Project),
                Text_Columns),
             X + Float (Cell_W), Y,
             Guikit.Draw.Muted_Text_Color);

@@ -1,4 +1,4 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Layout;
@@ -77,12 +77,12 @@ package body Editor.Go_To_Line.Surface_Rendering is
       Columns : Natural) return String
    is
    begin
-      if Text'Length <= Columns then
+      if Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns <= 3 then
-         return Text (Text'First .. Text'First + Columns - 1);
+         return Editor.Interface_Text.Head (Text, Columns);
       else
-         return Text (Text'First .. Text'First + Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Text, Columns - 3) & "...";
       end if;
    end Truncate_Right;
 
@@ -119,7 +119,7 @@ package body Editor.Go_To_Line.Surface_Rendering is
       Field_Snap : constant Editor.Input_Field.Field_Snapshot :=
         Snapshot.Goto_Line_Field;
       Error_Text : constant String :=
-        Shown (To_String (Snapshot.Goto_Line_Error_Message));
+        To_String (Snapshot.Goto_Line_Error_Message);
    begin
       Background_Rectangles.Clear;
       Field_Rectangles.Clear;
@@ -153,7 +153,7 @@ package body Editor.Go_To_Line.Surface_Rendering is
       end;
 
       Push_Text
-        (Text, Shown (Localization.Text ("ui.go_to_line")),
+        (Text, Localization.Text ("ui.go_to_line"),
          Text_X, Float (G_Y),
          Guikit.Draw.Text_Color);
       Field_Rectangles.Append

@@ -22,12 +22,12 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
       Columns : Natural) return String
    is
    begin
-      if Text'Length <= Columns then
+      if Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns <= 3 then
-         return Text (Text'First .. Text'First + Columns - 1);
+         return Editor.Interface_Text.Head (Text, Columns);
       else
-         return Text (Text'First .. Text'First + Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Text, Columns - 3) & "...";
       end if;
    end Truncate_To_Columns;
 
@@ -200,7 +200,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
       end;
 
       Push_Text
-        (Text, Shown (Localization.Text ("ui.search_project")), Text_X, Y, Guikit.Draw.Text_Color);
+        (Text, Localization.Text ("ui.search_project"), Text_X, Y, Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -226,7 +226,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
         (Text, To_String (Q_Snap.Visible_Text), Field_X + Float (Cell_W), Y,
          Guikit.Draw.Text_Color);
       Push_Text
-        (Text, Shown (Localization.Text ("ui.replace")), Text_X, Replace_Y,
+        (Text, Localization.Text ("ui.replace"), Text_X, Replace_Y,
          Guikit.Draw.Text_Color);
 
       declare
@@ -276,22 +276,20 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
 
       if Total_Cols > 24 then
          Push_Text
-           (Text, Head (Shown (Localization.Text ("ui.run")), 6), Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
+           (Text, Head (Localization.Text ("ui.run"), 6), Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, Head (Shown (
-             Localization.Text ("ui.clear")), 7), Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
+           (Text, Head (Localization.Text ("ui.clear"), 7), Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, Head (Shown (
-             Localization.Text ("ui.close")), 6), Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
+           (Text, Head (Localization.Text ("ui.close"), 6), Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
       end if;
 
       if Config.Show_Status_Text and then G.Height >= Cell_H then
          declare
             Status_Cols : constant Natural := (if Total_Cols > 2 then Total_Cols - 2 else 1);
-            Status_Text : constant String := Truncate_To_Columns (Shown (Status), Status_Cols);
+            Status_Text : constant String := Truncate_To_Columns (Status, Status_Cols);
          begin
             Push_Text
               (Text, Status_Text, Text_X, Y + Float (Cell_H),

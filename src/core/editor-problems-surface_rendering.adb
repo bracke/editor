@@ -1,4 +1,3 @@
-with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Diagnostics;
@@ -150,23 +149,21 @@ package body Editor.Problems.Surface_Rendering is
                Color  => Guikit.Draw.Input_Color));
          Push_Text
            (Text,
-            Shown
-              (Editor.Problems.Format_Header
+            Editor.Problems.Format_Header
                  (Config,
                   Editor.Input_Bridge.Problems_Total_Count_For_Render,
-                  Editor.Problems.Severity_Filter (View)))
+                  Editor.Problems.Severity_Filter (View))
             & " | "
-            & Shown
-                (Localization.Text
+            & Localization.Text
                    ("ui.tpl.problems_filter", "mode",
-                    Editor.Problems.Severity_Filter_Label (Editor.Problems.Severity_Filter (View))))
-            & " | " & Shown (Localization.Text
+                    Editor.Problems.Severity_Filter_Label (Editor.Problems.Severity_Filter (View)))
+            & " | " & Localization.Text
                                ("ui.tpl.problems_sort", "mode",
-                                Editor.Problems.Sort_Mode_Label (View.Sort_Mode)))
-            & " | " & Shown (Localization.Text
+                                Editor.Problems.Sort_Mode_Label (View.Sort_Mode))
+            & " | " & Localization.Text
                                ("ui.tpl.problems_group", "mode",
-                                Editor.Problems.Group_Mode_Label (View.Group_Mode)))
-            & " | " & Shown (Editor.Problems.Header_Action_Hint (View)),
+                                Editor.Problems.Group_Mode_Label (View.Group_Mode))
+            & " | " & Editor.Problems.Header_Action_Hint (View),
             Float (Geometry.X + Cell_W),
             Float (Geometry.Y),
             Guikit.Draw.Text_Color);
@@ -186,11 +183,10 @@ package body Editor.Problems.Surface_Rendering is
             Push_Text
               (Text,
                Editor.Problems.Truncate_Text
-                 (Shown
-                    (Editor.Problems.Empty_State_Message
+                 (Editor.Problems.Empty_State_Message
                        (Visible_Count => Editor.Problems.Row_Count (Snapshot),
                         Total_Count   =>
-                          Editor.Input_Bridge.Problems_Total_Count_For_Render)),
+                          Editor.Input_Bridge.Problems_Total_Count_For_Render),
                   Text_Columns),
                Float (Geometry.X + Cell_W),
                First_Row_Y,
