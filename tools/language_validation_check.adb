@@ -25,7 +25,8 @@ procedure Language_Validation_Check is
    Semantics_Source    : constant String := "src/core/editor-syntax_semantics.adb";
    Validation_Check_Source : constant String := "tools/language_validation_check.adb";
 
-   --  Where the checked code went: the files the units above were split into.
+   --  Where the checked code and tests went: the files the units above were
+   --  split into.
    Parser_Declaration_Collectors : constant String :=
      "src/core/editor-ada_declaration_parser-declaration_collectors.adb";
    Parser_Declaration_Projection_Metadata_Helpers : constant String :=
@@ -136,6 +137,59 @@ procedure Language_Validation_Check is
    Outline_Line_Analysis : constant String := "src/core/editor-outline_extractor-line_analysis.adb";
    Outline_Scan_Engine : constant String := "src/core/editor-outline_extractor-scan_engine.adb";
    Outline_Symbols : constant String := "src/core/editor-outline_extractor-symbols.adb";
+   Command_Surface_Product_Surface_Tests : constant String :=
+     "tests/src/editor-command_surface-product_surface_tests.adb";
+   Outline_Ada_Extraction_Tests : constant String := "tests/src/editor-outline-ada_extraction_tests.adb";
+   Outline_Navigation_Tests : constant String := "tests/src/editor-outline-navigation_tests.adb";
+   Syntax_Core_Model_Metadata_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-core_model_metadata_tests.adb";
+   Syntax_Core_Model_Scope_Tests : constant String := "tests/src/editor-syntax_semantics-core_model_scope_tests.adb";
+   Syntax_Core_Model_Tail_Metadata_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-core_model_tail_metadata_tests.adb";
+   Syntax_Cross_Unit_Tests : constant String := "tests/src/editor-syntax_semantics-cross_unit_tests.adb";
+   Syntax_Executable_Bindings_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-executable_bindings_tests.adb";
+   Syntax_Expression_Call_Overload_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-expression_call_overload_tests.adb";
+   Syntax_Expression_Tests : constant String := "tests/src/editor-syntax_semantics-expression_tests.adb";
+   Syntax_Generic_Contract_Tests : constant String := "tests/src/editor-syntax_semantics-generic_contract_tests.adb";
+   Syntax_Generic_Formal_Package_Contract_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-generic_formal_package_contract_tests.adb";
+   Syntax_Legality_Pass_Tests : constant String := "tests/src/editor-syntax_semantics-legality_pass_tests.adb";
+   Syntax_Project_Index_Tests : constant String := "tests/src/editor-syntax_semantics-project_index_tests.adb";
+   Syntax_Representation_Legality_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-representation_legality_tests.adb";
+   Syntax_Representation_Static_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-representation_static_tests.adb";
+   Syntax_Representation_Tests : constant String := "tests/src/editor-syntax_semantics-representation_tests.adb";
+   Syntax_Representation_Unification_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-representation_unification_tests.adb";
+   Syntax_Semantic_Colour_Tests : constant String := "tests/src/editor-syntax_semantics-semantic_colour_tests.adb";
+   Syntax_Syntax_Tree_Tests : constant String := "tests/src/editor-syntax_semantics-syntax_tree_tests.adb";
+   Syntax_Token_Cursor_Concurrent_Statement_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_concurrent_statement_tests.adb";
+   Syntax_Token_Cursor_Declaration_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_declaration_tests.adb";
+   Syntax_Token_Cursor_Expression_Recovery_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_expression_recovery_tests.adb";
+   Syntax_Token_Cursor_Expression_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_expression_tests.adb";
+   Syntax_Token_Cursor_Generic_Declaration_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_generic_declaration_tests.adb";
+   Syntax_Token_Cursor_Missing_Recovery_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_missing_recovery_tests.adb";
+   Syntax_Token_Cursor_Recovery_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_recovery_tests.adb";
+   Syntax_Token_Cursor_Statement_Recovery_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_statement_recovery_tests.adb";
+   Syntax_Token_Cursor_Statement_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_statement_tests.adb";
+   Syntax_Token_Cursor_Terminator_Recovery_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_terminator_recovery_tests.adb";
+   Syntax_Token_Cursor_Tests : constant String := "tests/src/editor-syntax_semantics-token_cursor_tests.adb";
+   Syntax_Token_Cursor_Type_Declaration_Tests : constant String :=
+     "tests/src/editor-syntax_semantics-token_cursor_type_declaration_tests.adb";
+   Syntax_Visibility_Tests : constant String := "tests/src/editor-syntax_semantics-visibility_tests.adb";
 
    procedure Fail (Tool : String; Message : String) is
    begin
@@ -184,6 +238,12 @@ procedure Language_Validation_Check is
    procedure Require_Syntax_Test (Name : String; Category : String) is
    begin
       Require_Marker (Syntax_Tests, Name, Category & " test coverage");
+   end Require_Syntax_Test;
+
+   --  The same check against the split test file a syntax test moved into.
+   procedure Require_Syntax_Test (Path : String; Name : String; Category : String) is
+   begin
+      Require_Marker (Path, Name, Category & " test coverage");
    end Require_Syntax_Test;
 
    procedure Require_Language_Model_API
@@ -236,6 +296,11 @@ procedure Language_Validation_Check is
       Require_Marker (Outline_Tests, Name, Category & " test coverage");
    end Require_Outline_Test;
 
+   procedure Require_Outline_Test (Path : String; Name : String; Category : String) is
+   begin
+      Require_Marker (Path, Name, Category & " test coverage");
+   end Require_Outline_Test;
+
    procedure Check_Recent_Grammar_Pass_Guards is
    begin
       --  case 724-case 778 guard matrix.
@@ -254,7 +319,8 @@ procedure Language_Validation_Check is
         ("Production_Object_Declaration_Recovery_Boundary",
          "case 724 object declaration recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Object_Declaration_Depth_Grammar_Completeness",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Object_Declaration_Depth_Grammar_Completeness",
          "case 724 object declaration grammar depth");
 
       --  Case 725: number-declaration internals.
@@ -268,7 +334,8 @@ procedure Language_Validation_Check is
         ("Production_Number_Declaration_Recovery_Boundary",
          "case 725 named-number recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Number_Declaration_Depth_Grammar_Completeness",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Number_Declaration_Depth_Grammar_Completeness",
          "case 725 number declaration grammar depth");
 
       --  Case 816: named-number declaration completion metadata.
@@ -279,7 +346,8 @@ procedure Language_Validation_Check is
         ("Production_Number_Declaration_Missing_Terminator_Recovery_Boundary",
          "case 816 named-number missing-terminator recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Number_Declaration_Terminator",
+        (Syntax_Token_Cursor_Terminator_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Number_Declaration_Terminator",
          "case 816 number declaration terminator recovery depth");
 
       --  Case 818: enumeration representation delimiter metadata.
@@ -296,7 +364,8 @@ procedure Language_Validation_Check is
         ("Production_Enumeration_Representation_Missing_Close_Recovery_Boundary",
          "case 818 enumeration representation missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Enumeration_Representation_Delimiters",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Enumeration_Representation_Delimiters",
          "case 818 enumeration representation delimiter recovery depth");
 
       --  Case 819: record representation delimiter metadata.
@@ -313,7 +382,8 @@ procedure Language_Validation_Check is
         ("Production_Record_Representation_Missing_Close_Recovery_Boundary",
          "case 819 record representation missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Record_Representation_Delimiters",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Record_Representation_Delimiters",
          "case 819 record representation delimiter recovery depth");
 
       --  Case 820: pragma argument-list delimiter metadata.
@@ -330,7 +400,8 @@ procedure Language_Validation_Check is
         ("Production_Pragma_Argument_List_Missing_Close_Recovery_Boundary",
          "case 820 pragma argument-list missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Pragma_Argument_Delimiters",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Pragma_Argument_Delimiters",
          "case 820 pragma argument-list delimiter recovery depth");
 
       --  Case 821: call and entry-call actual-list delimiter metadata.
@@ -359,7 +430,8 @@ procedure Language_Validation_Check is
         ("Production_Entry_Call_Actual_List_Missing_Close_Recovery_Boundary",
          "case 821 entry-call actual-list missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Call_Actual_Delimiters",
+        (Syntax_Token_Cursor_Tests,
+         "Test_Language_Model_Token_Cursor_Call_Actual_Delimiters",
          "case 821 call and entry-call actual-list delimiter recovery depth");
 
       --  Case 822: generic instantiation actual-part delimiter metadata.
@@ -376,7 +448,8 @@ procedure Language_Validation_Check is
         ("Production_Generic_Actual_Part_Missing_Close_Recovery_Boundary",
          "case 822 generic actual-part missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Generic_Instantiation_Actual_Delimiters",
+        (Syntax_Token_Cursor_Generic_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Generic_Instantiation_Actual_Delimiters",
          "case 822 generic instantiation actual-part delimiter recovery depth");
 
       --  Case 823: protected operation body end-name and terminator metadata.
@@ -390,7 +463,8 @@ procedure Language_Validation_Check is
         ("Production_Protected_Body_Operation_Missing_End_Terminator_Recovery_Boundary",
          "case 823 protected operation body missing end-terminator recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Protected_Operation_End_Detail",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Protected_Operation_End_Detail",
          "case 823 protected operation body end-name and terminator recovery depth");
 
       --  Case 824: exception handler missing-choice recovery metadata.
@@ -398,7 +472,8 @@ procedure Language_Validation_Check is
         ("Production_Exception_Choice_Missing_Choice_Recovery_Boundary",
          "case 824 exception handler missing-choice recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Choice",
+        (Syntax_Token_Cursor_Missing_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Choice",
          "case 824 exception handler choice-list recovery depth");
 
       --  Case 825: package visible/private declarative item recovery metadata.
@@ -409,7 +484,8 @@ procedure Language_Validation_Check is
         ("Production_Package_Private_Declarative_Item_Recovery_Boundary",
          "case 825 package private declarative item recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery",
          "case 825 package visible/private declarative item recovery depth");
 
       --  Case 826: parameter profile delimiter/separator recovery metadata.
@@ -426,7 +502,8 @@ procedure Language_Validation_Check is
         ("Production_Parameter_Profile_Missing_Close_Recovery_Boundary",
          "case 826 parameter profile missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Parameter_Profile_Delimiters",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Parameter_Profile_Delimiters",
          "case 826 parameter profile delimiter and recovery depth");
 
       --  Case 827: discriminant part delimiter/separator recovery metadata.
@@ -443,7 +520,8 @@ procedure Language_Validation_Check is
         ("Production_Discriminant_Part_Missing_Close_Recovery_Boundary",
          "case 827 discriminant part missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Discriminant_Part_Delimiters",
+        (Syntax_Token_Cursor_Type_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Discriminant_Part_Delimiters",
          "case 827 discriminant part delimiter and recovery depth");
 
       --  Case 828: index/discriminant constraint delimiter/separator recovery metadata.
@@ -472,7 +550,8 @@ procedure Language_Validation_Check is
         ("Production_Discriminant_Constraint_Missing_Close_Recovery_Boundary",
          "case 828 discriminant constraint missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Constraint_Delimiters",
+        (Syntax_Token_Cursor_Tests,
+         "Test_Language_Model_Token_Cursor_Constraint_Delimiters",
          "case 828 index/discriminant constraint delimiter and recovery depth");
 
       --  Case 829: aggregate delimiter/separator recovery metadata.
@@ -489,7 +568,8 @@ procedure Language_Validation_Check is
         ("Production_Aggregate_Missing_Close_Recovery_Boundary",
          "case 829 aggregate missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Aggregate_Delimiters",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Aggregate_Delimiters",
          "case 829 aggregate delimiter and recovery depth");
 
       --  Case 830: qualified-expression operand delimiter recovery metadata.
@@ -503,7 +583,8 @@ procedure Language_Validation_Check is
         ("Production_Qualified_Expression_Operand_Missing_Close_Recovery_Boundary",
          "case 830 qualified-expression operand missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Qualified_Expression_Delimiters",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Qualified_Expression_Delimiters",
          "case 830 qualified-expression operand delimiter and recovery depth");
 
       --  Case 831: parenthesized-expression delimiter recovery metadata.
@@ -517,7 +598,8 @@ procedure Language_Validation_Check is
         ("Production_Parenthesized_Expression_Missing_Close_Recovery_Boundary",
          "case 831 parenthesized-expression missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Parenthesized_Expression_Delimiters",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Parenthesized_Expression_Delimiters",
          "case 831 parenthesized-expression delimiter and recovery depth");
 
       --  Case 832: discrete-choice separator and missing-choice recovery metadata.
@@ -528,7 +610,8 @@ procedure Language_Validation_Check is
         ("Production_Discrete_Choice_Missing_Choice_Recovery_Boundary",
          "case 832 discrete-choice missing-choice recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Discrete_Choice_List_Separators",
+        (Syntax_Token_Cursor_Tests,
+         "Test_Language_Model_Token_Cursor_Discrete_Choice_List_Separators",
          "case 832 discrete-choice separator and recovery depth");
 
       --  Case 833: enumeration-type delimiter separator recovery metadata.
@@ -545,7 +628,8 @@ procedure Language_Validation_Check is
         ("Production_Enumeration_Type_Missing_Close_Recovery_Boundary",
          "case 833 enumeration type missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Enumeration_Type_Delimiters",
+        (Syntax_Token_Cursor_Type_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Enumeration_Type_Delimiters",
          "case 833 enumeration type delimiter and recovery depth");
 
       --  Case 834: digits/delta constraint expression recovery metadata.
@@ -562,7 +646,8 @@ procedure Language_Validation_Check is
         ("Production_Delta_Constraint_Missing_Expression_Recovery_Boundary",
          "case 834 delta constraint missing-expression recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Digits_Delta_Constraint_Expressions",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Digits_Delta_Constraint_Expressions",
          "case 834 digits/delta constraint expression and recovery depth");
 
       --  Case 835: range constraint bound/separator recovery metadata.
@@ -576,7 +661,8 @@ procedure Language_Validation_Check is
         ("Production_Range_Constraint_Missing_Upper_Bound_Recovery_Boundary",
          "case 835 range constraint missing-upper-bound recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Range_Constraint_Bounds",
+        (Syntax_Token_Cursor_Tests,
+         "Test_Language_Model_Token_Cursor_Range_Constraint_Bounds",
          "case 835 range constraint bound separator and recovery depth");
 
       --  Case 836: attribute argument delimiter/separator recovery metadata.
@@ -593,7 +679,8 @@ procedure Language_Validation_Check is
         ("Production_Attribute_Argument_List_Missing_Close_Recovery_Boundary",
          "case 836 attribute argument missing-close recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Attribute_Argument_Delimiters",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Attribute_Argument_Delimiters",
          "case 836 attribute argument delimiter separator and recovery depth");
 
       --  Case 837: membership choice-list separator/recovery metadata.
@@ -604,7 +691,8 @@ procedure Language_Validation_Check is
         ("Production_Membership_Choice_Missing_Choice_Recovery_Boundary",
          "case 837 membership choice missing-choice recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Membership_Choice_List_Separators",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Membership_Choice_List_Separators",
          "case 837 membership choice-list separator and recovery depth");
 
       --  Case 838: case-expression alternative separator/recovery metadata.
@@ -615,7 +703,8 @@ procedure Language_Validation_Check is
         ("Production_Case_Expression_Missing_Alternative_Recovery_Boundary",
          "case 838 case-expression missing-alternative recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Expression_Alternative_Separators",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Expression_Alternative_Separators",
          "case 838 case-expression alternative separator and recovery depth");
 
       --  Case 726: formal-package actual projection into model symbols.
@@ -638,7 +727,8 @@ procedure Language_Validation_Check is
         (Parser_Source_Awareness,
          "Segment_First", "case 727 comma-separated use-name ranges");
       Require_Syntax_Test
-        ("Test_Language_Model_Use_Clauses_Project_Individual_Metadata",
+        (Syntax_Visibility_Tests,
+         "Test_Language_Model_Use_Clauses_Project_Individual_Metadata",
          "case 727 use-clause projection");
 
       --  Case 728: formal-package actuals in resolver views.
@@ -649,7 +739,8 @@ procedure Language_Validation_Check is
         ("Generic_Instance_For_Candidate",
          "case 728 generic instance/formal package candidate bridge");
       Require_Syntax_Test
-        ("Test_Language_Model_Formal_Package_Actuals_Feed_Resolver_View",
+        (Syntax_Visibility_Tests,
+         "Test_Language_Model_Formal_Package_Actuals_Feed_Resolver_View",
          "case 728 formal package resolver view");
 
       --  Case 729: pragma placement and argument metadata.
@@ -667,7 +758,8 @@ procedure Language_Validation_Check is
          "Pragma_Metadata_Named_Argument_Count",
          "case 729 pragma named argument projection");
       Require_Syntax_Test
-        ("Test_Language_Model_Pragma_Placement_And_Target_Metadata",
+        (Syntax_Core_Model_Metadata_Tests,
+         "Test_Language_Model_Pragma_Placement_And_Target_Metadata",
          "case 729 pragma placement target and argument metadata");
 
       --  Case 730: less-common aspect placement productions.
@@ -693,7 +785,8 @@ procedure Language_Validation_Check is
         ("Production_Body_Aspect_Specification",
          "case 730 body aspect placement");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Aspect_Placement_Grammar_Completeness",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Aspect_Placement_Grammar_Completeness",
          "case 730 aspect placement grammar depth");
 
       --  Case 731: representation/operational source-form projection.
@@ -706,7 +799,8 @@ procedure Language_Validation_Check is
         (Parser_Representation_Application,
          "Representation_Metadata.Representation_Source_Form_For (Kind)", "case 731 representation clause source form");
       Require_Syntax_Test
-        ("Test_Language_Model_Representation_Operational_Projection_Metadata",
+        (Syntax_Representation_Legality_Tests,
+         "Test_Language_Model_Representation_Operational_Projection_Metadata",
          "case 731 representation operational projection");
 
       --  Case 732: package declarative-item hostile recovery.
@@ -723,7 +817,8 @@ procedure Language_Validation_Check is
         (Token_Cursor_Generic_Instantiation_Parsing, "Starts_Strong_Package_Declarative_Item",
          "case 732 package-aware recovery synchronizer");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Package_Declarative_Item_Hostile_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Hostile_Recovery",
          "case 732 package declarative hostile recovery");
 
       --  Case 937: package declarative section recovery depth.
@@ -737,7 +832,8 @@ procedure Language_Validation_Check is
         ("Production_Package_Body_Private_Declarative_Recovery_Boundary",
          "case 937 package-body private declarative recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Package_Declarative_Section_Recovery_Depth",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Package_Declarative_Section_Recovery_Depth",
          "case 937 package declarative section recovery depth");
 
       --  Case 939: expression recovery refinement depth.
@@ -754,7 +850,8 @@ procedure Language_Validation_Check is
         ("Production_Parallel_Reduction_Argument_Recovery_Boundary",
          "case 939 parallel reduction argument recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Expression_Recovery_Refinement_Depth",
+        (Syntax_Token_Cursor_Expression_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Expression_Recovery_Refinement_Depth",
          "case 939 expression recovery refinement depth");
 
       --  Case 733: anonymous access-to-subprogram edge profiles.
@@ -774,7 +871,8 @@ procedure Language_Validation_Check is
         ("Production_Access_Subprogram_Profile_Recovery_Boundary",
          "case 733 access-subprogram profile recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Edge_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Edge_Recovery",
          "case 733 anonymous access-subprogram edge recovery");
 
       --  Case 734: expression/name edge-case recovery.
@@ -794,7 +892,8 @@ procedure Language_Validation_Check is
         ("Production_Reduction_Argument_Recovery_Boundary",
          "case 734 reduction argument recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Expression_Name_Edge_Recovery",
+        (Syntax_Token_Cursor_Expression_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Expression_Name_Edge_Recovery",
          "case 734 expression/name edge recovery");
 
       --  Case 737: case-statement alternative depth metadata.
@@ -814,22 +913,26 @@ procedure Language_Validation_Check is
         ("Production_Case_Alternative_Null_Statement",
          "case 737 case alternative null statement marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Statement_Alternative_Depth",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Statement_Alternative_Depth",
          "case 737 case statement alternative depth");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Statement_Is_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Statement_Is_Recovery",
          "case 866 case statement missing-is recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Case_Choice_Missing_Choice_Recovery_Boundary",
          "case 867 case choice missing-choice recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Choice_Missing_Choice_Recovery",
+        (Syntax_Token_Cursor_Missing_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Choice_Missing_Choice_Recovery",
          "case 867 case choice missing-choice recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Case_Alternative_Missing_Statement_Recovery_Boundary",
          "case 868 case alternative missing-statement recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Alternative_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Alternative_Statement_Recovery",
          "case 868 case alternative missing-statement recovery coverage");
       Require_Token_Cursor_Production
         ("Production_If_Then_Missing_Statement_Recovery_Boundary",
@@ -844,7 +947,8 @@ procedure Language_Validation_Check is
         ("Production_Case_Alternative_End_Case_Statement_Recovery_Boundary",
          "case 872 terminal case alternative missing-statement recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Case_Alternative_End_Case_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Case_Alternative_End_Case_Statement_Recovery",
          "case 872 terminal case alternative missing-statement recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Exception_Handler_Missing_Statement_Recovery_Boundary",
@@ -853,7 +957,8 @@ procedure Language_Validation_Check is
         ("Production_Exception_Handler_End_Statement_Recovery_Boundary",
          "case 874 terminal exception handler missing-statement recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Exception_Handler_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Exception_Handler_Statement_Recovery",
          "case 874 exception handler missing-statement recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Use_Clause_Missing_Name_Recovery_Boundary",
@@ -865,7 +970,8 @@ procedure Language_Validation_Check is
         ("Production_Use_Clause_Missing_Terminator_Recovery_Boundary",
          "case 875 use-clause missing-terminator recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Use_Clause_Specific_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Use_Clause_Specific_Recovery",
          "case 875 use-clause specific recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Enumeration_Representation_Empty_List_Recovery_Boundary",
@@ -877,7 +983,8 @@ procedure Language_Validation_Check is
         ("Production_Enumeration_Representation_Missing_Value_Recovery_Boundary",
          "case 876 enumeration representation missing-value recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Enumeration_Representation_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Enumeration_Representation_Recovery",
          "case 876 enumeration representation specific recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Subprogram_Declaration_Aspect_Specification",
@@ -889,7 +996,8 @@ procedure Language_Validation_Check is
         ("Production_Subprogram_Contract_Aspect_Placement",
          "case 877 subprogram contract aspect placement production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Subprogram_Contract_Aspect_Placement",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Subprogram_Contract_Aspect_Placement",
          "case 877 subprogram contract aspect placement coverage");
       Require_Token_Cursor_Production
         ("Production_Package_Nested_Declarative_Item_Recovery_Boundary",
@@ -904,7 +1012,8 @@ procedure Language_Validation_Check is
         ("Production_Package_Declarative_End_Boundary",
          "case 878 package end boundary production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery",
          "case 878 package declarative item recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Access_Protected_Missing_Subprogram_Recovery_Boundary",
@@ -916,13 +1025,15 @@ procedure Language_Validation_Check is
         ("Production_Access_Function_Missing_Result_Subtype_Recovery_Boundary",
          "case 879 access-to-function missing result subtype recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Refined_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Refined_Recovery",
          "case 879 anonymous access-to-subprogram refined recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Access_Object_Missing_Subtype_Recovery_Boundary",
          "case 929 access-to-object missing designated subtype recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Access_Object_Missing_Subtype_Recovery",
+        (Syntax_Token_Cursor_Missing_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Access_Object_Missing_Subtype_Recovery",
          "case 929 access-to-object missing subtype reserved-boundary recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Access_Mode_Missing_Subtype_Recovery_Boundary",
@@ -937,7 +1048,8 @@ procedure Language_Validation_Check is
         ("Production_Access_Result_Missing_Subtype_Recovery_Boundary",
          "case 930 access function result missing subtype recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Access_Definition_Recovery_Depth",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Access_Definition_Recovery_Depth",
          "case 930 access definition recovery depth coverage");
       Require_Token_Cursor_Production
         ("Production_Formal_Subprogram_Default_Abstract_Name",
@@ -946,7 +1058,8 @@ procedure Language_Validation_Check is
         ("Production_Formal_Subprogram_Default_Missing_Target_Recovery_Boundary",
          "case 931 formal subprogram missing default recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Generic_Formal_Subprogram_Default_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Generic_Formal_Subprogram_Default_Recovery",
          "case 931 generic formal subprogram default recovery coverage");
       Require_Token_Cursor_Production
         ("Production_If_Expression_Missing_Condition_Recovery_Boundary",
@@ -958,7 +1071,8 @@ procedure Language_Validation_Check is
         ("Production_If_Expression_Missing_Else_Branch_Recovery_Boundary",
          "case 880 conditional expression missing else branch recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Conditional_Expression_Recovery",
+        (Syntax_Token_Cursor_Expression_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Conditional_Expression_Recovery",
          "case 880 conditional expression operand recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Qualified_Expression_Selected_Literal_Subtype_Mark",
@@ -973,7 +1087,8 @@ procedure Language_Validation_Check is
         ("Production_Allocator_Selected_Operator_Subtype_Mark",
          "case 881 allocator selected operator subtype-mark production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Selected_Literal_Name_Refinement",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Selected_Literal_Name_Refinement",
          "case 881 selected literal name refinement coverage");
       Require_Token_Cursor_Production
         ("Production_Select_Alternative_Missing_Statement_Recovery_Boundary",
@@ -985,13 +1100,15 @@ procedure Language_Validation_Check is
         ("Production_Select_Abortable_Missing_Statement_Recovery_Boundary",
          "case 882 select abortable missing statement recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Select_Alternative_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Select_Alternative_Statement_Recovery",
          "case 882 select alternative statement recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Formal_Package_Actual_Empty_Recovery_Boundary",
          "case 873 empty formal package actual recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Formal_Package_Empty_Actual_Recovery",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Formal_Package_Empty_Actual_Recovery",
          "case 873 empty formal package actual recovery coverage");
       Require_Token_Cursor_Production
         ("Production_Elsif_Missing_Statement_Recovery_Boundary",
@@ -1000,13 +1117,16 @@ procedure Language_Validation_Check is
         ("Production_Else_Missing_Statement_Recovery_Boundary",
          "case 869 else branch missing-statement recovery boundary");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_If_Branch_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_If_Branch_Statement_Recovery",
          "case 869 if branch missing-statement recovery coverage");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Loop_Body_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Loop_Body_Statement_Recovery",
          "case 870 loop body missing-statement recovery coverage");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Block_Body_Statement_Recovery",
+        (Syntax_Token_Cursor_Statement_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Block_Body_Statement_Recovery",
          "case 871 block statement-sequence missing-statement recovery coverage");
 
       --  Case 738: select-statement alternative depth metadata.
@@ -1029,7 +1149,8 @@ procedure Language_Validation_Check is
         ("Production_Select_Guard_Arrow",
          "case 738 select guard arrow marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Select_Statement_Alternative_Depth",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Select_Statement_Alternative_Depth",
          "case 738 select statement alternative depth");
 
       --  Case 739: exception-handler choice depth metadata.
@@ -1043,7 +1164,8 @@ procedure Language_Validation_Check is
         ("Production_Exception_Handler_Null_Statement",
          "case 739 exception handler null statement marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Exception_Handler_Choice_Depth",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Exception_Handler_Choice_Depth",
          "case 739 exception handler choice depth");
 
       --  Case 740: loop iteration-scheme depth metadata.
@@ -1066,7 +1188,8 @@ procedure Language_Validation_Check is
         ("Production_Loop_Begin_Keyword",
          "case 740 loop begin keyword marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Loop_Iteration_Scheme_Metadata",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Loop_Iteration_Scheme_Metadata",
          "case 740 loop iteration scheme metadata");
 
       --  Case 741: entry-family/index and selected entry-call depth metadata.
@@ -1095,7 +1218,8 @@ procedure Language_Validation_Check is
         ("Production_Entry_Call_Family_Index",
          "case 741 entry-call family index marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Entry_Family_Index_Depth",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Entry_Family_Index_Depth",
          "case 741 entry family index and selected entry-call metadata");
 
       --  Case 742: variant-record component alternative depth metadata.
@@ -1112,7 +1236,8 @@ procedure Language_Validation_Check is
         ("Production_Variant_Null_Component_Part",
          "case 742 variant null component part marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Variant_Record_Component_Depth",
+        (Syntax_Token_Cursor_Type_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Variant_Record_Component_Depth",
          "case 742 variant record component alternative depth");
 
       --  Case 743: aggregate association depth metadata.
@@ -1129,7 +1254,8 @@ procedure Language_Validation_Check is
         ("Production_Extension_Aggregate_Component_Association",
          "case 743 extension aggregate component association marker");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Aggregate_Association_Depth_Grammar_Completeness",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Aggregate_Association_Depth_Grammar_Completeness",
          "case 743 aggregate association depth metadata");
 
       --  Case 744: subprogram/profile parameter mode projection metadata.
@@ -1150,7 +1276,8 @@ procedure Language_Validation_Check is
          "Add_Profile_Parameter_Metadata",
          "case 744 profile parameter parser projection");
       Require_Syntax_Test
-        ("Test_Language_Model_Subprogram_Profile_Parameter_Mode_Metadata",
+        (Syntax_Core_Model_Metadata_Tests,
+         "Test_Language_Model_Subprogram_Profile_Parameter_Mode_Metadata",
          "case 744 subprogram profile parameter mode projection");
 
       --  Case 745: generic formal type detail projection metadata.
@@ -1171,7 +1298,8 @@ procedure Language_Validation_Check is
          "Add_Generic_Formal_Type_Metadata",
          "case 745 generic formal type parser projection");
       Require_Syntax_Test
-        ("Test_Language_Model_Generic_Formal_Type_Detail_Metadata",
+        (Syntax_Generic_Contract_Tests,
+         "Test_Language_Model_Generic_Formal_Type_Detail_Metadata",
          "case 745 generic formal type detail projection");
 
       --  Case 746: conservative syntax-recovery legality diagnostics.
@@ -1192,27 +1320,34 @@ procedure Language_Validation_Check is
          "Check_Syntax_Recovery_Diagnostics",
          "case 746 syntax-recovery diagnostic projection");
       Require_Syntax_Test
-        ("Test_Language_Model_Conservative_Syntax_Recovery_Diagnostics",
+        (Syntax_Legality_Pass_Tests,
+         "Test_Language_Model_Conservative_Syntax_Recovery_Diagnostics",
          "case 746 conservative syntax recovery diagnostics");
 
       --  Case 747: hostile-source recovery matrix across unrelated families.
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Hostile_Source_Recovery_Matrix",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "Test_Language_Model_Token_Cursor_Hostile_Source_Recovery_Matrix",
          "case 747 hostile mixed-source recovery matrix");
       Require_Syntax_Test
-        ("hostile generic formal-package actual recovery must remain bounded",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "hostile generic formal-package actual recovery must remain bounded",
          "case 747 generic hostile recovery assertion");
       Require_Syntax_Test
-        ("broken aggregate associations must retain an explicit recovery boundary",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "broken aggregate associations must retain an explicit recovery boundary",
          "case 747 aggregate hostile recovery assertion");
       Require_Syntax_Test
-        ("broken select guards must retain an explicit recovery boundary",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "broken select guards must retain an explicit recovery boundary",
          "case 747 select hostile recovery assertion");
       Require_Syntax_Test
-        ("broken exception handlers must retain an explicit recovery boundary",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "broken exception handlers must retain an explicit recovery boundary",
          "case 747 exception hostile recovery assertion");
       Require_Syntax_Test
-        ("malformed variant alternatives must retain an explicit recovery boundary",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "malformed variant alternatives must retain an explicit recovery boundary",
          "case 747 variant hostile recovery assertion");
 
       --  Case 748: extended return object qualifier and constraint depth.
@@ -1232,7 +1367,8 @@ procedure Language_Validation_Check is
         ("Production_Return_Object_Constraint",
          "case 748 extended return constraint production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Extended_Return_Object_Qualifier_Depth",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Extended_Return_Object_Qualifier_Depth",
          "case 748 extended return object qualifier regression");
 
       --  Case 749: abort statement target-shape depth and recovery.
@@ -1252,7 +1388,8 @@ procedure Language_Validation_Check is
         ("Production_Abort_Recovery_Boundary",
          "case 749 abort recovery boundary production");
       Require_Syntax_Test
-        ("Production_Abort_Selected_Target",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Production_Abort_Selected_Target",
          "case 749 abort target-shape regression");
 
       --  Case 750: raise statement / raise expression target and message depth.
@@ -1272,10 +1409,12 @@ procedure Language_Validation_Check is
         ("Production_Raise_Expression_Recovery_Boundary",
          "case 750 raise-expression recovery production");
       Require_Syntax_Test
-        ("raise expressions must classify selected exception names",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "raise expressions must classify selected exception names",
          "case 750 raise expression selected-name regression");
       Require_Syntax_Test
-        ("malformed raise with-message clauses must expose bounded recovery markers",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "malformed raise with-message clauses must expose bounded recovery markers",
          "case 750 raise with-message recovery regression");
 
       --  Case 751: standalone delay statement expression-shape and terminator depth.
@@ -1292,10 +1431,12 @@ procedure Language_Validation_Check is
         ("Production_Delay_Statement_Terminator",
          "case 751 delay terminator production");
       Require_Syntax_Test
-        ("standalone delay statements must retain selected time-expression prefixes",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "standalone delay statements must retain selected time-expression prefixes",
          "case 751 selected delay expression regression");
       Require_Syntax_Test
-        ("standalone delay statements must retain qualified duration expressions",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "standalone delay statements must retain qualified duration expressions",
          "case 751 qualified delay expression regression");
 
       --  Case 752: requeue target depth.
@@ -1309,7 +1450,8 @@ procedure Language_Validation_Check is
         ("Production_Requeue_Target_Recovery_Boundary",
          "case 752 requeue target recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Requeue_Grammar_Completeness",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Requeue_Grammar_Completeness",
          "case 752 requeue grammar regression");
 
       --  Case 753: label/goto delimiter, terminator, and recovery metadata.
@@ -1329,7 +1471,8 @@ procedure Language_Validation_Check is
         ("Production_Goto_Label_Recovery_Boundary",
          "case 753 goto label-name recovery production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Label_Goto_Metadata_Depth",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Label_Goto_Metadata_Depth",
          "case 753 label/goto metadata regression");
 
       --  Case 754: block statement declarative-part and block-label depth.
@@ -1349,7 +1492,8 @@ procedure Language_Validation_Check is
         ("Production_Block_Label_Name",
          "case 754 named block label production");
       Require_Syntax_Test
-        ("block declarative-item starts must be retained explicitly",
+        (Syntax_Token_Cursor_Statement_Tests,
+         "block declarative-item starts must be retained explicitly",
          "case 754 block declarative-item metadata regression");
 
       --  Case 755: task/protected body internal operation and recovery depth.
@@ -1372,7 +1516,8 @@ procedure Language_Validation_Check is
         ("Production_Protected_Body_Recovery_Boundary",
          "case 755 protected body recovery boundary production");
       Require_Syntax_Test
-        ("misplaced protected-body private sections must retain a recovery boundary",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "misplaced protected-body private sections must retain a recovery boundary",
          "case 755 protected body recovery regression");
 
       --  Case 756: entry/procedure call ambiguity metadata.
@@ -1392,7 +1537,8 @@ procedure Language_Validation_Check is
         ("Production_Call_Entry_Family_Ambiguity",
          "case 756 entry/procedure call ambiguity production");
       Require_Syntax_Test
-        ("entry-family versus procedure-call ambiguity must be exposed structurally",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "entry-family versus procedure-call ambiguity must be exposed structurally",
          "case 756 entry/procedure call ambiguity regression");
 
       --  Case 757: separate subunit and body-stub relation metadata.
@@ -1412,7 +1558,8 @@ procedure Language_Validation_Check is
         ("Production_Body_Stub_Subunit_Link_Hint",
          "case 757 body-stub subunit link hint production");
       Require_Syntax_Test
-        ("body stubs must retain conservative subunit-link hint metadata",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "body stubs must retain conservative subunit-link hint metadata",
          "case 757 separate subunit/body-stub regression");
 
       --  Case 758: context-clause detail projection.
@@ -1445,7 +1592,8 @@ procedure Language_Validation_Check is
          "Info.Normalized_Target_Name := To_Unbounded_String (Normalize_Name (Target_Name))",
          "case 759 local duplicate representation comment");
       Require_Syntax_Test
-        ("duplicate representation diagnostics should be local to the resolved target symbol",
+        (Syntax_Representation_Legality_Tests,
+         "duplicate representation diagnostics should be local to the resolved target symbol",
          "case 759 local duplicate representation regression");
 
       --  Case 760: refreshed coverage matrix after case 737-case 759.
@@ -1484,7 +1632,8 @@ procedure Language_Validation_Check is
          "Pragma_Metadata_Count",
          "case 761 pragma metadata consumer");
       Require_Syntax_Test
-        ("semantic colouring consumes newer Ada language-model metadata families",
+        (Syntax_Semantic_Colour_Tests,
+         "semantic colouring consumes newer Ada language-model metadata families",
          "case 761 semantic-colouring consumer regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1505,7 +1654,8 @@ procedure Language_Validation_Check is
          "retain syntax/model hints for call-shaped ambiguity",
          "case 762 call ambiguity hint scanner");
       Require_Syntax_Test
-        ("language model projects call ambiguity resolver hints",
+        (Syntax_Expression_Call_Overload_Tests,
+         "language model projects call ambiguity resolver hints",
          "case 762 call ambiguity resolver hint regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1522,7 +1672,8 @@ procedure Language_Validation_Check is
          "Feed_Item body stubs share entry grammar before",
          "case 763 entry body-stub aspect placement parser path");
       Require_Syntax_Test
-        ("token-cursor grammar retains subprogram and entry body-stub aspect placement",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "token-cursor grammar retains subprogram and entry body-stub aspect placement",
          "case 763 body-stub aspect placement regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1534,7 +1685,8 @@ procedure Language_Validation_Check is
         ("Production_Formal_Package_Actual_Positional_Association",
          "case 764 formal package positional actual production");
       Require_Syntax_Test
-        ("token-cursor grammar tags formal package positional actual associations distinctly",
+        (Syntax_Token_Cursor_Generic_Declaration_Tests,
+         "token-cursor grammar tags formal package positional actual associations distinctly",
          "case 764 formal package positional actual regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1546,7 +1698,8 @@ procedure Language_Validation_Check is
         ("Production_Formal_Package_Defaulted_Actual_Part",
          "case 765 formal package defaulted actual-part production");
       Require_Syntax_Test
-        ("token-cursor grammar tags defaulted formal package actual parts",
+        (Syntax_Token_Cursor_Generic_Declaration_Tests,
+         "token-cursor grammar tags defaulted formal package actual parts",
          "case 765 formal package defaulted actual-part regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1561,7 +1714,8 @@ procedure Language_Validation_Check is
         ("Production_Operational_Pragma",
          "case 766 operational pragma production");
       Require_Syntax_Test
-        ("token-cursor grammar classifies representation and operational pragmas structurally",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "token-cursor grammar classifies representation and operational pragmas structurally",
          "case 766 representation pragma item regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1579,7 +1733,8 @@ procedure Language_Validation_Check is
         ("Production_Pragma_Argument_Box",
          "case 767 pragma argument box production");
       Require_Syntax_Test
-        ("token-cursor grammar distinguishes named positional and box pragma arguments",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "token-cursor grammar distinguishes named positional and box pragma arguments",
          "case 767 pragma association depth regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1592,7 +1747,8 @@ procedure Language_Validation_Check is
         ("Production_Qualified_Expression_Selected_Subtype_Mark",
          "case 768 selected qualified-expression subtype-mark production");
       Require_Syntax_Test
-        ("selected subtype marks must be retained distinctly for qualified-expression consumers",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "selected subtype marks must be retained distinctly for qualified-expression consumers",
          "case 768 selected qualified-expression subtype-mark regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1607,7 +1763,8 @@ procedure Language_Validation_Check is
         ("Production_Subprogram_Body_Declarative_Recovery_Boundary",
          "case 769 subprogram body declarative recovery production");
       Require_Syntax_Test
-        ("token-cursor grammar synchronizes malformed body declarative items",
+        (Syntax_Token_Cursor_Recovery_Tests,
+         "token-cursor grammar synchronizes malformed body declarative items",
          "case 769 body declarative recovery regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1625,7 +1782,8 @@ procedure Language_Validation_Check is
         ("Production_Access_Protected_Function_Profile",
          "case 770 protected access-to-function profile production");
       Require_Syntax_Test
-        ("token-cursor grammar deepens protected anonymous access-to-subprogram profiles",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "token-cursor grammar deepens protected anonymous access-to-subprogram profiles",
          "case 770 protected anonymous access profile regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1643,7 +1801,8 @@ procedure Language_Validation_Check is
         ("Production_Allocator_Discriminant_Constraint",
          "case 774 allocator discriminant constraint production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Allocator_Constraint_Depth",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Allocator_Constraint_Depth",
          "case 774 allocator constraint metadata regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1655,7 +1814,8 @@ procedure Language_Validation_Check is
         ("Production_Renaming_Aspect_Specification",
          "case 775 renaming aspect-placement production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Renaming_Aspect_Placement",
+        (Syntax_Token_Cursor_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Renaming_Aspect_Placement",
          "case 775 renaming aspect placement regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1674,7 +1834,8 @@ procedure Language_Validation_Check is
         ("Production_Formal_Interface_Ancestor_List",
          "case 776 formal interface ancestor-list production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Generic_Formal_Type_Edge_Depth",
+        (Syntax_Token_Cursor_Generic_Declaration_Tests,
+         "Test_Language_Model_Token_Cursor_Generic_Formal_Type_Edge_Depth",
          "case 776 generic formal type edge-depth regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1695,7 +1856,8 @@ procedure Language_Validation_Check is
         ("Production_Storage_Attribute_Definition_Clause",
          "case 777 storage attribute-definition production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Attribute_Definition_Detail",
+        (Syntax_Token_Cursor_Expression_Tests,
+         "Test_Language_Model_Token_Cursor_Attribute_Definition_Detail",
          "case 777 attribute-definition detail regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1717,7 +1879,8 @@ procedure Language_Validation_Check is
         ("Production_Protected_Entry_Barrier_Condition",
          "case 778 protected entry barrier condition production");
       Require_Syntax_Test
-        ("Test_Language_Model_Token_Cursor_Protected_Body_Operation_Depth",
+        (Syntax_Token_Cursor_Concurrent_Statement_Tests,
+         "Test_Language_Model_Token_Cursor_Protected_Body_Operation_Depth",
          "case 778 protected body operation-depth regression");
       Require_Marker
         ("docs/ada_parser_coverage_matrix.md",
@@ -1880,15 +2043,15 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Type_Parsing, "Parse_Record_Definition", "token-cursor record/variant grammar implementation");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Discrete_Choice_List", "token-cursor discrete choice-list grammar implementation");
       Require_Marker (Token_Cursor_Expression_Parsing, "Production_Discrete_Choice", "token-cursor discrete choice grammar implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discrete_Choice_Grammar_Completeness", "token-cursor discrete choice grammar test coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Case_Statement_Choice_Depth_Grammar_Completeness", "token-cursor case statement choice depth test coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Range_Constraint_Depth_Grammar_Completeness", "token-cursor range/index constraint depth test coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Discrete_Choice_Grammar_Completeness", "token-cursor discrete choice grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Case_Statement_Choice_Depth_Grammar_Completeness", "token-cursor case statement choice depth test coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Range_Constraint_Depth_Grammar_Completeness", "token-cursor range/index constraint depth test coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Is_Statement_Starter_After_Label", "token-cursor statement-identifier disambiguation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Statement_Identifier_Grammar_Completeness", "token-cursor statement identifier grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Statement_Identifier_Grammar_Completeness", "token-cursor statement identifier grammar test coverage");
       Require_Marker (Token_Cursor_Selected_Name_Parsing, "Production_Selected_Name", "token-cursor selected-name grammar implementation");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parenthesized_Name_Suffix_Is_Slice", "token-cursor slice grammar implementation");
       Require_Marker (Token_Cursor_Selected_Name_Parsing, "Production_Explicit_Dereference", "token-cursor explicit dereference grammar implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Name_Target_Grammar_Completeness", "token-cursor name-target grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Name_Target_Grammar_Completeness", "token-cursor name-target grammar test coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "Production_Extended_Return_Statement", "token-cursor extended-return grammar implementation");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Phase, "Production_Entry_Call_Statement", "token-cursor entry-call grammar implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Statement_Name_Suffix", "token-cursor statement name suffix grammar production");
@@ -1899,7 +2062,7 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Call_Selected_Target", "token-cursor selected call target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Call_Actual_Association", "token-cursor call actual association grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases, "Add_Statement_Name_Suffix_Productions", "token-cursor assignment and call target suffix classification");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Assignment_Call_Ambiguity_Grammar_Completeness", "token-cursor assignment call ambiguity grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Assignment_Call_Ambiguity_Grammar_Completeness", "token-cursor assignment call ambiguity grammar depth");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Task_Definition", "token-cursor task-definition grammar implementation");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Protected_Definition", "token-cursor protected-definition grammar implementation");
       Require_Marker (Token_Cursor_Entry_Parsing, "Production_Entry_Family_Definition", "token-cursor entry-family grammar implementation");
@@ -1918,24 +2081,24 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Select_Delay_Alternative", "token-cursor select delay/terminate alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Entry_Call_Entry_Name", "token-cursor entry-call name grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Entry_Call_Index", "token-cursor entry-call index grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Task_Protected_Deep_Grammar_Pass", "token-cursor task/protected deep grammar test coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Entry_Select_Depth_Grammar_Completeness", "token-cursor entry/select depth grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Task_Protected_Deep_Grammar_Pass", "token-cursor task/protected deep grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Entry_Select_Depth_Grammar_Completeness", "token-cursor entry/select depth grammar test coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Profile_Parameter", "profile parameter legality diagnostic kind");
       Require_Marker (Parser_Profile_Parameter_Collectors, "Profile_Parameter_Duplicate", "profile parameter duplicate legality helper");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Profile_Parameter_Pass", "profile parameter legality regression coverage");
+      Require_Marker (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Legality_Profile_Parameter_Pass", "profile parameter legality regression coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Record_Component_Name", "record component duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Discriminant_Name", "discriminant duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Enumeration_Literal_Name", "enumeration literal duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Generic_Formal_Name", "generic formal duplicate diagnostic kind");
       Require_Marker (Parser_Legality_Diagnostics, "Local declaration-family duplicates", "local duplicate declaration-family legality pass");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Local_Duplicate_Declarations_Pass", "local duplicate declaration-family regression coverage");
+      Require_Marker (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Legality_Local_Duplicate_Declarations_Pass", "local duplicate declaration-family regression coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Case_Choice", "case choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Variant_Choice", "variant choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Exception_Choice", "exception choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Aggregate_Component_Choice", "aggregate component duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Delta_Aggregate_Component", "delta aggregate component duplicate diagnostic kind");
       Require_Marker (Parser_Legality_Diagnostics, "Choice_Count_In_List", "local duplicate choice legality helper");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Local_Duplicate_Choice_Pass", "local duplicate choice regression coverage");
+      Require_Marker (Syntax_Legality_Pass_Tests, "Test_Language_Model_Legality_Local_Duplicate_Choice_Pass", "local duplicate choice regression coverage");
 
       Require_Marker (Token_Cursor_Parsing_Phases, "Parse_Type_Definition", "token-cursor type-definition grammar implementation");
       Require_Marker (Token_Cursor_Type_Parsing, "Parse_Subtype_Indication", "token-cursor subtype-indication grammar implementation");
@@ -1952,16 +2115,16 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Representation_Parsing, "Production_Address_Clause", "token-cursor address-clause grammar implementation");
       Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Aspect_Specification", "token-cursor aspect grammar implementation");
       Require_Marker (Token_Cursor_Contracts, "Is_Contract_Aspect_Mark", "token-cursor contract aspect grammar implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Contract_Aspect_Grammar_Completeness", "token-cursor contract aspect grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Contract_Aspect_Grammar_Completeness", "token-cursor contract aspect grammar test coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "Add_Package_Declaration_Part_Productions", "token-cursor package declaration part grammar implementation");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Skip_Package_Declarative_Item, "Skip_Package_Declarative_Item", "token-cursor bounded package item recovery implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery_Completeness", "token-cursor package declarative item test coverage");
+      Require_Marker (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery_Completeness", "token-cursor package declarative item test coverage");
       Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Profile", "token-cursor anonymous access-to-subprogram profile grammar implementation");
       Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Result_Profile", "token-cursor anonymous access-to-function result profile grammar implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Grammar_Completeness", "token-cursor anonymous access-to-subprogram grammar test coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Grammar_Completeness", "token-cursor anonymous access-to-subprogram grammar test coverage");
       Require_Marker (Token_Cursor_Parameter_Parsing, "Production_Access_Subprogram_Parameter_Default", "token-cursor anonymous access-to-subprogram parameter default grammar implementation");
       Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Result_Constraint", "token-cursor anonymous access-to-subprogram result constraint grammar implementation");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Edge_Recovery", "token-cursor anonymous access-to-subprogram edge recovery test coverage");
+      Require_Marker (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Edge_Recovery", "token-cursor anonymous access-to-subprogram edge recovery test coverage");
       Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Attached_Aspect_Or_Semicolon", "token-cursor attached aspect semicolon placement implementation");
       Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Attached_Aspect_Before_Keyword_Or_Semicolon", "token-cursor attached aspect before body keyword placement implementation");
       Require_Marker (Token_Cursor_Generic_Instantiation_Parsing, "Parse_Generic_Actual_Part", "token-cursor generic actual grammar implementation");
@@ -2345,17 +2508,17 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Case_Statement", "compact embedded case actions keep structured node kind");
       Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Loop_Statement", "compact embedded loop actions keep structured node kind");
       Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Select_Statement", "compact embedded select actions keep structured node kind");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Expression_And_Name_Nodes", "syntax-tree expression/name regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Control_Statement_Nodes", "syntax-tree control-statement regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Statement_Details_Are_Direct_Children", "direct statement-detail ownership regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Structured_Statement_Detail_Nodes", "structured statement-node regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Compact_Control_Actions_Are_Structured", "compact embedded control-flow statement regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Select_Then_Abort_Details", "select then-abort structured detail regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Select_Alternatives_Are_Structured", "select or/else alternative regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Line_Level_Select_Parts_Are_Structured", "line-level select then-abort/else/terminate regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Exception_Handlers_Are_Structured", "first-class exception handler syntax-tree regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Select_Entry_Calls_Are_Structured", "first-class select entry-call syntax-tree regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Aspects_Pragmas_Representation_And_Generic_Actuals_Are_Structured", "aspect pragma representation and generic actual syntax-tree regression coverage");
+      Require_Marker (Syntax_Expression_Tests, "Test_Language_Model_Syntax_Tree_Expression_And_Name_Nodes", "syntax-tree expression/name regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Control_Statement_Nodes", "syntax-tree control-statement regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Statement_Details_Are_Direct_Children", "direct statement-detail ownership regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Structured_Statement_Detail_Nodes", "structured statement-node regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Compact_Control_Actions_Are_Structured", "compact embedded control-flow statement regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Select_Then_Abort_Details", "select then-abort structured detail regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Select_Alternatives_Are_Structured", "select or/else alternative regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Line_Level_Select_Parts_Are_Structured", "line-level select then-abort/else/terminate regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Exception_Handlers_Are_Structured", "first-class exception handler syntax-tree regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Select_Entry_Calls_Are_Structured", "first-class select entry-call syntax-tree regression coverage");
+      Require_Marker (Syntax_Representation_Tests, "Test_Language_Model_Syntax_Tree_Aspects_Pragmas_Representation_And_Generic_Actuals_Are_Structured", "aspect pragma representation and generic actual syntax-tree regression coverage");
       Require_Marker (Language_Model_Spec, "Has_Generated_Source_Awareness", "generated-source awareness");
       Require_Marker (Language_Model_Spec, "Has_Conditional_Source_Awareness", "conditional-source awareness");
       Require_Marker (Language_Model_Spec, "Set_Symbol_Kind", "split-declaration kind refinement");
@@ -2563,7 +2726,7 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Discriminant_Constraint", "subtype-indication discriminant constraint production");
       Require_Marker (Token_Cursor_Primary_Parsing, "subtype index constraint", "subtype-indication index parser path");
       Require_Marker (Token_Cursor_Primary_Parsing, "subtype discriminant constraint", "subtype-indication discriminant parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subtype_Indication_Depth_Grammar_Completeness", "subtype-indication depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Subtype_Indication_Depth_Grammar_Completeness", "subtype-indication depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Number_Defining_Name", "number declaration defining-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Number_Constant_Keyword", "number declaration constant-keyword production");
       Require_Marker (Token_Cursor_Spec, "Production_Number_Declaration_Recovery_Boundary", "number declaration recovery-boundary production");
@@ -2573,42 +2736,42 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Enumeration_Representation_List_Close_Delimiter", "enumeration representation list close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Enumeration_Representation_Association_Separator", "enumeration representation association separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Enumeration_Representation_Missing_Close_Recovery_Boundary", "enumeration representation missing-close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Enumeration_Representation_Delimiters", "enumeration representation delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Enumeration_Representation_Delimiters", "enumeration representation delimiter regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Record_Representation_List_Open_Delimiter", "record representation list open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Record_Representation_List_Close_Delimiter", "record representation list close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Record_Representation_Component_Separator", "record representation component separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Record_Representation_Missing_Close_Recovery_Boundary", "record representation missing-close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Delimiters", "record representation delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Delimiters", "record representation delimiter regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Part_Open_Delimiter", "generic actual part open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Part_Close_Delimiter", "generic actual part close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Association_Separator", "generic actual association separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Part_Missing_Close_Recovery_Boundary", "generic actual part missing-close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Generic_Instantiation_Actual_Delimiters", "generic instantiation actual delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Generic_Instantiation_Actual_Delimiters", "generic instantiation actual delimiter regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_End_Name", "protected operation body end-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_End_Terminator", "protected operation body end terminator production");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_Missing_End_Terminator_Recovery_Boundary", "protected operation body missing end-terminator recovery production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Body_Part_Productions, "Is_Nested_Statement_End_Follower", "protected operation body nested statement end guard");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Protected_Operation_End_Detail", "protected operation body end detail regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Protected_Operation_End_Detail", "protected operation body end detail regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice_Missing_Choice_Recovery_Boundary", "exception handler missing choice recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Choice", "exception handler missing choice regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Missing_Recovery_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Choice", "exception handler missing choice regression coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Statement_Phase, "exception choice separator missing following choice", "exception handler missing choice parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Visible_Declarative_Item_Recovery_Boundary", "package visible declarative item recovery production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Private_Declarative_Item_Recovery_Boundary", "package private declarative item recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery", "package declarative item recovery regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery", "package declarative item recovery regression coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "package visible declarative item recovery boundary", "package visible declarative item recovery parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "package private declarative item recovery boundary", "package private declarative item recovery parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Open_Delimiter", "parameter profile open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Close_Delimiter", "parameter profile close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Separator", "parameter profile separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Missing_Close_Recovery_Boundary", "parameter profile missing close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Parameter_Profile_Delimiters", "parameter profile delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Parameter_Profile_Delimiters", "parameter profile delimiter regression coverage");
       Require_Marker (Token_Cursor_Parameter_Parsing, "parameter profile open delimiter", "parameter profile open delimiter parser path");
       Require_Marker (Token_Cursor_Type_Parsing, "parameter profile missing close recovery boundary", "parameter profile missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Open_Delimiter", "discriminant part open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Close_Delimiter", "discriminant part close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Specification_Separator", "discriminant specification separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Missing_Close_Recovery_Boundary", "discriminant part missing close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Part_Delimiters", "discriminant part delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Part_Delimiters", "discriminant part delimiter regression coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "discriminant part open delimiter", "discriminant part open delimiter parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "discriminant part missing close recovery boundary", "discriminant part missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Index_Constraint_Open_Delimiter", "index constraint open delimiter production");
@@ -2619,7 +2782,7 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Constraint_Close_Delimiter", "discriminant constraint close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Association_Separator", "discriminant association separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Constraint_Missing_Close_Recovery_Boundary", "discriminant constraint missing close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Constraint_Delimiters", "constraint delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Constraint_Delimiters", "constraint delimiter regression coverage");
       Require_Marker (Token_Cursor_Type_Parsing, "index constraint open delimiter", "index constraint open delimiter parser path");
       Require_Marker (Token_Cursor_Type_Parsing, "index constraint missing close recovery boundary", "index constraint missing-close parser path");
       Require_Marker (Token_Cursor_Type_Parsing, "discriminant constraint open delimiter", "discriminant constraint open delimiter parser path");
@@ -2628,23 +2791,23 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Close_Delimiter", "aggregate close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Component_Separator", "aggregate component separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Missing_Close_Recovery_Boundary", "aggregate missing close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Delimiters", "aggregate delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Delimiters", "aggregate delimiter regression coverage");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "aggregate component separator", "aggregate component separator parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "missing aggregate or parenthesized expression close delimiter", "aggregate missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Open_Delimiter", "qualified-expression operand open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Close_Delimiter", "qualified-expression operand close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Missing_Close_Recovery_Boundary", "qualified-expression operand missing close recovery production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Qualified_Expression_Delimiters", "qualified-expression operand delimiter regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Parenthesized_Expression_Delimiters", "parenthesized-expression delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Qualified_Expression_Delimiters", "qualified-expression operand delimiter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Parenthesized_Expression_Delimiters", "parenthesized-expression delimiter regression coverage");
       Require_Marker (Token_Cursor_Aggregate_Parsing, "qualified-expression operand open delimiter", "qualified-expression operand open delimiter parser path");
       Require_Marker (Token_Cursor_Aggregate_Parsing, "missing qualified-expression operand close delimiter", "qualified-expression operand missing-close parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Declaration_Phase, "number defining name separator", "number declaration defining-name separator parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Number_Declaration_Depth_Grammar_Completeness", "number declaration depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Number_Declaration_Depth_Grammar_Completeness", "number declaration depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Defining_Name", "object declaration defining-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Access_Definition", "object declaration access-definition production");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Declaration_Recovery_Boundary", "object declaration recovery-boundary production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "object access definition", "object declaration access-definition parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Object_Declaration_Depth_Grammar_Completeness", "object declaration depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Object_Declaration_Depth_Grammar_Completeness", "object declaration depth regression coverage");
    end Check_Parser_And_Model_Features;
 
    procedure Check_Resolver_And_Index_Features is
@@ -2681,272 +2844,272 @@ procedure Language_Validation_Check is
 
    procedure Check_Test_Coverage is
    begin
-      Require_Syntax_Test ("Test_Language_Model_Scopes_Shadowing_And_Parents", "scoped semantic binding");
-      Require_Syntax_Test ("Test_Scope_Aware_Semantic_Classification_Uses_Resolver", "resolver-backed semantic classification");
-      Require_Syntax_Test ("Test_Overlong_Scoped_Semantic_Lookup_Degrades", "bounded semantic degradation");
-      Require_Syntax_Test ("Test_Project_Index_Resolves_Cross_File_Symbols", "project index");
-      Require_Syntax_Test ("Test_Project_Index_Qualified_Lookup_Does_Not_Leaf_Match", "qualified project index");
-      Require_Syntax_Test ("Test_Project_Index_Invalidates_Buffer_And_Path", "project index invalidation");
-      Require_Syntax_Test ("Test_Project_Index_Current_Stamp_Rejection", "stale index rejection");
-      Require_Syntax_Test ("Test_Project_Index_Unique_Navigation_Target_Rejects_Ambiguity", "unique navigation");
-      Require_Syntax_Test ("Test_Project_Index_Unique_Navigation_Target_Uses_Profile", "profile-aware navigation");
-      Require_Syntax_Test ("Test_Project_Index_Unique_Navigation_Target_Rejects_Overflow", "overflow-safe navigation");
-      Require_Syntax_Test ("Test_Project_Index_Target_Key_Revalidation", "target-key revalidation");
-      Require_Syntax_Test ("Test_Project_Index_Cross_File_Unit_Relationship_Table", "cross-file Ada unit relationships");
-      Require_Syntax_Test ("Test_Project_Index_Child_Unit_Parent_Relationship_Target", "child-unit parent relationships");
-      Require_Syntax_Test ("Test_Project_Index_Parent_Lists_Direct_Child_Units", "direct child-unit listing");
-      Require_Syntax_Test ("Test_Project_Index_Unit_Family_Lists_Validated_Targets", "validated unit-family target listing");
-      Require_Syntax_Test ("Test_Project_Index_Unit_Table_Excludes_Nested_Declarations", "library-unit-only unit table rows");
-      Require_Marker (Syntax_Tests, "normalize path spellings during revalidation", "normalized target-key revalidation test coverage");
-      Require_Syntax_Test ("Test_Language_Model_Representation_Clauses_Are_Metadata", "representation metadata");
-      Require_Marker (Syntax_Tests, "aspect specification should be retained as declaration metadata", "aspect metadata test coverage");
-      Require_Syntax_Test ("Test_Language_Model_Pragma_Metadata_Does_Not_Pollute_Symbols", "pragma metadata");
-      Require_Syntax_Test ("Test_Language_Model_Pragma_Placement_And_Target_Metadata", "pragma placement target and argument metadata");
-      Require_Syntax_Test ("Test_Language_Model_Representation_Operational_Projection_Metadata", "consistent representation and operational clause projection metadata");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Package_Declarative_Item_Hostile_Recovery", "hostile package declarative item recovery");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Scopes_Shadowing_And_Parents", "scoped semantic binding");
+      Require_Syntax_Test (Syntax_Visibility_Tests, "Test_Scope_Aware_Semantic_Classification_Uses_Resolver", "resolver-backed semantic classification");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Overlong_Scoped_Semantic_Lookup_Degrades", "bounded semantic degradation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Resolves_Cross_File_Symbols", "project index");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Qualified_Lookup_Does_Not_Leaf_Match", "qualified project index");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Invalidates_Buffer_And_Path", "project index invalidation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Current_Stamp_Rejection", "stale index rejection");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Unique_Navigation_Target_Rejects_Ambiguity", "unique navigation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Unique_Navigation_Target_Uses_Profile", "profile-aware navigation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Unique_Navigation_Target_Rejects_Overflow", "overflow-safe navigation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Target_Key_Revalidation", "target-key revalidation");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Cross_File_Unit_Relationship_Table", "cross-file Ada unit relationships");
+      Require_Syntax_Test (Syntax_Cross_Unit_Tests, "Test_Project_Index_Child_Unit_Parent_Relationship_Target", "child-unit parent relationships");
+      Require_Syntax_Test (Syntax_Cross_Unit_Tests, "Test_Project_Index_Parent_Lists_Direct_Child_Units", "direct child-unit listing");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Unit_Family_Lists_Validated_Targets", "validated unit-family target listing");
+      Require_Syntax_Test (Syntax_Project_Index_Tests, "Test_Project_Index_Unit_Table_Excludes_Nested_Declarations", "library-unit-only unit table rows");
+      Require_Marker (Syntax_Project_Index_Tests, "normalize path spellings during revalidation", "normalized target-key revalidation test coverage");
+      Require_Syntax_Test (Syntax_Representation_Tests, "Test_Language_Model_Representation_Clauses_Are_Metadata", "representation metadata");
+      Require_Marker (Syntax_Representation_Tests, "aspect specification should be retained as declaration metadata", "aspect metadata test coverage");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Pragma_Metadata_Does_Not_Pollute_Symbols", "pragma metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Pragma_Placement_And_Target_Metadata", "pragma placement target and argument metadata");
+      Require_Syntax_Test (Syntax_Representation_Legality_Tests, "Test_Language_Model_Representation_Operational_Projection_Metadata", "consistent representation and operational clause projection metadata");
+      Require_Syntax_Test (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Hostile_Recovery", "hostile package declarative item recovery");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Declarative_Recovery_Boundary", "package declarative recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Unexpected_Begin_Boundary", "unexpected package begin recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Body_Unexpected_Private_Boundary", "unexpected package-body private recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Duplicate_Private_Boundary", "duplicate package private recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Private_Begin_Recovery_Boundary", "package private begin recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Body_Private_Declarative_Recovery_Boundary", "package-body private declarative recovery boundary production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Package_Declarative_Section_Recovery_Depth", "package declarative section recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Section_Recovery_Depth", "package declarative section recovery depth");
       Require_Marker (Token_Cursor_Spec, "Production_If_Expression_Condition_Reserved_Boundary", "if-expression condition reserved boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Case_Expression_Missing_Selector_Recovery_Boundary", "case-expression missing selector recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Case_Expression_Missing_Is_Recovery_Boundary", "case-expression missing-is recovery boundary production");
       Require_Marker (Token_Cursor_Spec, "Production_Parallel_Reduction_Argument_Recovery_Boundary", "parallel-reduction argument recovery boundary production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Expression_Recovery_Refinement_Depth", "expression recovery refinement depth");
-      Require_Marker (Syntax_Tests, "Production_Body_Stub_Aspect_Specification", "deep aspect placement regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Protected_Operation_Aspect_Attachment", "protected operation aspect placement regression coverage");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Recovery_Tests, "Test_Language_Model_Token_Cursor_Expression_Recovery_Refinement_Depth", "expression recovery refinement depth");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Body_Stub_Aspect_Specification", "deep aspect placement regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Protected_Operation_Aspect_Attachment", "protected operation aspect placement regression coverage");
       Require_Syntax_Test ("Test_Language_Model_Generated_And_Conditional_Source_Awareness", "generated/conditional awareness");
-      Require_Syntax_Test ("Test_Language_Model_Context_Clauses_Are_Metadata", "context/use clause metadata");
-      Require_Syntax_Test ("Test_Language_Model_Use_Clauses_Project_Individual_Metadata", "individual use-clause metadata projection");
-      Require_Syntax_Test ("Test_Language_Model_Null_Exclusions_Are_Metadata", "null-exclusion metadata");
-      Require_Syntax_Test ("Test_Language_Model_Aliased_Metadata_Does_Not_Pollute_Symbols", "aliased declaration metadata");
-      Require_Syntax_Test ("Test_Language_Model_Type_Qualifier_Metadata", "type qualifier metadata");
-      Require_Syntax_Test ("Test_Language_Model_Synchronized_Metadata", "synchronized interface metadata");
-      Require_Syntax_Test ("Test_Language_Model_Task_And_Protected_Interface_Metadata", "task/protected interface metadata");
-      Require_Syntax_Test ("Test_Language_Model_Access_And_Array_Metadata", "access and array declaration-form metadata");
-      Require_Syntax_Test ("Test_Language_Model_Derived_Type_Metadata", "derived type declaration metadata");
-      Require_Syntax_Test ("Test_Language_Model_Scalar_Type_Metadata", "scalar numeric type metadata");
-      Require_Syntax_Test ("Test_Language_Model_Variant_Record_Metadata", "variant record metadata");
-      Require_Syntax_Test ("Test_Language_Model_Default_Expression_Metadata", "default expression metadata");
-      Require_Syntax_Test ("Test_Language_Model_Entry_Family_Metadata", "entry-family metadata");
-      Require_Syntax_Test ("Test_Language_Model_Entry_Barrier_Metadata", "entry barrier metadata");
-      Require_Syntax_Test ("Test_Language_Model_Access_Mode_Metadata", "access mode metadata");
-      Require_Syntax_Test ("Test_Language_Model_Class_Wide_Metadata", "class-wide metadata");
-      Require_Syntax_Test ("Test_Language_Model_Box_Metadata", "box metadata");
-      Require_Syntax_Test ("Test_Language_Model_Named_Number_Metadata", "named-number metadata");
-      Require_Syntax_Test ("Test_Language_Model_Deferred_Constant_Metadata", "deferred-constant metadata");
-      Require_Syntax_Test ("Test_Language_Model_Null_Subprogram_And_Expression_Function_Metadata", "null subprogram/expression function metadata");
-      Require_Syntax_Test ("Test_Language_Model_Null_Record_Metadata", "null record metadata");
-      Require_Syntax_Test ("Test_Language_Model_Discriminant_Part_Metadata", "discriminant part metadata");
-      Require_Syntax_Test ("Test_Language_Model_Body_Stub_Metadata", "body-stub metadata");
-      Require_Syntax_Test ("Test_Language_Model_Overriding_Indicator_Metadata", "overriding indicator metadata");
-      Require_Syntax_Test ("Test_Language_Model_Constraint_Metadata", "constraint metadata");
-      Require_Syntax_Test ("Test_Language_Model_Child_Unit_Metadata", "child unit metadata");
-      Require_Syntax_Test ("Test_Language_Model_Access_Protected_Metadata", "access protected metadata");
-      Require_Syntax_Test ("Test_Language_Model_Incomplete_Type_Metadata", "incomplete type metadata");
-      Require_Syntax_Test ("Test_Language_Model_Generic_Actual_Part_Metadata", "generic actual part metadata");
-      Require_Syntax_Test ("Test_Resolver_Generic_Instance_Expansion_Uses_Actuals", "generic instance semantic expansion");
-      Require_Syntax_Test ("Test_Language_Model_Split_Aspect_Clause_Metadata", "split aspect metadata");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Projection_Feeds_Symbols", "syntax-tree projection into language-model symbols");
-      Require_Marker (Syntax_Tests, "record representation syntax-tree clauses should mark the target symbol", "syntax-tree representation metadata projection coverage");
-      Require_Syntax_Test ("Test_Language_Model_Statement_Awareness", "statement awareness metadata");
-      Require_Marker (Syntax_Tests, "For_Form_Source", "for-loop iteration-scheme statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_For_Of_Loop", "for-of loop statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_For_Reverse_Loop", "reverse for-loop statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_End_Named_Loop", "named end-loop statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_End_Block", "anonymous block terminator statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Exit_Named_Loop", "named-loop exit statement coverage");
-      Require_Marker (Syntax_Tests, "Delay_Alternative_Source", "delay alternative statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Delay_Alternative_Until", "delay-until alternative statement coverage");
-      Require_Marker (Syntax_Tests, "Return_Expression_Source", "return-expression statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Alternative_Return_With_Expression", "alternative return-expression statement coverage");
-      Require_Marker (Syntax_Tests, "Raise_Form_Source", "raise form statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Raise_Reraise", "reraise statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Raise_Exception_Name", "raise exception-name statement coverage");
-      Require_Marker (Syntax_Tests, "Accept_Alternative_Source", "same-line selective accept alternative coverage");
-      Require_Marker (Syntax_Tests, "Statement_Accept_Alternative", "same-line selective accept alternative statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Then_Abort_Action", "same-line then-abort action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Loop_Action_Source", "same-line loop-body action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Loop_Action", "same-line loop-body action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Case_Action_Source", "same-line case alternative action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Case_Alternative_Action", "same-line case alternative action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Exception_Action_Source", "same-line exception handler action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Exception_Handler_Action", "same-line exception handler action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Begin_Action_Source", "same-line begin action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Begin_Action", "same-line begin action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Then_Action_Source", "same-line if-then action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Then_Action", "same-line if-then action statement coverage");
-      Require_Marker (Syntax_Tests, "Goto_Target_Source", "goto label-target statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Goto_Label_Target", "goto label-target statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Elsif_Action_Source", "same-line if-elsif action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Elsif_Action", "same-line if-elsif action statement coverage");
-      Require_Marker (Syntax_Tests, "Compact_Else_Action_Source", "same-line if-else action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Else_Action", "same-line if-else action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Accept_With_Profile", "accept-profile statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Accept_Entry_Family_Index", "accept entry-family statement coverage");
-      Require_Marker (Syntax_Tests, "Conditional_Entry_Call_Source", "conditional entry-call select statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Entry_Call", "conditional entry-call select statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Action", "conditional entry-call select else-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Null", "conditional entry-call select else-null statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Return", "conditional entry-call select else-return statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Raise", "conditional entry-call select else-raise statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Assignment", "conditional entry-call select else-assignment statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Call", "conditional entry-call select else-call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Code", "conditional entry-call select else-code statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Exit", "conditional entry-call select else-exit statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Goto", "conditional entry-call select else-goto statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Delay", "conditional entry-call select else-delay statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Delay_Until", "conditional entry-call select else-delay-until statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Delay_Relative", "conditional entry-call select else-relative-delay statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Requeue", "conditional entry-call select else-requeue statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Requeue_With_Abort", "conditional entry-call select else-requeue-with-abort statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Abort", "conditional entry-call select else-abort statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Pragma", "conditional entry-call select else-pragma statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Else_Pragma_With_Arguments", "conditional entry-call select else-pragma-arguments statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback", "timed entry-call select delay-fallback statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Action", "timed entry-call select delay-fallback action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Null", "timed entry-call select delay-fallback null-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call", "timed entry-call select delay-fallback call-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call_With_Arguments", "timed entry-call select delay-fallback argument-call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call_With_Named_Association", "timed entry-call select delay-fallback named-association call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call_Selected_Name", "timed entry-call select delay-fallback selected-call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call_Access_Dereference", "timed entry-call select delay-fallback access-call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Call_Entry_Family_Index", "timed entry-call select delay-fallback entry-family call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Assignment", "timed entry-call select delay-fallback assignment-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Return", "timed entry-call select delay-fallback return-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Raise", "timed entry-call select delay-fallback raise-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Code", "timed entry-call select delay-fallback code-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Exit", "timed entry-call select delay-fallback exit-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Goto", "timed entry-call select delay-fallback goto-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Delay", "timed entry-call select delay-fallback delay-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Requeue", "timed entry-call select delay-fallback requeue-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Abort", "timed entry-call select delay-fallback abort-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Pragma", "timed entry-call select delay-fallback pragma-action statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Delay_Fallback_Pragma_With_Arguments", "timed entry-call select delay-fallback pragma-argument statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Then_Abort_Fallback", "asynchronous select then-abort fallback statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Terminate_Fallback", "selective accept terminate fallback statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Select_Abortable_Call", "asynchronous select abortable call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Requeue_Selected_Target", "selected requeue-target statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Requeue_With_Arguments", "requeue argument target statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Call_Access_Dereference", "access-dereference call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Call_Attribute_Name", "attribute-name call statement coverage");
-      Require_Marker (Syntax_Tests, "Pragma_Statement_Source", "pragma statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Pragma", "pragma statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Pragma_With_Arguments", "pragma argument statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Alternative_Pragma", "alternative pragma-action statement coverage");
-      Require_Marker (Syntax_Tests, "Entry_Family_Call_Source", "entry-family call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Call_Entry_Family_Index", "entry-family call statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Assignment_Access_Dereference", "access-dereference assignment statement coverage");
-      Require_Marker (Syntax_Tests, "requeue target-shape metadata coexists", "requeue target-shape statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Abort_Selected_Target", "selected abort-target statement coverage");
-      Require_Marker (Syntax_Tests, "Statement_Abort_Multiple_Targets", "multiple abort-target statement coverage");
-      Require_Marker (Syntax_Tests, "multiple leading statement labels are counted individually", "stacked labelled-statement test coverage");
-      Require_Marker (Syntax_Tests, "stacked labels are stripped before classifying", "stacked labelled-statement test coverage");
-      Require_Marker (Syntax_Tests, "compact same-line statement sequences", "compact same-line statement test coverage");
-      Require_Marker (Syntax_Tests, "inline null actions in compact same-line statement sequences", "compact same-line statement test coverage");
-      Require_Marker (Syntax_Tests, "inline end-select terminators in compact same-line statement sequences", "compact same-line statement test coverage");
-      Require_Marker (Syntax_Tests, "null alternatives in case/exception alternatives", "null alternative statement test coverage");
-      Require_Marker (Syntax_Tests, "assignment actions after executable alternatives", "alternative action statement test coverage");
-      Require_Marker (Syntax_Tests, "call actions after executable alternatives", "alternative action statement test coverage");
-      Require_Marker (Syntax_Tests, "return actions after executable alternatives", "alternative action statement test coverage");
-      Require_Marker (Syntax_Tests, "raise actions after executable alternatives", "alternative action statement test coverage");
-      Require_Marker (Syntax_Tests, "record variant null alternatives", "variant null-alternative non-pollution test coverage");
-      Require_Syntax_Test ("Test_Language_Model_Separate_Body_Kind_And_Semantics", "separate bodies");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Context_Clauses_Are_Metadata", "context/use clause metadata");
+      Require_Syntax_Test (Syntax_Visibility_Tests, "Test_Language_Model_Use_Clauses_Project_Individual_Metadata", "individual use-clause metadata projection");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Null_Exclusions_Are_Metadata", "null-exclusion metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Aliased_Metadata_Does_Not_Pollute_Symbols", "aliased declaration metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Type_Qualifier_Metadata", "type qualifier metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Synchronized_Metadata", "synchronized interface metadata");
+      Require_Syntax_Test (Syntax_Expression_Tests, "Test_Language_Model_Task_And_Protected_Interface_Metadata", "task/protected interface metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Access_And_Array_Metadata", "access and array declaration-form metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Derived_Type_Metadata", "derived type declaration metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Scalar_Type_Metadata", "scalar numeric type metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Variant_Record_Metadata", "variant record metadata");
+      Require_Syntax_Test (Syntax_Expression_Tests, "Test_Language_Model_Default_Expression_Metadata", "default expression metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Entry_Family_Metadata", "entry-family metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Entry_Barrier_Metadata", "entry barrier metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Access_Mode_Metadata", "access mode metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Class_Wide_Metadata", "class-wide metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Box_Metadata", "box metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Named_Number_Metadata", "named-number metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Deferred_Constant_Metadata", "deferred-constant metadata");
+      Require_Syntax_Test (Syntax_Expression_Tests, "Test_Language_Model_Null_Subprogram_And_Expression_Function_Metadata", "null subprogram/expression function metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Null_Record_Metadata", "null record metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Discriminant_Part_Metadata", "discriminant part metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Body_Stub_Metadata", "body-stub metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Overriding_Indicator_Metadata", "overriding indicator metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Tail_Metadata_Tests, "Test_Language_Model_Constraint_Metadata", "constraint metadata");
+      Require_Syntax_Test (Syntax_Cross_Unit_Tests, "Test_Language_Model_Child_Unit_Metadata", "child unit metadata");
+      Require_Syntax_Test (Syntax_Expression_Tests, "Test_Language_Model_Access_Protected_Metadata", "access protected metadata");
+      Require_Syntax_Test (Syntax_Core_Model_Metadata_Tests, "Test_Language_Model_Incomplete_Type_Metadata", "incomplete type metadata");
+      Require_Syntax_Test (Syntax_Generic_Contract_Tests, "Test_Language_Model_Generic_Actual_Part_Metadata", "generic actual part metadata");
+      Require_Syntax_Test (Syntax_Generic_Contract_Tests, "Test_Resolver_Generic_Instance_Expansion_Uses_Actuals", "generic instance semantic expansion");
+      Require_Syntax_Test (Syntax_Representation_Tests, "Test_Language_Model_Split_Aspect_Clause_Metadata", "split aspect metadata");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Projection_Feeds_Symbols", "syntax-tree projection into language-model symbols");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "record representation syntax-tree clauses should mark the target symbol", "syntax-tree representation metadata projection coverage");
+      Require_Syntax_Test (Syntax_Executable_Bindings_Tests, "Test_Language_Model_Statement_Awareness", "statement awareness metadata");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "For_Form_Source", "for-loop iteration-scheme statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_For_Of_Loop", "for-of loop statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_For_Reverse_Loop", "reverse for-loop statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_End_Named_Loop", "named end-loop statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_End_Block", "anonymous block terminator statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Exit_Named_Loop", "named-loop exit statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Delay_Alternative_Source", "delay alternative statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Delay_Alternative_Until", "delay-until alternative statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Return_Expression_Source", "return-expression statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Alternative_Return_With_Expression", "alternative return-expression statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Raise_Form_Source", "raise form statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Raise_Reraise", "reraise statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Raise_Exception_Name", "raise exception-name statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Accept_Alternative_Source", "same-line selective accept alternative coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Accept_Alternative", "same-line selective accept alternative statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Then_Abort_Action", "same-line then-abort action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Loop_Action_Source", "same-line loop-body action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Loop_Action", "same-line loop-body action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Case_Action_Source", "same-line case alternative action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Case_Alternative_Action", "same-line case alternative action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Exception_Action_Source", "same-line exception handler action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Exception_Handler_Action", "same-line exception handler action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Begin_Action_Source", "same-line begin action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Begin_Action", "same-line begin action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Then_Action_Source", "same-line if-then action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Then_Action", "same-line if-then action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Goto_Target_Source", "goto label-target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Goto_Label_Target", "goto label-target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Elsif_Action_Source", "same-line if-elsif action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Elsif_Action", "same-line if-elsif action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Compact_Else_Action_Source", "same-line if-else action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Else_Action", "same-line if-else action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Accept_With_Profile", "accept-profile statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Accept_Entry_Family_Index", "accept entry-family statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Conditional_Entry_Call_Source", "conditional entry-call select statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Entry_Call", "conditional entry-call select statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Action", "conditional entry-call select else-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Null", "conditional entry-call select else-null statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Return", "conditional entry-call select else-return statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Raise", "conditional entry-call select else-raise statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Assignment", "conditional entry-call select else-assignment statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Call", "conditional entry-call select else-call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Code", "conditional entry-call select else-code statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Exit", "conditional entry-call select else-exit statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Goto", "conditional entry-call select else-goto statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Delay", "conditional entry-call select else-delay statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Delay_Until", "conditional entry-call select else-delay-until statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Delay_Relative", "conditional entry-call select else-relative-delay statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Requeue", "conditional entry-call select else-requeue statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Requeue_With_Abort", "conditional entry-call select else-requeue-with-abort statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Abort", "conditional entry-call select else-abort statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Pragma", "conditional entry-call select else-pragma statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Else_Pragma_With_Arguments", "conditional entry-call select else-pragma-arguments statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback", "timed entry-call select delay-fallback statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Action", "timed entry-call select delay-fallback action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Null", "timed entry-call select delay-fallback null-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call", "timed entry-call select delay-fallback call-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call_With_Arguments", "timed entry-call select delay-fallback argument-call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call_With_Named_Association", "timed entry-call select delay-fallback named-association call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call_Selected_Name", "timed entry-call select delay-fallback selected-call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call_Access_Dereference", "timed entry-call select delay-fallback access-call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Call_Entry_Family_Index", "timed entry-call select delay-fallback entry-family call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Assignment", "timed entry-call select delay-fallback assignment-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Return", "timed entry-call select delay-fallback return-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Raise", "timed entry-call select delay-fallback raise-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Code", "timed entry-call select delay-fallback code-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Exit", "timed entry-call select delay-fallback exit-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Goto", "timed entry-call select delay-fallback goto-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Delay", "timed entry-call select delay-fallback delay-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Requeue", "timed entry-call select delay-fallback requeue-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Abort", "timed entry-call select delay-fallback abort-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Pragma", "timed entry-call select delay-fallback pragma-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Delay_Fallback_Pragma_With_Arguments", "timed entry-call select delay-fallback pragma-argument statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Then_Abort_Fallback", "asynchronous select then-abort fallback statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Terminate_Fallback", "selective accept terminate fallback statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Select_Abortable_Call", "asynchronous select abortable call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Requeue_Selected_Target", "selected requeue-target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Requeue_With_Arguments", "requeue argument target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Call_Access_Dereference", "access-dereference call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Call_Attribute_Name", "attribute-name call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Pragma_Statement_Source", "pragma statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Pragma", "pragma statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Pragma_With_Arguments", "pragma argument statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Alternative_Pragma", "alternative pragma-action statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Entry_Family_Call_Source", "entry-family call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Call_Entry_Family_Index", "entry-family call statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Assignment_Access_Dereference", "access-dereference assignment statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "requeue target-shape metadata coexists", "requeue target-shape statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Abort_Selected_Target", "selected abort-target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "Statement_Abort_Multiple_Targets", "multiple abort-target statement coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "multiple leading statement labels are counted individually", "stacked labelled-statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "stacked labels are stripped before classifying", "stacked labelled-statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "compact same-line statement sequences", "compact same-line statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "inline null actions in compact same-line statement sequences", "compact same-line statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "inline end-select terminators in compact same-line statement sequences", "compact same-line statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "null alternatives in case/exception alternatives", "null alternative statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "assignment actions after executable alternatives", "alternative action statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "call actions after executable alternatives", "alternative action statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "return actions after executable alternatives", "alternative action statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "raise actions after executable alternatives", "alternative action statement test coverage");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "record variant null alternatives", "variant null-alternative non-pollution test coverage");
+      Require_Syntax_Test (Syntax_Cross_Unit_Tests, "Test_Language_Model_Separate_Body_Kind_And_Semantics", "separate bodies");
       Require_Syntax_Test ("Test_Language_Model_Enumeration_Literals_Parent_Type", "enumeration literals");
       Require_Syntax_Test ("Test_Language_Model_Multiline_Enumeration_Literals_Parent_Type", "multiline enumeration literals");
-      Require_Syntax_Test ("Test_Language_Model_Subprogram_Profile_Parameters", "profile parameters");
-      Require_Syntax_Test ("Test_Language_Model_Multiline_Profile_Parameters", "multiline profile parameters");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Subprogram_Profile_Parameters", "profile parameters");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Multiline_Profile_Parameters", "multiline profile parameters");
       Require_Syntax_Test ("Test_Language_Model_Split_Type_Header_Record", "split type headers");
-      Require_Syntax_Test ("Test_Language_Model_Split_Profile_Body_Opens_Callable_Scope", "split callable bodies");
-      Require_Syntax_Test ("Test_Language_Model_Private_Child_Package_Name", "private child packages");
-      Require_Syntax_Test ("Test_Language_Model_Generic_Formal_Object_And_Profiles", "generic formal objects");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Record_Representation_Component_Clauses_Are_Structured", "record representation component clause syntax-tree structure");
-      Require_Marker (Syntax_Tests, "Node_Abstract_Subprogram_Declaration", "abstract subprogram declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Null_Procedure_Declaration", "null procedure declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Expression_Function_Declaration", "expression function declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Declaration_Profile", "subprogram profile declaration-detail regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Declaration_Result", "function result declaration-detail regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Enumeration_Literal_Declaration", "enumeration literal declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Variant_Part", "variant part declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Variant", "variant declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Entry_Body", "entry body declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Entry_Body_Stub", "entry body stub regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Task_Type_Declaration", "task type declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Single_Task_Declaration", "single task declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Protected_Type_Declaration", "protected type declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Single_Protected_Declaration", "single protected declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Declaration_Target", "renaming target declaration-detail regression coverage");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_All_Ada_Declaration_Forms_Are_Structured", "all Ada declaration families syntax-tree structure");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Constants_And_Assignment_Are_Separated", "constant declaration and assignment separation syntax-tree structure");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Grammar_Aware_Recovery", "grammar-aware syntax-tree recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Named_End_Target_Recovery", "named end-target grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Implicit_Statement_Part_Recovery", "implicit statement-part grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Generic_Formal_Part_Recovery", "generic formal-part grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Malformed_Header_Recovery", "malformed Ada header expected-token grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Malformed_Alternative_Recovery", "malformed Ada alternative expected-arrow grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Malformed_Declaration_Recovery", "malformed Ada declaration expected-token grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Delimited_List_And_End_Recovery", "malformed metadata-list and end-boundary expected-token grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Implicit_Begin_Recovery", "implicit begin grammar recovery before handled statement sequences");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Subprogram_And_Concurrent_Declaration_Recovery", "malformed subprogram and concurrent declaration-header recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Declaration_After_Begin_Recovery", "declaration after begin grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_EOF_Statement_Part_Recovery", "EOF handled-statement-part grammar recovery");
-      Require_Syntax_Test ("Test_Language_Model_Syntax_Tree_Private_Parts_Own_Declarations", "private-part syntax-tree ownership");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Ada_Grammar", "token-cursor Ada grammar layer");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Grammar_Completeness_Details", "token-cursor detailed Ada grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Metadata_Grammar_Completeness", "token-cursor metadata and representation grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Context_And_Label_Grammar_Completeness", "token-cursor context and label grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Separate_And_Body_Stub_Grammar_Completeness", "token-cursor separate subunit and body-stub grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Concurrent_Grammar_Completeness", "token-cursor concurrent definition and entry-family grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Entry_Index_And_Accept_Grammar", "token-cursor entry-index and accept grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Task_Protected_Type_Header_Grammar_Completeness", "token-cursor task/protected type header grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Expression_Grammar_Completeness", "token-cursor allocator membership delta reduction and short-circuit expression productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Generic_Formal_Grammar_Completeness", "token-cursor generic formal grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Subprogram_Modifier_Grammar_Completeness", "token-cursor subprogram modifier grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Defining_Name_And_Operator_Grammar_Completeness", "token-cursor defining-name and operator-symbol grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Context_Modifier_Grammar_Completeness", "token-cursor limited/private with-clause grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Representation_Clause_Grammar_Completeness", "token-cursor representation-clause grammar productions");
-      Require_Syntax_Test ("Test_Language_Model_Representation_Static_Expressions_Are_Evaluated", "bounded static representation-expression evaluation");
-      Require_Syntax_Test ("Test_Language_Model_Representation_Based_Exponent_Expressions", "based literal exponent representation-expression evaluation");
-      Require_Marker (Syntax_Tests, "expected =>", "expected-arrow malformed-alternative recovery regression coverage");
-      Require_Marker (Syntax_Tests, "malformed declaration", "malformed-declaration recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Implicit_Begin", "implicit begin recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Unexpected_Declaration", "declaration-after-begin recovery regression coverage");
-      Require_Marker (Syntax_Tests, "nested declare", "nested-declare recovery guidance coverage");
-      Require_Marker (Syntax_Tests, "Node_Implicit_End", "implicit statement-part and generic formal-part recovery regression coverage");
-      Require_Marker (Syntax_Tests, "at end of file", "EOF implicit statement-part recovery regression coverage");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Split_Profile_Body_Opens_Callable_Scope", "split callable bodies");
+      Require_Syntax_Test (Syntax_Visibility_Tests, "Test_Language_Model_Private_Child_Package_Name", "private child packages");
+      Require_Syntax_Test (Syntax_Generic_Contract_Tests, "Test_Language_Model_Generic_Formal_Object_And_Profiles", "generic formal objects");
+      Require_Syntax_Test (Syntax_Representation_Tests, "Test_Language_Model_Syntax_Tree_Record_Representation_Component_Clauses_Are_Structured", "record representation component clause syntax-tree structure");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Abstract_Subprogram_Declaration", "abstract subprogram declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Null_Procedure_Declaration", "null procedure declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Expression_Function_Declaration", "expression function declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Declaration_Profile", "subprogram profile declaration-detail regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Declaration_Result", "function result declaration-detail regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Enumeration_Literal_Declaration", "enumeration literal declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Variant_Part", "variant part declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Variant", "variant declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Entry_Body", "entry body declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Entry_Body_Stub", "entry body stub regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Task_Type_Declaration", "task type declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Single_Task_Declaration", "single task declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Protected_Type_Declaration", "protected type declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Single_Protected_Declaration", "single protected declaration regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Declaration_Target", "renaming target declaration-detail regression coverage");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_All_Ada_Declaration_Forms_Are_Structured", "all Ada declaration families syntax-tree structure");
+      Require_Syntax_Test (Syntax_Expression_Tests, "Test_Language_Model_Syntax_Tree_Constants_And_Assignment_Are_Separated", "constant declaration and assignment separation syntax-tree structure");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Grammar_Aware_Recovery", "grammar-aware syntax-tree recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Named_End_Target_Recovery", "named end-target grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Implicit_Statement_Part_Recovery", "implicit statement-part grammar recovery");
+      Require_Syntax_Test (Syntax_Generic_Formal_Package_Contract_Tests, "Test_Language_Model_Syntax_Tree_Generic_Formal_Part_Recovery", "generic formal-part grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Malformed_Header_Recovery", "malformed Ada header expected-token grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Malformed_Alternative_Recovery", "malformed Ada alternative expected-arrow grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Malformed_Declaration_Recovery", "malformed Ada declaration expected-token grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Delimited_List_And_End_Recovery", "malformed metadata-list and end-boundary expected-token grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Implicit_Begin_Recovery", "implicit begin grammar recovery before handled statement sequences");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Subprogram_And_Concurrent_Declaration_Recovery", "malformed subprogram and concurrent declaration-header recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Declaration_After_Begin_Recovery", "declaration after begin grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_EOF_Statement_Part_Recovery", "EOF handled-statement-part grammar recovery");
+      Require_Syntax_Test (Syntax_Syntax_Tree_Tests, "Test_Language_Model_Syntax_Tree_Private_Parts_Own_Declarations", "private-part syntax-tree ownership");
+      Require_Syntax_Test (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Ada_Grammar", "token-cursor Ada grammar layer");
+      Require_Syntax_Test (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Grammar_Completeness_Details", "token-cursor detailed Ada grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Metadata_Grammar_Completeness", "token-cursor metadata and representation grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Context_And_Label_Grammar_Completeness", "token-cursor context and label grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Separate_And_Body_Stub_Grammar_Completeness", "token-cursor separate subunit and body-stub grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Concurrent_Grammar_Completeness", "token-cursor concurrent definition and entry-family grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Entry_Index_And_Accept_Grammar", "token-cursor entry-index and accept grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Task_Protected_Type_Header_Grammar_Completeness", "token-cursor task/protected type header grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Expression_Grammar_Completeness", "token-cursor allocator membership delta reduction and short-circuit expression productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Generic_Formal_Grammar_Completeness", "token-cursor generic formal grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Modifier_Grammar_Completeness", "token-cursor subprogram modifier grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Defining_Name_And_Operator_Grammar_Completeness", "token-cursor defining-name and operator-symbol grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Context_Modifier_Grammar_Completeness", "token-cursor limited/private with-clause grammar productions");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Representation_Clause_Grammar_Completeness", "token-cursor representation-clause grammar productions");
+      Require_Syntax_Test (Syntax_Representation_Static_Tests, "Test_Language_Model_Representation_Static_Expressions_Are_Evaluated", "bounded static representation-expression evaluation");
+      Require_Syntax_Test (Syntax_Representation_Tests, "Test_Language_Model_Representation_Based_Exponent_Expressions", "based literal exponent representation-expression evaluation");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "expected =>", "expected-arrow malformed-alternative recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "malformed declaration", "malformed-declaration recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Implicit_Begin", "implicit begin recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Unexpected_Declaration", "declaration-after-begin recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "nested declare", "nested-declare recovery guidance coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Implicit_End", "implicit statement-part and generic formal-part recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "at end of file", "EOF implicit statement-part recovery regression coverage");
       Require_Marker (Syntax_Tests, "generic formal part", "generic formal-part recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Node_End_Target", "named end-target regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Expected_End_Target", "expected named end-target regression coverage");
-      Require_Marker (Syntax_Tests, "expected begin", "expected-begin malformed handled sequence regression coverage");
-      Require_Marker (Syntax_Tests, "malformed subprogram/concurrent bodies", "malformed subprogram and concurrent expected-is recovery coverage");
-      Require_Marker (Syntax_Tests, "malformed subprogram/task/protected declarations", "malformed subprogram and concurrent expected-semicolon recovery coverage");
-      Require_Marker (Syntax_Tests, "Node_Expected_Token", "expected-token malformed-header regression coverage");
-      Require_Marker (Syntax_Tests, "malformed end boundary", "malformed end-boundary recovery regression coverage");
-      Require_Marker (Syntax_Tests, "malformed metadata lists", "malformed delimited-list recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Missing_End", "missing-end recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Hidden_Value", "private-part declaration ownership regression coverage");
-      Require_Marker (Syntax_Tests, "private-part scope", "private-part implicit closure regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Token_Cursor_Grammar", "token-cursor grammar syntax-tree regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Simple_Expression", "token-cursor expression-precedence regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Membership_Choice_List", "token-cursor membership-choice regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Membership_Range_Grammar_Completeness", "token-cursor membership range-choice regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Target_Name_Grammar_Completeness", "token-cursor Ada 2022 target-name regression coverage");
-      Require_Marker (Syntax_Tests, "Natural range 20 .. 30", "token-cursor membership subtype-range regression source");
-      Require_Marker (Syntax_Tests, "Production_Short_Circuit_Operation", "token-cursor short-circuit regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Allocator", "token-cursor allocator regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Delta_Aggregate", "token-cursor delta aggregate regression coverage");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Aggregate_Association_Depth_Grammar_Completeness", "token-cursor aggregate association depth");
-      Require_Marker (Syntax_Tests, "Production_Reduction_Expression", "token-cursor reduction expression regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Box_Expression_Grammar_Completeness", "token-cursor box-expression regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Incomplete_Type_Grammar_Completeness", "token-cursor incomplete type regression coverage");
-      Require_Marker (Syntax_Tests, "type Root is tagged;", "token-cursor tagged incomplete type regression source");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Attribute_Argument_Grammar_Completeness", "token-cursor attribute argument-part regression coverage");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Attribute_Depth_Grammar_Completeness", "token-cursor attribute grammar depth");
-      Require_Syntax_Test ("Test_Analysis_Binding_Semantic_Colouring_Precision", "semantic-colouring executable binding precision");
-      Require_Syntax_Test ("Test_Semantic_Colouring_Expanded_Grammar_Precision", "semantic-colouring expanded grammar precision");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_End_Target", "named end-target regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Expected_End_Target", "expected named end-target regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "expected begin", "expected-begin malformed handled sequence regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "malformed subprogram/concurrent bodies", "malformed subprogram and concurrent expected-is recovery coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "malformed subprogram/task/protected declarations", "malformed subprogram and concurrent expected-semicolon recovery coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Expected_Token", "expected-token malformed-header regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "malformed end boundary", "malformed end-boundary recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "malformed metadata lists", "malformed delimited-list recovery regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Missing_End", "missing-end recovery regression coverage");
+      Require_Marker (Syntax_Visibility_Tests, "Hidden_Value", "private-part declaration ownership regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "private-part scope", "private-part implicit closure regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Node_Token_Cursor_Grammar", "token-cursor grammar syntax-tree regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Production_Simple_Expression", "token-cursor expression-precedence regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Membership_Choice_List", "token-cursor membership-choice regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Membership_Range_Grammar_Completeness", "token-cursor membership range-choice regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Target_Name_Grammar_Completeness", "token-cursor Ada 2022 target-name regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Natural range 20 .. 30", "token-cursor membership subtype-range regression source");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Production_Short_Circuit_Operation", "token-cursor short-circuit regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Allocator", "token-cursor allocator regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "Production_Delta_Aggregate", "token-cursor delta aggregate regression coverage");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Association_Depth_Grammar_Completeness", "token-cursor aggregate association depth");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Reduction_Expression", "token-cursor reduction expression regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Box_Expression_Grammar_Completeness", "token-cursor box-expression regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Incomplete_Type_Grammar_Completeness", "token-cursor incomplete type regression coverage");
+      Require_Marker (Syntax_Core_Model_Metadata_Tests, "type Root is tagged;", "token-cursor tagged incomplete type regression source");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Attribute_Argument_Grammar_Completeness", "token-cursor attribute argument-part regression coverage");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Attribute_Depth_Grammar_Completeness", "token-cursor attribute grammar depth");
+      Require_Syntax_Test (Syntax_Semantic_Colour_Tests, "Test_Analysis_Binding_Semantic_Colouring_Precision", "semantic-colouring executable binding precision");
+      Require_Syntax_Test (Syntax_Semantic_Colour_Tests, "Test_Semantic_Colouring_Expanded_Grammar_Precision", "semantic-colouring expanded grammar precision");
       Require_Marker (Semantics_Source, "Binding_Qualified_Expression_Target", "semantic-colouring qualified-expression target precision");
       Require_Marker (Semantics_Source, "Binding_Selected_Component", "semantic-colouring unresolved selected-component degradation");
       Require_Marker (Semantics_Source, "Binding_Generic_Actual_Selector", "semantic-colouring generic actual selector degradation");
@@ -2954,35 +3117,35 @@ procedure Language_Validation_Check is
       Require_Marker (Semantics_Source, "Binding_Return_Object_Defining_Name", "semantic-colouring extended-return object defining name precision");
       Require_Marker (Outline_Symbols, "variant record type", "outline variant-record label precision");
       Require_Marker (Outline_Line_Analysis, "entry family", "outline entry-family label precision");
-      Require_Marker (Outline_Tests, "Test_Ada_Outline_Precision_For_Expanded_Constructs", "outline precision regression coverage");
+      Require_Marker (Outline_Ada_Extraction_Tests, "Test_Ada_Outline_Precision_For_Expanded_Constructs", "outline precision regression coverage");
       Require_Marker (Outline_Symbols, "Type_Label_Prefix", "outline type-family label precision helper");
       Require_Marker (Outline_Symbols, "Formal_Type_Label_Prefix", "outline formal type-family label precision helper");
       Require_Marker (Outline_Symbols, "access subprogram type", "outline access-subprogram type label precision");
       Require_Marker (Outline_Scan_Engine, "formal array type", "outline formal array type label precision");
-      Require_Marker (Outline_Tests, "Test_Ada_Outline_Type_Family_Label_Precision", "outline type family label precision regression coverage");
-      Require_Marker (Syntax_Tests, "Values'First (1)", "token-cursor attribute argument regression source");
-      Require_Marker (Syntax_Tests, "Production_Record_Definition", "token-cursor record grammar regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Conditional_Expression", "token-cursor conditional expression regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Extended_Return_Statement", "token-cursor extended-return regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Select_Alternative", "token-cursor select-alternative regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Loop_Parameter_Specification", "token-cursor loop-parameter regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Iterator_Specification", "token-cursor iterator-loop regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Quantified_Expression_Grammar_Completeness", "token-cursor quantified-expression loop-scheme regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Declare_Expression_Grammar_Completeness", "token-cursor declare-expression regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Declare_Expression", "token-cursor declare-expression production regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Iterator_Grammar_Completeness", "token-cursor aggregate iterator regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Iterated_Component_Association", "token-cursor aggregate iterated association production coverage");
-      Require_Marker (Syntax_Tests, "Production_Task_Type_Declaration", "token-cursor task type production regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Protected_Type_Declaration", "token-cursor protected type production regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Array_Type_Definition", "token-cursor array type-definition regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Array_Index_Subtype_Grammar_Completeness", "token-cursor unconstrained array index subtype regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Index_Subtype_Definition", "token-cursor index subtype-definition production coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Null_Exclusion_Access_Grammar_Completeness", "token-cursor null-exclusion access regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Null_Exclusion", "token-cursor null-exclusion production coverage");
-      Require_Marker (Syntax_Tests, "Production_Access_Type_Definition", "token-cursor access type-definition regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Type_Modifier_Grammar_Completeness", "token-cursor modified type-definition regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Type_Modifier", "token-cursor type modifier production coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Delay_Statement_Grammar_Completeness", "token-cursor delay statement regression coverage");
+      Require_Marker (Outline_Ada_Extraction_Tests, "Test_Ada_Outline_Type_Family_Label_Precision", "outline type family label precision regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Values'First (1)", "token-cursor attribute argument regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Record_Definition", "token-cursor record grammar regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "Production_Conditional_Expression", "token-cursor conditional expression regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Production_Extended_Return_Statement", "token-cursor extended-return regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Production_Select_Alternative", "token-cursor select-alternative regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Loop_Parameter_Specification", "token-cursor loop-parameter regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Iterator_Specification", "token-cursor iterator-loop regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Quantified_Expression_Grammar_Completeness", "token-cursor quantified-expression loop-scheme regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Declare_Expression_Grammar_Completeness", "token-cursor declare-expression regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "Production_Declare_Expression", "token-cursor declare-expression production regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Iterator_Grammar_Completeness", "token-cursor aggregate iterator regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "Production_Iterated_Component_Association", "token-cursor aggregate iterated association production coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Production_Task_Type_Declaration", "token-cursor task type production regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Protected_Type_Declaration", "token-cursor protected type production regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Array_Type_Definition", "token-cursor array type-definition regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Array_Index_Subtype_Grammar_Completeness", "token-cursor unconstrained array index subtype regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Index_Subtype_Definition", "token-cursor index subtype-definition production coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Null_Exclusion_Access_Grammar_Completeness", "token-cursor null-exclusion access regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Null_Exclusion", "token-cursor null-exclusion production coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Access_Type_Definition", "token-cursor access type-definition regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Type_Modifier_Grammar_Completeness", "token-cursor modified type-definition regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Type_Modifier", "token-cursor type modifier production coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Delay_Statement_Grammar_Completeness", "token-cursor delay statement regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Return_Object_Declaration", "token-cursor extended return object grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Extended_Return_Initializer", "token-cursor extended return initializer grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Return_Object_Defining_Name", "token-cursor extended return defining-name grammar production");
@@ -2993,43 +3156,43 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Extended_Return_Missing_Do_Recovery_Boundary", "token-cursor extended return missing-do recovery grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "Production_Extended_Return_Missing_Do_Recovery_Boundary", "token-cursor extended return missing-do recovery implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Return_Recovery_Boundary", "token-cursor return recovery-boundary grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Extended_Return_Grammar_Completeness", "token-cursor extended return object regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Return_Statement_Depth_Grammar_Completeness", "token-cursor return statement depth regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Extended_Return_Do_Recovery", "token-cursor extended return missing-do regression coverage");
-      Require_Marker (Syntax_Tests, "return Broken : Item;", "token-cursor malformed extended return recovery regression source");
-      Require_Marker (Syntax_Tests, "return Result : aliased constant Item := Make_Item", "token-cursor extended return regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Extended_Return_Grammar_Completeness", "token-cursor extended return object regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Return_Statement_Depth_Grammar_Completeness", "token-cursor return statement depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Extended_Return_Do_Recovery", "token-cursor extended return missing-do regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "return Broken : Item;", "token-cursor malformed extended return recovery regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "return Result : aliased constant Item := Make_Item", "token-cursor extended return regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Null_Statement_Terminator", "token-cursor null statement terminator grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_When_Keyword", "token-cursor exit when-keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_Recovery_Boundary", "token-cursor exit recovery-boundary grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Goto_Recovery_Boundary", "token-cursor goto recovery-boundary grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Goto_Missing_Target_Recovery_Boundary", "token-cursor goto missing-target recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Goto_Target_Recovery", "token-cursor goto missing-target regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Goto_Target_Recovery", "token-cursor goto missing-target regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Delay_Mode_Keyword", "token-cursor delay mode-keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Delay_Recovery_Boundary", "token-cursor delay recovery-boundary grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Delay_Until_Missing_Expression_Recovery_Boundary", "token-cursor delay-until missing-expression recovery grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Delay_Relative_Missing_Expression_Recovery_Boundary", "token-cursor relative-delay missing-expression recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Delay_Expression_Recovery", "token-cursor delay expression recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exit_Goto_Null_Delay_Statement_Depth_Grammar_Completeness", "token-cursor exit/goto/null/delay depth regression coverage");
-      Require_Marker (Syntax_Tests, "exit when;", "token-cursor malformed exit-when recovery regression source");
-      Require_Marker (Syntax_Tests, "delay;", "token-cursor malformed delay recovery regression source");
-      Require_Marker (Syntax_Tests, "goto;", "token-cursor malformed goto recovery regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Delay_Expression_Recovery", "token-cursor delay expression recovery regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Exit_Goto_Null_Delay_Statement_Depth_Grammar_Completeness", "token-cursor exit/goto/null/delay depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "exit when;", "token-cursor malformed exit-when recovery regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "delay;", "token-cursor malformed delay recovery regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "goto;", "token-cursor malformed goto recovery regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Accept_Missing_Terminator_Recovery_Boundary", "token-cursor accept missing-terminator recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Accept_Terminator_Recovery", "token-cursor accept missing-terminator regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Accept_Terminator_Recovery", "token-cursor accept missing-terminator regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Accept_Missing_Entry_Name_Recovery_Boundary", "token-cursor accept missing-entry-name recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Accept_Entry_Name_Recovery", "token-cursor accept missing-entry-name regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Accept_Entry_Name_Recovery", "token-cursor accept missing-entry-name regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_Target", "token-cursor requeue target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_Selected_Target", "token-cursor selected requeue target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_Indexed_Target", "token-cursor indexed requeue target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_With_Abort", "token-cursor requeue with-abort grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_Missing_Terminator_Recovery_Boundary", "token-cursor requeue missing-terminator recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Requeue_Terminator_Recovery", "token-cursor requeue missing-terminator regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Requeue_Terminator_Recovery", "token-cursor requeue missing-terminator regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Requeue_Target_Recovery_Boundary", "token-cursor requeue target recovery-boundary grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Requeue_Grammar_Completeness", "token-cursor requeue target regression coverage");
-      Require_Marker (Syntax_Tests, "requeue Server.Queue (Index) with abort", "token-cursor requeue target regression source");
-      Require_Marker (Syntax_Tests, "requeue;", "token-cursor malformed requeue recovery regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Requeue_Grammar_Completeness", "token-cursor requeue target regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "requeue Server.Queue (Index) with abort", "token-cursor requeue target regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "requeue;", "token-cursor malformed requeue recovery regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Abort_Target", "token-cursor abort target grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Abort_Statement_Grammar_Completeness", "token-cursor abort target list regression coverage");
-      Require_Marker (Syntax_Tests, "abort Worker, Pool.Tasks (Index), Controller.Current.all", "token-cursor abort target list regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Abort_Statement_Grammar_Completeness", "token-cursor abort target list regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "abort Worker, Pool.Tasks (Index), Controller.Current.all", "token-cursor abort target list regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice_Parameter", "token-cursor exception choice parameter grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice_List", "token-cursor exception choice list grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice", "token-cursor exception choice grammar production");
@@ -3037,105 +3200,105 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Raise_With_Message", "token-cursor raise-with-message grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Raise_Phase, "bare raise statement", "token-cursor bare raise statement parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Raise_Phase, "raise with message", "token-cursor raise-with-message parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Raise_Statement_Grammar_Completeness", "token-cursor raise statement grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Raise_Statement_Grammar_Completeness", "token-cursor raise statement grammar coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_Target", "token-cursor exit target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_When_Condition", "token-cursor exit when-condition grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_When_Missing_Condition_Recovery_Boundary", "token-cursor exit-when missing-condition recovery grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exit_When_Condition_Recovery", "token-cursor exit-when missing-condition regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Recovery_Tests, "Test_Language_Model_Token_Cursor_Exit_When_Condition_Recovery", "token-cursor exit-when missing-condition regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Goto_Target", "token-cursor goto target grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "exit loop name", "token-cursor exit target parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "exit when condition", "token-cursor exit condition parser path");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "goto target", "token-cursor goto target parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exit_Goto_Grammar_Completeness", "token-cursor exit/goto statement grammar coverage");
-      Require_Marker (Syntax_Tests, "exit Main when Done", "token-cursor exit target regression source");
-      Require_Marker (Syntax_Tests, "goto Finished", "token-cursor goto target regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Exit_Goto_Grammar_Completeness", "token-cursor exit/goto statement grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "exit Main when Done", "token-cursor exit target regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "goto Finished", "token-cursor goto target regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Select_Guard", "token-cursor select guard grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Select_Else_Part", "token-cursor select else grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Terminate_Alternative", "token-cursor terminate alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Abortable_Part", "token-cursor abortable part grammar production");
       Require_Marker (Token_Cursor_Expression_Parsing, "select guard", "token-cursor select guard parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Select_Alternative_Grammar_Completeness", "token-cursor select alternative grammar coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Box_Expression_Grammar_Completeness", "token-cursor box-expression grammar coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Incomplete_Type_Grammar_Completeness", "token-cursor incomplete type grammar coverage");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Attribute_Argument_Grammar_Completeness", "token-cursor attribute argument grammar coverage");
-      Require_Marker (Syntax_Tests, "when Ready =>", "token-cursor select guard regression source");
-      Require_Marker (Syntax_Tests, "then abort", "token-cursor asynchronous select regression source");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Grammar_Completeness", "token-cursor exception handler regression coverage");
-      Require_Marker (Syntax_Tests, "when Failure : Constraint_Error | Program_Error", "token-cursor exception choice parameter regression source");
-      Require_Marker (Syntax_Tests, "Production_Delay_Until_Statement", "token-cursor delay until production coverage");
-      Require_Marker (Syntax_Tests, "Production_Delay_Relative_Statement", "token-cursor delay relative production coverage");
-      Require_Marker (Syntax_Tests, "delay until Clock", "token-cursor delay until regression source");
-      Require_Marker (Syntax_Tests, "synchronized interface", "token-cursor interface modifier regression source");
-      Require_Marker (Syntax_Tests, "abstract tagged limited record", "token-cursor tagged limited record modifier regression source");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Profile_Item_Grammar_Completeness", "token-cursor structured profile item regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Parameter_Mode", "token-cursor parameter-mode production coverage");
-      Require_Marker (Syntax_Tests, "Production_Aliased_Part", "token-cursor aliased profile production coverage");
-      Require_Marker (Syntax_Tests, "Production_Default_Expression", "token-cursor profile default-expression production coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Select_Alternative_Grammar_Completeness", "token-cursor select alternative grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Box_Expression_Grammar_Completeness", "token-cursor box-expression grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Incomplete_Type_Grammar_Completeness", "token-cursor incomplete type grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Attribute_Argument_Grammar_Completeness", "token-cursor attribute argument grammar coverage");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "when Ready =>", "token-cursor select guard regression source");
+      Require_Marker (Syntax_Executable_Bindings_Tests, "then abort", "token-cursor asynchronous select regression source");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Grammar_Completeness", "token-cursor exception handler regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "when Failure : Constraint_Error | Program_Error", "token-cursor exception choice parameter regression source");
+      Require_Marker (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Production_Delay_Until_Statement", "token-cursor delay until production coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "Production_Delay_Relative_Statement", "token-cursor delay relative production coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Recovery_Tests, "delay until Clock", "token-cursor delay until regression source");
+      Require_Marker (Syntax_Core_Model_Metadata_Tests, "synchronized interface", "token-cursor interface modifier regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "abstract tagged limited record", "token-cursor tagged limited record modifier regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Profile_Item_Grammar_Completeness", "token-cursor structured profile item regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Parameter_Mode", "token-cursor parameter-mode production coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Aliased_Part", "token-cursor aliased profile production coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Default_Expression", "token-cursor profile default-expression production coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Qualifier", "token-cursor object qualifier grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Declaration_Phase, "aliased object", "token-cursor aliased object qualifier parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Object_Qualifier_Grammar_Completeness", "token-cursor object qualifier regression coverage");
-      Require_Marker (Syntax_Tests, "aliased constant Item", "token-cursor aliased constant object regression source");
-      Require_Marker (Syntax_Tests, "aliased not null access Item", "token-cursor aliased access object regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Object_Qualifier_Grammar_Completeness", "token-cursor object qualifier regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Statement_Tests, "aliased constant Item", "token-cursor aliased constant object regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "aliased not null access Item", "token-cursor aliased access object regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Unknown_Discriminant_Part", "token-cursor unknown discriminant grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "unknown discriminant part", "token-cursor unknown discriminant parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Unknown_Discriminant_Grammar_Completeness", "token-cursor unknown discriminant regression coverage");
-      Require_Marker (Syntax_Tests, "type Visible (<>) is private", "token-cursor private type unknown discriminant regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Unknown_Discriminant_Grammar_Completeness", "token-cursor unknown discriminant regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "type Visible (<>) is private", "token-cursor private type unknown discriminant regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Digits_Constraint", "token-cursor digits constraint grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Delta_Constraint", "token-cursor delta constraint grammar production");
       Require_Marker (Token_Cursor_Constraint_Parsing, "digits constraint", "token-cursor digits constraint parser path");
       Require_Marker (Token_Cursor_Constraint_Parsing, "delta constraint", "token-cursor delta constraint parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subtype_Constraint_Grammar_Completeness", "token-cursor subtype numeric constraint regression coverage");
-      Require_Marker (Syntax_Tests, "subtype Small_Money is Money delta", "token-cursor fixed-point subtype constraint regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Subtype_Constraint_Grammar_Completeness", "token-cursor subtype numeric constraint regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "subtype Small_Money is Money delta", "token-cursor fixed-point subtype constraint regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Component_Definition", "token-cursor component definition grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine, "component definition", "token-cursor component-definition parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Component_Definition_Grammar_Completeness", "token-cursor component definition regression coverage");
-      Require_Marker (Syntax_Tests, "Left, Right : aliased not null access Node", "token-cursor aliased access component regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Component_Definition_Grammar_Completeness", "token-cursor component definition regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Left, Right : aliased not null access Node", "token-cursor aliased access component regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Constraint", "token-cursor discriminant constraint grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Association", "token-cursor discriminant association grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Selector_Name", "token-cursor discriminant selector-name grammar production");
       Require_Marker (Token_Cursor_Type_Parsing, "Parse_Discriminant_Selector_Name_List", "token-cursor discriminant selector-name-list parser path");
       Require_Marker (Token_Cursor_Type_Parsing, "discriminant constraint", "token-cursor discriminant-constraint parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Constraint_Grammar_Completeness", "token-cursor discriminant constraint regression coverage");
-      Require_Marker (Syntax_Tests, "Low | High => 1", "token-cursor discriminant selector-list regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Constraint_Grammar_Completeness", "token-cursor discriminant constraint regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Low | High => 1", "token-cursor discriminant selector-list regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Aspect_Mark", "token-cursor aspect mark grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Classwide_Aspect_Mark", "token-cursor class-wide aspect mark grammar production");
       Require_Marker (Token_Cursor_Aspect_Parsing, "(Result, Production_Classwide_Aspect_Mark, Tok,", "token-cursor class-wide aspect mark parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aspect_Mark_Grammar_Completeness", "token-cursor aspect mark regression coverage");
-      Require_Marker (Syntax_Tests, "Type_Invariant'Class", "token-cursor class-wide aspect mark regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Aspect_Mark_Grammar_Completeness", "token-cursor aspect mark regression coverage");
+      Require_Marker (Syntax_Representation_Unification_Tests, "Type_Invariant'Class", "token-cursor class-wide aspect mark regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Mod_Clause", "token-cursor record representation mod clause grammar production");
       Require_Marker (Token_Cursor_Representation_Parsing, "record representation mod clause", "token-cursor record representation mod-clause parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Mod_Clause_Grammar_Completeness", "token-cursor record representation mod-clause regression coverage");
-      Require_Marker (Syntax_Tests, "at mod 8", "token-cursor record representation mod-clause regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Mod_Clause_Grammar_Completeness", "token-cursor record representation mod-clause regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "at mod 8", "token-cursor record representation mod-clause regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Object_Mode", "token-cursor generic formal object mode grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Object_Default", "token-cursor generic formal object default grammar production");
       Require_Marker (Token_Cursor_Generic_Formal_Parsing, "formal object declaration", "token-cursor generic formal object parser path");
-      Require_Marker (Syntax_Tests, "Defaulted, Second : in out Element := <>", "token-cursor generic formal object default regression source");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "Defaulted, Second : in out Element := <>", "token-cursor generic formal object default regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Box", "token-cursor formal subprogram box default grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Null", "token-cursor formal subprogram null default grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Abstract", "token-cursor formal subprogram abstract default grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Name", "token-cursor formal subprogram name default grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Formal_Subprogram_Default_Grammar_Completeness", "token-cursor formal subprogram default regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Formal_Subprogram_Default_Grammar_Completeness", "token-cursor formal subprogram default regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Formal_Selector", "token-cursor generic actual formal selector grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Box", "token-cursor generic actual box grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Generic_Actual_Box_Grammar_Completeness", "token-cursor generic actual selector and box regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Generic_Actual_Box_Grammar_Completeness", "token-cursor generic actual selector and box regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Package_Instantiation", "token-cursor generic package instantiation grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Procedure_Instantiation", "token-cursor generic procedure instantiation grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Function_Instantiation", "token-cursor generic function instantiation grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Nested_Actual_Part", "token-cursor nested generic actual grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Actual_Recovery_Boundary", "token-cursor generic actual recovery-boundary grammar production");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Generic_Instantiation_Depth_Grammar_Completeness", "token-cursor generic instantiation depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Generic_Instantiation_Depth_Grammar_Completeness", "token-cursor generic instantiation depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Unconstrained_Array_Index_Part", "token-cursor unconstrained array index part grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Constrained_Array_Index_Part", "token-cursor constrained array index part grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Array_Component_Access_Definition", "token-cursor anonymous access array component grammar production");
       Require_Marker (Token_Cursor_Parsing_Phases_Engine, "array component access definition", "token-cursor array component access parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Array_Type_Depth_Grammar_Completeness", "token-cursor array type depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Array_Type_Depth_Grammar_Completeness", "token-cursor array type depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Pool_Specific_Object", "token-cursor pool-specific access object grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_General_Object", "token-cursor general access object grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Object_Subtype_Mark", "token-cursor access object subtype-mark grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Named_Subprogram_Definition", "token-cursor named access-to-subprogram grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Type_Recovery_Boundary", "token-cursor access type recovery-boundary grammar production");
       Require_Marker (Token_Cursor_Type_Parsing, "access object subtype mark", "token-cursor access object subtype parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Access_Type_Depth_Grammar_Completeness", "token-cursor access type depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Access_Type_Depth_Grammar_Completeness", "token-cursor access type depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Abstract_Type_Modifier", "token-cursor abstract type modifier grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Tagged_Type_Modifier", "token-cursor tagged type modifier grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Private_Extension", "token-cursor derived private extension grammar production");
@@ -3143,40 +3306,40 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Null_Record_Extension", "token-cursor derived null record extension grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Type_Recovery_Boundary", "token-cursor derived type recovery-boundary grammar production");
       Require_Marker (Token_Cursor_Type_Parsing, "derived null record extension", "token-cursor derived null record extension parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Derived_Tagged_Extension_Depth_Grammar_Completeness", "token-cursor derived/tagged extension depth regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Tests, "Test_Language_Model_Token_Cursor_Derived_Tagged_Extension_Depth_Grammar_Completeness", "token-cursor derived/tagged extension depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Pragma_Argument_Identifier", "token-cursor pragma argument identifier grammar production");
       Require_Marker (Token_Cursor_Pragma_Parsing, "(Result, Production_Pragma_Argument_Identifier,", "token-cursor named pragma argument parser path");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Pragma_Argument_Identifier_Grammar_Completeness", "token-cursor named pragma argument regression coverage");
-      Require_Marker (Syntax_Tests, "Condition => Is_Ready", "token-cursor named pragma argument regression source");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Pragma_Argument_Identifier_Grammar_Completeness", "token-cursor named pragma argument regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Condition => Is_Ready", "token-cursor named pragma argument regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Component_Association", "token-cursor aggregate component association grammar production");
       Require_Marker (Token_Cursor_Primary_Parsing, "Has_Top_Level_Arrow_Before_Association_End", "token-cursor aggregate association choice-list detection");
-      Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Component_Association_Grammar_Completeness", "token-cursor aggregate component association regression coverage");
-      Require_Marker (Syntax_Tests, "A | B => 1", "token-cursor aggregate choice-list regression source");
-      Require_Marker (Syntax_Tests, "with procedure No_Op is null", "token-cursor formal subprogram null default regression source");
-      Require_Marker (Syntax_Tests, "Production_Range_Constraint", "token-cursor subtype/range constraint regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Pragma_Argument_Association", "token-cursor pragma argument regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Aspect_Association", "token-cursor aspect association regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Generic_Actual_Association", "token-cursor generic actual regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Attribute_Definition_Clause", "token-cursor attribute definition-clause regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Enumeration_Representation_Clause", "token-cursor enumeration representation-clause regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Address_Clause", "token-cursor address-clause regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Representation_Component_Clause", "token-cursor representation component regression coverage");
-      Require_Marker (Syntax_Tests, "Production_Package_Body_Stub", "token-cursor body-stub regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Recovery_Point", "recovery-point regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Mismatched_End", "mismatched alternative recovery regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Deferred_Constant_Declaration", "deferred constant declaration regression coverage");
-      Require_Marker (Syntax_Tests, "Node_Constant_Declaration", "typed constant declaration regression coverage");
-      Require_Syntax_Test ("Test_Generic_Formal_Package_Target_Metadata", "generic formal packages");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Formal_Package_Contract_Edge_Cases", "formal package generic contract edge cases");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Formal_Package_Defaulted_Actuals", "defaulted formal package actual parts");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Formal_Package_Hostile_Recovery", "formal package hostile recovery");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Record_Representation_Recovery", "record representation recovery depth");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Component_Association_Grammar_Completeness", "token-cursor aggregate component association regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "A | B => 1", "token-cursor aggregate choice-list regression source");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "with procedure No_Op is null", "token-cursor formal subprogram null default regression source");
+      Require_Marker (Syntax_Token_Cursor_Type_Declaration_Tests, "Production_Range_Constraint", "token-cursor subtype/range constraint regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Pragma_Argument_Association", "token-cursor pragma argument regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Aspect_Association", "token-cursor aspect association regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Generic_Declaration_Tests, "Production_Generic_Actual_Association", "token-cursor generic actual regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Expression_Tests, "Production_Attribute_Definition_Clause", "token-cursor attribute definition-clause regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Enumeration_Representation_Clause", "token-cursor enumeration representation-clause regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Recovery_Tests, "Production_Address_Clause", "token-cursor address-clause regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Representation_Component_Clause", "token-cursor representation component regression coverage");
+      Require_Marker (Syntax_Token_Cursor_Declaration_Tests, "Production_Package_Body_Stub", "token-cursor body-stub regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Recovery_Point", "recovery-point regression coverage");
+      Require_Marker (Syntax_Syntax_Tree_Tests, "Node_Mismatched_End", "mismatched alternative recovery regression coverage");
+      Require_Marker (Syntax_Expression_Tests, "Node_Deferred_Constant_Declaration", "deferred constant declaration regression coverage");
+      Require_Marker (Syntax_Expression_Tests, "Node_Constant_Declaration", "typed constant declaration regression coverage");
+      Require_Syntax_Test (Syntax_Generic_Formal_Package_Contract_Tests, "Test_Generic_Formal_Package_Target_Metadata", "generic formal packages");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Formal_Package_Contract_Edge_Cases", "formal package generic contract edge cases");
+      Require_Syntax_Test (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Formal_Package_Defaulted_Actuals", "defaulted formal package actual parts");
+      Require_Syntax_Test (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Formal_Package_Hostile_Recovery", "formal package hostile recovery");
+      Require_Syntax_Test (Syntax_Token_Cursor_Recovery_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Recovery", "record representation recovery depth");
       Require_Token_Cursor_Production ("Production_Exception_Handler_Missing_Arrow_Recovery_Boundary", "exception handler missing-arrow recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Arrow", "exception handler missing-arrow recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Missing_Recovery_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Arrow", "exception handler missing-arrow recovery depth");
       Require_Token_Cursor_Production ("Production_Select_Guard_Missing_Arrow_Recovery_Boundary", "select guard missing-arrow recovery depth");
       Require_Token_Cursor_Production ("Production_Select_Guard_Missing_Condition_Recovery_Boundary", "select guard missing-condition recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Select_Guard_Missing_Arrow", "select guard missing-arrow recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Select_Guard_Condition_Recovery", "select guard missing-condition recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Missing_Recovery_Tests, "Test_Language_Model_Token_Cursor_Select_Guard_Missing_Arrow", "select guard missing-arrow recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Select_Guard_Condition_Recovery", "select guard missing-condition recovery depth");
       Require_Token_Cursor_Production ("Production_Accept_End_Keyword", "accept end keyword depth");
       Require_Token_Cursor_Production ("Production_Accept_End_Name", "accept end name depth");
       Require_Token_Cursor_Production ("Production_Accept_Terminator", "accept terminator depth");
@@ -3187,30 +3350,30 @@ procedure Language_Validation_Check is
       Require_Token_Cursor_Production ("Production_Formal_Incomplete_Type_Declaration", "generic formal incomplete type grammar depth");
       Require_Token_Cursor_Production ("Production_Formal_Incomplete_Tagged_Type_Definition", "generic formal tagged incomplete type grammar depth");
       Require_Token_Cursor_Production ("Production_Formal_Incomplete_Type_Recovery_Boundary", "generic formal incomplete type recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Accept_Entry_Name_Recovery", "accept missing-entry-name recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Accept_End_Recovery", "accept end and missing-end recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Accept_Body_Statement_Recovery", "accept body missing-statement recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Generic_Formal_Incomplete_Type", "generic formal incomplete type grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Accept_Entry_Name_Recovery", "accept missing-entry-name recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Accept_End_Recovery", "accept end and missing-end recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Accept_Body_Statement_Recovery", "accept body missing-statement recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Generic_Declaration_Tests, "Test_Language_Model_Token_Cursor_Generic_Formal_Incomplete_Type", "generic formal incomplete type grammar depth");
       Require_Token_Cursor_Production ("Production_Timed_Entry_Call_Statement", "timed entry-call select statement depth");
       Require_Token_Cursor_Production ("Production_Timed_Entry_Call_Entry_Call_Part", "timed entry-call part depth");
       Require_Token_Cursor_Production ("Production_Conditional_Entry_Call_Statement", "conditional entry-call select statement depth");
       Require_Token_Cursor_Production ("Production_Conditional_Entry_Call_Entry_Call_Part", "conditional entry-call part depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Timed_Conditional_Entry_Call", "timed and conditional entry-call select depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Timed_Conditional_Entry_Call", "timed and conditional entry-call select depth");
       Require_Token_Cursor_Production ("Production_Requeue_Terminator", "requeue terminator depth");
       Require_Token_Cursor_Production ("Production_Requeue_With_Missing_Abort_Recovery_Boundary", "requeue missing-abort recovery depth");
       Require_Token_Cursor_Production ("Production_Requeue_Missing_Target_Recovery_Boundary", "requeue missing-target recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Requeue_Recovery", "requeue terminator and missing-abort recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Requeue_Target_Recovery", "requeue missing-target recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Requeue_Recovery", "requeue terminator and missing-abort recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Requeue_Target_Recovery", "requeue missing-target recovery depth");
       Require_Token_Cursor_Production ("Production_Terminate_Terminator", "terminate alternative terminator depth");
       Require_Token_Cursor_Production ("Production_Terminate_Missing_Terminator_Recovery_Boundary", "terminate alternative missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Terminate_Alternative_Recovery", "terminate alternative terminator and recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Terminate_Alternative_Recovery", "terminate alternative terminator and recovery depth");
       Require_Token_Cursor_Production ("Production_Abort_Terminator", "abort statement terminator depth");
       Require_Token_Cursor_Production ("Production_Abort_Missing_Terminator_Recovery_Boundary", "abort missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Abort_Terminator_Recovery", "abort terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Abort_Terminator_Recovery", "abort terminator and missing-terminator recovery depth");
       Require_Token_Cursor_Production ("Production_Delay_Missing_Terminator_Recovery_Boundary", "delay missing-terminator recovery depth");
       Require_Token_Cursor_Production ("Production_Return_Terminator", "return terminator depth");
       Require_Token_Cursor_Production ("Production_Return_Missing_Terminator_Recovery_Boundary", "return missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Return_Terminator_Recovery", "return missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Return_Terminator_Recovery", "return missing-terminator recovery depth");
       Require_Token_Cursor_Production ("Production_Extended_Return_Missing_End_Recovery_Boundary", "extended return missing-end recovery depth");
       Require_Token_Cursor_Production ("Production_Raise_Terminator", "raise statement terminator depth");
       Require_Token_Cursor_Production ("Production_Raise_Missing_Terminator_Recovery_Boundary", "raise missing-terminator recovery depth");
@@ -3244,39 +3407,39 @@ procedure Language_Validation_Check is
       Require_Token_Cursor_Production ("Production_Loop_Missing_End_Terminator_Recovery_Boundary", "loop compound end missing-terminator recovery depth");
       Require_Token_Cursor_Production ("Production_Block_End_Terminator", "block compound end terminator depth");
       Require_Token_Cursor_Production ("Production_Block_Missing_End_Terminator_Recovery_Boundary", "block compound end missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Compound_End_Terminator_Recovery", "compound end terminator and missing-semicolon recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Delay_Terminator_Recovery", "delay terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Raise_Terminator_Recovery", "raise terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Exit_Terminator_Recovery", "exit terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Goto_Terminator_Recovery", "goto terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Null_Terminator_Recovery", "null terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Assignment_Terminator_Recovery", "assignment terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Call_Terminator_Recovery", "call terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Entry_Declaration_Terminator_Recovery", "entry declaration terminator and recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Entry_Body_End_Recovery", "entry body end and missing-end recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Subprogram_Declaration_Terminator", "subprogram declaration terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Object_Declaration_Terminator", "object declaration terminator and missing-terminator recovery depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Type_Subtype_Declaration_Terminator", "type and subtype declaration terminator and recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Compound_End_Terminator_Recovery", "compound end terminator and missing-semicolon recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Delay_Terminator_Recovery", "delay terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Raise_Terminator_Recovery", "raise terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Exit_Terminator_Recovery", "exit terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Goto_Terminator_Recovery", "goto terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Null_Terminator_Recovery", "null terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Assignment_Terminator_Recovery", "assignment terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Call_Terminator_Recovery", "call terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Entry_Declaration_Terminator_Recovery", "entry declaration terminator and recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Entry_Body_End_Recovery", "entry body end and missing-end recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Declaration_Terminator", "subprogram declaration terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Object_Declaration_Terminator", "object declaration terminator and missing-terminator recovery depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Terminator_Recovery_Tests, "Test_Language_Model_Token_Cursor_Type_Subtype_Declaration_Terminator", "type and subtype declaration terminator and recovery depth");
       Require_Syntax_Test ("Test_Language_Model_Formal_Package_Actuals_Project_Into_Model", "formal package actual projection into language model");
-      Require_Syntax_Test ("Test_Language_Model_Formal_Package_Actuals_Feed_Resolver_View", "formal package actuals feed resolver and type inference");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Renaming_Declaration_Grammar_Completeness", "token-cursor renaming declaration grammar completeness");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Renaming_Target_Depth_Grammar_Completeness", "token-cursor renaming target grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Name_Grammar_Refinement_Completeness", "token-cursor name-family grammar refinements");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Expression_Name_Edge_Recovery", "token-cursor expression and name edge recovery");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Variant_Record_Depth_Grammar_Completeness", "token-cursor variant record grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Case_Statement_Choice_Depth_Grammar_Completeness", "token-cursor case statement choice grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_If_Statement_Branch_Grammar_Completeness", "token-cursor if statement grammar depth");
+      Require_Syntax_Test (Syntax_Visibility_Tests, "Test_Language_Model_Formal_Package_Actuals_Feed_Resolver_View", "formal package actuals feed resolver and type inference");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Renaming_Declaration_Grammar_Completeness", "token-cursor renaming declaration grammar completeness");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Renaming_Target_Depth_Grammar_Completeness", "token-cursor renaming target grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Tests, "Test_Language_Model_Token_Cursor_Name_Grammar_Refinement_Completeness", "token-cursor name-family grammar refinements");
+      Require_Syntax_Test (Syntax_Token_Cursor_Expression_Recovery_Tests, "Test_Language_Model_Token_Cursor_Expression_Name_Edge_Recovery", "token-cursor expression and name edge recovery");
+      Require_Syntax_Test (Syntax_Token_Cursor_Type_Declaration_Tests, "Test_Language_Model_Token_Cursor_Variant_Record_Depth_Grammar_Completeness", "token-cursor variant record grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Case_Statement_Choice_Depth_Grammar_Completeness", "token-cursor case statement choice grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_If_Statement_Branch_Grammar_Completeness", "token-cursor if statement grammar depth");
       Require_Marker (Token_Cursor_Spec, "Production_If_Statement_Then_Keyword", "if statement then keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Elsif_Statement_Branch", "elsif branch grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Elsif_Statement_Then_Keyword", "elsif then keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_If_Statement_Else_Branch", "if statement else branch grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_If_Statement_End_Keyword", "if statement end keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_If_Statement_Recovery_Boundary", "if statement recovery boundary grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Entry_Select_Depth_Grammar_Completeness", "token-cursor entry/select grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Select_Statement_Alternative_Depth", "token-cursor select statement alternative depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Loop_Block_Declare_Depth_Grammar_Completeness", "token-cursor loop/block/declare grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Body_Stub_Separate_Subunit_Depth_Grammar_Completeness", "token-cursor body stub separate subunit grammar depth");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Subprogram_Body_Declarative_Part_Depth_Grammar_Completeness", "token-cursor subprogram body declarative-part grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Entry_Select_Depth_Grammar_Completeness", "token-cursor entry/select grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Select_Statement_Alternative_Depth", "token-cursor select statement alternative depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Loop_Block_Declare_Depth_Grammar_Completeness", "token-cursor loop/block/declare grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Body_Stub_Separate_Subunit_Depth_Grammar_Completeness", "token-cursor body stub separate subunit grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Declaration_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Body_Declarative_Part_Depth_Grammar_Completeness", "token-cursor subprogram body declarative-part grammar depth");
       Require_Marker (Token_Cursor_Spec, "Production_Subprogram_Body_Declarative_Item", "subprogram body declarative item grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Subprogram_Body_Begin_Keyword", "subprogram body begin keyword grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Subprogram_Body_End_Keyword", "subprogram body end keyword grammar production");
@@ -3297,46 +3460,46 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Parallel_Loop_Statement", "parallel loop statement grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Parallel_Loop_Chunk_Specification", "parallel loop chunk specification grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Parallel_Loop_Iteration_Scheme", "parallel loop iteration-scheme grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Parallel_Loop_Depth", "token-cursor parallel loop grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Parallel_Loop_Depth", "token-cursor parallel loop grammar depth");
       Require_Marker (Token_Cursor_Spec, "Production_Asynchronous_Select_Statement", "asynchronous select statement grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Asynchronous_Select_Triggering_Alternative", "asynchronous select triggering alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Asynchronous_Select_Delay_Trigger", "asynchronous select delay trigger grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Asynchronous_Select_Abortable_Part", "asynchronous select abortable part grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Asynchronous_Select_Depth", "token-cursor asynchronous select grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Asynchronous_Select_Depth", "token-cursor asynchronous select grammar depth");
       Require_Marker (Token_Cursor_Spec, "Production_Loop_Begin_Keyword", "loop begin keyword grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Loop_Iteration_Scheme_Metadata", "token-cursor loop iteration scheme metadata");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Entry_Family_Index_Depth", "token-cursor entry family index depth metadata");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Loop_Iteration_Scheme_Metadata", "token-cursor loop iteration scheme metadata");
+      Require_Syntax_Test (Syntax_Token_Cursor_Concurrent_Statement_Tests, "Test_Language_Model_Token_Cursor_Entry_Family_Index_Depth", "token-cursor entry family index depth metadata");
       Require_Marker (Token_Cursor_Spec, "Production_Loop_End_Name", "loop end-name grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Block_End_Name", "block end-name grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Declare_Block_Statement", "declare block grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Exception_Depth_Grammar_Completeness", "token-cursor exception grammar depth");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Tests, "Test_Language_Model_Token_Cursor_Exception_Depth_Grammar_Completeness", "token-cursor exception grammar depth");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Renaming_Target", "exception-renaming target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Handler_Local_Name", "exception handler local-name grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice_Arrow", "exception choice arrow grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Others_Choice", "exception others choice grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Raise_Statement_Target", "raise-statement target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Raise_Statement_Missing_Exception_Name_Recovery_Boundary", "raise-statement missing exception-name recovery grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Raise_Statement_Exception_Name_Recovery", "token-cursor raise statement missing exception-name recovery regression coverage");
+      Require_Syntax_Test (Syntax_Token_Cursor_Statement_Recovery_Tests, "Test_Language_Model_Token_Cursor_Raise_Statement_Exception_Name_Recovery", "token-cursor raise statement missing exception-name recovery regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Raise_Expression_Target", "raise-expression target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Raise_Expression_Message", "raise-expression message grammar production");
-      Require_Syntax_Test ("Test_Language_Model_Legality_Profile_Parameter_Pass", "language model checks duplicate profile parameter legality");
+      Require_Syntax_Test (Syntax_Core_Model_Scope_Tests, "Test_Language_Model_Legality_Profile_Parameter_Pass", "language model checks duplicate profile parameter legality");
       Require_Marker (Token_Cursor_Spec, "Production_Selected_Name_Prefix", "selected-name prefix grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Selected_Literal_Selector", "selected literal selector grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Allocator_Subtype_Mark", "allocator subtype-mark grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Allocator_Access_Subtype", "allocator access-subtype grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Apostrophe", "qualified-expression apostrophe grammar production");
 
-      Require_Outline_Test ("Test_Outline_Marker_Fallback_Is_Marker_Only", "marker-only Outline fallback");
+      Require_Outline_Test (Outline_Ada_Extraction_Tests, "Test_Outline_Marker_Fallback_Is_Marker_Only", "marker-only Outline fallback");
       Require_Outline_Test ("Test_Outline_Parser_Runs_For_Extensionless_Buffer", "extensionless parser-backed Outline");
-      Require_Outline_Test ("Test_Ada_Representation_Clauses_Are_Detail_Metadata", "representation metadata Outline projection");
-      Require_Marker (Outline_Tests, "abstract procedure metadata is retained in outline details", "abstract outline detail regression");
-      Require_Outline_Test ("Test_Declaration_Navigation_Availability_Rejects_Stale_Target", "declaration navigation availability stale-target rejection");
+      Require_Outline_Test (Outline_Ada_Extraction_Tests, "Test_Ada_Representation_Clauses_Are_Detail_Metadata", "representation metadata Outline projection");
+      Require_Marker (Outline_Ada_Extraction_Tests, "abstract procedure metadata is retained in outline details", "abstract outline detail regression");
+      Require_Outline_Test (Outline_Navigation_Tests, "Test_Declaration_Navigation_Availability_Rejects_Stale_Target", "declaration navigation availability stale-target rejection");
       Require_Marker (Outline_Tests, "old refresh-outline spelling is not a stable command", "canonical Outline command regression");
       Require_Marker (Outline_Tests, "old clear-outline spelling is not a stable command", "canonical Outline command regression");
       Require_Marker (Outline_Tests, "old show-outline spelling is not a stable command", "canonical Outline command regression");
       Require_Marker (Outline_Tests, "old focus-outline spelling is not a stable command", "canonical Outline command regression");
       Require_Marker (Outline_Tests, "old open-selected-outline-item spelling is not a stable command", "canonical Outline command regression");
-      Require_Marker ("tests/src/editor-command_surface-tests.adb", "legacy refresh-outline spelling must not resolve", "canonical Outline command surface regression");
+      Require_Marker (Command_Surface_Product_Surface_Tests, "legacy refresh-outline spelling must not resolve", "canonical Outline command surface regression");
    end Check_Test_Coverage;
 
    procedure Check_Documentation is
