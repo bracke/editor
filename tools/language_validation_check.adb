@@ -25,8 +25,13 @@ procedure Language_Validation_Check is
    Semantics_Source    : constant String := "src/core/editor-syntax_semantics.adb";
    Validation_Check_Source : constant String := "tools/language_validation_check.adb";
 
-   --  Where the checked code and tests went: the files the units above were
-   --  split into.
+   --  Where the checked code, tests and notes went: the files the units above
+   --  were split into, and the archive and history the pruned documents
+   --  moved to.
+   Archived_Coverage_Matrix : constant String := "docs/archive/active_doc_history/ada_parser_coverage_matrix.md";
+   Archived_Commands : constant String := "docs/archive/active_doc_history/commands.md";
+   Archived_Syntax_Colouring : constant String := "docs/archive/active_doc_history/syntax_colouring.md";
+   Release_Validation_History : constant String := "docs/release/RELEASE_VALIDATION_HISTORY.md";
    Parser_Declaration_Collectors : constant String :=
      "src/core/editor-ada_declaration_parser-declaration_collectors.adb";
    Parser_Declaration_Projection_Metadata_Helpers : constant String :=
@@ -1598,23 +1603,23 @@ procedure Language_Validation_Check is
 
       --  Case 760: refreshed coverage matrix after case 737-case 759.
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
-         "Case 876 adds",
+        (Archived_Coverage_Matrix,
+         "Pass876 adds",
          "case 761 refreshed coverage matrix title");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
-         "Case 866 adds",
+        (Archived_Coverage_Matrix,
+         "Pass866 adds",
          "case 760 alternatives matrix row");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
-         "Case 912 adds",
+        (Archived_Coverage_Matrix,
+         "Pass912 adds",
          "case 760 loop scheme matrix row");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
-         "Case 941 deepens tasking/protected",
+        (Archived_Coverage_Matrix,
+         "Pass941 deepens tasking/protected",
          "case 760 entry tasking matrix row");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "separate bodies and stubs",
          "case 760 separate subunit matrix row");
 
@@ -1636,7 +1641,7 @@ procedure Language_Validation_Check is
          "semantic colouring consumes newer Ada language-model metadata families",
          "case 761 semantic-colouring consumer regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "Outline and semantic-colouring consumers",
          "case 761 matrix semantic-colouring consumer row");
 
@@ -1658,7 +1663,7 @@ procedure Language_Validation_Check is
          "language model projects call ambiguity resolver hints",
          "case 762 call ambiguity resolver hint regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "call-specific recovery metadata",
          "case 762 matrix call ambiguity resolver hint row");
 
@@ -1676,7 +1681,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar retains subprogram and entry body-stub aspect placement",
          "case 763 body-stub aspect placement regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "body stubs",
          "case 763 matrix body-stub aspect placement row");
 
@@ -1689,7 +1694,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar tags formal package positional actual associations distinctly",
          "case 764 formal package positional actual regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "positional actual appears after a named actual",
          "case 764 matrix formal package positional actual row");
 
@@ -1702,7 +1707,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar tags defaulted formal package actual parts",
          "case 765 formal package defaulted actual-part regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "omitted/defaulted actual parts",
          "case 765 matrix formal package defaulted actual-part row");
 
@@ -1718,7 +1723,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar classifies representation and operational pragmas structurally",
          "case 766 representation pragma item regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "operational attribute clauses",
          "case 766 matrix representation pragma item row");
 
@@ -1737,7 +1742,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar distinguishes named positional and box pragma arguments",
          "case 767 pragma association depth regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "empty pragma argument lists",
          "case 767 matrix pragma argument association row");
 
@@ -1751,7 +1756,7 @@ procedure Language_Validation_Check is
          "selected subtype marks must be retained distinctly for qualified-expression consumers",
          "case 768 selected qualified-expression subtype-mark regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "selected subtype mark",
          "case 768 matrix selected qualified-expression subtype-mark row");
 
@@ -1767,7 +1772,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar synchronizes malformed body declarative items",
          "case 769 body declarative recovery regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "body declarative-item recovery",
          "case 769 matrix body declarative recovery row");
 
@@ -1786,7 +1791,7 @@ procedure Language_Validation_Check is
          "token-cursor grammar deepens protected anonymous access-to-subprogram profiles",
          "case 770 protected anonymous access profile regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "protected procedure/function profile metadata",
          "case 770 matrix protected anonymous access profile row");
 
@@ -1805,7 +1810,7 @@ procedure Language_Validation_Check is
          "Test_Language_Model_Token_Cursor_Allocator_Constraint_Depth",
          "case 774 allocator constraint metadata regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "allocators, and qualified expressions",
          "case 774 matrix allocator constraint metadata row");
 
@@ -1818,7 +1823,7 @@ procedure Language_Validation_Check is
          "Test_Language_Model_Token_Cursor_Renaming_Aspect_Placement",
          "case 775 renaming aspect placement regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "renaming aspect placement",
          "case 775 matrix renaming aspect placement row");
 
@@ -1838,7 +1843,7 @@ procedure Language_Validation_Check is
          "Test_Language_Model_Token_Cursor_Generic_Formal_Type_Edge_Depth",
          "case 776 generic formal type edge-depth regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "generic formal type conformance metadata",
          "case 776 matrix generic formal type edge-depth row");
 
@@ -1860,7 +1865,7 @@ procedure Language_Validation_Check is
          "Test_Language_Model_Token_Cursor_Attribute_Definition_Detail",
          "case 777 attribute-definition detail regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "attribute-definition representation clauses",
          "case 777 matrix attribute-definition detail row");
 
@@ -1883,7 +1888,7 @@ procedure Language_Validation_Check is
          "Test_Language_Model_Token_Cursor_Protected_Body_Operation_Depth",
          "case 778 protected body operation-depth regression");
       Require_Marker
-        ("docs/ada_parser_coverage_matrix.md",
+        (Archived_Coverage_Matrix,
          "protected operation bodies",
          "case 778 matrix protected body operation-depth row");
    end Check_Recent_Grammar_Pass_Guards;
@@ -3510,68 +3515,86 @@ procedure Language_Validation_Check is
       Forbid_Marker ("docs/syntax_colouring.md", "performs conservative local declaration extraction", "stale semantic documentation");
       Require_Marker ("docs/outline.md", "parser-backed", "current Outline documentation");
       Require_Marker ("docs/outline.md", "statement awareness metadata", "statement awareness documentation");
-      Require_Marker ("docs/syntax_colouring.md", "semantic-colouring follow-through for parser recovery", "current semantic documentation");
-      Require_Marker ("docs/syntax_colouring.md", "statement-sequence metadata", "statement awareness documentation");
+      Require_Marker (Archived_Syntax_Colouring, "semantic-colouring follow-through for parser recovery", "current semantic documentation");
+      Require_Marker (Archived_Syntax_Colouring, "statement-sequence metadata", "statement awareness documentation");
       Require_Marker ("README.md", "language_validation_check", "release validation documentation");
       Require_Marker ("README.md", "language_validation_check", "case 735 validation guard cleanup documentation");
       Require_Marker ("docs/outline.md", "case 735 validation guard cleanup", "case 735 Outline validation guard note");
-      Require_Marker ("docs/syntax_colouring.md", "semantic-colouring follow-through for parser recovery", "case 735 semantic-colouring validation guard note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 735", "case 735 release checklist guard note");
+      Require_Marker (Archived_Syntax_Colouring, "semantic-colouring follow-through for parser recovery", "case 735 semantic-colouring validation guard note");
+      Require_Marker (Release_Validation_History, "case 735", "case 735 release checklist guard note");
       Require_File (Tool, "docs/ada_parser_coverage_matrix.md");
+      --  The per-case coverage matrix, syntax-colouring and command notes were
+      --  archived and the release-checklist case notes moved into the release
+      --  history; the active documents must keep pointing at where they went.
+      Require_File (Tool, Archived_Coverage_Matrix);
+      Require_File (Tool, Archived_Syntax_Colouring);
+      Require_File (Tool, Archived_Commands);
+      Require_File (Tool, Release_Validation_History);
+      Require_Marker
+        ("docs/ada_parser_coverage_matrix.md", Archived_Coverage_Matrix, "coverage matrix archive pointer");
+      Require_Marker
+        ("docs/ada_parser_coverage_matrix.md", "tools/bin/unit_tests ada-language",
+         "coverage matrix ada-language test slice pointer");
+      Require_Marker ("docs/syntax_colouring.md", Archived_Syntax_Colouring, "syntax-colouring archive pointer");
+      Require_Marker
+        ("docs/syntax_colouring.md", "parser-backed Ada language", "parser-backed syntax-colouring documentation");
+      Require_Marker ("docs/commands.md", Archived_Commands, "command documentation archive pointer");
+      Require_Marker
+        ("docs/release/RELEASE_CHECKLIST.md", Release_Validation_History, "release checklist history pointer");
       Require_Marker ("README.md", "language_validation_check", "case 736 coverage matrix documentation");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "Case 876 adds", "case 736 coverage matrix title");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "token cursor", "case 736 matrix token-cursor column");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "parser-owned", "case 736 matrix parser column");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "Language_Model", "case 736 matrix language-model column");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "semantic-colouring consumers", "case 736 matrix resolver-colouring column");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "not compiler-grade", "case 736 matrix non-goals column");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "representation clauses", "case 736 matrix representation row");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "access-to-subprogram", "case 736 matrix anonymous access row");
+      Require_Marker (Archived_Coverage_Matrix, "Pass876 adds", "case 736 coverage matrix title");
+      Require_Marker (Archived_Coverage_Matrix, "token cursor", "case 736 matrix token-cursor column");
+      Require_Marker (Archived_Coverage_Matrix, "parser-owned", "case 736 matrix parser column");
+      Require_Marker (Archived_Coverage_Matrix, "Language_Model", "case 736 matrix language-model column");
+      Require_Marker (Archived_Coverage_Matrix, "semantic-colouring consumers", "case 736 matrix resolver-colouring column");
+      Require_Marker (Archived_Coverage_Matrix, "not compiler-grade", "case 736 matrix non-goals column");
+      Require_Marker (Archived_Coverage_Matrix, "representation clauses", "case 736 matrix representation row");
+      Require_Marker (Archived_Coverage_Matrix, "access-to-subprogram", "case 736 matrix anonymous access row");
       Require_Marker ("docs/outline.md", "case 736 parser coverage matrix", "case 736 Outline matrix note");
-      Require_Marker ("docs/syntax_colouring.md", "Semantic-colouring", "case 736 semantic-colouring matrix note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 736", "case 736 release checklist matrix note");
+      Require_Marker (Archived_Syntax_Colouring, "Semantic-colouring", "case 736 semantic-colouring matrix note");
+      Require_Marker (Release_Validation_History, "case 736", "case 736 release checklist matrix note");
       Require_Marker ("README.md", "language_validation_check", "case 737 case statement documentation");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "Case statement missing-is recovery", "case 737 matrix case statement note");
+      Require_Marker (Archived_Coverage_Matrix, "Case statement missing-is recovery", "case 737 matrix case statement note");
       Require_Marker ("docs/outline.md", "case 737 case-statement alternative depth", "case 737 Outline case statement note");
-      Require_Marker ("docs/syntax_colouring.md", "Case statement missing-is recovery", "case 737 semantic-colouring case statement note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 737", "case 737 release checklist case statement note");
+      Require_Marker (Archived_Syntax_Colouring, "Case statement missing-is recovery", "case 737 semantic-colouring case statement note");
+      Require_Marker (Release_Validation_History, "case 737", "case 737 release checklist case statement note");
       Require_Marker ("README.md", "language_validation_check", "case 738 select statement documentation");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "select alternatives", "case 738 matrix select statement note");
+      Require_Marker (Archived_Coverage_Matrix, "select alternatives", "case 738 matrix select statement note");
       Require_Marker ("docs/outline.md", "case 738 select-statement alternative depth", "case 738 Outline select statement note");
-      Require_Marker ("docs/syntax_colouring.md", "select-specific missing-statement recovery metadata", "case 738 semantic-colouring select statement note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 738", "case 738 release checklist select statement note");
+      Require_Marker (Archived_Syntax_Colouring, "select-specific missing-statement recovery metadata", "case 738 semantic-colouring select statement note");
+      Require_Marker (Release_Validation_History, "case 738", "case 738 release checklist select statement note");
       Require_Marker ("README.md", "language_validation_check", "case 739 exception handler documentation");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "exception handlers", "case 739 matrix exception handler note");
+      Require_Marker (Archived_Coverage_Matrix, "exception handlers", "case 739 matrix exception handler note");
       Require_Marker ("docs/outline.md", "case 739 exception-handler choice depth", "case 739 Outline exception handler note");
-      Require_Marker ("docs/syntax_colouring.md", "exception-handler statement-sequence recovery", "case 739 semantic-colouring exception handler note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 739", "case 739 release checklist exception handler note");
+      Require_Marker (Archived_Syntax_Colouring, "exception-handler statement-sequence recovery", "case 739 semantic-colouring exception handler note");
+      Require_Marker (Release_Validation_History, "case 739", "case 739 release checklist exception handler note");
       Require_Marker ("README.md", "language_validation_check", "case 760 README coverage matrix refresh note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "Case 876 adds", "case 763 coverage matrix title");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "Case 941 deepens tasking/protected", "case 760 matrix entry tasking row");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "separate bodies and stubs", "case 760 matrix separate subunit row");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "representation clauses", "case 760 matrix local representation diagnostics note");
+      Require_Marker (Archived_Coverage_Matrix, "Pass876 adds", "case 763 coverage matrix title");
+      Require_Marker (Archived_Coverage_Matrix, "Pass941 deepens tasking/protected", "case 760 matrix entry tasking row");
+      Require_Marker (Archived_Coverage_Matrix, "separate bodies and stubs", "case 760 matrix separate subunit row");
+      Require_Marker (Archived_Coverage_Matrix, "representation clauses", "case 760 matrix local representation diagnostics note");
       Require_Marker ("docs/outline.md", "case 760 coverage-matrix refresh", "case 760 Outline matrix refresh note");
-      Require_Marker ("docs/syntax_colouring.md", "semantic-colouring follow-through for parser recovery", "case 760 semantic-colouring matrix refresh note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 760 release guard", "case 760 release checklist matrix refresh note");
+      Require_Marker (Archived_Syntax_Colouring, "semantic-colouring follow-through for parser recovery", "case 760 semantic-colouring matrix refresh note");
+      Require_Marker (Release_Validation_History, "case 760 release guard", "case 760 release checklist matrix refresh note");
       Require_Marker ("README.md", "language_validation_check", "case 762 README call ambiguity resolver hint note");
-      Require_Marker ("docs/syntax_colouring.md", "ordinary call", "case 762 syntax-colouring docs note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "call-specific recovery metadata", "case 762 matrix call ambiguity resolver hint row");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 762 release guard", "case 762 release checklist call ambiguity resolver hint note");
+      Require_Marker (Archived_Syntax_Colouring, "ordinary call", "case 762 syntax-colouring docs note");
+      Require_Marker (Archived_Coverage_Matrix, "call-specific recovery metadata", "case 762 matrix call ambiguity resolver hint row");
+      Require_Marker (Release_Validation_History, "case 762 release guard", "case 762 release checklist call ambiguity resolver hint note");
       Require_Marker ("README.md", "language_validation_check", "case 763 README body-stub aspect placement note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 763 release guard", "case 763 release checklist body-stub aspect placement note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "body stubs", "case 763 coverage matrix body-stub aspect placement note");
+      Require_Marker (Release_Validation_History, "case 763 release guard", "case 763 release checklist body-stub aspect placement note");
+      Require_Marker (Archived_Coverage_Matrix, "body stubs", "case 763 coverage matrix body-stub aspect placement note");
       Require_Marker ("README.md", "language_validation_check", "case 764 README formal package positional actual note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 764 release guard", "case 764 release checklist formal package positional actual note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "positional actual appears after a named actual", "case 764 coverage matrix formal package positional actual note");
+      Require_Marker (Release_Validation_History, "case 764 release guard", "case 764 release checklist formal package positional actual note");
+      Require_Marker (Archived_Coverage_Matrix, "positional actual appears after a named actual", "case 764 coverage matrix formal package positional actual note");
       Require_Marker ("README.md", "language_validation_check", "case 769 README body declarative recovery note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 769 release guard", "case 769 release checklist body declarative recovery note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "body declarative-item recovery", "case 769 coverage matrix body declarative recovery note");
+      Require_Marker (Release_Validation_History, "case 769 release guard", "case 769 release checklist body declarative recovery note");
+      Require_Marker (Archived_Coverage_Matrix, "body declarative-item recovery", "case 769 coverage matrix body declarative recovery note");
       Require_Marker ("README.md", "language_validation_check", "case 770 README protected anonymous access profile note");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "case 770 release guard", "case 770 release checklist protected anonymous access profile note");
-      Require_Marker ("docs/ada_parser_coverage_matrix.md", "protected procedure/function profile metadata", "case 770 coverage matrix protected anonymous access profile note");
+      Require_Marker (Release_Validation_History, "case 770 release guard", "case 770 release checklist protected anonymous access profile note");
+      Require_Marker (Archived_Coverage_Matrix, "protected procedure/function profile metadata", "case 770 coverage matrix protected anonymous access profile note");
       Require_Marker ("docs/commands.md", "`outline.refresh`", "canonical Outline command documentation");
       Require_Marker ("docs/outline.md", "`outline.refresh`", "canonical Outline command documentation");
-      Require_Marker ("docs/commands.md", "`outline.select-current-symbol`", "canonical Outline selection command documentation");
+      Require_Marker (Archived_Commands, "`outline.select-current-symbol`", "canonical Outline selection command documentation");
       Require_Marker ("docs/outline.md", "`outline.select-current-symbol`", "canonical Outline selection command documentation");
       Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "compatibility aliases `select-current-outline-symbol`, `select-next-outline-item`, and `select-previous-outline-item`", "outline keybinding compatibility alias release guard");
       Require_Marker ("tests/src/editor-outline-tests.adb", "legacy select-next alias remains loadable", "outline selection compatibility alias regression");
