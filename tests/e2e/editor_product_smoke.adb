@@ -16,9 +16,10 @@ with Editor.Build_UI;
 with Editor.Build_UI_Actions;
 with Editor.Command_Execution;
 with Editor.Command_Palette;
+with Editor.Commands.Palette_Model;
+with Editor.Commands.Payloads;
 with Editor.Diagnostics;
 with Editor.Executor;
-with Editor.Executor.Command_Surface_Commands;
 with Editor.Executor.Quick_Open_Commands;
 with Editor.Executor.Command_Palette_Projection;
 with Editor.Executor.File_Save_Basic_Commands;
@@ -67,7 +68,6 @@ procedure Editor_Product_Smoke is
    use type Editor.Build_Candidate_Refresh.Build_Candidate_Refresh_Status;
    use type Editor.Build_UI.Public_Build_UI_Validation_Status;
    use type Editor.Command_Execution.Command_Execution_Status;
-   use type Editor.Command_Ids.Command_Id;
    use type Editor.Diagnostics.Diagnostic_Index;
    use type Editor.Feature_Panel.Feature_Id;
    use type Editor.Problems.Problems_Group_Mode;
@@ -503,7 +503,7 @@ procedure Editor_Product_Smoke is
         (Query    : String;
          Expected : Editor.Command_Ids.Command_Id)
       is
-         Candidates : Editor.Command_Ids.Command_Palette_Candidate_Vectors.Vector;
+         Candidates : Editor.Commands.Palette_Model.Command_Palette_Candidate_Vectors.Vector;
       begin
          Editor.Command_Palette.Reset;
          Editor.Command_Palette.Open;
@@ -520,7 +520,7 @@ procedure Editor_Product_Smoke is
         (Query    : String;
          Expected : Editor.Command_Ids.Command_Id)
       is
-         Candidates : Editor.Command_Ids.Command_Palette_Candidate_Vectors.Vector;
+         Candidates : Editor.Commands.Palette_Model.Command_Palette_Candidate_Vectors.Vector;
       begin
          Editor.Command_Palette.Reset;
          Editor.Command_Palette.Open;
@@ -770,7 +770,9 @@ procedure Editor_Product_Smoke is
              "daily editing diagnostic projection did not expose a target row");
       Check (S.Buffer_Lifecycle.File_Info.Has_Path and then To_String (S.Buffer_Lifecycle.File_Info.Path) = Unit_Path,
              "daily editing diagnostic did not navigate to smoke_unit.adb; active="
-             & (if S.Buffer_Lifecycle.File_Info.Has_Path then To_String (S.Buffer_Lifecycle.File_Info.Path) else "<none>")
+             & (if S.Buffer_Lifecycle.File_Info.Has_Path
+                then To_String (S.Buffer_Lifecycle.File_Info.Path)
+                else "<none>")
              & "; reason="
              & Editor.Feature_Diagnostics.Selected_Diagnostic_Open_Unavailable_Reason
                  (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel));
@@ -1011,7 +1013,9 @@ begin
 
       Editor.Executor.File_Open_Commands.Execute_Open_File (S, Unit_Path);
       Check (not Editor.Outline.Is_Current_For_Buffer
-               (S.Outline_Runtime.Outline, S.Buffer_Lifecycle.Active_Buffer_Token, Editor.State.Current_Buffer_Revision (S)),
+               (S.Outline_Runtime.Outline,
+                S.Buffer_Lifecycle.Active_Buffer_Token,
+                Editor.State.Current_Buffer_Revision (S)),
              "outline falsely reports current after switching buffers");
    end;
 
@@ -1146,7 +1150,7 @@ begin
       "Problems filter command did not clear the severity filter");
    declare
       Panel : Editor.Layout.Rect;
-      Click : Editor.Command_Kinds.Command :=
+      Click : Editor.Commands.Payloads.Command :=
         (Kind    => Editor.Command_Kinds.Move_To_Point,
          Click_X => 0,
          Click_Y => 0,
