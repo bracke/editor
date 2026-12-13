@@ -33,6 +33,11 @@ hostkit = "*"
 hostkit = { path = "../../hostkit" }
 textrender = { path="../../textrender" }
 guikit = { path="../../guikit" }
+# guikit's localization brings messages, i18n and humanize; Alire takes pins
+# only from the root, so they are pinned here too.
+messages = { path = "../../messages" }
+i18n = { path = "../../i18n" }
+humanize = { path = "../../humanize" }
 
 # Build dependencies in the development profile (-Og) too, not the default release
 # (-O3). -O3 is a lot of optimisation for code we are about to run a test suite over,
