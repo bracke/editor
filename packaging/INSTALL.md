@@ -6,9 +6,12 @@ none and open one from inside.
 
 Each build offers installers as well as plain archives:
 
-- **Linux:** `editor-VERSION-linux-x86_64.deb` (Debian, Ubuntu) or `.rpm`
-  (Fedora, openSUSE). Install it with your package manager, e.g.
-  `sudo apt install ./editor-VERSION-linux-x86_64.deb`; it pulls in GLFW and
+- **Linux:** `bracke-editor-VERSION-linux-x86_64.deb` (Debian, Ubuntu) or
+  `.rpm` (Fedora, openSUSE). Install it with your package manager, e.g.
+  `sudo apt install ./bracke-editor-VERSION-linux-x86_64.deb`, and remove it
+  with `sudo apt remove bracke-editor`: the package is called `bracke-editor`
+  because `editor` is a name Debian's text editors (nano, vim) answer to as a
+  group. It pulls in GLFW and
   the Vulkan loader, puts the program in `/opt/editor`, and adds Editor to
   the applications menu. It does **not** put `editor` on your PATH:
   `/usr/bin/editor` belongs to the system's default text editor (the

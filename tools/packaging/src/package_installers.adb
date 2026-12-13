@@ -23,7 +23,9 @@ with Project_Tools.Packaging;
 --  crontab -e and others start, and a package shipping that path would silently
 --  replace it, and take it away again on removal. So the Linux packages leave the
 --  program off PATH (On_Path => False): it stays in /opt/editor/bin, which the menu
---  entry starts.
+--  entry starts. And the Linux package is called bracke-editor: "editor" is a virtual
+--  package on Debian (nano, vim... provide it), which a real package of that name would
+--  answer for. The program, /opt/editor and the other systems' installers stay "editor".
 procedure Package_Installers is
 
    use Ada.Strings.Unbounded;
@@ -82,7 +84,8 @@ begin
                (Source      => +"share/icons/hicolor/scalable/apps/editor.svg",
                 Destination => +"/usr/share/icons/hicolor/scalable/apps/editor.svg")],
             Deb_Recommends => [1 => +"fonts-dejavu-core | fonts-noto-core | fonts-liberation"],
-            On_Path        => False);
+            On_Path        => False,
+            Package_Name   => "bracke-editor");
       elsif Format = "macos" and then Ada.Command_Line.Argument_Count = 5 then
          Packaging.Build_Mac_Disk_Image (App, Staged, Version, Output, Platform => Argument (5));
       elsif Format = "windows" and then Ada.Command_Line.Argument_Count = 5 then

@@ -66,8 +66,9 @@ CI (`.github/workflows/ci.yml`) packages the release-profile build on main, `v*`
 tags and manual runs, per platform (`linux-x86_64`, `windows-x86_64`,
 `macos-x86_64`): `editor-VERSION-PLATFORM.tar.gz` (`.zip` on Windows) holding
 `bin/editor`, `share/editor/shaders`, the icon, `README.md` and
-`packaging/INSTALL.md`; on Linux `editor-VERSION-linux-x86_64.deb` and `.rpm`
-(installed in `/opt/editor` with a menu entry, nothing on PATH, since
+`packaging/INSTALL.md`; on Linux `bracke-editor-VERSION-linux-x86_64.deb` and
+`.rpm` (package `bracke-editor`, since `editor` is a Debian virtual package;
+installed in `/opt/editor` with a menu entry, nothing on PATH, since
 `/usr/bin/editor` is Debian's `editor` alternative); on Windows
 `editor-VERSION-windows-x86_64-setup.exe` (`packaging/windows/editor.iss`); on
 macOS `editor-VERSION-macos-x86_64.dmg`. `tools/packaging/bin/package_installers`

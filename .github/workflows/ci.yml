@@ -421,8 +421,13 @@ jobs:
           PATH="$tool:$PATH" tools/packaging/bin/package_installers linux \
             "${{ steps.package.outputs.root }}" "${{ steps.package.outputs.version }}" \
             "${{ steps.package.outputs.out }}"
-          # The .deb must install as Debian reads it, and leave /usr/bin/editor alone.
+          # The .deb must install as Debian reads it, be called bracke-editor ("editor"
+          # is a Debian virtual package), and leave /usr/bin/editor alone.
           dpkg-deb --info "${{ steps.package.outputs.out }}"/*.deb
+          if [ "$(dpkg-deb --field "${{ steps.package.outputs.out }}"/*.deb Package)" != bracke-editor ]; then
+            echo "::error::the .deb is not the package bracke-editor"
+            exit 1
+          fi
           contents="$(dpkg-deb --contents "${{ steps.package.outputs.out }}"/*.deb)"
           printf '%s\n' "$contents"
           if grep -q ' \./usr/bin/editor' <<< "$contents"; then
