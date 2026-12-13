@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Command_Kinds;
 with Editor.Commands.Classification;
@@ -18,12 +19,12 @@ package body Editor.Contextual_Help is
    begin
       if Max_Columns = 0 then
          return "";
-      elsif Text'Length <= Max_Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Max_Columns then
          return Text;
       elsif Max_Columns <= 3 then
-         return Text (Text'First .. Text'First + Max_Columns - 1);
+         return Editor.Interface_Text.Head (Text, Max_Columns);
       else
-         return Text (Text'First .. Text'First + Max_Columns - 4) & Ellipsis;
+         return Editor.Interface_Text.Head (Text, Max_Columns - 3) & Ellipsis;
       end if;
    end Truncate;
 
@@ -139,19 +140,19 @@ package body Editor.Contextual_Help is
       elsif English = "Problems" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
       elsif English = "Quick Open" then
-         return "type to filter, Enter to open, Esc to close";
+         return Localization.Text ("ui.contextual_help.hint_quick_open");
       elsif English = "Find" then
-         return "type query, Enter to find, Esc to close";
+         return Localization.Text ("ui.contextual_help.hint_find");
       elsif English = "Project Search" then
-         return "type query, Enter to search, Esc to close";
+         return Localization.Text ("ui.contextual_help.hint_project_search");
       elsif English = "Search Query" then
-         return "type query, Enter to search, Esc to cancel";
+         return Localization.Text ("ui.contextual_help.hint_search_query");
       elsif English = "Outline Filter" then
-         return "type filter, Enter to apply, Esc to cancel";
+         return Localization.Text ("ui.contextual_help.hint_outline_filter");
       elsif English = "Settings Input" then
-         return "type value, Enter to confirm, Esc to cancel";
+         return Localization.Text ("ui.contextual_help.hint_settings_input");
       elsif English = "Keybinding Input" then
-         return "press shortcut, Enter to confirm, Esc to cancel";
+         return Localization.Text ("ui.contextual_help.hint_keybinding_input");
       elsif English = "Editor" then
          return With_Shortcut
            (Localization.Text ("ui.editor_focus"), Editor.Command_Ids.Command_Open_Command_Palette,
@@ -207,11 +208,13 @@ package body Editor.Contextual_Help is
       Detail   : constant String := Ada.Strings.Unbounded.To_String (Row.Detail);
       Severity : constant String := Severity_Text (Row.Severity);
       Prefix   : constant String :=
-        (if Row.Kind = Editor.Feature_Panel.Feature_Row_Header then "section"
-         elsif Row.Kind = Editor.Feature_Panel.Feature_Row_Empty_State then "empty"
+        (if Row.Kind = Editor.Feature_Panel.Feature_Row_Header then
+            Localization.Text ("ui.contextual_help.prefix_section")
+         elsif Row.Kind = Editor.Feature_Panel.Feature_Row_Empty_State then
+            Localization.Text ("ui.contextual_help.prefix_empty")
          elsif Severity'Length > 0 then Severity
          elsif Row.Is_Current_Symbol then Localization.Text ("ui.current_symbol")
-         else "row");
+         else Localization.Text ("ui.contextual_help.prefix_row"));
       Message_Body     : constant String :=
         (if Label'Length > 0 then Label
          elsif Detail'Length > 0 then Detail
@@ -252,13 +255,15 @@ package body Editor.Contextual_Help is
       Is_Directory  : Boolean;
       Is_Selected   : Boolean) return String
    is
-      Kind_Text : constant String := (if Is_Directory then "folder" else "file");
       Name_Text : constant String :=
-        (if Display_Label'Length > 0 then Display_Label else "unnamed");
-      Selected_Text : constant String :=
-        (if Is_Selected then " selected" else "");
+        (if Display_Label'Length > 0 then Display_Label else Localization.Text ("ui.contextual_help.unnamed"));
+      Key : constant String :=
+        (if Is_Directory then
+           (if Is_Selected then "ui.contextual_help.tree_folder_selected" else "ui.contextual_help.tree_folder")
+         else
+           (if Is_Selected then "ui.contextual_help.tree_file_selected" else "ui.contextual_help.tree_file"));
    begin
-      return Kind_Text & Selected_Text & ": " & Name_Text;
+      return Localization.Text (Key, "name", Name_Text);
    end File_Tree_Row_Accessible_Label;
 
    function Selected_Row_Action_Hint
@@ -288,13 +293,13 @@ package body Editor.Contextual_Help is
       end if;
 
       if Row.Can_Copy then
-         Append (Primary, ", copy available");
+         Append (Primary, ", " & Localization.Text ("ui.contextual_help.copy_available"));
       end if;
       if Row.Can_Clear then
-         Append (Primary, ", clear available");
+         Append (Primary, ", " & Localization.Text ("ui.contextual_help.clear_available"));
       end if;
       if Row.Can_Reveal then
-         Append (Primary, ", reveal available");
+         Append (Primary, ", " & Localization.Text ("ui.contextual_help.reveal_available"));
       end if;
 
       return To_String (Primary);
@@ -349,7 +354,7 @@ package body Editor.Contextual_Help is
             else Localization.Text ("ui.enter_activates_selected_buffer")));
    begin
       if Can_Close then
-         Append (Hint, ", close available");
+         Append (Hint, ", " & Localization.Text ("ui.contextual_help.close_available"));
       end if;
       return To_String (Hint);
    end Open_Buffer_Row_Action_Hint;

@@ -1207,11 +1207,20 @@ package body Editor.Quick_Open is
          return Localization.Text ("ui.no_quick_open_matches");
       end if;
 
-      return "No Quick Open matches for """ & Query & """"
-        & (if Length (State.Scope) > 0 then " " & Localization.Text ("ui.tpl.in", "scope",
-                                                                     To_String (State.Scope)) else "")
-        & " (" & File_Kind_Filter_Name (State.Kind_Filter)
-        & "). Clear scope/filter or adjust the query.";
+      if Length (State.Scope) > 0 then
+         return Localization.Text
+                  ("ui.quick_open.no_matches_in_scope_filtered",
+                   Arguments =>
+                     [Localization.Argument_Of ("query", Query),
+                      Localization.Argument_Of ("scope", To_String (State.Scope)),
+                      Localization.Argument_Of ("filter", File_Kind_Filter_Name (State.Kind_Filter))]);
+      else
+         return Localization.Text
+                  ("ui.quick_open.no_matches_filtered",
+                   Arguments =>
+                     [Localization.Argument_Of ("query", Query),
+                      Localization.Argument_Of ("filter", File_Kind_Filter_Name (State.Kind_Filter))]);
+      end if;
    end No_Matches_Message;
 
    function Build_Snapshot
@@ -1236,7 +1245,8 @@ package body Editor.Quick_Open is
          & " | "
          & Localization.Text
              ("ui.tpl.priority", "priority",
-              (if State.Priority = Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+              (if State.Priority = Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text
+                                                                                                ("ui.path")))
          & (if State.Results_Stale then " | " & Localization.Text ("ui.results_stale_sentence")
             elsif not State.Project_Available then " | " & Localization.Text ("ui.no_project_open_sentence")
             elsif State.Known_Total = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")

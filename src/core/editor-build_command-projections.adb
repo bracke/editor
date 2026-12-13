@@ -179,12 +179,16 @@ package body Editor.Build_Command.Projections is
          when Editor.External_Producers.Build_Types.Build_Run_Failed => return Localization.Text ("ui.failed");
          when Editor.External_Producers.Build_Types.Build_Run_Not_Available => return
            Localization.Text ("ui.not_available");
-         when Editor.External_Producers.Build_Types.Build_Run_Rejected => return "rejected";
-         when Editor.External_Producers.Build_Types.Build_Run_Execution_Error => return "execution error";
+         when Editor.External_Producers.Build_Types.Build_Run_Rejected => return
+           Localization.Text ("ui.build_command.rejected");
+         when Editor.External_Producers.Build_Types.Build_Run_Execution_Error => return
+           Localization.Text ("ui.build_command.execution_error");
          when Editor.External_Producers.Build_Types.Build_Run_Timed_Out => return Localization.Text ("ui.timed_out");
          when Editor.External_Producers.Build_Types.Build_Run_Cancelled => return Localization.Text ("ui.cancelled");
-         when Editor.External_Producers.Build_Types.Build_Run_Cancellation_Unsupported => return "cancellation unsupported";
-         when Editor.External_Producers.Build_Types.Build_Run_Output_Truncated => return "output truncated";
+         when Editor.External_Producers.Build_Types.Build_Run_Cancellation_Unsupported => return
+           Localization.Text ("ui.build_command.cancellation_unsupported");
+         when Editor.External_Producers.Build_Types.Build_Run_Output_Truncated => return
+           Localization.Text ("ui.build_command.output_truncated");
       end case;
    end Runner_Status_Label;
 

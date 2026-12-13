@@ -210,7 +210,8 @@ package body Editor.Executor.Semantic_Completion_Commands is
       end if;
 
       Clear_Semantic_Popup (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "Accepted completion " & To_String (Label) & ".");
+      Editor.Executor.Shared_Services.Report_Info
+        (S, Localization.Text ("ui.semantic_completion.accepted_completion", "label", To_String (Label)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Semantic_Completion_Accept;
 

@@ -258,7 +258,7 @@ package body Editor.Build_Command is
               Tool_Kind => Editor.Build_Result_Summary.Build_Result_No_Tool,
               Request_Mode => Editor.Build_Result_Summary.Build_Result_Request_Test_Or_Internal,
               Working_Context_Label => To_String (State.Build.Public_Job_Label),
-              Runner_Status_Label => "cancellation unsupported",
+              Runner_Status_Label => Localization.Text ("ui.build_command.cancellation_unsupported"),
               Primary_Message => Localization.Text ("ui.build_unavailable_cancellation_unsupported"),
               Cancellation_Unsupported => True,
               Output_Partial => True));
@@ -293,7 +293,7 @@ package body Editor.Build_Command is
         (if Reason'Length = 0 then
             Localization.Text ("ui.build_cancellation_requested_before_lifecycle_transition")
          else
-            "Build cancellation requested before " & Reason & ".");
+            Localization.Text ("ui.build_command.cancellation_requested_before", "reason", Reason));
    begin
       if not State.Build.Public_Job_Active then
          return

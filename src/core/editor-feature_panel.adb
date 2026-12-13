@@ -9,29 +9,31 @@ package body Editor.Feature_Panel is
    --  Single source of truth for registered feature-panel-backed features.
    --  Keep this table explicit and small; freezes the four-feature
    --  built-in descriptor set, not a dynamic plugin registry.
+   --  Display_Label holds the label's catalogue key: the table is elaborated
+   --  before any text may be looked up, so Feature_Display_Label localizes it.
    Feature_Descriptors : constant Feature_Descriptor_Table :=
      (1 =>
         (Id            => Outline_Feature,
          Stable_Name   => To_Unbounded_String ("outline"),
-         Display_Label => To_Unbounded_String ("Outline"),
+         Display_Label => To_Unbounded_String ("ui.outline"),
          Supports_Rows => True,
          Can_Clear     => True),
       2 =>
         (Id            => Messages_Feature,
          Stable_Name   => To_Unbounded_String ("messages"),
-         Display_Label => To_Unbounded_String ("Messages"),
+         Display_Label => To_Unbounded_String ("ui.messages"),
          Supports_Rows => True,
          Can_Clear     => True),
       3 =>
         (Id            => Search_Results_Feature,
          Stable_Name   => To_Unbounded_String ("search-results"),
-         Display_Label => To_Unbounded_String ("Search Results"),
+         Display_Label => To_Unbounded_String ("ui.search_results"),
          Supports_Rows => True,
          Can_Clear     => True),
       4 =>
         (Id            => Diagnostics_Feature,
          Stable_Name   => To_Unbounded_String ("diagnostics"),
-         Display_Label => To_Unbounded_String ("Diagnostics"),
+         Display_Label => To_Unbounded_String ("ui.diagnostics"),
          Supports_Rows => True,
          Can_Clear     => True));
 
@@ -78,8 +80,9 @@ package body Editor.Feature_Panel is
    end Feature_Stable_Name;
 
    function Feature_Display_Label (Feature : Feature_Id) return String is
+      Key : constant String := To_String (Descriptor_For (Feature).Display_Label);
    begin
-      return To_String (Descriptor_For (Feature).Display_Label);
+      return (if Key'Length = 0 then "" else Localization.Text (Key));
    end Feature_Display_Label;
 
    function Feature_Supports_Rows (Feature : Feature_Id) return Boolean is

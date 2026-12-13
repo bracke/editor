@@ -615,7 +615,7 @@ package body Editor.Executor.Semantic_Index_Commands is
                begin
                   case Kind is
                      when Editor.Ada_Language_Service.Semantic_Request_None =>
-                        return Localization.Text ("ui.none_2");
+                        return "none";
                      when Editor.Ada_Language_Service.Semantic_Request_Goto_Declaration =>
                         return "declaration";
                      when Editor.Ada_Language_Service.Semantic_Request_Goto_Body =>
@@ -643,17 +643,17 @@ package body Editor.Executor.Semantic_Index_Commands is
                begin
                   case Status is
                      when Editor.Ada_Language_Service.Semantic_Request_No_Request =>
-                        return Localization.Text ("ui.none_2");
+                        return "none";
                      when Editor.Ada_Language_Service.Semantic_Request_Pending =>
-                        return Localization.Text ("ui.pending");
+                        return "pending";
                      when Editor.Ada_Language_Service.Semantic_Request_Completed =>
                         return "completed";
                      when Editor.Ada_Language_Service.Semantic_Request_Cancelled =>
-                        return Localization.Text ("ui.cancelled");
+                        return "cancelled";
                      when Editor.Ada_Language_Service.Semantic_Request_Superseded =>
                         return "superseded";
                      when Editor.Ada_Language_Service.Semantic_Request_Stale =>
-                        return Localization.Text ("ui.stale_2");
+                        return "stale";
                   end case;
                end Request_Status_Label;
             begin
@@ -673,14 +673,14 @@ package body Editor.Executor.Semantic_Index_Commands is
                   " d=" &
                   (if Current_File.Has_Path
                    then Img (Active_Compiler.Diagnostic_Count)
-                   else Localization.Text ("ui.none_2")) &
+                   else "none") &
                   " semantic=" &
                   Img (Semantic.Diagnostic_Count) &
                   (if Semantic.Overflowed then " overflow" else "") &
                   " sd=" &
                   (if Current_File.Has_Path
                    then Img (Active_Semantic.Diagnostic_Count)
-                   else Localization.Text ("ui.none_2")) &
+                   else "none") &
                   " rq=" &
                   Request_Kind_Label (Backend.Active_Request_Kind) &
                   "/" &

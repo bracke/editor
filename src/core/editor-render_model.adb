@@ -56,13 +56,6 @@ use type Editor.Buffers.Buffer_Id;
 
 package body Editor.Render_Model is
 
-   function Natural_Text (Value : Natural) return String
-   is
-      Image : constant String := Natural'Image (Value);
-   begin
-      return Image (Image'First + 1 .. Image'Last);
-   end Natural_Text;
-
    function Dirty_Close_Summary_Message
      (Dirty_Count      : Natural;
       File_Backed_Count : Natural;
@@ -72,11 +65,10 @@ package body Editor.Render_Model is
    begin
       Append
         (Message,
-         Natural_Text (Dirty_Count)
-         & (if Dirty_Count = 1 then
-               " dirty buffer requires confirmation"
-            else
-               " dirty buffers require confirmation"));
+         Localization.Counted
+           ("ui.buffer_close_prompt.dirty_requires_confirmation_one",
+            "ui.buffer_close_prompt.dirty_requires_confirmation_many",
+            Dirty_Count));
 
       if File_Backed_Count > 0 or else Untitled_Count > 0 then
          Append (Message, " (");
@@ -85,19 +77,19 @@ package body Editor.Render_Model is
 
             procedure Add
               (Count : Natural;
-               Label : String)
+               Key   : String)
             is
             begin
                if Count > 0 then
                   if Length (Categories) > 0 then
                      Append (Categories, ", ");
                   end if;
-                  Append (Categories, Natural_Text (Count) & " " & Label);
+                  Append (Categories, Localization.Text (Key, "count", Localization.Number (Count)));
                end if;
             end Add;
          begin
-            Add (File_Backed_Count, "file-backed");
-            Add (Untitled_Count, Localization.Text ("ui.scratch_2"));
+            Add (File_Backed_Count, "ui.buffer_close_prompt.count_file_backed");
+            Add (Untitled_Count, "ui.buffer_close_prompt.count_scratch");
             Append (Message, To_String (Categories));
          end;
          Append (Message, ")");
@@ -881,9 +873,8 @@ package body Editor.Render_Model is
                  (Natural'Image (O.Find_Match_Count), Ada.Strings.Both));
          else
             O.Find_Status_Text := To_Unbounded_String
-              (Ada.Strings.Fixed.Trim
-                 (Natural'Image (O.Find_Match_Count), Ada.Strings.Both)
-               & (if O.Find_Match_Count = 1 then " match" else " matches"));
+              (Localization.Counted
+                 ("ui.render_model.find_match_one", "ui.tpl.find_count_matches", O.Find_Match_Count));
          end if;
          O.Find_Error_Message :=
            (if Active_Find_Renderable

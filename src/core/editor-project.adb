@@ -107,19 +107,19 @@ package body Editor.Project is
 
       if Path'Length = 0 then
          Result.Status := Project_Open_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.project.invalid_path"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Path) then
          Result.Status := Project_Open_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.project.not_found"));
          return Result;
       end if;
 
       if Ada.Directories.Kind (Path) /= Ada.Directories.Directory then
          Result.Status := Project_Open_Not_Directory;
-         Result.Error_Text := To_Unbounded_String ("not a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.project.not_a_directory"));
          return Result;
       end if;
 
@@ -133,15 +133,15 @@ package body Editor.Project is
    exception
       when Ada.Directories.Name_Error =>
          Result.Status := Project_Open_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.project.invalid_path"));
          return Result;
       when Ada.Directories.Use_Error =>
          Result.Status := Project_Open_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.permission_denied_lower"));
          return Result;
       when others =>
          Result.Status := Project_Open_Error;
-         Result.Error_Text := To_Unbounded_String ("project open error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.project.project_open_error"));
          return Result;
    end Open_Project;
 
@@ -164,15 +164,15 @@ package body Editor.Project is
          when Project_Open_Ok =>
             return Localization.Text ("ui.ok");
          when Project_Open_Invalid_Path =>
-            return "invalid path";
+            return Localization.Text ("ui.project.invalid_path");
          when Project_Open_Not_Found =>
-            return "not found";
+            return Localization.Text ("ui.project.not_found");
          when Project_Open_Not_Directory =>
-            return "not a directory";
+            return Localization.Text ("ui.project.not_a_directory");
          when Project_Open_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.permission_denied_lower");
          when Project_Open_Error =>
-            return "project open error";
+            return Localization.Text ("ui.project.project_open_error");
       end case;
    end Status_Message;
 
@@ -546,7 +546,7 @@ package body Editor.Project is
                null;
          end;
          Result.Ok := False;
-         Result.Failure_Reason := To_Unbounded_String ("could not read .projectignore");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.could_not_read_projectignore"));
          return Result;
    end Load_Project_Ignore_Rules;
 
@@ -759,15 +759,15 @@ package body Editor.Project is
          return;
       elsif Root'Length = 0 then
          Result.Status := Project_File_Refresh_Invalid_Root;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
          return;
       elsif not Ada.Directories.Exists (Root) then
          Result.Status := Project_File_Refresh_Root_Not_Found;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
          return;
       elsif Ada.Directories.Kind (Root) /= Ada.Directories.Directory then
          Result.Status := Project_File_Refresh_Root_Not_Directory;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
          return;
       end if;
 
@@ -797,15 +797,15 @@ package body Editor.Project is
       when Ada.Directories.Use_Error =>
          Result := (others => <>);
          Result.Status := Project_File_Refresh_Permission_Denied;
-         Result.Failure_Reason := To_Unbounded_String ("permission denied");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.permission_denied_lower"));
       when Ada.Directories.Name_Error =>
          Result := (others => <>);
          Result.Status := Project_File_Refresh_Invalid_Root;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
       when others =>
          Result := (others => <>);
          Result.Status := Project_File_Refresh_Read_Error;
-         Result.Failure_Reason := To_Unbounded_String ("filesystem error");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.filesystem_error"));
    end Refresh_Known_Files;
 
    function Has_Last_Refresh_Summary
@@ -842,7 +842,7 @@ package body Editor.Project is
         or else Ada.Directories.Kind (Root) /= Ada.Directories.Directory
       then
          Result.Status := Project_Create_Path_Invalid_Root;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
          return Result;
       end if;
 
@@ -850,7 +850,8 @@ package body Editor.Project is
          if Ch = '/' then
             if Is_Excluded_Project_Directory (To_String (Segment)) then
                Result.Status := Project_Create_Path_Ignored;
-               Result.Failure_Reason := To_Unbounded_String ("built-in excluded directory");
+               Result.Failure_Reason :=
+                 To_Unbounded_String (Localization.Text ("ui.project.built_in_excluded_directory"));
                return Result;
             end if;
             Segment := Null_Unbounded_String;
@@ -868,7 +869,7 @@ package body Editor.Project is
 
       if Should_Ignore_Project_Path (Ignore_Load.Rules, Normalized, False) then
          Result.Status := Project_Create_Path_Ignored;
-         Result.Failure_Reason := To_Unbounded_String ("project ignore rule");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_ignore_rule"));
          return Result;
       end if;
 
@@ -878,11 +879,11 @@ package body Editor.Project is
    exception
       when Ada.Directories.Use_Error =>
          Result.Status := Project_Create_Path_Invalid_Root;
-         Result.Failure_Reason := To_Unbounded_String ("project root unavailable");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.project_root_unavailable"));
          return Result;
       when others =>
          Result.Status := Project_Create_Path_Ignore_Read_Error;
-         Result.Failure_Reason := To_Unbounded_String ("could not read .projectignore");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.project.could_not_read_projectignore"));
          return Result;
    end Validate_Project_Create_Path_Rules;
 

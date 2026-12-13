@@ -731,7 +731,7 @@ package body Editor.Executor.Workspace_Commands is
                Pending_Target_For
                  (Editor.Pending_Transitions.Pending_Restore_Workspace,
                   Path    => Editor.Project.Root_Path (S.Project_Runtime.Project),
-                  Display => "workspace state"),
+                  Display => Localization.Text ("ui.workspace_commands.workspace_state")),
                Guard);
             return;
          end if;
@@ -810,7 +810,7 @@ package body Editor.Executor.Workspace_Commands is
             Pending_Target_For
               (Editor.Pending_Transitions.Pending_Clear_Workspace_State,
                Path    => Editor.Project.Root_Path (S.Project_Runtime.Project),
-               Display => "workspace state"),
+               Display => Localization.Text ("ui.workspace_commands.workspace_state")),
             (Dirty_Count       => 0,
              Untitled_Count    => 0,
              File_Backed_Count => 0));

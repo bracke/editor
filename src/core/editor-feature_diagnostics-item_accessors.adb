@@ -346,7 +346,8 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
                             Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_End_Column), Ada.Strings.Both)),
                          Localization.Argument_Of
                            ("replacement_text",
-                            Ada.Strings.Fixed.Trim (Natural'Image (Length (Action.Replacement_Text)), Ada.Strings.Both))]);
+                            Ada.Strings.Fixed.Trim (Natural'Image (Length (Action.Replacement_Text)),
+                                                    Ada.Strings.Both))]);
          elsif Action.Primary_Action_Kind /=
            Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_None
          then

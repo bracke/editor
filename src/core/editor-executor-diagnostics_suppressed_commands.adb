@@ -74,7 +74,8 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
                  (S,
                   Localization.Text
                     ("ui.tpl.diagnostic_suppressed_suppressed_this_session", "suppressed_diagnostic_count",
-                     Ada.Strings.Fixed.Trim (Natural'Image (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count (S.Panel.Feature_Diagnostics)), Ada.Strings.Both)));
+                     Ada.Strings.Fixed.Trim (Natural'Image (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count
+                                                              (S.Panel.Feature_Diagnostics)), Ada.Strings.Both)));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end if;

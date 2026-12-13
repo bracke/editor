@@ -122,7 +122,7 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
       then
          Append
            (Source => Message,
-            New_Item => To_Unbounded_String (", no diagnostics parsed"));
+            New_Item => To_Unbounded_String (Localization.Text ("ui.build_feedback.no_diagnostics_parsed")));
          if Ignored > 0 then
             Append
               (Source => Message,

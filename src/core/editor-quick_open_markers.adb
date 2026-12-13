@@ -414,13 +414,13 @@ package body Editor.Quick_Open_Markers is
          Text : Unbounded_String := Snapshot.Candidates (Index).Project_Relative_Path;
       begin
          if Snapshot.Candidates (Index).Is_Open then
-            Append (Text, " [open]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_open"));
          end if;
          if Snapshot.Candidates (Index).Is_Active then
-            Append (Text, " [active]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_active"));
          end if;
          if Snapshot.Candidates (Index).Is_Dirty then
-            Append (Text, " [dirty]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_dirty"));
          end if;
          Snapshot.Candidates (Index).Display_Text := Text;
       end Refresh_Display_Text;
@@ -638,18 +638,18 @@ package body Editor.Quick_Open_Markers is
          Text : Unbounded_String := Snapshot.Candidates (Index).Project_Relative_Path;
       begin
          if Snapshot.Candidates (Index).Is_Open then
-            Append (Text, " [open]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_open"));
          end if;
          if Snapshot.Candidates (Index).Is_Active then
-            Append (Text, " [active]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_active"));
          end if;
          if Snapshot.Candidates (Index).Is_Dirty then
-            Append (Text, " [dirty]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_dirty"));
          end if;
          if Snapshot.Candidates (Index).Is_Recent
            and then not Snapshot.Candidates (Index).Is_Open
          then
-            Append (Text, " [recent]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_recent"));
          end if;
          Snapshot.Candidates (Index).Display_Text := Text;
       end Refresh_Display_Text;
@@ -665,7 +665,8 @@ package body Editor.Quick_Open_Markers is
             & " | "
             & Localization.Text
                 ("ui.tpl.priority", "priority",
-                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent")
+                  else Localization.Text ("ui.path")))
             & (if not Snapshot.Has_Project then " | " & Localization.Text ("ui.no_project_open_sentence")
                elsif Snapshot.Known_Count = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")
                else " " & Localization.Text
@@ -674,7 +675,8 @@ package body Editor.Quick_Open_Markers is
                                [Localization.Argument_Of
                                   ("total_filtered_count",
                                    Localization.Number (Snapshot.Total_Filtered_Count)),
-                                Localization.Argument_Of ("known_count", Localization.Number (Snapshot.Known_Count))])));
+                                Localization.Argument_Of ("known_count", Localization.Number
+                                                                           (Snapshot.Known_Count))])));
       end Refresh_Header_Text;
 
       function No_Matches_Message return String is
@@ -687,12 +689,21 @@ package body Editor.Quick_Open_Markers is
             return Localization.Text ("ui.no_quick_open_matches");
          end if;
 
-         return "No Quick Open matches for """ & Query & """"
-           & (if Length (Snapshot.Path_Scope) > 0
-              then " " & Localization.Text ("ui.tpl.in_2", "path_scope", To_String (Snapshot.Path_Scope))
-              else "")
-           & " (" & Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter)
-           & "). Clear scope/filter or adjust the query.";
+         if Length (Snapshot.Path_Scope) > 0 then
+            return Localization.Text
+              ("ui.quick_open_markers.no_matches_in_scope",
+               Arguments =>
+                 [Localization.Argument_Of ("query", Query),
+                  Localization.Argument_Of ("path_scope", To_String (Snapshot.Path_Scope)),
+                  Localization.Argument_Of
+                    ("kind", Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter))]);
+         end if;
+         return Localization.Text
+           ("ui.quick_open_markers.no_matches_for_query",
+            Arguments =>
+              [Localization.Argument_Of ("query", Query),
+               Localization.Argument_Of
+                 ("kind", Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter))]);
       end No_Matches_Message;
 
       procedure Recompute_Selection_After_Sort is
@@ -1010,18 +1021,18 @@ package body Editor.Quick_Open_Markers is
          Text : Unbounded_String := Snapshot.Candidates (Index).Project_Relative_Path;
       begin
          if Snapshot.Candidates (Index).Is_Open then
-            Append (Text, " [open]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_open"));
          end if;
          if Snapshot.Candidates (Index).Is_Active then
-            Append (Text, " [active]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_active"));
          end if;
          if Snapshot.Candidates (Index).Is_Dirty then
-            Append (Text, " [dirty]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_dirty"));
          end if;
          if Snapshot.Candidates (Index).Is_Recent
            and then not Snapshot.Candidates (Index).Is_Open
          then
-            Append (Text, " [recent]");
+            Append (Text, " " & Localization.Text ("ui.quick_open_markers.tag_recent"));
          end if;
          Snapshot.Candidates (Index).Display_Text := Text;
       end Refresh_Display_Text;
@@ -1174,7 +1185,8 @@ package body Editor.Quick_Open_Markers is
             & " | "
             & Localization.Text
                 ("ui.tpl.priority", "priority",
-                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent")
+                  else Localization.Text ("ui.path")))
             & (if not Snapshot.Has_Project then " | " & Localization.Text ("ui.no_project_open_sentence")
                elsif Snapshot.Known_Count = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")
                else " " & Localization.Text
@@ -1183,7 +1195,8 @@ package body Editor.Quick_Open_Markers is
                                [Localization.Argument_Of
                                   ("total_filtered_count",
                                    Localization.Number (Snapshot.Total_Filtered_Count)),
-                                Localization.Argument_Of ("known_count", Localization.Number (Snapshot.Known_Count))])));
+                                Localization.Argument_Of ("known_count", Localization.Number
+                                                                           (Snapshot.Known_Count))])));
       end Refresh_Header_Text;
 
       procedure Recompute_Selection_After_Sort is

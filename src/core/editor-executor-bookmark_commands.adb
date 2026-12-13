@@ -20,7 +20,6 @@ with Editor.Messages;
 with Editor.Navigation; use Editor.Navigation;
 with Editor.Navigation_History;
 with Editor.Project;
-with Editor.Image_Helpers;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
@@ -565,17 +564,27 @@ package body Editor.Executor.Bookmark_Commands is
          Desired_Scroll => Desired);
       Editor.View.Clear_User_Scroll_Override;
 
-      if Bookmark_Message then
-         Report_Info
-           (S,
-            (if Was_Open then "Activated bookmark: " else "Opened bookmark: ")
-            & Display & ":" & Editor.Image_Helpers.Trim_Image (Item.Line_Number));
-      else
-         Report_Info
-           (S,
-            (if Was_Open then "Activated " else "Opened ")
-            & Display & ":" & Editor.Image_Helpers.Trim_Image (Item.Line_Number));
-      end if;
+      declare
+         Location : constant Localization.Argument_List :=
+           [Localization.Argument_Of ("file", Display),
+            Localization.Argument_Of ("line", Localization.Number (Item.Line_Number))];
+      begin
+         if Bookmark_Message then
+            Report_Info
+              (S,
+               Localization.Text
+                 ((if Was_Open then "ui.bookmark_commands.activated_bookmark"
+                   else "ui.bookmark_commands.opened_bookmark"),
+                  Arguments => Location));
+         else
+            Report_Info
+              (S,
+               Localization.Text
+                 ((if Was_Open then "ui.bookmark_commands.activated_location"
+                   else "ui.bookmark_commands.opened_location"),
+                  Arguments => Location));
+         end if;
+      end;
       Editor.Render_Cache.Invalidate_All;
    end Open_Bookmark_Target;
 

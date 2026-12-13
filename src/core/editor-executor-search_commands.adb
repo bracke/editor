@@ -740,7 +740,8 @@ package body Editor.Executor.Search_Commands is
       Report_Info
         (S, Localization.Text
               ("ui.tpl.project_search_kind", "file_kind_filter_image",
-               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search))));
+               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter
+                                                               (S.Surface.Project_Search))));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Kind_Next;
 
@@ -753,7 +754,8 @@ package body Editor.Executor.Search_Commands is
       Report_Info
         (S, Localization.Text
               ("ui.tpl.project_search_kind", "file_kind_filter_image",
-               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search))));
+               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter
+                                                               (S.Surface.Project_Search))));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Kind_Previous;
 

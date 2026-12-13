@@ -106,25 +106,25 @@ package body Editor.Buffer_Switcher.Filters is
          when No_Filter =>
             return "";
          when Pinned_Filter =>
-            return "pinned";
+            return Localization.Text ("ui.buffer_switcher.filter_pinned");
          when Group_Filter =>
             return Localization.Text ("ui.tpl.group", "text", To_String (State.Active_Filter.Text));
          when Label_Filter =>
             return Localization.Text ("ui.tpl.label", "text", To_String (State.Active_Filter.Text));
          when Noted_Filter =>
-            return "noted";
+            return Localization.Text ("ui.buffer_switcher.filter_noted");
          when Dirty_Filter =>
-            return "dirty buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_dirty");
          when Clean_Filter =>
-            return "clean buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_clean");
          when Missing_Or_Conflict_Filter =>
-            return "missing or conflicted buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_missing_or_conflicted");
          when Project_Owned_Filter =>
-            return "project buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_project");
          when Outside_Project_Filter =>
-            return "outside project buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_outside_project");
          when Scratch_Filter =>
-            return "scratch buffers";
+            return Localization.Text ("ui.buffer_switcher.filter_scratch");
       end case;
    end Metadata_Filter_Description;
 
@@ -173,17 +173,17 @@ package body Editor.Buffer_Switcher.Filters is
    begin
       case State.Active_Sort is
          when Default_Sort =>
-            return "default";
+            return Localization.Text ("ui.settings_panel.option_default");
          when Recent_Sort =>
             return Localization.Text ("ui.recent");
          when Name_Sort =>
-            return "name";
+            return Localization.Text ("ui.buffer_switcher.sort_name");
          when Pinned_Sort =>
-            return "pinned first";
+            return Localization.Text ("ui.buffer_switcher.sort_pinned_first");
          when Group_Sort =>
-            return "group";
+            return Localization.Text ("ui.buffer_switcher.sort_group");
          when Label_Sort =>
-            return "label";
+            return Localization.Text ("ui.buffer_switcher.sort_label");
       end case;
    end Sort_Mode_Description;
 

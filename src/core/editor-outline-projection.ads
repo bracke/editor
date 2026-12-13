@@ -1,3 +1,4 @@
+with Editor.Localization;
 with Editor.Feature_Panel;
 
 package Editor.Outline.Projection is
@@ -46,13 +47,13 @@ package Editor.Outline.Projection is
       Snapshot : Outline_Snapshot_Identity) return Boolean;
    procedure Mark_Stale_Result
      (Outline : in out Outline_State;
-      Message : String := "Outline result discarded: stale buffer snapshot");
+      Message : String := Localization.Text ("ui.outline_result_discarded_stale_buffer_snapshot"));
    procedure Mark_Extraction_Failed
      (Outline : in out Outline_State;
-      Message : String := "Outline extraction failed");
+      Message : String := Localization.Text ("ui.outline_extraction_failed"));
    procedure Mark_Unsupported
      (Outline : in out Outline_State;
-      Message : String := "Outline unavailable for this buffer");
+      Message : String := Localization.Text ("ui.outline_unavailable_for_this_buffer"));
    procedure Reset_For_Project_Close
      (Outline : in out Outline_State);
    procedure Reset_For_Buffer_Change
@@ -102,6 +103,16 @@ package Editor.Outline.Projection is
      (Outline : Outline_State;
       Index   : Positive) return String;
    function Item_Detail
+     (Outline : Outline_State;
+      Index   : Positive) return String;
+
+   --  An item's detail as the outline panel shows it: its leading "line N"
+   --  in the interface language, the Ada metadata after it as written.
+   --
+   --  @param Outline The outline.
+   --  @param Index The item.
+   --  @return The detail to draw.
+   function Shown_Item_Detail
      (Outline : Outline_State;
       Index   : Positive) return String;
    function Item_Depth

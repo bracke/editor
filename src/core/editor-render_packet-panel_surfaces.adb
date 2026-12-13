@@ -350,10 +350,12 @@ package body Editor.Render_Packet.Panel_Surfaces is
                             Arguments =>
                               [Localization.Argument_Of
                                  ("filtered_navigable_symbol_coun",
-                                  Localization.Number (Editor.Outline.Filtered_Navigable_Symbol_Count (S.Outline_Runtime.Outline))),
+                                  Localization.Number (Editor.Outline.Filtered_Navigable_Symbol_Count
+                                                         (S.Outline_Runtime.Outline))),
                                Localization.Argument_Of
                                  ("navigable_symbol_count",
-                                  Localization.Number (Editor.Outline.Navigable_Symbol_Count (S.Outline_Runtime.Outline)))]);
+                                  Localization.Number (Editor.Outline.Navigable_Symbol_Count
+                                                         (S.Outline_Runtime.Outline)))]);
                elsif Editor.Outline.Has_Current_Symbol (S.Outline_Runtime.Outline) then
                   return Localization.Text
                            ("ui.tpl.outline_current", "symbol",
@@ -365,19 +367,6 @@ package body Editor.Render_Packet.Panel_Surfaces is
                end if;
          end case;
       end Outline_Status_Label;
-
-      function Status_Plural
-        (Count       : Natural;
-         Singular    : String;
-         Plural_Text : String) return String
-      is
-      begin
-         if Count = 1 then
-            return Singular;
-         else
-            return Plural_Text;
-         end if;
-      end Status_Plural;
 
       function Diagnostics_Status_Label return String
       is
@@ -398,11 +387,17 @@ package body Editor.Render_Packet.Panel_Surfaces is
          if Snap.Total_Diagnostic_Count = 0 then
             return Localization.Text ("ui.no_diagnostics_sentence");
          elsif Errors > 0 or else Warnings > 0 then
-            return "Diagnostics:"
-              & Natural'Image (Errors) & " "
-              & Status_Plural (Errors, Localization.Text ("ui.error_2"), "errors") & ","
-              & Natural'Image (Warnings) & " "
-              & Status_Plural (Warnings, Localization.Text ("ui.warning_2"), "warnings");
+            return Localization.Text
+                     ("ui.render_packet.diagnostics_counts",
+                      Arguments =>
+                        [Localization.Argument_Of
+                           ("errors",
+                            Localization.Counted
+                              ("ui.feature_messages.error_one", "ui.feature_messages.error_many", Errors)),
+                         Localization.Argument_Of
+                           ("warnings",
+                            Localization.Counted
+                              ("ui.feature_messages.warning_one", "ui.feature_messages.warning_many", Warnings))]);
          else
             return Localization.Text
                      ("ui.tpl.diagnostics_total", "count",
@@ -425,16 +420,28 @@ package body Editor.Render_Packet.Panel_Surfaces is
            S.Build.Build_UI.Selected_Candidate_Stale
            or else Validation = Editor.Build_UI.Build_UI_Rejected_Selected_Candidate_Stale;
 
+         --  The result's status without the "Build" its label starts with: the
+         --  status word, chosen by the result's kind rather than cut from the
+         --  label, whose wording depends on the language.
          function Normalized_Result_Label return String
          is
          begin
-            if Label'Length >= 6
-              and then Label (Label'First .. Label'First + 5) = "Build "
-            then
-               return Label (Label'First + 6 .. Label'Last);
-            else
-               return Label;
-            end if;
+            case S.Build.Latest_Result.Kind is
+               when Editor.Build_Result_Summary.Build_Result_Summary_None =>
+                  return Label;
+               when Editor.Build_Result_Summary.Build_Result_Summary_Succeeded =>
+                  return Localization.Text ("ui.succeeded");
+               when Editor.Build_Result_Summary.Build_Result_Summary_Failed =>
+                  return Localization.Text ("ui.failed");
+               when Editor.Build_Result_Summary.Build_Result_Summary_Unavailable =>
+                  return Localization.Text ("ui.render_packet.build_unavailable_check_run_availability");
+               when Editor.Build_Result_Summary.Build_Result_Summary_Timed_Out =>
+                  return Localization.Text ("ui.timed_out");
+               when Editor.Build_Result_Summary.Build_Result_Summary_Cancelled =>
+                  return Localization.Text ("ui.cancelled");
+               when Editor.Build_Result_Summary.Build_Result_Summary_Output_Truncated =>
+                  return Localization.Text ("ui.build_output_details.output_truncated");
+            end case;
          end Normalized_Result_Label;
 
          function Duration_Suffix return String
@@ -504,12 +511,13 @@ package body Editor.Render_Packet.Panel_Surfaces is
                   Append (Result, To_String (Row.Command_Name));
                   Append (Result, "]");
                   if Row.Enabled then
-                     Append (Result, " enabled");
+                     Append (Result, " " & Localization.Text ("ui.render_packet.action_enabled"));
                   elsif Reason'Length > 0 then
-                     Append (Result, " disabled: ");
-                     Append (Result, Reason);
+                     Append
+                       (Result,
+                        " " & Localization.Text ("ui.render_packet.action_disabled_reason", "reason", Reason));
                   else
-                     Append (Result, " disabled");
+                     Append (Result, " " & Localization.Text ("ui.render_packet.action_disabled"));
                   end if;
                end;
             end loop;
@@ -518,18 +526,17 @@ package body Editor.Render_Packet.Panel_Surfaces is
 
       begin
          if Build_UI_View.Visible then
-            return "Build: "
-              & To_String (Build_UI_View.Candidate_Count_Label)
-              & "; "
-              & To_String (Build_UI_View.Candidate_Refresh_Action_Label)
-              & "; "
-              & To_String (Build_UI_View.Request_Status_Label)
-              & "; "
-             & To_String (Build_UI_View.Run_Command_Status_Label)
-             & "; "
-             & To_String (Build_UI_View.Run_Recovery_Hint)
+            return Localization.Text
+                     ("ui.render_packet.build_panel_status",
+                      Arguments =>
+                        [Localization.Argument_Of ("candidates", To_String (Build_UI_View.Candidate_Count_Label)),
+                         Localization.Argument_Of
+                           ("refresh", To_String (Build_UI_View.Candidate_Refresh_Action_Label)),
+                         Localization.Argument_Of ("request", To_String (Build_UI_View.Request_Status_Label)),
+                         Localization.Argument_Of ("run", To_String (Build_UI_View.Run_Command_Status_Label)),
+                         Localization.Argument_Of ("hint", To_String (Build_UI_View.Run_Recovery_Hint))])
               & ASCII.LF
-              & "Actions:"
+              & Localization.Text ("ui.render_packet.actions_heading")
               & Action_Rows_Suffix;
          end if;
 

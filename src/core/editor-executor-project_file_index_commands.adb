@@ -31,11 +31,7 @@ package body Editor.Executor.Project_File_Index_Commands is
 
    function File_Count_Text (Count : Natural) return String is
    begin
-      if Count = 1 then
-         return "1 file";
-      else
-         return Localization.Text ("ui.tpl.files", "count", Localization.Number (Count));
-      end if;
+      return Localization.Counted ("ui.project_file_index.one_file", "ui.tpl.files", Count);
    end File_Count_Text;
 
    function Format_Project_File_Refresh_Message
@@ -57,23 +53,26 @@ package body Editor.Executor.Project_File_Index_Commands is
       if Result.Ignored_Path_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path" else "ui.tpl.excluded_ignored_paths"),
-               "count", Localization.Number (Result.Ignored_Path_Count)));
+            Localization.Counted
+              ("ui.tpl.excluded_ignored_path",
+               "ui.tpl.excluded_ignored_paths",
+               Result.Ignored_Path_Count));
       end if;
       if Result.Invalid_Ignore_Pattern_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.ignored_invalid_pattern" else "ui.tpl.ignored_invalid_patterns"),
-               "count", Localization.Number (Result.Invalid_Ignore_Pattern_Count)));
+            Localization.Counted
+              ("ui.tpl.ignored_invalid_pattern",
+               "ui.tpl.ignored_invalid_patterns",
+               Result.Invalid_Ignore_Pattern_Count));
       end if;
       if Result.Skipped_Directory_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Skipped_Directory_Count = 1 then "ui.tpl.skipped_directory" else "ui.tpl.skipped_directories"),
-               "count", Localization.Number (Result.Skipped_Directory_Count)));
+            Localization.Counted
+              ("ui.tpl.skipped_directory",
+               "ui.tpl.skipped_directories",
+               Result.Skipped_Directory_Count));
       end if;
       return To_String (Text);
    end Format_Project_File_Refresh_Message;
@@ -117,18 +116,18 @@ package body Editor.Executor.Project_File_Index_Commands is
                  (Text,
                   (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";"
                    else Localization.Text ("ui.last_refresh_fragment"))
-                  & " " & Localization.Text
-                    ((if Summary.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path_short"
-                      else "ui.tpl.excluded_ignored_paths_short"),
-                     "count", Localization.Number (Summary.Ignored_Path_Count)));
+                  & " " & Localization.Counted
+                    ("ui.tpl.excluded_ignored_path_short",
+                     "ui.tpl.excluded_ignored_paths_short",
+                     Summary.Ignored_Path_Count));
             end if;
             if Summary.Invalid_Ignore_Pattern_Count > 0 then
                Append
                  (Text,
-                  Localization.Text
-                    ((if Summary.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.last_refresh_ignored_invalid_pattern"
-                      else "ui.tpl.last_refresh_ignored_invalid_patterns"),
-                     "count", Localization.Number (Summary.Invalid_Ignore_Pattern_Count)));
+                  Localization.Counted
+                    ("ui.tpl.last_refresh_ignored_invalid_pattern",
+                     "ui.tpl.last_refresh_ignored_invalid_patterns",
+                     Summary.Invalid_Ignore_Pattern_Count));
             end if;
             return To_String (Text);
          end;
@@ -358,7 +357,7 @@ package body Editor.Executor.Project_File_Index_Commands is
          end if;
 
          if Ada.Strings.Fixed.Index
-           (To_String (Result.Error_Text), "limit reached") /= 0
+           (Localization.English_Of (To_String (Result.Error_Text)), "limit reached") /= 0
          then
             Editor.Executor.Shared_Services.Report_Warning (S,
               Localization.Text ("ui.file_tree_refresh_limit_reached"));
@@ -396,7 +395,7 @@ package body Editor.Executor.Project_File_Index_Commands is
 
       if Result.Status = Editor.File_Tree.File_Tree_Scan_Ok then
          if Ada.Strings.Fixed.Index
-           (To_String (Result.Error_Text), "limit reached") /= 0
+           (Localization.English_Of (To_String (Result.Error_Text)), "limit reached") /= 0
          then
             Editor.Executor.Shared_Services.Report_Warning (S,
               Localization.Text ("ui.file_tree_refresh_limit_reached"));

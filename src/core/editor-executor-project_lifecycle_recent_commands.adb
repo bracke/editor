@@ -180,16 +180,17 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
            ("ui.tpl.recent_projects", "total",
             Ada.Strings.Fixed.Trim (Natural'Image (Total), Ada.Strings.Both)));
       if Editor.Recent_Projects.Available_Count (S.Project_Runtime.Recent_Projects) = 0 then
-         Append (Summary, "; No available recent projects");
+         Append (Summary, "; " & Localization.Text ("ui.project_lifecycle_recent.no_available_recent_projects"));
          if Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects) > 0 then
-            Append (Summary, "; project path no longer exists");
+            Append (Summary, "; " & Localization.Text ("ui.project_lifecycle_recent.project_path_no_longer_exists"));
          end if;
       elsif Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects) > 0 then
          Append
            (Summary,
             Localization.Text
               ("ui.tpl.unavailable_3", "unavailable_count",
-               Ada.Strings.Fixed.Trim (Natural'Image (Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects)), Ada.Strings.Both)));
+               Ada.Strings.Fixed.Trim (Natural'Image (Editor.Recent_Projects.Unavailable_Count
+                                                        (S.Project_Runtime.Recent_Projects)), Ada.Strings.Both)));
       end if;
       for Index in 1 .. Total loop
          declare

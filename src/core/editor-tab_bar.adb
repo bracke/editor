@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Buffer_Types;
 with Editor.Contextual_Help;
@@ -151,14 +152,14 @@ package body Editor.Tab_Bar is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns <= 3 then
-         return Text (Text'First .. Text'First + Columns - 1);
+         return Editor.Interface_Text.Head (Text, Columns);
       else
          declare
             Prefix : constant String :=
-              Text (Text'First .. Text'First + Columns - 4);
+              Editor.Interface_Text.Head (Text, Columns - 3);
             Last   : Integer := Prefix'Last;
          begin
             if Last >= Prefix'First

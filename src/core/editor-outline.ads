@@ -2,6 +2,7 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 use type Ada.Strings.Unbounded.Unbounded_String;
 with Editor.Feature_Panel;
+with Editor.Localization;
 
 package Editor.Outline is
 
@@ -197,17 +198,17 @@ package Editor.Outline is
    --  Mark a late extraction result as stale and preserve current visible rows.
    procedure Mark_Stale_Result
      (Outline : in out Outline_State;
-      Message : String := "Outline result discarded: stale buffer snapshot");
+      Message : String := Editor.Localization.Text ("ui.outline_result_discarded_stale_buffer_snapshot"));
 
    --  Mark extraction as failed and clear visible rows.
    procedure Mark_Extraction_Failed
      (Outline : in out Outline_State;
-      Message : String := "Outline extraction failed");
+      Message : String := Editor.Localization.Text ("ui.outline_extraction_failed"));
 
    --  Mark extraction as unsupported or empty and clear visible rows.
    procedure Mark_Unsupported
      (Outline : in out Outline_State;
-      Message : String := "Outline unavailable for this buffer");
+      Message : String := Editor.Localization.Text ("ui.outline_unavailable_for_this_buffer"));
 
    --  Reset transient outline data when a project context closes or changes.
    --  @param Outline Outline state to update.

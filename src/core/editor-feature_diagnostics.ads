@@ -2,6 +2,7 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Editor.Ada_Diagnostic_Command_Projection;
 with Editor.Feature_Panel;
+with Editor.Localization;
 
 package Editor.Feature_Diagnostics is
 
@@ -22,8 +23,8 @@ package Editor.Feature_Diagnostics is
    Max_Diagnostic_Message_Text_Length : constant Natural := 256;
    Max_Diagnostic_Source_Label_Text_Length : constant Natural := 192;
    Max_Quick_Fix_Actions_Per_Diagnostic : constant Natural := 4;
-   Diagnostic_Quick_Fix_Picker_Query_Text : constant String :=
-     "diagnostic quick fixes";
+   function Diagnostic_Quick_Fix_Picker_Query_Text return String is
+     (Editor.Localization.Text ("ui.feature_diagnostics.quick_fix_picker_query"));
 
    type Diagnostic_Quick_Fix_Action_Model is
      (Quick_Fix_Action_Unavailable,
@@ -84,7 +85,7 @@ package Editor.Feature_Diagnostics is
      (Diagnostics : in out Diagnostics_Feature_State;
       Descriptor  :
         Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_Descriptor;
-      Source_Label : String := "Ada semantic diagnostics";
+      Source_Label : String := Editor.Localization.Text ("ui.feature_diagnostics.ada_semantic_diagnostics");
       Target_Buffer : Natural := No_Buffer);
 
    procedure Append_Diagnostic_Quick_Fix_Command

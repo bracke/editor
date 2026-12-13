@@ -1,5 +1,7 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Contextual_Help;
+with Editor.Localization;
 with Editor.Font_Config;
 with Editor.Panels;
 
@@ -622,9 +624,9 @@ package body Editor.File_Tree_View is
       if Label'Length > 0 then
          return Label;
       elsif Node.Kind = Editor.File_Tree.Directory_Node then
-         return "<unnamed folder>";
+         return Localization.Text ("ui.file_tree_view.unnamed_folder");
       else
-         return "<unnamed file>";
+         return Localization.Text ("ui.file_tree_view.unnamed_file");
       end if;
    end Safe_Display_Label;
 
@@ -639,7 +641,7 @@ package body Editor.File_Tree_View is
    is
       Ellipsis : constant String := "...";
    begin
-      if Label'Length <= Max_Columns then
+      if Editor.Interface_Text.Columns (Label) <= Max_Columns then
          return Label;
       elsif Max_Columns = 0 then
          return "";
@@ -648,8 +650,7 @@ package body Editor.File_Tree_View is
       else
          declare
             Prefix : constant String :=
-              Label (Label'First
-                     .. Label'First + Max_Columns - Ellipsis'Length - 1);
+              Editor.Interface_Text.Head (Label, Max_Columns - Ellipsis'Length);
             Last   : Integer := Prefix'Last;
          begin
             if Last >= Prefix'First
@@ -676,7 +677,9 @@ package body Editor.File_Tree_View is
       Prefix_Len : constant Natural := Indent_Cols + Marker_Cols;
       Marker : Character := ' ';
       Kind_Label : constant String :=
-        (if Node.Kind = Editor.File_Tree.Directory_Node then "[dir] " else "[file] ");
+        (if Node.Kind = Editor.File_Tree.Directory_Node
+         then Localization.Text ("ui.file_tree_view.kind_dir")
+         else Localization.Text ("ui.file_tree_view.kind_file")) & " ";
       Label  : constant String := Kind_Label & Safe_Display_Label (Node);
    begin
       if Width = 0 then

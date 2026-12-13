@@ -18,6 +18,9 @@ package body Editor.Settings_Management is
    use type Editor.Commands.Descriptors.Command_Category;
    use type Editor.Settings.Settings_Status;
 
+   --  Description holds the catalogue key of the setting's description, not
+   --  its text: the table is made as the package is elaborated, before any
+   --  message may be looked up, so a row looks its description up when built.
    type Setting_Descriptor is record
       Key          : Unbounded_String;
       Category     : Setting_Category;
@@ -31,52 +34,52 @@ package body Editor.Settings_Management is
        Appearance_Setting,
        Setting_Enum,
        To_Unbounded_String ("dark"),
-       To_Unbounded_String ("Global editor theme identifier; unsupported themes fall back to the default.")),
+       To_Unbounded_String ("ui.settings_management.description_theme")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Line_Numbers),
        Editor_Setting,
        Setting_Enum,
        To_Unbounded_String ("absolute"),
-       To_Unbounded_String ("Line-number display mode: absolute, relative, hybrid, or off.")),
+       To_Unbounded_String ("ui.settings_management.description_line_numbers")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Cursor_Style),
        Editor_Setting,
        Setting_Enum,
        To_Unbounded_String ("bar"),
-       To_Unbounded_String ("Cursor shape: bar, block, or underline.")),
+       To_Unbounded_String ("ui.settings_management.description_cursor_style")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Cursor_Blink),
        Editor_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Enable or disable cursor blinking.")),
+       To_Unbounded_String ("ui.settings_management.description_cursor_blink")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Format_On_Save),
        Editor_Setting,
        Setting_Boolean,
        To_Unbounded_String ("false"),
-       To_Unbounded_String ("Format the active buffer automatically before file saves.")),
+       To_Unbounded_String ("ui.settings_management.description_format_on_save")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Minimap_Visible),
        View_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Show or hide the minimap view.")),
+       To_Unbounded_String ("ui.settings_management.description_minimap_visible")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Scrollbars_Visible),
        View_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Show or hide editor scrollbars.")),
+       To_Unbounded_String ("ui.settings_management.description_scrollbars_visible")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Command_Palette_Show_Unavailable),
        Command_Palette_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Show unavailable commands in the Command Palette as disabled rows.")),
+       To_Unbounded_String ("ui.settings_management.description_palette_show_unavailable")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Command_Palette_Show_Keybindings),
        Command_Palette_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Show active keybinding labels in Command Palette rows; this does not store keybindings.")),
+       To_Unbounded_String ("ui.settings_management.description_palette_show_keybindings")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Command_Palette_Show_Selected_Description),
        Command_Palette_Setting,
        Setting_Boolean,
        To_Unbounded_String ("true"),
-       To_Unbounded_String ("Show the selected command description/help text in the Command Palette details surface.")));
+       To_Unbounded_String ("ui.settings_management.description_palette_show_selected_description")));
 
    Current_UI : Settings_Editor_State;
 
@@ -294,9 +297,9 @@ package body Editor.Settings_Management is
    function Value_Kind_Label (Kind : Setting_Value_Kind) return String is
    begin
       case Kind is
-         when Setting_Boolean => return "boolean";
-         when Setting_Enum => return "enum";
-         when Setting_Text => return "text";
+         when Setting_Boolean => return Localization.Text ("ui.settings_management.kind_boolean");
+         when Setting_Enum => return Localization.Text ("ui.settings_management.kind_enum");
+         when Setting_Text => return Localization.Text ("ui.settings_management.kind_text");
       end case;
    end Value_Kind_Label;
 
@@ -362,8 +365,11 @@ package body Editor.Settings_Management is
          Category_Name      => To_Unbounded_String (Category_Label (Desc.Category)),
          Current_Value      => To_Unbounded_String (Val),
          Default_Value      => Desc.Default,
-         Description        => Desc.Description,
-         Source_Label       => To_Unbounded_String (if Val = To_String (Desc.Default) then "default" else "user"),
+         Description        => To_Unbounded_String (Localization.Text (To_String (Desc.Description))),
+         Source_Label       =>
+           To_Unbounded_String
+             (if Val = To_String (Desc.Default) then Localization.Text ("ui.settings_panel.option_default")
+              else Localization.Text ("ui.settings_management.source_user")),
          Validation_Message => To_Unbounded_String (Msg),
          Kind               => Desc.Kind,
          Category           => Desc.Category,
@@ -1173,7 +1179,7 @@ package body Editor.Settings_Management is
    is
    begin
       if Availability.Available then
-         return "Available.";
+         return Localization.Text ("ui.settings_management.available_sentence");
       elsif To_String (Availability.Reason)'Length = 0 then
          return Localization.Text ("ui.command_unavailable_sentence");
       else

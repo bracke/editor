@@ -163,7 +163,7 @@ package body Editor.Missing_Stale_Recovery.Target_Messages is
       case Surface is
          when Workspace_Surface       => return Localization.Text ("ui.workspace");
          when Recent_Project_Surface  => return Localization.Text ("ui.recent_project");
-         when Buffer_Surface          => return "Buffer";
+         when Buffer_Surface          => return Localization.Text ("ui.missing_stale_recovery.surface_buffer");
          when File_Tree_Surface       => return Localization.Text ("ui.file_tree");
          when Quick_Open_Surface      => return Localization.Text ("ui.quick_open");
          when Project_Search_Surface  => return Localization.Text ("ui.project_search");

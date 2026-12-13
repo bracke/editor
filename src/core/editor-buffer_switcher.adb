@@ -789,7 +789,8 @@ package body Editor.Buffer_Switcher is
          declare
             Row : constant Buffer_Switcher_Row := State.Rows.Element (Index);
             Label : constant String := To_String (Row.Display_Label);
-            Ownership_Label : constant String := To_String (Row.Project_Ownership_Label);
+            Ownership_Label : constant String :=
+              Editor.Localization.English_Of (To_String (Row.Project_Ownership_Label));
          begin
             if Row.Id = Editor.Buffers.No_Buffer then
                return False;

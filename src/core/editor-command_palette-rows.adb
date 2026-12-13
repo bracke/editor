@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Localization;
 
@@ -10,14 +11,14 @@ package body Editor.Command_Palette.Rows is
    begin
       if Max_Columns = 0 then
          return "";
-      elsif Text'Length <= Max_Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Max_Columns then
          return Text;
       elsif Max_Columns = 1 then
          return "~";
       else
          declare
             Prefix : constant String :=
-              Text (Text'First .. Text'First + Max_Columns - 2);
+              Editor.Interface_Text.Head (Text, Max_Columns - 1);
             Last   : Integer := Prefix'Last;
          begin
             if Last >= Prefix'First
@@ -134,9 +135,9 @@ package body Editor.Command_Palette.Rows is
       Result : Command_Palette_Row_Layout :=
         Layout_Command_Row
           (Row_Width_Columns => Row_Columns,
-           Label_Length      => Label_Text'Length,
-           Secondary_Length  => Secondary_Text'Length,
-           Keybinding_Length => Binding_Text'Length,
+           Label_Length      => Editor.Interface_Text.Columns (Label_Text),
+           Secondary_Length  => Editor.Interface_Text.Columns (Secondary_Text),
+           Keybinding_Length => Editor.Interface_Text.Columns (Binding_Text),
            Is_Selected       => Is_Selected,
            Is_Available      => Candidate.Available);
       Main : Unbounded_String := Null_Unbounded_String;

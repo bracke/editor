@@ -379,8 +379,8 @@ package body Editor.Executor.Buffer_Close_Commands is
                  (S, Editor.Buffers.Buffer_Id (Target.Buffer_Id));
             else
                Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-               Editor.Executor.Shared_Services.Report_Warning (S,
-                                                               Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+               Editor.Executor.Shared_Services.Report_Warning
+                 (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             end if;
          when Editor.Pending_Transitions.Pending_Open_Project
             | Editor.Pending_Transitions.Pending_Switch_Project
@@ -444,8 +444,8 @@ package body Editor.Executor.Buffer_Close_Commands is
 
       if not Editor.Executor.Pending_Transition_Policy.Pending_Target_Is_Valid (S, Target) then
          Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-         Editor.Executor.Shared_Services.Report_Warning (S,
-                                                         Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
+         Editor.Executor.Shared_Services.Report_Warning
+           (S, Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
          return;
       end if;
 
@@ -642,8 +642,8 @@ package body Editor.Executor.Buffer_Close_Commands is
 
       declare
          Guard : constant Editor.Dirty_Guards.Dirty_Transition_Result :=
-           Editor.Executor.Pending_Transition_Policy.Check_Dirty_Transition (S,
-                                                                             Editor.Dirty_Guards.Close_Buffer_Transition);
+           Editor.Executor.Pending_Transition_Policy.Check_Dirty_Transition
+             (S, Editor.Dirty_Guards.Close_Buffer_Transition);
       begin
          Editor.Executor.Pending_Transition_Policy.Set_Pending_Dirty_Transition (S,
             Editor.Executor.Pending_Transition_Policy.Pending_Target_For (Editor.Pending_Transitions.Pending_Close_Buffer,

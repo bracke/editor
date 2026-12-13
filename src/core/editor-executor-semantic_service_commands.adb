@@ -37,9 +37,9 @@ package body Editor.Executor.Semantic_Service_Commands is
          when Editor.Ada_Language_Service.Service_Unavailable =>
             return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
-            return "ambiguous";
+            return Localization.Text ("ui.semantic_service_commands.status_ambiguous");
          when Editor.Ada_Language_Service.Service_Overflow =>
-            return "overflow";
+            return Localization.Text ("ui.semantic_service_commands.status_overflow");
          when Editor.Ada_Language_Service.Service_Stale =>
             return Localization.Text ("ui.stale_2");
       end case;
@@ -230,8 +230,11 @@ package body Editor.Executor.Semantic_Service_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("References unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (Localization.Text
+                  ("ui.semantic_service_commands.references_unavailable",
+                   Arguments =>
+                     [Localization.Argument_Of ("name", Name),
+                      Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
             end;
 
          when Editor.Command_Ids.Command_Workspace_Symbols =>
@@ -243,8 +246,11 @@ package body Editor.Executor.Semantic_Service_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Workspace symbols unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (Localization.Text
+                  ("ui.semantic_service_commands.workspace_symbols_unavailable",
+                   Arguments =>
+                     [Localization.Argument_Of ("name", Name),
+                      Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
             end;
 
          when Editor.Command_Ids.Command_Show_Hover =>
@@ -256,8 +262,11 @@ package body Editor.Executor.Semantic_Service_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Hover unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (Localization.Text
+                  ("ui.semantic_service_commands.hover_unavailable",
+                   Arguments =>
+                     [Localization.Argument_Of ("name", Name),
+                      Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
             end;
 
          when Editor.Command_Ids.Command_Show_Completions =>
@@ -269,8 +278,11 @@ package body Editor.Executor.Semantic_Service_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Completions unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (Localization.Text
+                  ("ui.semantic_service_commands.completions_unavailable",
+                   Arguments =>
+                     [Localization.Argument_Of ("name", Name),
+                      Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
             end;
 
          when others =>
@@ -357,15 +369,22 @@ package body Editor.Executor.Semantic_Service_Commands is
                   Editor.Panels.Set_Current (S.Panel.Panels);
                   Report_Info
                     (S,
-                     "References for " & Name & ":" &
-                     Natural'Image (Natural (Result.Targets.Length)) & ".");
+                     Localization.Text
+                       ("ui.semantic_service_commands.references_for",
+                        Arguments =>
+                          [Localization.Argument_Of ("name", Name),
+                           Localization.Argument_Of ("count", Localization.Number (Natural (Result.Targets.Length)))]));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                end if;
 
                Report_Info
-                 (S, "References unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (S,
+                  Localization.Text
+                    ("ui.semantic_service_commands.references_unavailable",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;
@@ -430,15 +449,22 @@ package body Editor.Executor.Semantic_Service_Commands is
                   Editor.Panels.Set_Current (S.Panel.Panels);
                   Report_Info
                     (S,
-                     "Workspace symbols for " & Name & ":" &
-                     Natural'Image (Natural (Result.Targets.Length)) & ".");
+                     Localization.Text
+                       ("ui.semantic_service_commands.workspace_symbols_for",
+                        Arguments =>
+                          [Localization.Argument_Of ("name", Name),
+                           Localization.Argument_Of ("count", Localization.Number (Natural (Result.Targets.Length)))]));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                end if;
 
                Report_Info
-                 (S, "Workspace symbols unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (S,
+                  Localization.Text
+                    ("ui.semantic_service_commands.workspace_symbols_unavailable",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;
@@ -502,17 +528,25 @@ package body Editor.Executor.Semantic_Service_Commands is
                   end;
                   Report_Info
                     (S,
-                     "Hover: " & To_String (Result.Label) &
                      (if Length (Result.Detail) > 0
-                      then " - " & To_String (Result.Detail)
-                      else "") & ".");
+                      then Localization.Text
+                             ("ui.semantic_service_commands.hover_with_detail",
+                              Arguments =>
+                                [Localization.Argument_Of ("label", To_String (Result.Label)),
+                                 Localization.Argument_Of ("detail", To_String (Result.Detail))])
+                      else Localization.Text
+                             ("ui.semantic_service_commands.hover", "label", To_String (Result.Label))));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                end if;
 
                Report_Info
-                 (S, "Hover unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (S,
+                  Localization.Text
+                    ("ui.semantic_service_commands.hover_unavailable",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;
@@ -593,15 +627,22 @@ package body Editor.Executor.Semantic_Service_Commands is
                        Select_First_When_Available => True);
                   Report_Info
                     (S,
-                     "Completions for " & Name & ":" &
-                     Natural'Image (Natural (Result.Items.Length)) & ".");
+                     Localization.Text
+                       ("ui.semantic_service_commands.completions_for",
+                        Arguments =>
+                          [Localization.Argument_Of ("name", Name),
+                           Localization.Argument_Of ("count", Localization.Number (Natural (Result.Items.Length)))]));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                end if;
 
                Report_Info
-                 (S, "Completions unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (S,
+                  Localization.Text
+                    ("ui.semantic_service_commands.completions_unavailable",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;

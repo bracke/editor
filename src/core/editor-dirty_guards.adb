@@ -1,13 +1,7 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Ada.Strings.Fixed;
 with Editor.Localization;
 
 package body Editor.Dirty_Guards is
-
-   function Count_Image (Count : Natural) return String is
-   begin
-      return Ada.Strings.Fixed.Trim (Natural'Image (Count), Ada.Strings.Both);
-   end Count_Image;
 
    function Allowed
      (Summary : Dirty_Buffer_Summary) return Dirty_Transition_Result
@@ -46,11 +40,8 @@ package body Editor.Dirty_Guards is
      (Summary : Dirty_Buffer_Summary) return String
    is
    begin
-      if Summary.Dirty_Count = 1 then
-         return "1 unsaved buffer";
-      else
-         return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Image (Summary.Dirty_Count));
-      end if;
+      return Localization.Counted
+               ("ui.dirty_guards.unsaved_buffer", "ui.tpl.unsaved_buffers", Summary.Dirty_Count);
    end Dirty_Buffer_Count_Text;
 
    function No_Unsaved_Changes_Message return String is

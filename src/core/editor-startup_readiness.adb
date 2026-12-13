@@ -5,7 +5,6 @@ with Editor.Commands.Descriptors; use Editor.Commands.Descriptors;
 with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Editor.Image_Helpers;
 with Editor.Commands.Name_Metadata;
 with Editor.Configuration_Recovery;
 with Editor.Localization;
@@ -203,13 +202,15 @@ package body Editor.Startup_Readiness is
    begin
       case Status is
          when Startup_Ok => return Localization.Text ("ui.ok");
-         when Startup_Defaulted => return "defaulted";
-         when Startup_Missing_Optional_File => return "missing optional file";
-         when Startup_Loaded_With_Warnings => return "loaded with warnings";
-         when Startup_Partial_Restore => return "partial restore";
-         when Startup_Restore_Failed => return "restore failed";
+         when Startup_Defaulted => return Localization.Text ("ui.startup_readiness.status_defaulted");
+         when Startup_Missing_Optional_File =>
+            return Localization.Text ("ui.startup_readiness.status_missing_optional_file");
+         when Startup_Loaded_With_Warnings =>
+            return Localization.Text ("ui.startup_readiness.status_loaded_with_warnings");
+         when Startup_Partial_Restore => return Localization.Text ("ui.startup_readiness.status_partial_restore");
+         when Startup_Restore_Failed => return Localization.Text ("ui.startup_readiness.status_restore_failed");
          when Startup_Unavailable => return Localization.Text ("ui.unavailable_2");
-         when Startup_Not_Requested => return "not requested";
+         when Startup_Not_Requested => return Localization.Text ("ui.startup_readiness.status_not_requested");
       end case;
    end Status_Label;
 
@@ -485,7 +486,7 @@ package body Editor.Startup_Readiness is
       Result.Readiness := Startup_First_Run_Ready;
       Result.Safe_Focus := Startup_Focus_None;
       Result.Primary_Message := To_Unbounded_String
-        ("Ready. Default settings active. Default keybindings active. No workspace restored. No recent projects.");
+        (Localization.Text ("ui.startup_readiness.first_run_ready"));
       Result.Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.open_a_project_to_begin"));
       Normalize (Result);
       return Result;
@@ -583,7 +584,7 @@ package body Editor.Startup_Readiness is
       if Result.First_Run then
          Result.Readiness := Startup_First_Run_Ready;
          Result.Primary_Message := To_Unbounded_String
-           ("Ready. Default settings active. Default keybindings active. No workspace restored. No recent projects.");
+           (Localization.Text ("ui.startup_readiness.first_run_ready"));
          Result.Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.open_a_project_to_begin"));
       elsif Project_Missing then
          Result.Readiness := Startup_Project_Unavailable;
@@ -1034,7 +1035,7 @@ package body Editor.Startup_Readiness is
    function First_Run_Empty_State_Label (Summary : Startup_Summary) return String is
    begin
       if Summary.First_Run then
-         return "Ready. Default settings active. Default keybindings active. No workspace restored. No recent projects. Open a project to begin.";
+         return Localization.Text ("ui.startup_readiness.first_run_ready_open_project");
       else
          return To_String (Summary.Primary_Message);
       end if;
@@ -1052,28 +1053,33 @@ package body Editor.Startup_Readiness is
          then ""
          else
            (if Summary.Warning_Count = 0 then ""
-            else " Warnings: "
-              & Editor.Image_Helpers.Trim_Image (Summary.Warning_Count) & ".")
+            else " " & Localization.Text
+                  ("ui.startup_readiness.count_warnings", "count", Localization.Number (Summary.Warning_Count)))
            & (if Summary.Error_Count = 0 then ""
-              else " Errors: "
-                & Editor.Image_Helpers.Trim_Image (Summary.Error_Count) & ".")
+              else " " & Localization.Text
+                    ("ui.startup_readiness.count_errors", "count", Localization.Number (Summary.Error_Count)))
            & (if Summary.Invalid_Entry_Count = 0 then ""
-              else " Invalid entries: "
-                & Editor.Image_Helpers.Trim_Image (Summary.Invalid_Entry_Count) & ".")
+              else " " & Localization.Text
+                    ("ui.startup_readiness.count_invalid_entries", "count",
+                     Localization.Number (Summary.Invalid_Entry_Count)))
            & (if Summary.Rejected_Entry_Count = 0 then ""
-              else " Rejected entries: "
-                & Editor.Image_Helpers.Trim_Image (Summary.Rejected_Entry_Count) & ".")
+              else " " & Localization.Text
+                    ("ui.startup_readiness.count_rejected_entries", "count",
+                     Localization.Number (Summary.Rejected_Entry_Count)))
            & (if Summary.Missing_File_Count = 0 then ""
-              else " Missing files: "
-                & Editor.Image_Helpers.Trim_Image (Summary.Missing_File_Count) & ".")
+              else " " & Localization.Text
+                    ("ui.startup_readiness.count_missing_files", "count",
+                     Localization.Number (Summary.Missing_File_Count)))
            & (if Summary.Restored_File_Count = 0 then ""
-              else " Restored files: "
-                & Editor.Image_Helpers.Trim_Image (Summary.Restored_File_Count) & "."));
+              else " " & Localization.Text
+                    ("ui.startup_readiness.count_restored_files", "count",
+                     Localization.Number (Summary.Restored_File_Count))));
       Defaults : constant String :=
         (if Summary.First_Run or else Summary.Safe_Default_Domain_Count = 0
          then ""
-         else " Defaults active: "
-           & Editor.Image_Helpers.Trim_Image (Summary.Safe_Default_Domain_Count) & ".");
+         else " " & Localization.Text
+               ("ui.startup_readiness.count_defaults_active", "count",
+                Localization.Number (Summary.Safe_Default_Domain_Count)));
       Action : constant String :=
         (if Length (Summary.Action_Suggestion) = 0
          then ""
@@ -1127,7 +1133,7 @@ package body Editor.Startup_Readiness is
       Before  : constant Startup_Summary := Summary;
       Label   : constant String := Status_Bar_Label (Summary);
    begin
-      return Label = "Ready — first run"
+      return Localization.English_Of (Label) = "Ready — first run"
         and then Summary.Row_Count = Before.Row_Count
         and then Summary.Warning_Count = Before.Warning_Count
         and then Summary.Error_Count = Before.Error_Count;
@@ -1399,7 +1405,7 @@ package body Editor.Startup_Readiness is
         and then Missing_Project.Readiness = Startup_Project_Unavailable
         and then Missing_Project.Safe_Focus = Startup_Focus_None
         and then Defaulted_Settings.Safe_Default_Domain_Count = 1
-        and then Status_Bar_Label (Defaulted_Settings) =
+        and then Localization.English_Of (Status_Bar_Label (Defaulted_Settings)) =
           "Ready with warnings — defaults active"
         and then Startup_Command_Message (Defaulted_Settings)'Length <=
           Max_Startup_Label_Length
@@ -1408,18 +1414,18 @@ package body Editor.Startup_Readiness is
         and then Partial_Keybindings.Rows (2).Rejected_Entry_Count = 2
         and then Partial_Keybindings.Rejected_Entry_Count = 2
         and then Partial_Keybindings.Invalid_Entry_Count = 0
-        and then Status_Bar_Label (Partial_Keybindings) =
+        and then Localization.English_Of (Status_Bar_Label (Partial_Keybindings)) =
           "Ready with warnings — defaults active"
         and then Startup_Command_Message (Partial_Keybindings)'Length <=
           Max_Startup_Label_Length
         and then Malformed_Workspace.Safe_Default_Domain_Count = 1
         and then Malformed_Workspace.Rows (3).Safe_Defaults_Active
-        and then Status_Bar_Label (Malformed_Workspace) =
+        and then Localization.English_Of (Status_Bar_Label (Malformed_Workspace)) =
           "Ready with warnings — defaults active"
         and then Malformed_Recent.Safe_Default_Domain_Count = 1
         and then Malformed_Recent.Invalid_Entry_Count = 1
         and then Malformed_Recent.Rows (4).Safe_Defaults_Active
-        and then Status_Bar_Label (Malformed_Recent) =
+        and then Localization.English_Of (Status_Bar_Label (Malformed_Recent)) =
           "Ready with warnings — defaults active";
    end Assert_Startup_Readiness_Coherent;
 

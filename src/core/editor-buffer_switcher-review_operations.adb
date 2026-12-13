@@ -116,9 +116,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Marked_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Marked_Review (State) then
-         return "marked";
+         return Localization.Text ("ui.buffer_switcher.review_marked");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Marked_Review_Description;
 
@@ -153,9 +153,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Pending_Marked_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Pending_Marked_Review (State) then
-         return "pending close";
+         return Localization.Text ("ui.buffer_switcher.review_pending_close");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Pending_Marked_Review_Description;
 
@@ -190,9 +190,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Pruned_Pending_Marked_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Pruned_Pending_Marked_Review (State) then
-         return "pruned pending close";
+         return Localization.Text ("ui.buffer_switcher.review_pruned_pending_close");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Pruned_Pending_Marked_Review_Description;
 
@@ -225,9 +225,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Dirty_Pending_Marked_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Dirty_Pending_Marked_Review (State) then
-         return "dirty pending close";
+         return Localization.Text ("ui.buffer_switcher.review_dirty_pending_close");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Dirty_Pending_Marked_Review_Description;
 
@@ -260,9 +260,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Dirty_Prune_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Dirty_Prune_Review (State) then
-         return "dirty prune preview";
+         return Localization.Text ("ui.buffer_switcher.review_dirty_prune_preview");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Dirty_Prune_Review_Description;
 
@@ -295,9 +295,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Removed_Dirty_Prune_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Removed_Dirty_Prune_Review (State) then
-         return "removed dirty-prune targets";
+         return Localization.Text ("ui.buffer_switcher.review_removed_dirty_prune_targets");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Removed_Dirty_Prune_Review_Description;
 
@@ -330,9 +330,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Dirty_Prune_Apply_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Dirty_Prune_Apply_Review (State) then
-         return "dirty-prune apply";
+         return Localization.Text ("ui.buffer_switcher.review_dirty_prune_apply");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Dirty_Prune_Apply_Review_Description;
 
@@ -365,9 +365,9 @@ package body Editor.Buffer_Switcher.Review_Operations is
    function Removed_Dirty_Prune_Apply_Review_Description (State : Buffer_Switcher_State) return String is
    begin
       if Has_Removed_Dirty_Prune_Apply_Review (State) then
-         return "removed dirty-prune apply targets";
+         return Localization.Text ("ui.buffer_switcher.review_removed_dirty_prune_apply_targets");
       else
-         return "off";
+         return Localization.Text ("ui.off_lower");
       end if;
    end Removed_Dirty_Prune_Apply_Review_Description;
 
@@ -580,21 +580,21 @@ package body Editor.Buffer_Switcher.Review_Operations is
          when No_Review =>
             return "";
          when Marked_Review =>
-            return "marked";
+            return Localization.Text ("ui.buffer_switcher.review_marked");
          when Pending_Marked_Close_Review =>
-            return "pending close";
+            return Localization.Text ("ui.buffer_switcher.review_pending_close");
          when Pruned_Pending_Close_Review =>
-            return "pruned pending close";
+            return Localization.Text ("ui.buffer_switcher.review_pruned_pending_close");
          when Dirty_Pending_Close_Review =>
-            return "dirty pending close";
+            return Localization.Text ("ui.buffer_switcher.review_dirty_pending_close");
          when Dirty_Prune_Preview_Review =>
-            return "dirty prune preview";
+            return Localization.Text ("ui.buffer_switcher.review_dirty_prune_preview");
          when Removed_Dirty_Prune_Preview_Review =>
-            return "removed dirty-prune targets";
+            return Localization.Text ("ui.buffer_switcher.review_removed_dirty_prune_targets");
          when Dirty_Prune_Apply_Review =>
-            return "dirty-prune apply";
+            return Localization.Text ("ui.buffer_switcher.review_dirty_prune_apply");
          when Removed_Dirty_Prune_Apply_Review =>
-            return "removed dirty-prune apply targets";
+            return Localization.Text ("ui.buffer_switcher.review_removed_dirty_prune_apply_targets");
       end case;
    end Review_Display_Name;
 

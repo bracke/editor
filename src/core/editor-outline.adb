@@ -63,17 +63,17 @@ package body Editor.Outline is
 
    procedure Mark_Stale_Result
      (Outline : in out Outline_State;
-      Message : String := "Outline result discarded: stale buffer snapshot")
+      Message : String := Localization.Text ("ui.outline_result_discarded_stale_buffer_snapshot"))
      renames Projection.Mark_Stale_Result;
 
    procedure Mark_Extraction_Failed
      (Outline : in out Outline_State;
-      Message : String := "Outline extraction failed")
+      Message : String := Localization.Text ("ui.outline_extraction_failed"))
      renames Projection.Mark_Extraction_Failed;
 
    procedure Mark_Unsupported
      (Outline : in out Outline_State;
-      Message : String := "Outline unavailable for this buffer")
+      Message : String := Localization.Text ("ui.outline_unavailable_for_this_buffer"))
      renames Projection.Mark_Unsupported;
 
    procedure Reset_For_Project_Close

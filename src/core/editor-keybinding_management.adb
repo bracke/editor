@@ -223,14 +223,14 @@ package body Editor.Keybinding_Management is
          if R.Conflicting then
             R.Source_Label := To_Unbounded_String (Localization.Text ("ui.user_override"));
          else
-            R.Source_Label := To_Unbounded_String ("default");
+            R.Source_Label := To_Unbounded_String (Localization.Text ("ui.keybinding_management.source_default"));
          end if;
       elsif Has_Active then
-         R.Source_Label := To_Unbounded_String ("user");
+         R.Source_Label := To_Unbounded_String (Localization.Text ("ui.keybinding_management.source_user"));
       elsif Has_Default then
          R.Source_Label := To_Unbounded_String (Localization.Text ("ui.default_unbound"));
       else
-         R.Source_Label := To_Unbounded_String ("unbound");
+         R.Source_Label := To_Unbounded_String (Localization.Text ("ui.keybinding_management.unbound"));
       end if;
       return R;
    end Row_For;
@@ -676,7 +676,7 @@ package body Editor.Keybinding_Management is
             if Length (Details) > 0 then
                Append (Details, ", ");
             end if;
-            Append (Details, Label & Natural'Image (Count));
+            Append (Details, Localization.Text (Label, "count", Localization.Number (Count)));
          end if;
       end Append_Count;
    begin
@@ -684,11 +684,11 @@ package body Editor.Keybinding_Management is
          return Localization.Text ("ui.no_ignored_keybinding_load_entries");
       end if;
 
-      Append_Count (Editor.Keybinding_Config.Unknown_Command, "unknown commands:");
-      Append_Count (Editor.Keybinding_Config.Invalid_Command_Name, "non-bindable commands:");
-      Append_Count (Editor.Keybinding_Config.Invalid_Chord, "invalid chords:");
-      Append_Count (Editor.Keybinding_Config.Unsupported_Payload, "payloads:");
-      Append_Count (Editor.Keybinding_Config.Duplicate_Chord, "duplicate chords:");
+      Append_Count (Editor.Keybinding_Config.Unknown_Command, "ui.keybinding_management.unknown_commands");
+      Append_Count (Editor.Keybinding_Config.Invalid_Command_Name, "ui.keybinding_management.non_bindable_commands");
+      Append_Count (Editor.Keybinding_Config.Invalid_Chord, "ui.keybinding_management.invalid_chords");
+      Append_Count (Editor.Keybinding_Config.Unsupported_Payload, "ui.keybinding_management.payloads");
+      Append_Count (Editor.Keybinding_Config.Duplicate_Chord, "ui.keybinding_management.duplicate_chords");
       if Length (Details) = 0 then
          return Localization.Text
                   ("ui.tpl.ignored_keybinding_entries", "ignored",

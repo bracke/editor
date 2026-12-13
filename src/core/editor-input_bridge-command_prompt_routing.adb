@@ -101,7 +101,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.enter_project_path"),
                Localization.Text ("ui.project"),
                Previous_Focus => "editor",
-               Confirm_Label => "Open",
+               Confirm_Label => Localization.Text ("ui.prompt_routing.open"),
                Lifecycle_Command => True);
             Report_Info (Localization.Text ("ui.enter_project_path"));
          when Editor.Command_Ids.Command_Switch_Project =>
@@ -113,7 +113,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.enter_target_project_path"),
                Localization.Text ("ui.project"),
                Previous_Focus => "editor",
-               Confirm_Label => "Switch",
+               Confirm_Label => Localization.Text ("ui.prompt_routing.switch"),
                Lifecycle_Command => True);
             Report_Info (Localization.Text ("ui.enter_project_path"));
          when Editor.Command_Ids.Command_Restore_Workspace_State =>
@@ -124,7 +124,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.load_workspace"),
                Localization.Text ("ui.enter_workspace_path_or_reference"),
                Localization.Text ("ui.workspace"),
-               Confirm_Label => "Load",
+               Confirm_Label => Localization.Text ("ui.prompt_routing.load"),
                Lifecycle_Command => True);
             Report_Info (Localization.Text ("ui.enter_workspace_path"));
          when Editor.Command_Ids.Command_Save_Workspace_State =>
@@ -135,7 +135,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.save_workspace"),
                Localization.Text ("ui.enter_workspace_path_or_confirm_the_default_workspace_target"),
                Localization.Text ("ui.workspace"),
-               Confirm_Label => "Save");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.save"));
             Report_Info (Localization.Text ("ui.enter_workspace_path"));
          when Editor.Command_Ids.Command_Run_Project_Search
             | Editor.Command_Ids.Command_Run_Project_Search_From_Bar =>
@@ -156,7 +156,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.replacement_text"),
                Localization.Text ("ui.enter_replacement_text_for_the_current_project_search"),
                Localization.Text ("ui.project_search_replace"),
-               Confirm_Label => "Preview");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.preview"));
             Report_Info (Localization.Text ("ui.enter_replacement_text"));
          when Editor.Command_Ids.Command_Keybindings_Assign_Selected =>
             Editor.Guided_Prompts.Start
@@ -166,7 +166,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.assign_keybinding"),
                Localization.Text ("ui.press_one_key_chord_to_assign_to_the_selected_bindable_comma"),
                Localization.Text ("ui.keybindings"),
-               Confirm_Label => "Assign");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.assign"));
             Report_Info (Localization.Text ("ui.press_keybinding_chord"));
          when Editor.Command_Ids.Command_File_Tree_Create_File =>
             Editor.Guided_Prompts.Start
@@ -176,7 +176,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.create_file"),
                Localization.Text ("ui.enter_a_file_name_or_project_relative_path_inside_the_active"),
                Localization.Text ("ui.file_tree"),
-               Confirm_Label => "Create");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.create"));
             Report_Info (Localization.Text ("ui.enter_file_name"));
          when Editor.Command_Ids.Command_File_Tree_Create_Directory =>
             Editor.Guided_Prompts.Start
@@ -186,7 +186,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.create_directory"),
                Localization.Text ("ui.enter_a_directory_name_or_project_relative_path_inside_the_a"),
                Localization.Text ("ui.file_tree"),
-               Confirm_Label => "Create");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.create"));
             Report_Info (Localization.Text ("ui.enter_directory_name"));
          when Editor.Command_Ids.Command_File_Tree_Rename_Selected =>
             Editor.Guided_Prompts.Start
@@ -196,7 +196,7 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Localization.Text ("ui.rename_file_or_directory"),
                Localization.Text ("ui.enter_a_new_name_for_the_selected_file_or_directory"),
                Localization.Text ("ui.file_tree"),
-               Confirm_Label => "Rename");
+               Confirm_Label => Localization.Text ("ui.prompt_routing.rename"));
             declare
                Selected_Row : constant Natural :=
                  Editor.File_Tree_View.Selected_Row_Index (S.Surface.File_Tree_View);
@@ -232,8 +232,8 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                   Localization.Text ("ui.ada_semantics"),
                   Confirm_Label =>
                     (if Id = Editor.Command_Ids.Command_Rename_Symbol_Apply
-                     then "Rename"
-                     else "Preview"));
+                     then Localization.Text ("ui.prompt_routing.rename")
+                     else Localization.Text ("ui.prompt_routing.preview")));
                if Symbol'Length > 0 then
                   Editor.Guided_Prompts.Update_Input (S.Workflow.Guided_Prompt, Symbol);
                end if;
@@ -247,9 +247,8 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                Node_Id     : Editor.File_Tree.File_Tree_Node_Id :=
                  Editor.File_Tree.No_File_Tree_Node;
                Summary     : Editor.File_Tree.File_Tree_Node_Summary;
-               Kind_Label  : Unbounded_String := To_Unbounded_String ("item");
-               Path_Label  : Unbounded_String :=
-                 To_Unbounded_String ("selected File Tree item");
+               Question    : Unbounded_String :=
+                 To_Unbounded_String (Localization.Text ("ui.prompt_routing.confirm_delete_selected_item"));
                Impact      : Unbounded_String := Null_Unbounded_String;
             begin
                if Selected_Row > 0 then
@@ -259,19 +258,22 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
 
                if Found and then Node_Id /= Editor.File_Tree.No_File_Tree_Node then
                   Summary := Editor.File_Tree.Node (S.Surface.File_Tree, Node_Id);
-                  Kind_Label :=
-                    To_Unbounded_String (Editor.File_Tree.Kind_Label (Summary.Kind));
-                  Path_Label := Summary.Absolute_Path;
+                  Question := To_Unbounded_String
+                    (Localization.Text
+                       ((case Summary.Kind is
+                           when Editor.File_Tree.Directory_Node => "ui.prompt_routing.confirm_delete_directory",
+                           when Editor.File_Tree.File_Node => "ui.prompt_routing.confirm_delete_file"),
+                        "path", To_String (Summary.Absolute_Path)));
                   if Editor.Buffers.Global_Has_Dirty_File_Under_Path
                     (To_String (Summary.Absolute_Path))
                   then
                      Impact := To_Unbounded_String
-                       (" Dirty open buffer content will block deletion.");
+                       (" " & Localization.Text ("ui.prompt_routing.dirty_buffers_block_deletion"));
                   elsif Editor.Buffers.Global_Has_File_Under_Path
                     (To_String (Summary.Absolute_Path))
                   then
                      Impact := To_Unbounded_String
-                       (" Clean open buffers under this target will be closed after successful deletion.");
+                       (" " & Localization.Text ("ui.prompt_routing.clean_buffers_will_close"));
                   end if;
                end if;
 
@@ -280,10 +282,9 @@ package body Editor.Input_Bridge.Command_Prompt_Routing is
                   Editor.Guided_Prompts.Confirmation_Prompt,
                   Id,
                   Localization.Text ("ui.delete_file_or_directory"),
-                  "Confirm deletion of the selected " & To_String (Kind_Label) & ": " &
-                    To_String (Path_Label) & "." & To_String (Impact),
+                  To_String (Question) & To_String (Impact),
                   Localization.Text ("ui.file_tree"),
-                  Confirm_Label => "Delete",
+                  Confirm_Label => Localization.Text ("ui.prompt_routing.delete"),
                   Requires_Confirmation => True,
                   Destructive => True,
                   Affected_Count => 1);

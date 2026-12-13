@@ -119,7 +119,7 @@ package body Editor.Recent_Projects is
    is
    begin
       if Item.Last_Opened_Ms = 0 then
-         return "last opened unknown";
+         return Localization.Text ("ui.recent_projects.last_opened_unknown");
       end if;
       return Localization.Text
                ("ui.tpl.last_opened", "last_opened_ms",
@@ -131,7 +131,7 @@ package body Editor.Recent_Projects is
    is
    begin
       if Item.Is_Unavailable then
-         return "project path no longer exists";
+         return Localization.Text ("ui.recent_projects.project_path_no_longer_exists");
       end if;
       return "";
    end Unavailable_Label;

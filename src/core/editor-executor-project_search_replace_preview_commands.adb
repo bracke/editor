@@ -110,10 +110,12 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
                      Arguments =>
                        [Localization.Argument_Of
                           ("included_replacement_count",
-                           Localization.Number (Editor.Project_Search.Included_Replacement_Count (S.Surface.Project_Search))),
+                           Localization.Number (Editor.Project_Search.Included_Replacement_Count
+                                                  (S.Surface.Project_Search))),
                         Localization.Argument_Of
                           ("included_replacement_file_coun",
-                           Localization.Number (Editor.Project_Search.Included_Replacement_File_Count (S.Surface.Project_Search)))]));
+                           Localization.Number (Editor.Project_Search.Included_Replacement_File_Count
+                                                  (S.Surface.Project_Search)))]));
          when Editor.Project_Search.Project_Replace_No_Search_Results =>
             Report_Info (S, Localization.Text ("ui.no_search_results_to_replace"));
          when Editor.Project_Search.Project_Replace_Search_Stale =>

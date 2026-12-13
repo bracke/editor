@@ -264,10 +264,10 @@ package body Editor.Commands is
       end Add;
    begin
       if Is_Destructive_Command (Id) then
-         Add ("confirmation and dirty-file protection retained");
+         Add (Localization.Text ("ui.commands.guard_dirty_file_protection_retained"));
       end if;
       if Is_Lifecycle_Command (Id) then
-         Add ("project/file safety protection retained");
+         Add (Localization.Text ("ui.commands.guard_project_file_safety_retained"));
       end if;
       if Is_Configuration_Command (Id) then
          Add (Localization.Text ("ui.configuration_safety_check_retained"));

@@ -204,10 +204,10 @@ package body Editor.Commands.Category_Metadata is
       end Add;
    begin
       if Editor.Commands.Classification.Is_Destructive_Command (Id) then
-         Add ("confirmation and dirty-file protection retained");
+         Add (Localization.Text ("ui.category_metadata.dirty_file_protection_retained"));
       end if;
       if Editor.Commands.Classification.Is_Lifecycle_Command (Id) then
-         Add ("project/file safety protection retained");
+         Add (Localization.Text ("ui.category_metadata.project_file_safety_retained"));
       end if;
       if Editor.Commands.Classification.Is_Configuration_Command (Id) then
          Add (Localization.Text ("ui.configuration_safety_check_retained"));

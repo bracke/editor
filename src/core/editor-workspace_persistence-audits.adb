@@ -1,3 +1,4 @@
+with Editor.Localization;
 with Ada.Characters.Handling;
 with Ada.Containers;
 with Ada.Directories;
@@ -256,13 +257,16 @@ package body Editor.Workspace_Persistence.Audits is
      (Summary : Workspace_Restore_Summary) return String
    is
    begin
-      return "restore details: files " & Natural_Text (Summary.Files_Restored)
-        & "/" & Natural_Text (Summary.Files_Requested)
-        & ", skipped files " & Natural_Text (Summary.Files_Skipped)
-        & ", expanded paths " & Natural_Text (Summary.Expansions_Restored)
-        & "/" & Natural_Text (Summary.Expansions_Requested)
-        & ", skipped expanded paths " & Natural_Text (Summary.Expansions_Skipped)
-        & ", clamped panels " & Natural_Text (Summary.Panel_Values_Clamped);
+      return Localization.Text
+               ("ui.workspace.restore_details",
+                Arguments =>
+                  [Localization.Argument_Of ("restored", Localization.Number (Summary.Files_Restored)),
+                   Localization.Argument_Of ("requested", Localization.Number (Summary.Files_Requested)),
+                   Localization.Argument_Of ("skipped", Localization.Number (Summary.Files_Skipped)),
+                   Localization.Argument_Of ("expanded", Localization.Number (Summary.Expansions_Restored)),
+                   Localization.Argument_Of ("expansions", Localization.Number (Summary.Expansions_Requested)),
+                   Localization.Argument_Of ("expanded_skipped", Localization.Number (Summary.Expansions_Skipped)),
+                   Localization.Argument_Of ("clamped", Localization.Number (Summary.Panel_Values_Clamped))]);
    end Restore_Details_Label;
 
    function Audit_Restore_Roundtrip

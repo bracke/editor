@@ -269,7 +269,7 @@ package body Editor.Empty_State_Guidance.Surfaces is
          Add_Suggestion (Snapshot, S, Editor.Command_Ids.Command_Refresh_Project_Files);
          Add_Suggestion (Snapshot, S, Editor.Command_Ids.Command_Build_UI_Show);
       else
-         Set_Text (Snapshot, Main_Surface, Ready_State, "Ready.");
+         Set_Text (Snapshot, Main_Surface, Ready_State, Localization.Text ("ui.empty_state_guidance.ready"));
       end if;
       return Snapshot;
    end Build_Main_Empty_State;

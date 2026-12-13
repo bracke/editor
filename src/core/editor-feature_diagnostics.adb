@@ -492,7 +492,7 @@ package body Editor.Feature_Diagnostics is
      (Diagnostics : in out Diagnostics_Feature_State;
       Descriptor  :
         Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_Descriptor;
-      Source_Label : String := "Ada semantic diagnostics";
+      Source_Label : String := Editor.Localization.Text ("ui.feature_diagnostics.ada_semantic_diagnostics");
       Target_Buffer : Natural := No_Buffer)
    is
       function Map_Severity return Diagnostic_Severity is

@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Guikit.Draw;
@@ -12,12 +13,12 @@ package body Editor.Keybinding_Management.Surface_Projection is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns = 1 then
          return "~";
       else
-         return Text (Text'First .. Text'First + Columns - 2) & "~";
+         return Editor.Interface_Text.Head (Text, Columns - 1) & "~";
       end if;
    end Truncate_To_Columns;
 
@@ -91,9 +92,9 @@ package body Editor.Keybinding_Management.Surface_Projection is
       elsif Row.Has_Default_Chord then
          return Localization.Text ("ui.tpl.default", "default_chord", To_String (Row.Default_Chord));
       elsif Row.Bindable then
-         return "unbound";
+         return Localization.Text ("ui.keybinding_management.unbound");
       else
-         return "non-bindable";
+         return Localization.Text ("ui.keybinding_management.non_bindable");
       end if;
    end Binding_Text_For;
 
@@ -102,11 +103,11 @@ package body Editor.Keybinding_Management.Surface_Projection is
    is
    begin
       if Row.Default_Chord then
-         return "default";
+         return Localization.Text ("ui.keybinding_management.source_default");
       elsif Row.User_Override then
-         return "user";
+         return Localization.Text ("ui.keybinding_management.source_user");
       else
-         return "runtime";
+         return Localization.Text ("ui.keybinding_management.source_runtime");
       end if;
    end Source_Text_For;
 
@@ -137,7 +138,9 @@ package body Editor.Keybinding_Management.Surface_Projection is
                  To_Unbounded_String
                    (Truncate_To_Columns
                       (Binding_Text_For (Row)
-                       & (if Row.Conflicting then " conflict" else ""),
+                       & (if Row.Conflicting
+                          then " " & Localization.Text ("ui.keybinding_management.conflict")
+                          else ""),
                        Text_Columns)),
                Selected         => Row.Selected,
                Enabled          => Row.Bindable,
@@ -172,7 +175,9 @@ package body Editor.Keybinding_Management.Surface_Projection is
                  To_Unbounded_String
                    (Truncate_To_Columns
                       (To_String (Row.Command_Title)
-                       & (if Row.Conflicting then " conflict" else ""),
+                       & (if Row.Conflicting
+                          then " " & Localization.Text ("ui.keybinding_management.conflict")
+                          else ""),
                        Text_Columns)),
                Selected         => Row.Selected,
                Enabled          => True,
@@ -188,11 +193,11 @@ package body Editor.Keybinding_Management.Surface_Projection is
       end Append_Chord_Row;
    begin
       Result.Filter_Index := Filter_Index_For (Surface.Filter);
-      Append_Segment (Result.Segments, "all");
-      Append_Segment (Result.Segments, "bound");
-      Append_Segment (Result.Segments, "unbound");
-      Append_Segment (Result.Segments, "conflicts");
-      Append_Segment (Result.Segments, "non-bindable");
+      Append_Segment (Result.Segments, Localization.Text ("ui.keybinding_management.filter_all"));
+      Append_Segment (Result.Segments, Localization.Text ("ui.keybinding_management.filter_bound"));
+      Append_Segment (Result.Segments, Localization.Text ("ui.keybinding_management.unbound"));
+      Append_Segment (Result.Segments, Localization.Text ("ui.keybinding_management.filter_conflicts"));
+      Append_Segment (Result.Segments, Localization.Text ("ui.keybinding_management.non_bindable"));
 
       for I in 1 .. Surface.Display_Row_Count loop
          Append_Command_Row (Surface.Display_Rows (I));

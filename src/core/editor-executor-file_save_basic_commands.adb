@@ -428,9 +428,9 @@ package body Editor.Executor.File_Save_Basic_Commands is
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
          if S.Buffer_Lifecycle.File_Info.Has_Path and then Editor.Executor.Visible_Restore_Message_In_History (S) then
-            Editor.Executor.Shared_Services.Report_Success_Append (S, Localization.Text
-                                                                        ("ui.tpl.saved", "display_name",
-                                                                         To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
+            Editor.Executor.Shared_Services.Report_Success_Append
+              (S,
+               Localization.Text ("ui.tpl.saved", "display_name", To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
          else
             Editor.Executor.Shared_Services.Report_Success_Append (S, Localization.Text ("ui.saved_file"));
          end if;
@@ -704,7 +704,8 @@ package body Editor.Executor.File_Save_Basic_Commands is
                 | Editor.Files.File_Open_Is_Directory
                 | Editor.Files.File_Open_Invalid_Path;
             Editor.Buffers.Sync_Global_Active_From_State (S);
-            Editor.Executor.Shared_Services.Report_Error (S, Read_Failure_Recovery_Message (Result, "reload"));
+            Editor.Executor.Shared_Services.Report_Error
+              (S, Read_Failure_Recovery_Message (Result, Localization.Text ("ui.file_save_basic.operation_reload")));
             return;
          end if;
 

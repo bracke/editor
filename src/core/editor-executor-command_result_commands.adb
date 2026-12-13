@@ -10,7 +10,6 @@ use type Editor.State_Buffer.Dirty_Close_Scope;
 use type Editor.State_Semantic.Semantic_Popup_Kind;
 use type Editor.Command_Kinds.Command_Kind;
 with Editor.Cursors;    use Editor.Cursors;
-with Editor.Commands.Workflow_Messages;
 with Editor.History;    use Editor.History;
 with Ada.Containers;    use Ada.Containers;
 
@@ -401,7 +400,7 @@ package body Editor.Executor.Command_Result_Commands is
                  or else Id = Editor.Command_Ids.Command_Confirm_Close_Discard)
               and then
                 (Localization.English_Of (Reason) = "Selected buffer is no longer open"
-                 or else Reason = Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+                 or else Localization.English_Of (Reason) = "Close review is stale");
          begin
             if not Allow_Stale_Close_Cleanup then
                if Id = Editor.Command_Ids.Command_Build_Run
@@ -427,8 +426,8 @@ package body Editor.Executor.Command_Result_Commands is
                       or else Id = Editor.Command_Ids.Command_Diagnostics_Select_Previous)
                  and then Localization.English_Of (Reason) = "No visible diagnostics"
                then
-                  Editor.Executor.Shared_Services.Report_Info (S,
-                                                               Editor.Feature_Diagnostics.Message_No_Visible_Diagnostic);
+                  Editor.Executor.Shared_Services.Report_Info
+                    (S, Editor.Feature_Diagnostics.Message_No_Visible_Diagnostic);
                elsif Id = Editor.Command_Ids.Command_Focus_Outline
                  and then Localization.English_Of (Reason) =
                    Editor.Outline.Reason_Feature_Panel_Already_Focused

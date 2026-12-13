@@ -43,9 +43,9 @@ package body Editor.Executor.Semantic_Navigation_Commands is
          when Editor.Ada_Language_Service.Service_Unavailable =>
             return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
-            return "ambiguous";
+            return Localization.Text ("ui.semantic_navigation.status_ambiguous");
          when Editor.Ada_Language_Service.Service_Overflow =>
-            return "overflow";
+            return Localization.Text ("ui.semantic_navigation.status_overflow");
          when Editor.Ada_Language_Service.Service_Stale =>
             return Localization.Text ("ui.stale_2");
       end case;
@@ -274,9 +274,11 @@ package body Editor.Executor.Semantic_Navigation_Commands is
                   end if;
 
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("Declaration unavailable for " &
-                     To_String (Symbol.Name) & ": " &
-                     Service_Status_Image (Target.Status) & ".");
+                    (Localization.Text
+                       ("ui.semantic_navigation.declaration_unavailable_for",
+                        Arguments =>
+                          [Localization.Argument_Of ("symbol", To_String (Symbol.Name)),
+                           Localization.Argument_Of ("status", Service_Status_Image (Target.Status))]));
                end;
             end if;
 
@@ -350,9 +352,11 @@ package body Editor.Executor.Semantic_Navigation_Commands is
 
                   Report_Info
                     (S,
-                     "Declaration unavailable for " &
-                     To_String (Symbol.Name) & ": " &
-                     Service_Status_Image (Target.Status) & ".");
+                     Localization.Text
+                       ("ui.semantic_navigation.declaration_unavailable_for",
+                        Arguments =>
+                          [Localization.Argument_Of ("symbol", To_String (Symbol.Name)),
+                           Localization.Argument_Of ("status", Service_Status_Image (Target.Status))]));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Unavailable (Id);
                end;

@@ -33,31 +33,31 @@ package body Editor.Command_Palette.Help is
       end Add;
    begin
       if Ada.Strings.Fixed.Index (Source, "destructive") /= 0 then
-         Add ("destructive");
+         Add (Localization.Text ("ui.command_palette_help.class_destructive"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "lifecycle") /= 0 then
-         Add ("project/file safety");
+         Add (Localization.Text ("ui.command_palette_help.class_project_file_safety"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "configuration") /= 0 then
-         Add ("configuration");
+         Add (Localization.Text ("ui.command_palette_help.class_configuration"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "navigation") /= 0 then
-         Add ("navigation");
+         Add (Localization.Text ("ui.command_palette_help.class_navigation"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "search") /= 0 then
-         Add ("search");
+         Add (Localization.Text ("ui.command_palette_help.class_search"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "panel") /= 0 then
-         Add ("panel");
+         Add (Localization.Text ("ui.command_palette_help.class_panel"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "editing") /= 0 then
-         Add ("editing");
+         Add (Localization.Text ("ui.command_palette_help.class_editing"));
       end if;
       if Ada.Strings.Fixed.Index (Source, "non-bindable") /= 0 then
-         Add ("non-bindable");
+         Add (Localization.Text ("ui.command_palette_help.class_non_bindable"));
       end if;
       if Length (Result) = 0 then
-         Add ("command");
+         Add (Localization.Text ("ui.command_palette_help.class_command"));
       end if;
       return To_String (Result);
    end Product_Facing_Classification_Label;
@@ -314,15 +314,17 @@ package body Editor.Command_Palette.Help is
          elsif Result.Has_Active_Keybinding
          then Active_Keybinding_Label
          elsif D.Bindable
-         then To_Unbounded_String ("Unbound")
+         then To_Unbounded_String (Localization.Text ("ui.command_palette_help.unbound"))
          else To_Unbounded_String (Localization.Text ("ui.non_bindable")));
       Result.Bindability_Label :=
-        To_Unbounded_String ((if D.Bindable then "Bindable" else Localization.Text ("ui.non_bindable")));
+        To_Unbounded_String
+          ((if D.Bindable then Localization.Text ("ui.command_palette_help.bindable")
+            else Localization.Text ("ui.non_bindable")));
       Result.Visibility_Label :=
         To_Unbounded_String
           ((case D.Visibility is
             when Editor.Commands.Descriptors.Palette_Command => Localization.Text ("ui.visible_in_command_palette"),
-            when Editor.Commands.Descriptors.Hidden_Command => "Hidden"));
+            when Editor.Commands.Descriptors.Hidden_Command => Localization.Text ("ui.command_palette_help.hidden")));
       Result.Classification_Label := To_Unbounded_String
         (Product_Facing_Classification_Label
            (Editor.Commands.Descriptors.Classification_Label (Candidate.Id)));

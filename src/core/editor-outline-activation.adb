@@ -46,7 +46,7 @@ package body Editor.Outline.Activation is
       return Editor.Feature_Panel.Row_Label (Panel, Row) =
           Item_Label (Outline, Positive (Outline_Row))
         and then Editor.Feature_Panel.Row_Detail (Panel, Row) =
-          Item_Detail (Outline, Positive (Outline_Row));
+          Shown_Item_Detail (Outline, Positive (Outline_Row));
    end Feature_Row_Maps_To_Item;
 
 

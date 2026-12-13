@@ -37,9 +37,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
    begin
       case Result.Status is
          when Editor.Files.File_Open_Not_Found =>
-            return "file not found";
+            return Localization.Text ("ui.file_not_found_lower");
          when Editor.Files.File_Open_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.permission_denied_lower");
          when others =>
             return Editor.Files.Status_Message (Result);
       end case;
@@ -276,9 +276,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       begin
          case Result.Status is
             when Editor.Files.File_Open_Not_Found =>
-               return "file not found";
+               return Localization.Text ("ui.file_not_found_lower");
             when Editor.Files.File_Open_Permission_Denied =>
-               return "permission denied";
+               return Localization.Text ("ui.permission_denied_lower");
             when others =>
                return Editor.Files.Status_Message (Result);
          end case;

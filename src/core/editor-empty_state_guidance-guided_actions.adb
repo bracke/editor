@@ -124,7 +124,7 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
          R.Stable_Name := To_Unbounded_String (Stable);
          R.Title := D.Name;
          R.Short_Explanation := D.Description;
-         R.Surface_Source_Label := To_Unbounded_String ("empty-state guidance");
+         R.Surface_Source_Label := To_Unbounded_String (Localization.Text ("ui.guided_actions.empty_state_guidance"));
          R.Available := Editor.Commands.Availability_Metadata.Is_Available (A);
          R.Visible := True;
          R.Carries_Payload := False;

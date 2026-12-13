@@ -97,6 +97,11 @@ package body Editor.Executor.File_Save_Commands is
    is
       pragma Unreferenced (Result);
    begin
+      if Operation = "reload" then
+         return Localization.Text ("ui.could_not_reload_buffer");
+      elsif Operation = "revert" then
+         return Localization.Text ("ui.file_save.could_not_revert_buffer");
+      end if;
       return Localization.Text ("ui.tpl.could_not_buffer", "operation", Operation);
    end Read_Failure_Recovery_Message;
 
@@ -794,8 +799,8 @@ package body Editor.Executor.File_Save_Commands is
                   Editor.Executor.Shared_Services.Report_Warning (S,
                     Localization.Text ("ui.revert_confirmation_is_no_longer_valid"));
                when others =>
-                  Editor.Executor.Shared_Services.Report_Warning (S,
-                                                                  Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
+                  Editor.Executor.Shared_Services.Report_Warning
+                    (S, Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
             end case;
          end if;
          return;
@@ -807,7 +812,8 @@ package body Editor.Executor.File_Save_Commands is
             return;
          when Editor.Pending_Transitions.Pending_Close_Other_Buffers =>
             Editor.Executor.Buffer_Close_Prompt_Commands.Execute_Close_Other_Buffers_Confirmed (S,
-                                                                                                Editor.Buffers.Buffer_Id (Target.Buffer_Id));
+                                                                                                Editor.Buffers.Buffer_Id
+                                                                                                  (Target.Buffer_Id));
             return;
          when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
             if Editor.Buffers.Global_Contains

@@ -13,16 +13,6 @@ package body Editor.Feature_Messages is
    Max_Retained_Message_Rows : constant Natural := 200;
    Max_Message_Label_Text_Length : constant Natural := 96;
 
-   function Plural
-     (Count       : Natural;
-      Singular    : String;
-      Plural_Word : String) return String
-   is
-   begin
-      return Editor.Image_Helpers.Trim_Image (Count)
-        & " " & (if Count = 1 then Singular else Plural_Word);
-   end Plural;
-
    function Lower (Value : String) return String is
    begin
       return Ada.Characters.Handling.To_Lower (Value);
@@ -33,7 +23,7 @@ package body Editor.Feature_Messages is
         Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    begin
       if Trimmed'Length = 0 then
-         return "(empty message)";
+         return Localization.Text ("ui.feature_messages.empty_message");
       elsif Trimmed'Length <= Max_Message_Label_Text_Length then
          return Trimmed;
       else
@@ -74,12 +64,12 @@ package body Editor.Feature_Messages is
    is
    begin
       case Kind is
-         when Editor_Source    => return "editor";
-         when File_Source      => return "file";
-         when Project_Source   => return "project";
-         when Workspace_Source => return "workspace";
-         when Command_Source   => return "command";
-         when Unknown_Source   => return "unknown";
+         when Editor_Source    => return Localization.Text ("ui.feature_messages.source_editor");
+         when File_Source      => return Localization.Text ("ui.feature_messages.source_file");
+         when Project_Source   => return Localization.Text ("ui.feature_messages.source_project");
+         when Workspace_Source => return Localization.Text ("ui.feature_messages.source_workspace");
+         when Command_Source   => return Localization.Text ("ui.feature_messages.source_command");
+         when Unknown_Source   => return Localization.Text ("ui.feature_messages.source_unknown");
       end case;
    end Source_Kind_Label;
 
@@ -760,19 +750,22 @@ package body Editor.Feature_Messages is
       Result : Unbounded_String := Null_Unbounded_String;
    begin
       if Errors > 0 then
-         Append (Result, Plural (Errors, Localization.Text ("ui.error_2"), "errors"));
+         Append
+           (Result, Localization.Counted ("ui.feature_messages.error_one", "ui.feature_messages.error_many", Errors));
       end if;
       if Warnings > 0 then
          if Length (Result) > 0 then
             Append (Result, ", ");
          end if;
-         Append (Result, Plural (Warnings, Localization.Text ("ui.warning_2"), "warnings"));
+         Append
+           (Result,
+            Localization.Counted ("ui.feature_messages.warning_one", "ui.feature_messages.warning_many", Warnings));
       end if;
       if Info > 0 then
          if Length (Result) > 0 then
             Append (Result, ", ");
          end if;
-         Append (Result, Plural (Info, Localization.Text ("ui.info_2"), Localization.Text ("ui.info_2")));
+         Append (Result, Localization.Counted ("ui.feature_messages.info_one", "ui.feature_messages.info_many", Info));
       end if;
       return To_String (Result);
    end Severity_Summary;
@@ -804,7 +797,8 @@ package body Editor.Feature_Messages is
 
       Count_Severities (Messages, False, Errors, Warnings, Info);
       if Errors = 0 and then Warnings = 0 and then Info = Count then
-         return "Messages: " & Plural (Count, "message", "messages");
+         return Localization.Counted
+                  ("ui.feature_messages.header_message_one", "ui.feature_messages.header_message_many", Count);
       else
          return Localization.Text ("ui.tpl.messages", "severity_summary", Severity_Summary (Errors, Warnings, Info));
       end if;

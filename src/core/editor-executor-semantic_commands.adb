@@ -77,9 +77,9 @@ package body Editor.Executor.Semantic_Commands is
          when Editor.Ada_Language_Service.Service_Unavailable =>
             return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
-            return "ambiguous";
+            return Localization.Text ("ui.semantic.ambiguous");
          when Editor.Ada_Language_Service.Service_Overflow =>
-            return "overflow";
+            return Localization.Text ("ui.semantic.overflow");
          when Editor.Ada_Language_Service.Service_Stale =>
             return Localization.Text ("ui.stale_2");
       end case;

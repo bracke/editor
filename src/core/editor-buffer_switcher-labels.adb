@@ -125,16 +125,16 @@ package body Editor.Buffer_Switcher.Labels is
          Add (Localization.Text ("ui.dirty"));
       end if;
       if Row.Is_File_Backed then
-         Add ("file");
+         Add (Localization.Text ("ui.buffer_switcher.marker_file"));
       elsif Row.Is_Unbacked then
          Add (Localization.Text ("ui.scratch_2"));
       end if;
       if Row.Is_Project_Owned then
-         Add ("project");
+         Add (Localization.Text ("ui.buffer_switcher.marker_project"));
       elsif Row.Is_Outside_Project then
-         Add ("outside-project");
+         Add (Localization.Text ("ui.buffer_switcher.marker_outside_project"));
       elsif Row.Project_Ownership = Buffer_Project_No_Project then
-         Add ("no-project");
+         Add (Localization.Text ("ui.buffer_switcher.marker_no_project"));
       end if;
       if Row.Missing_Target_Surfaced then
          Add (Localization.Text ("ui.missing"));
@@ -143,19 +143,19 @@ package body Editor.Buffer_Switcher.Labels is
         or else Row.Last_Reload_Failed
         or else Row.Last_Revert_Failed
       then
-         Add ("unreadable");
+         Add (Localization.Text ("ui.buffer_switcher.marker_unreadable"));
       end if;
       if Row.Unwritable_Target_Surfaced or else Row.Last_Save_Failed then
-         Add ("unwritable");
+         Add (Localization.Text ("ui.buffer_switcher.marker_unwritable"));
       end if;
       if Row.External_Change_Surfaced then
          if Row.Is_Outside_Project then
             Add (Localization.Text ("ui.conflict"));
          end if;
-         Add ("external-change");
+         Add (Localization.Text ("ui.buffer_switcher.marker_external_change"));
       end if;
       if Row.Blocked_Close_Surfaced then
-         Add ("guarded");
+         Add (Localization.Text ("ui.buffer_switcher.marker_guarded"));
       end if;
       return To_String (Result);
    end Buffer_Row_State_Markers;
@@ -194,7 +194,7 @@ package body Editor.Buffer_Switcher.Labels is
          when Buffer_Project_Unknown =>
             return Localization.Text ("ui.project_unknown");
          when Buffer_Project_Owned =>
-            return "project";
+            return Localization.Text ("ui.buffer_switcher.marker_project");
          when Buffer_Project_Outside =>
             return Localization.Text ("ui.outside_project");
          when Buffer_Project_Scratch =>

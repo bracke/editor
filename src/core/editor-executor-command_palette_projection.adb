@@ -3,8 +3,6 @@ with Editor.Commands.Availability_Metadata;
 with Editor.Commands.Palette_Model; use Editor.Commands.Palette_Model;
 with Editor.Commands.Descriptors; use Editor.Commands.Descriptors;
 with Ada.Characters.Handling;
-with Ada.Strings;
-with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Build_UI;
 with Editor.Build_UI_Actions;
@@ -85,29 +83,28 @@ package body Editor.Executor.Command_Palette_Projection is
       begin
          if Starts_With (Stable, "problems.") then
             return
-              "Current Problems view: filter "
-              & Editor.Problems.Severity_Filter_Label
-                  (S.Panel.Problems_View.Severity_Filter)
-              & ", sort "
-              & Editor.Problems.Sort_Mode_Label (S.Panel.Problems_View.Sort_Mode)
-              & ", group "
-              & Editor.Problems.Group_Mode_Label (S.Panel.Problems_View.Group_Mode)
-              & ".";
+              Localization.Text
+                ("ui.command_palette_projection.problems_state",
+                 Arguments =>
+                   [Localization.Argument_Of
+                      ("filter", Editor.Problems.Severity_Filter_Label (S.Panel.Problems_View.Severity_Filter)),
+                    Localization.Argument_Of
+                      ("sort", Editor.Problems.Sort_Mode_Label (S.Panel.Problems_View.Sort_Mode)),
+                    Localization.Argument_Of
+                      ("group", Editor.Problems.Group_Mode_Label (S.Panel.Problems_View.Group_Mode))]);
          elsif Starts_With (Stable, "diagnostics.") then
             return
-              "Diagnostics review state: suppressed "
-              & Ada.Strings.Fixed.Trim
-                  (Natural'Image
-                     (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count
-                        (S.Panel.Feature_Diagnostics)),
-                   Ada.Strings.Both)
-              & ", visible "
-              & Ada.Strings.Fixed.Trim
-                  (Natural'Image
-                     (Editor.Feature_Diagnostics.Visible_Row_Count
-                        (S.Panel.Feature_Diagnostics)),
-                   Ada.Strings.Both)
-              & ".";
+              Localization.Text
+                ("ui.command_palette_projection.diagnostics_state",
+                 Arguments =>
+                   [Localization.Argument_Of
+                      ("suppressed",
+                       Localization.Number
+                         (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count (S.Panel.Feature_Diagnostics))),
+                    Localization.Argument_Of
+                      ("visible",
+                       Localization.Number
+                         (Editor.Feature_Diagnostics.Visible_Row_Count (S.Panel.Feature_Diagnostics)))]);
          elsif Starts_With (Stable, "build.") then
             declare
                Snapshot : constant Editor.Build_UI.Build_UI_Render_Snapshot :=
@@ -120,14 +117,13 @@ package body Editor.Executor.Command_Palette_Projection is
                   else To_String (Snapshot.Actions.Element (Selected - 1).Label));
             begin
                return
-                 "Current Build UI state: "
-                 & (if Snapshot.Visible then "visible" else "hidden")
-                 & ", selected action " & Selected_Label
-                 & ", "
-                 & To_String (Snapshot.Request_Status_Label)
-                 & ", "
-                 & To_String (Snapshot.Run_Command_Status_Label)
-                 & ".";
+                 Localization.Text
+                   ((if Snapshot.Visible then "ui.command_palette_projection.build_state_visible"
+                     else "ui.command_palette_projection.build_state_hidden"),
+                    Arguments =>
+                      [Localization.Argument_Of ("action", Selected_Label),
+                       Localization.Argument_Of ("request_status", To_String (Snapshot.Request_Status_Label)),
+                       Localization.Argument_Of ("run_status", To_String (Snapshot.Run_Command_Status_Label))]);
             end;
          else
             return "";

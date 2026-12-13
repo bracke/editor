@@ -230,7 +230,7 @@ package body Editor.Buffers.Path_And_Labeling is
    begin
       case Kind is
          when Buffer_Closable_Clean =>
-            return "Closable";
+            return Localization.Text ("ui.buffers.closable");
          when Buffer_Requires_Dirty_Confirmation =>
             return Localization.Text ("ui.requires_dirty_confirmation");
          when Buffer_Requires_Save_As_Or_Discard =>
@@ -278,7 +278,7 @@ package body Editor.Buffers.Path_And_Labeling is
       then
          return Localization.Text ("ui.unreadable");
       elsif File.Unwritable_Target_Surfaced then
-         return "Unwritable";
+         return Localization.Text ("ui.buffers.unwritable");
       elsif not File.Has_Path then
          return Localization.Text ("ui.scratch");
       elsif File.Dirty then

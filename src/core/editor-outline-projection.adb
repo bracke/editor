@@ -159,7 +159,7 @@ package body Editor.Outline.Projection is
 
    procedure Mark_Stale_Result
      (Outline : in out Outline_State;
-      Message : String := "Outline result discarded: stale buffer snapshot")
+      Message : String := Localization.Text ("ui.outline_result_discarded_stale_buffer_snapshot"))
    is
    begin
       --  A stale extraction result is diagnostic information, not accepted
@@ -185,7 +185,7 @@ package body Editor.Outline.Projection is
 
    procedure Mark_Extraction_Failed
      (Outline : in out Outline_State;
-      Message : String := "Outline extraction failed")
+      Message : String := Localization.Text ("ui.outline_extraction_failed"))
    is
    begin
       Clear_Visible_Outline_Rows (Outline);
@@ -226,7 +226,7 @@ package body Editor.Outline.Projection is
 
    procedure Mark_Unsupported
      (Outline : in out Outline_State;
-      Message : String := "Outline unavailable for this buffer")
+      Message : String := Localization.Text ("ui.outline_unavailable_for_this_buffer"))
    is
    begin
       Clear_Visible_Outline_Rows (Outline);
@@ -738,7 +738,7 @@ package body Editor.Outline.Projection is
               (Panel  => Panel,
                Kind   => Kind,
                Label             => Item_Label (Outline, I),
-               Detail            => Item_Detail (Outline, I),
+               Detail            => Shown_Item_Detail (Outline, I),
                Is_Current_Symbol => Is_Current_Symbol_Row (Outline, I),
                Selectable        => Is_Selectable_Target_Row (Outline, I),
                Activatable       => Is_Selectable_Target_Row (Outline, I),
@@ -819,6 +819,63 @@ package body Editor.Outline.Projection is
       pragma Assert (Valid_Index (Outline, Index), "invalid outline label index");
       return To_String (Outline.Items (Index - 1).Label);
    end Item_Label;
+
+   function Shown_Item_Detail
+     (Outline : Outline_State;
+      Index   : Positive) return String
+   is
+      Detail : constant String := Item_Detail (Outline, Index);
+
+      --  The digits from From on, as long as they run (at most 9 of them).
+      function Digits_End (From : Positive) return Natural is
+         Last : Natural := From - 1;
+      begin
+         while Last < Detail'Last and then Last - From < 8 and then Detail (Last + 1) in '0' .. '9' loop
+            Last := Last + 1;
+         end loop;
+         return Last;
+      end Digits_End;
+
+      function Starts (Prefix : String) return Boolean is
+        (Detail'Length > Prefix'Length
+         and then Detail (Detail'First .. Detail'First + Prefix'Length - 1) = Prefix
+         and then Detail (Detail'First + Prefix'Length) in '0' .. '9');
+
+      function Number_At (First, Last : Positive) return String is
+        (Localization.Number (Natural'Value (Detail (First .. Last))));
+   begin
+      if Starts ("lines ") then
+         declare
+            First      : constant Positive := Detail'First + 6;
+            First_Last : constant Natural := Digits_End (First);
+         begin
+            if First_Last < Detail'Last - 1
+              and then Detail (First_Last + 1) = '-'
+              and then Detail (First_Last + 2) in '0' .. '9'
+            then
+               declare
+                  Last_Last : constant Natural := Digits_End (First_Last + 2);
+               begin
+                  return Localization.Text
+                           ("ui.outline.detail_lines",
+                            Arguments =>
+                              [Localization.Argument_Of ("first", Number_At (First, First_Last)),
+                               Localization.Argument_Of ("last", Number_At (First_Last + 2, Last_Last))])
+                    & Detail (Last_Last + 1 .. Detail'Last);
+               end;
+            end if;
+         end;
+      elsif Starts ("line ") then
+         declare
+            First : constant Positive := Detail'First + 5;
+            Last  : constant Natural := Digits_End (First);
+         begin
+            return Localization.Text ("ui.outline.detail_line", "line", Number_At (First, Last))
+              & Detail (Last + 1 .. Detail'Last);
+         end;
+      end if;
+      return Detail;
+   end Shown_Item_Detail;
 
    function Item_Detail
      (Outline : Outline_State;

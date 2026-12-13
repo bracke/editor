@@ -1,6 +1,7 @@
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Directories;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 with Editor.Path_Helpers;
 
 package body Editor.File_Tree is
@@ -238,13 +239,13 @@ package body Editor.File_Tree is
       if Natural (Tree.Nodes.Length) >= Max_File_Tree_Nodes then
          if Length (Tree.Last_Result.Error_Text) = 0 then
             Tree.Last_Result.Error_Text :=
-              To_Unbounded_String ("file tree node limit reached");
+              To_Unbounded_String (Localization.Text ("ui.file_tree.node_limit_reached"));
          end if;
          return;
       elsif Depth > Max_File_Tree_Depth then
          if Length (Tree.Last_Result.Error_Text) = 0 then
             Tree.Last_Result.Error_Text :=
-              To_Unbounded_String ("file tree depth limit reached");
+              To_Unbounded_String (Localization.Text ("ui.file_tree.depth_limit_reached"));
          end if;
          return;
       end if;
@@ -273,7 +274,7 @@ package body Editor.File_Tree is
                   if Natural (Tree.Nodes.Length) >= Max_File_Tree_Nodes then
                      if Length (Tree.Last_Result.Error_Text) = 0 then
                         Tree.Last_Result.Error_Text :=
-                          To_Unbounded_String ("file tree node limit reached");
+                          To_Unbounded_String (Localization.Text ("ui.file_tree.node_limit_reached"));
                      end if;
                   else
                      Scan_Directory
@@ -287,7 +288,7 @@ package body Editor.File_Tree is
                   when others =>
                      if Tree.Last_Result.Status = File_Tree_Scan_Ok then
                         Tree.Last_Result.Error_Text :=
-                          To_Unbounded_String ("one or more child directories could not be read");
+                          To_Unbounded_String (Localization.Text ("ui.file_tree.child_directories_unreadable"));
                      end if;
                end;
             else
@@ -697,19 +698,19 @@ package body Editor.File_Tree is
 
       if Root_Path'Length = 0 then
          Tree.Last_Result.Status := File_Tree_Invalid_Root;
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("invalid root");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.invalid_root"));
          return Tree;
       end if;
 
       if not Ada.Directories.Exists (Root_Path) then
          Tree.Last_Result.Status := File_Tree_Root_Not_Found;
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("root not found");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.root_not_found"));
          return Tree;
       end if;
 
       if Ada.Directories.Kind (Root_Path) /= Ada.Directories.Directory then
          Tree.Last_Result.Status := File_Tree_Root_Not_Directory;
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("root is not a directory");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.root_not_directory"));
          return Tree;
       end if;
 
@@ -738,7 +739,7 @@ package body Editor.File_Tree is
         and then Length (Tree.Last_Result.Error_Text) = 0
       then
          Tree.Last_Result.Error_Text :=
-           To_Unbounded_String ("file tree node limit reached");
+           To_Unbounded_String (Localization.Text ("ui.file_tree.node_limit_reached"));
       end if;
 
       Rebuild_Visible_Rows (Tree);
@@ -750,19 +751,19 @@ package body Editor.File_Tree is
          Clear (Tree);
          Tree.Last_Result.Status := File_Tree_Invalid_Root;
          Tree.Last_Result.Root_Path := To_Unbounded_String (Root_Path);
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("invalid root");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.invalid_root"));
          return Tree;
       when Ada.Directories.Use_Error =>
          Clear (Tree);
          Tree.Last_Result.Status := File_Tree_Permission_Denied;
          Tree.Last_Result.Root_Path := To_Unbounded_String (Root_Path);
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("permission denied");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.permission_denied"));
          return Tree;
       when others =>
          Clear (Tree);
          Tree.Last_Result.Status := File_Tree_Read_Error;
          Tree.Last_Result.Root_Path := To_Unbounded_String (Root_Path);
-         Tree.Last_Result.Error_Text := To_Unbounded_String ("file tree read error");
+         Tree.Last_Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.file_tree.read_error"));
          return Tree;
    end Scan_Project;
 

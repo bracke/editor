@@ -819,9 +819,9 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       end if;
 
       if Request_Build_Shutdown_For_Lifecycle
-        (S, (if Explicit_Switch then "switching project"
-             elsif Recent_Project_Open then "opening recent project"
-             else "opening project"))
+        (S, (if Explicit_Switch then Localization.Text ("ui.project_lifecycle.switching_project")
+             elsif Recent_Project_Open then Localization.Text ("ui.project_lifecycle.opening_recent_project")
+             else Localization.Text ("ui.project_lifecycle.opening_project")))
       then
          return;
       end if;

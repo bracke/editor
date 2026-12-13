@@ -57,7 +57,7 @@ package body Editor.Build_UI is
 
    procedure Clear_Candidate_Application
      (State   : in out Public_Build_UI_State;
-      Message : String := "No build candidate selected")
+      Message : String := Localization.Text ("ui.no_build_candidate_selected"))
    is
    begin
       State.Selected_Build_Candidate_Id := Null_Unbounded_String;
@@ -305,10 +305,10 @@ package body Editor.Build_UI is
    function Build_Mode_Label (Mode : Build_UI_Build_Mode) return String is
    begin
       case Mode is
-         when Build_UI_Build_Mode_Default => return "default";
-         when Build_UI_Build_Mode_Debug => return "debug";
-         when Build_UI_Build_Mode_Release => return "release";
-         when Build_UI_Build_Mode_Validation => return "validation";
+         when Build_UI_Build_Mode_Default => return Localization.Text ("ui.build_ui.mode_default");
+         when Build_UI_Build_Mode_Debug => return Localization.Text ("ui.build_ui.mode_debug");
+         when Build_UI_Build_Mode_Release => return Localization.Text ("ui.build_ui.mode_release");
+         when Build_UI_Build_Mode_Validation => return Localization.Text ("ui.build_ui.mode_validation");
       end case;
    end Build_Mode_Label;
 
@@ -332,11 +332,11 @@ package body Editor.Build_UI is
    begin
       case Limit is
          when Build_UI_Output_Capture_Small =>
-            return "small bounded output capture (65536 bytes)";
+            return Localization.Text ("ui.build_ui.output_capture_small");
          when Build_UI_Output_Capture_Normal =>
-            return "normal bounded output capture (262144 bytes)";
+            return Localization.Text ("ui.build_ui.output_capture_normal");
          when Build_UI_Output_Capture_Large =>
-            return "large bounded output capture (1048576 bytes)";
+            return Localization.Text ("ui.build_ui.output_capture_large");
       end case;
    end Output_Capture_Limit_Label;
 
@@ -547,11 +547,12 @@ package body Editor.Build_UI is
          Append (Result, To_String (State.Build_Target_Label));
       end if;
       Append (Result, "; mode=");
-      Append (Result, Build_Mode_Label (State.Selected_Build_Mode));
+      --  The preview is a token line: its words in English whatever the locale.
+      Append (Result, Localization.English_Of (Build_Mode_Label (State.Selected_Build_Mode)));
       Append (Result, "; diagnostics=");
       Append (Result, Boolean'Image (State.Show_Diagnostics_On_Result));
       Append (Result, "; output-limit=");
-      Append (Result, Output_Capture_Limit_Label (State.Output_Capture_Limit));
+      Append (Result, Localization.English_Of (Output_Capture_Limit_Label (State.Output_Capture_Limit)));
       Append (Result, "; flags=");
       if State.Option_Verbose_Output then
          Append (Result, "[verbose]");
@@ -1095,15 +1096,15 @@ package body Editor.Build_UI is
          when Editor.Build_Candidates.Build_Candidate_Valid =>
             return Localization.Text ("ui.candidate_ready");
          when Editor.Build_Candidates.Build_Candidate_Unavailable =>
-            return "candidate unavailable: source project context is unavailable";
+            return Localization.Text ("ui.build_ui.candidate_unavailable_no_context");
          when Editor.Build_Candidates.Build_Candidate_Rejected_Unstructured =>
-            return "candidate rejected: request is not structured";
+            return Localization.Text ("ui.build_ui.candidate_rejected_unstructured");
          when Editor.Build_Candidates.Build_Candidate_Rejected_Unsafe_Source =>
-            return "candidate rejected: source is outside the project context";
+            return Localization.Text ("ui.build_ui.candidate_rejected_unsafe_source");
          when Editor.Build_Candidates.Build_Candidate_Rejected_Shell_Text =>
-            return "candidate rejected: shell command text is not allowed";
+            return Localization.Text ("ui.build_ui.candidate_rejected_shell_text");
          when Editor.Build_Candidates.Build_Candidate_Rejected_Persisted_State =>
-            return "candidate rejected: candidates are transient and must be refreshed";
+            return Localization.Text ("ui.build_ui.candidate_rejected_persisted");
       end case;
    end Candidate_Validation_Label;
 
@@ -1261,7 +1262,7 @@ package body Editor.Build_UI is
         (Request_Mode => Mode,
          Request_Mode_Label => To_Unbounded_String
            ((if Mode = Build_UI_Request_Mode_Candidate_Derived then
-               "candidate-derived"
+               Localization.Text ("ui.build_ui.candidate_derived")
              else
                Localization.Text ("ui.no_selected_candidate"))),
          Tool_Kind_Label => To_Unbounded_String

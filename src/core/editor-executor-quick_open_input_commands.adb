@@ -97,7 +97,8 @@ package body Editor.Executor.Quick_Open_Input_Commands is
          Recompute_Quick_Open (S);
          Report_Info (S, Localization.Text
                            ("ui.tpl.quick_open_filter", "file_kind_filter_name",
-                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open))));
+                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter
+                                                                       (S.Surface.Quick_Open))));
       end if;
    end Execute_Quick_Open_Kind_Next;
 
@@ -116,7 +117,8 @@ package body Editor.Executor.Quick_Open_Input_Commands is
          Recompute_Quick_Open (S);
          Report_Info (S, Localization.Text
                            ("ui.tpl.quick_open_filter", "file_kind_filter_name",
-                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open))));
+                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter
+                                                                       (S.Surface.Quick_Open))));
       end if;
    end Execute_Quick_Open_Kind_Previous;
 

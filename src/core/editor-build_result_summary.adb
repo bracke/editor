@@ -1,6 +1,5 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Editor.Image_Helpers;
 with Editor.Localization;
 
 package body Editor.Build_Result_Summary is
@@ -212,8 +211,8 @@ package body Editor.Build_Result_Summary is
       case Summary.Tool_Kind is
          when Build_Result_GPRbuild_Tool => return "gprbuild";
          when Build_Result_Alire_Tool => return "alire";
-         when Build_Result_Custom_Tool => return "custom";
-         when Build_Result_No_Tool => return "no tool";
+         when Build_Result_Custom_Tool => return Localization.Text ("ui.build_result_summary.custom");
+         when Build_Result_No_Tool => return Localization.Text ("ui.build_result_summary.no_tool");
       end case;
    end Tool_Label;
 
@@ -230,12 +229,12 @@ package body Editor.Build_Result_Summary is
    is
    begin
       case Summary.Request_Mode is
-         when Build_Result_Request_None => return "no request";
+         when Build_Result_Request_None => return Localization.Text ("ui.build_result_summary.no_request");
          when Build_Result_Request_Manual => return Localization.Text ("ui.manual_request");
          when Build_Result_Request_Candidate_Derived =>
-            return "candidate-derived request";
+            return Localization.Text ("ui.build_result_summary.candidate_derived_request");
          when Build_Result_Request_Test_Or_Internal =>
-            return "test/internal request";
+            return Localization.Text ("ui.build_result_summary.test_internal_request");
       end case;
    end Request_Mode_Label;
 
@@ -251,20 +250,22 @@ package body Editor.Build_Result_Summary is
                Tenths : constant Natural :=
                  (Summary.Duration_Milliseconds + 50) / 100;
             begin
-               return "duration "
-                 & Editor.Image_Helpers.Trim_Image (Tenths / 10) & "."
-                 & Editor.Image_Helpers.Trim_Image (Tenths mod 10) & " s";
+               return Localization.Text
+                        ("ui.build_result_summary.duration_seconds",
+                         Arguments =>
+                           [Localization.Argument_Of ("seconds", Localization.Number (Tenths / 10)),
+                            Localization.Argument_Of ("tenths", Localization.Number (Tenths mod 10))]);
             end;
          end if;
       end if;
-      return "duration unavailable";
+      return Localization.Text ("ui.build_result_summary.duration_unavailable");
    end Duration_Label;
 
    function Working_Context_Label
      (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Length (Summary.Working_Context_Label) = 0 then
-         return "no project working context";
+         return Localization.Text ("ui.build_result_summary.no_project_working_context");
       end if;
       return To_String (Summary.Working_Context_Label);
    end Working_Context_Label;
@@ -274,7 +275,7 @@ package body Editor.Build_Result_Summary is
       if Summary.Has_Exit_Code then
          return Integer'Image (Summary.Exit_Code_If_Available);
       end if;
-      return "exit code unavailable";
+      return Localization.Text ("ui.build_result_summary.exit_code_unavailable");
    end Exit_Code_Label;
 
    function Timeout_Label (Summary : Latest_Build_Result_Summary) return String is
@@ -282,7 +283,7 @@ package body Editor.Build_Result_Summary is
       if Summary.Timed_Out then
          return Localization.Text ("ui.timed_out");
       end if;
-      return "not timed out";
+      return Localization.Text ("ui.build_result_summary.not_timed_out");
    end Timeout_Label;
 
    function Cancellation_Label
@@ -291,38 +292,38 @@ package body Editor.Build_Result_Summary is
       if Summary.Cancelled then
          return Localization.Text ("ui.cancelled");
       elsif Summary.Cancellation_Unsupported then
-         return "cancellation unsupported";
+         return Localization.Text ("ui.build_command.cancellation_unsupported");
       end if;
-      return "not cancelled";
+      return Localization.Text ("ui.build_result_summary.not_cancelled");
    end Cancellation_Label;
 
    function Truncation_Label
      (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Summary.Stdout_Truncated and then Summary.Stderr_Truncated then
-         return "stdout truncated; stderr truncated";
+         return Localization.Text ("ui.build_result_summary.stdout_and_stderr_truncated");
       elsif Summary.Stdout_Truncated then
-         return "stdout truncated";
+         return Localization.Text ("ui.build_result_summary.stdout_truncated");
       elsif Summary.Stderr_Truncated then
-         return "stderr truncated";
+         return Localization.Text ("ui.build_result_summary.stderr_truncated");
       end if;
-      return "output not truncated";
+      return Localization.Text ("ui.build_result_summary.output_not_truncated");
    end Truncation_Label;
 
    function Partial_Output_Label
      (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Summary.Timed_Out then
-         return "build timed out; output may be incomplete";
+         return Localization.Text ("ui.build_result_summary.timed_out_output_incomplete");
       elsif Summary.Cancelled then
-         return "build cancelled; output may be incomplete";
+         return Localization.Text ("ui.build_result_summary.cancelled_output_incomplete");
       elsif Summary.Output_Partial
         and then not Summary.Stdout_Truncated
         and then not Summary.Stderr_Truncated
       then
          return Localization.Text ("ui.partial_output_captured");
       end if;
-      return "output complete within captured bounds";
+      return Localization.Text ("ui.build_result_summary.output_complete");
    end Partial_Output_Label;
 
    function Diagnostics_Label
@@ -389,9 +390,9 @@ package body Editor.Build_Result_Summary is
       elsif Summary.Has_Diagnostics_Count
         and then Summary.Diagnostics_Count_If_Available = 0
       then
-         return "errors 0";
+         return Localization.Text ("ui.tpl.errors", "diagnostics_error_count", Localization.Number (Natural'(0)));
       end if;
-      return "errors unavailable";
+      return Localization.Text ("ui.build_result_summary.errors_unavailable");
    end Diagnostics_Error_Count_Label;
 
    function Diagnostics_Warning_Count_Label
@@ -405,9 +406,9 @@ package body Editor.Build_Result_Summary is
       elsif Summary.Has_Diagnostics_Count
         and then Summary.Diagnostics_Count_If_Available = 0
       then
-         return "warnings 0";
+         return Localization.Text ("ui.tpl.warnings", "diagnostics_warning_count", Localization.Number (Natural'(0)));
       end if;
-      return "warnings unavailable";
+      return Localization.Text ("ui.build_result_summary.warnings_unavailable");
    end Diagnostics_Warning_Count_Label;
 
    function Summary_Row_Label
@@ -453,7 +454,7 @@ package body Editor.Build_Result_Summary is
       end if;
 
       if Summary.Stdout_Truncated or else Summary.Stderr_Truncated then
-         Append_Part ("output truncated");
+         Append_Part (Localization.Text ("ui.build_command.output_truncated"));
       end if;
 
       if Summary.Timed_Out then

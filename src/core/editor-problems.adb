@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Cursors;
 with Editor.Localization;
@@ -72,15 +73,15 @@ package body Editor.Problems is
    begin
       case Filter is
          when Problems_Show_All =>
-            return "all";
+            return Localization.Text ("ui.all_lower");
          when Problems_Show_Errors =>
-            return "errors";
+            return Localization.Text ("ui.problems.filter_errors");
          when Problems_Show_Warnings =>
-            return "warnings";
+            return Localization.Text ("ui.problems.filter_warnings");
          when Problems_Show_Info =>
             return Localization.Text ("ui.info_2");
          when Problems_Show_Hints =>
-            return "hints";
+            return Localization.Text ("ui.problems.filter_hints");
       end case;
    end Severity_Filter_Label;
 
@@ -123,11 +124,11 @@ package body Editor.Problems is
    begin
       case Sort is
          when Problems_Sort_By_Location =>
-            return "location";
+            return Localization.Text ("ui.problems.mode_location");
          when Problems_Sort_By_Severity =>
-            return "severity";
+            return Localization.Text ("ui.problems.mode_severity");
          when Problems_Sort_By_Source =>
-            return "source";
+            return Localization.Text ("ui.problems.mode_source");
       end case;
    end Sort_Mode_Label;
 
@@ -137,9 +138,9 @@ package body Editor.Problems is
    begin
       case Group is
          when Problems_Group_By_Severity =>
-            return "severity";
+            return Localization.Text ("ui.problems.mode_severity");
          when Problems_Group_By_Source =>
-            return "source";
+            return Localization.Text ("ui.problems.mode_source");
       end case;
    end Group_Mode_Label;
 
@@ -381,14 +382,14 @@ package body Editor.Problems is
       Max_Columns : Natural) return String
    is
    begin
-      if Text'Length <= Max_Columns then
+      if Editor.Interface_Text.Columns (Text) <= Max_Columns then
          return Text;
       elsif Max_Columns = 0 then
          return "";
       elsif Max_Columns <= 3 then
-         return Text (Text'First .. Text'First + Max_Columns - 1);
+         return Editor.Interface_Text.Head (Text, Max_Columns);
       else
-         return Text (Text'First .. Text'First + Max_Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Text, Max_Columns - 3) & "...";
       end if;
    end Truncate_Text;
 
@@ -419,10 +420,13 @@ package body Editor.Problems is
          if Length (Prefix) > 0 then
             Append (Prefix, " ");
          end if;
-         Append (Prefix, "Ln ");
-         Append (Prefix, Natural_Image (Row_Display));
-         Append (Prefix, ", Col ");
-         Append (Prefix, Natural_Image (Col_Display));
+         Append
+           (Prefix,
+            Localization.Text
+              ("ui.tpl.ln_col",
+               Arguments =>
+                 [Localization.Argument_Of ("line", Localization.Number (Row_Display)),
+                  Localization.Argument_Of ("column", Localization.Number (Col_Display))]));
       end if;
 
       Raw := Prefix;
@@ -431,8 +435,8 @@ package body Editor.Problems is
       end if;
       Append (Raw, Truncate_Text (To_String (Row.Message), Config.Maximum_Message_Columns));
       if Length (Row.Quick_Fix_Label) > 0 then
-         Append (Raw, " | action: ");
-         Append (Raw, To_String (Row.Quick_Fix_Label));
+         Append (Raw, " | ");
+         Append (Raw, Localization.Text ("ui.problems.row_action", "action", To_String (Row.Quick_Fix_Label)));
          if Length (Row.Quick_Fix_Detail) > 0 then
             Append (Raw, " | ");
             Append (Raw, To_String (Row.Quick_Fix_Detail));

@@ -1347,8 +1347,9 @@ package body Editor.Command_Palette is
                      Help : constant Command_Help_Snapshot := Build_Command_Help (C);
                      Surface_Text : constant Unbounded_String :=
                        (if Length (Help.Surface_Relevance_Label) > 0
-                        then To_Unbounded_String (" | surface: ")
-                          & Help.Surface_Relevance_Label
+                        then To_Unbounded_String
+                          (" | " & Localization.Text
+                             ("ui.command_palette.surface", "surface", To_String (Help.Surface_Relevance_Label)))
                         else Null_Unbounded_String);
                      Keybinding_Text : constant Unbounded_String :=
                        (if Config.Show_Keybindings
@@ -1387,7 +1388,7 @@ package body Editor.Command_Palette is
                          Candidate_Index        => I,
                          Category               => C.Category,
                                   Primary_Text           =>
-                                    To_Unbounded_String ("State"),
+                                    To_Unbounded_String (Localization.Text ("ui.command_palette.state")),
                          Secondary_Text         => Help.State_Context_Label,
                          Keybinding_Text        => Null_Unbounded_String,
                          Has_Keybinding         => False,

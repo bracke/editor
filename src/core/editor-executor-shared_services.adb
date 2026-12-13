@@ -97,7 +97,8 @@ package body Editor.Executor.Shared_Services is
    begin
       for I in 1 .. Count loop
          declare
-            --  The message's English, whatever language it is shown in.
+            --  The message's English, whatever language it is shown in (its
+            --  restore details are values in the interface language).
             Text : constant String :=
               Localization.English_Of
                 (Editor.Messages.Text
@@ -105,10 +106,10 @@ package body Editor.Executor.Shared_Services is
          begin
             if Text = "Workspace restored."
               or else Ada.Strings.Fixed.Index
-                (Text, "Workspace restored. restore details:") = Text'First
+                (Text, "Workspace restored. ") = Text'First
               or else Text = "Workspace restored with missing entries skipped."
               or else Ada.Strings.Fixed.Index
-                (Text, "Workspace restored with missing entries skipped. restore details:") =
+                (Text, "Workspace restored with missing entries skipped. ") =
                   Text'First
             then
                return True;

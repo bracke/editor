@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Editor.Buffer_Switcher.Rows;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -14,12 +15,12 @@ package body Editor.Buffer_Switcher.Surface_Projection is
    begin
       if Columns = 0 then
          return "";
-      elsif Text'Length <= Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns = 1 then
          return "~";
       else
-         return Text (Text'First .. Text'First + Columns - 2) & "~";
+         return Editor.Interface_Text.Head (Text, Columns - 1) & "~";
       end if;
    end Truncate_Right;
 
@@ -207,7 +208,8 @@ package body Editor.Buffer_Switcher.Surface_Projection is
                   Localization.Text ("ui.tpl.preview", "display_name", To_String (Display_Name)), Result.Text_Columns));
 
             if Length (Text) = 0 then
-               Result.Preview_Empty := To_Unbounded_String ("  <empty buffer>");
+               Result.Preview_Empty :=
+                 To_Unbounded_String ("  " & Localization.Text ("ui.buffer_switcher.empty_buffer"));
             else
                Total_Lines := Line_Count_Of (To_String (Text));
                First_Line :=

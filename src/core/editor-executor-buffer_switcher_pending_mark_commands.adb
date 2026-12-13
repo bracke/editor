@@ -529,10 +529,13 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                Arguments =>
                  [Localization.Argument_Of
                     ("dirty_pending_marked_close_pru",
-                     Localization.Number (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Stale_Target_Count (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI))),
+                     Localization.Number
+                       (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Stale_Target_Count
+                          (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI))),
                   Localization.Argument_Of
                     ("dirty_pending_marked_close_pru_2",
-                     Localization.Number (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher)))]));
+                     Localization.Number (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
+                                            (S.Surface.Buffer_Switcher)))]));
       else
          Editor.Buffers.Ensure_Global_Registry (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
@@ -543,10 +546,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                Arguments =>
                  [Localization.Argument_Of
                     ("removed_dirty_pending_marked_c",
-                     Localization.Number (Editor.Buffer_Switcher.Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher))),
+                     Localization.Number
+                       (Editor.Buffer_Switcher.Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
+                          (S.Surface.Buffer_Switcher))),
                   Localization.Argument_Of
                     ("open_removed_dirty_pending_mar",
-                     Localization.Number (Editor.Buffer_Switcher.Open_Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI)))]));
+                     Localization.Number
+                       (Editor.Buffer_Switcher.Open_Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
+                          (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI)))]));
       end if;
    end Execute_Apply_Inspection_Command;
 

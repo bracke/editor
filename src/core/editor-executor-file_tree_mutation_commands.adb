@@ -440,7 +440,7 @@ package body Editor.Executor.File_Tree_Mutation_Commands is
    begin
       case Kind is
          when Editor.File_Tree.Directory_Node =>
-            return "Directory";
+            return Localization.Text ("ui.file_tree_mutation.directory");
          when Editor.File_Tree.File_Node =>
             return Localization.Text ("ui.file");
       end case;

@@ -290,7 +290,7 @@ package body Editor.Feature_Diagnostics.Selection is
          return Localization.Text ("ui.target_no_longer_exists_sentence");
       elsif Localization.English_Of (Label) = "Target line unavailable" then
          return Localization.Text ("ui.diagnostic_target_line_is_unavailable");
-      elsif Label = Editor.Commands.Workflow_Messages.Reason_Target_Stale then
+      elsif Localization.English_Of (Label) = "Target is stale; refresh required." then
          return Editor.Commands.Workflow_Messages.Reason_Target_Stale;
       elsif Label'Length > 0 then
          return Label;

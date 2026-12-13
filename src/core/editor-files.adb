@@ -4,6 +4,7 @@ with Ada.Streams;
 with Ada.Streams.Stream_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.History;
+with Editor.Localization;
 with Editor.State;
 with Editor.UTF8;
 with Editor.View;
@@ -241,23 +242,23 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Path) then
          Result.Status := File_Open_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_path"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Path) then
          Result.Status := File_Open_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.not_found"));
          return Result;
       end if;
 
       if Ada.Directories.Kind (Path) = Ada.Directories.Directory then
          Result.Status := File_Open_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.is_a_directory"));
          return Result;
       elsif Ada.Directories.Kind (Path) /= Ada.Directories.Ordinary_File then
          Result.Status := File_Open_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("not a regular file");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.not_a_regular_file"));
          return Result;
       end if;
 
@@ -284,7 +285,7 @@ package body Editor.Files is
 
                if Last /= Raw'Last then
                   Result.Status := File_Open_Read_Error;
-                  Result.Error_Text := To_Unbounded_String ("read error");
+                  Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.read_error"));
                   return Result;
                end if;
 
@@ -317,7 +318,7 @@ package body Editor.Files is
             Stream_IO.Close (F);
          end if;
          Result.Status := File_Open_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_path"));
          return Result;
 
       when Ada.Directories.Use_Error | Stream_IO.Use_Error =>
@@ -325,7 +326,7 @@ package body Editor.Files is
             Stream_IO.Close (F);
          end if;
          Result.Status := File_Open_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
 
       when others =>
@@ -333,7 +334,7 @@ package body Editor.Files is
             Stream_IO.Close (F);
          end if;
          Result.Status := File_Open_Read_Error;
-         Result.Error_Text := To_Unbounded_String ("read error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.read_error"));
          return Result;
    end Open_File;
 
@@ -356,17 +357,17 @@ package body Editor.Files is
          when File_Open_Ok =>
             return "ok";
          when File_Open_Not_Found =>
-            return "not found";
+            return Localization.Text ("ui.files.not_found");
          when File_Open_Is_Directory =>
-            return "is a directory";
+            return Localization.Text ("ui.files.is_a_directory");
          when File_Open_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.files.permission_denied");
          when File_Open_Read_Error =>
-            return "read error";
+            return Localization.Text ("ui.files.read_error");
          when File_Open_Invalid_Path =>
-            return "invalid path";
+            return Localization.Text ("ui.files.invalid_path");
          when File_Open_Decode_Error =>
-            return "decode error";
+            return Localization.Text ("ui.files.decode_error");
       end case;
    end Status_Message;
 
@@ -417,17 +418,17 @@ package body Editor.Files is
          when File_Save_Ok =>
             return "ok";
          when File_Save_Invalid_Path =>
-            return "invalid path";
+            return Localization.Text ("ui.files.invalid_path");
          when File_Save_Parent_Unavailable =>
-            return "parent directory is unavailable";
+            return Localization.Text ("ui.files.parent_directory_is_unavailable");
          when File_Save_Is_Directory =>
-            return "path is a directory";
+            return Localization.Text ("ui.files.path_is_a_directory");
          when File_Save_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.files.permission_denied");
          when File_Save_Write_Error =>
-            return "write error";
+            return Localization.Text ("ui.files.write_error");
          when File_Save_No_Current_Path =>
-            return "no file path";
+            return Localization.Text ("ui.files.no_file_path");
       end case;
    end Status_Message;
 
@@ -443,19 +444,19 @@ package body Editor.Files is
          when File_Rename_Ok =>
             return "ok";
          when File_Rename_Invalid_Source =>
-            return "invalid source";
+            return Localization.Text ("ui.files.invalid_source");
          when File_Rename_Invalid_Target =>
-            return "invalid target";
+            return Localization.Text ("ui.files.invalid_target");
          when File_Rename_Source_Not_Found =>
-            return "source not found";
+            return Localization.Text ("ui.files.source_not_found");
          when File_Rename_Source_Is_Directory =>
-            return "source is a directory";
+            return Localization.Text ("ui.files.source_is_a_directory");
          when File_Rename_Target_Exists =>
-            return "target exists";
+            return Localization.Text ("ui.files.target_exists");
          when File_Rename_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.files.permission_denied");
          when File_Rename_Error =>
-            return "rename error";
+            return Localization.Text ("ui.files.rename_error");
       end case;
    end Status_Message;
 
@@ -471,15 +472,15 @@ package body Editor.Files is
          when File_Delete_Ok =>
             return "ok";
          when File_Delete_Invalid_Source =>
-            return "invalid source";
+            return Localization.Text ("ui.files.invalid_source");
          when File_Delete_Source_Not_Found =>
-            return "source not found";
+            return Localization.Text ("ui.files.source_not_found");
          when File_Delete_Source_Is_Directory =>
-            return "source is a directory";
+            return Localization.Text ("ui.files.source_is_a_directory");
          when File_Delete_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.files.permission_denied");
          when File_Delete_Error =>
-            return "delete error";
+            return Localization.Text ("ui.files.delete_error");
       end case;
    end Status_Message;
    function Status_Message
@@ -494,19 +495,19 @@ package body Editor.Files is
          when File_Copy_Ok =>
             return "ok";
          when File_Copy_Invalid_Source =>
-            return "invalid source";
+            return Localization.Text ("ui.files.invalid_source");
          when File_Copy_Invalid_Target =>
-            return "invalid target";
+            return Localization.Text ("ui.files.invalid_target");
          when File_Copy_Source_Not_Found =>
-            return "source not found";
+            return Localization.Text ("ui.files.source_not_found");
          when File_Copy_Source_Is_Directory =>
-            return "source is a directory";
+            return Localization.Text ("ui.files.source_is_a_directory");
          when File_Copy_Target_Exists =>
-            return "target exists";
+            return Localization.Text ("ui.files.target_exists");
          when File_Copy_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.files.permission_denied");
          when File_Copy_Error =>
-            return "copy error";
+            return Localization.Text ("ui.files.copy_error");
       end case;
    end Status_Message;
 
@@ -521,21 +522,21 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Source) then
          Result.Status := File_Delete_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Source) then
          Result.Status := File_Delete_Source_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("source not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_not_found"));
          return Result;
       elsif Ada.Directories.Kind (Source) = Ada.Directories.Directory then
          Result.Status := File_Delete_Source_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("source is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_is_a_directory"));
          return Result;
       elsif Ada.Directories.Kind (Source) /= Ada.Directories.Ordinary_File then
          Result.Status := File_Delete_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       end if;
 
@@ -551,15 +552,15 @@ package body Editor.Files is
    exception
       when Ada.Directories.Name_Error =>
          Result.Status := File_Delete_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       when Ada.Directories.Use_Error =>
          Result.Status := File_Delete_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
       when others =>
          Result.Status := File_Delete_Error;
-         Result.Error_Text := To_Unbounded_String ("delete error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.delete_error"));
          return Result;
    end Delete_File;
 
@@ -577,31 +578,31 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Source) then
          Result.Status := File_Copy_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       elsif Is_Invalid_Path (Target) then
          Result.Status := File_Copy_Invalid_Target;
-         Result.Error_Text := To_Unbounded_String ("invalid target");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_target"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Source) then
          Result.Status := File_Copy_Source_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("source not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_not_found"));
          return Result;
       elsif Ada.Directories.Kind (Source) = Ada.Directories.Directory then
          Result.Status := File_Copy_Source_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("source is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_is_a_directory"));
          return Result;
       elsif Ada.Directories.Kind (Source) /= Ada.Directories.Ordinary_File then
          Result.Status := File_Copy_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       end if;
 
       if Ada.Directories.Exists (Target) then
          Result.Status := File_Copy_Target_Exists;
-         Result.Error_Text := To_Unbounded_String ("target exists");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.target_exists"));
          return Result;
       end if;
 
@@ -642,7 +643,7 @@ package body Editor.Files is
             Stream_IO.Close (Target_File);
          end if;
          Result.Status := File_Copy_Error;
-         Result.Error_Text := To_Unbounded_String ("copy error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.copy_error"));
          return Result;
       when Ada.Directories.Use_Error | Stream_IO.Use_Error =>
          if Stream_IO.Is_Open (Source_File) then
@@ -652,7 +653,7 @@ package body Editor.Files is
             Stream_IO.Close (Target_File);
          end if;
          Result.Status := File_Copy_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
       when others =>
          if Stream_IO.Is_Open (Source_File) then
@@ -662,7 +663,7 @@ package body Editor.Files is
             Stream_IO.Close (Target_File);
          end if;
          Result.Status := File_Copy_Error;
-         Result.Error_Text := To_Unbounded_String ("copy error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.copy_error"));
          return Result;
    end Copy_File;
 
@@ -679,38 +680,38 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Source) then
          Result.Status := File_Rename_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       elsif Is_Invalid_Path (Target) then
          Result.Status := File_Rename_Invalid_Target;
-         Result.Error_Text := To_Unbounded_String ("invalid target");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_target"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Source) then
          Result.Status := File_Rename_Source_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("source not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_not_found"));
          return Result;
       elsif Ada.Directories.Kind (Source) = Ada.Directories.Directory then
          Result.Status := File_Rename_Source_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("source is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_is_a_directory"));
          return Result;
       elsif Ada.Directories.Kind (Source) /= Ada.Directories.Ordinary_File then
          Result.Status := File_Rename_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       end if;
 
       if Ada.Directories.Exists (Target) then
          Result.Status := File_Rename_Target_Exists;
-         Result.Error_Text := To_Unbounded_String ("target exists");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.target_exists"));
          return Result;
       end if;
 
       GNAT.OS_Lib.Rename_File (Source, Target, Success);
       if not Success then
          Result.Status := File_Rename_Error;
-         Result.Error_Text := To_Unbounded_String ("rename error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.rename_error"));
          return Result;
       end if;
 
@@ -724,15 +725,15 @@ package body Editor.Files is
    exception
       when Ada.Directories.Name_Error =>
          Result.Status := File_Rename_Invalid_Target;
-         Result.Error_Text := To_Unbounded_String ("invalid target");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_target"));
          return Result;
       when Ada.Directories.Use_Error =>
          Result.Status := File_Rename_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
       when others =>
          Result.Status := File_Rename_Error;
-         Result.Error_Text := To_Unbounded_String ("rename error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.rename_error"));
          return Result;
    end Rename_File;
 
@@ -750,31 +751,31 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Source) then
          Result.Status := File_Move_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       elsif Is_Invalid_Path (Target) then
          Result.Status := File_Move_Invalid_Target;
-         Result.Error_Text := To_Unbounded_String ("invalid target");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_target"));
          return Result;
       end if;
 
       if not Ada.Directories.Exists (Source) then
          Result.Status := File_Move_Source_Not_Found;
-         Result.Error_Text := To_Unbounded_String ("source not found");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_not_found"));
          return Result;
       elsif Ada.Directories.Kind (Source) = Ada.Directories.Directory then
          Result.Status := File_Move_Source_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("source is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.source_is_a_directory"));
          return Result;
       elsif Ada.Directories.Kind (Source) /= Ada.Directories.Ordinary_File then
          Result.Status := File_Move_Invalid_Source;
-         Result.Error_Text := To_Unbounded_String ("invalid source");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_source"));
          return Result;
       end if;
 
       if Ada.Directories.Exists (Target) then
          Result.Status := File_Move_Target_Exists;
-         Result.Error_Text := To_Unbounded_String ("target exists");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.target_exists"));
          return Result;
       end if;
 
@@ -795,11 +796,11 @@ package body Editor.Files is
    exception
       when Ada.Directories.Name_Error =>
          Result.Status := File_Move_Invalid_Target;
-         Result.Error_Text := To_Unbounded_String ("invalid target");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_target"));
          return Result;
       when Ada.Directories.Use_Error =>
          Result.Status := File_Move_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
       when others =>
          Result.Status := File_Move_Error;
@@ -852,7 +853,7 @@ package body Editor.Files is
 
       if Is_Invalid_Path (Path) then
          Result.Status := File_Save_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_path"));
          return Result;
       end if;
 
@@ -860,13 +861,13 @@ package body Editor.Files is
         and then Ada.Directories.Kind (Path) = Ada.Directories.Directory
       then
          Result.Status := File_Save_Is_Directory;
-         Result.Error_Text := To_Unbounded_String ("path is a directory");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.path_is_a_directory"));
          return Result;
       elsif Ada.Directories.Exists (Path)
         and then Ada.Directories.Kind (Path) /= Ada.Directories.Ordinary_File
       then
          Result.Status := File_Save_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("not a regular file");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.not_a_regular_file"));
          return Result;
       end if;
 
@@ -875,19 +876,19 @@ package body Editor.Files is
       begin
          if Parent'Length > 0 and then not Ada.Directories.Exists (Parent) then
             Result.Status := File_Save_Parent_Unavailable;
-            Result.Error_Text := To_Unbounded_String ("parent directory is unavailable");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.parent_directory_is_unavailable"));
             return Result;
          elsif Parent'Length > 0
            and then Ada.Directories.Kind (Parent) /= Ada.Directories.Directory
          then
             Result.Status := File_Save_Parent_Unavailable;
-            Result.Error_Text := To_Unbounded_String ("parent directory is unavailable");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.parent_directory_is_unavailable"));
             return Result;
          end if;
       exception
          when others =>
             Result.Status := File_Save_Parent_Unavailable;
-            Result.Error_Text := To_Unbounded_String ("parent directory is unavailable");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.parent_directory_is_unavailable"));
             return Result;
       end;
 
@@ -923,19 +924,19 @@ package body Editor.Files is
          if not Success then
             Remove_Temp_Best_Effort;
             Result.Status := File_Save_Write_Error;
-            Result.Error_Text := To_Unbounded_String ("write error");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.write_error"));
             return Result;
          end if;
       exception
          when Ada.Directories.Use_Error =>
             Remove_Temp_Best_Effort;
             Result.Status := File_Save_Permission_Denied;
-            Result.Error_Text := To_Unbounded_String ("permission denied");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
             return Result;
          when others =>
             Remove_Temp_Best_Effort;
             Result.Status := File_Save_Write_Error;
-            Result.Error_Text := To_Unbounded_String ("write error");
+            Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.write_error"));
             return Result;
       end;
 
@@ -951,19 +952,19 @@ package body Editor.Files is
       when Ada.Directories.Name_Error | Stream_IO.Name_Error =>
          Remove_Temp_Best_Effort;
          Result.Status := File_Save_Invalid_Path;
-         Result.Error_Text := To_Unbounded_String ("invalid path");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.invalid_path"));
          return Result;
 
       when Ada.Directories.Use_Error | Stream_IO.Use_Error =>
          Remove_Temp_Best_Effort;
          Result.Status := File_Save_Permission_Denied;
-         Result.Error_Text := To_Unbounded_String ("permission denied");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.permission_denied"));
          return Result;
 
       when others =>
          Remove_Temp_Best_Effort;
          Result.Status := File_Save_Write_Error;
-         Result.Error_Text := To_Unbounded_String ("write error");
+         Result.Error_Text := To_Unbounded_String (Localization.Text ("ui.files.write_error"));
          return Result;
    end Save_File;
 

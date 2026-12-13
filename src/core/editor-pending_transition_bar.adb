@@ -1,5 +1,4 @@
 with Editor.Command_Ids; use Editor.Command_Ids;
-with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Dirty_Guards;
 with Editor.Pending_Transitions;
@@ -12,20 +11,12 @@ package body Editor.Pending_Transition_Bar is
 
    type Pending_Bar_Action_Order is array (Positive range <>) of Pending_Bar_Action;
 
-   function Count_Text (Count : Natural) return String is
-   begin
-      return Ada.Strings.Fixed.Trim (Natural'Image (Count), Ada.Strings.Both);
-   end Count_Text;
-
    function Dirty_Count_Text
      (Summary : Editor.Dirty_Guards.Dirty_Buffer_Summary) return String
    is
    begin
-      if Summary.Dirty_Count = 1 then
-         return "1 unsaved buffer";
-      else
-         return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Text (Summary.Dirty_Count));
-      end if;
+      return Localization.Counted
+               ("ui.dirty_guards.unsaved_buffer", "ui.tpl.unsaved_buffers", Summary.Dirty_Count);
    end Dirty_Count_Text;
 
    function Operation_Text
@@ -34,7 +25,7 @@ package body Editor.Pending_Transition_Bar is
    begin
       case Target.Kind is
          when Editor.Pending_Transitions.No_Pending_Transition =>
-            return "transition";
+            return Localization.Text ("ui.pending_transition_bar.transition");
          when Editor.Pending_Transitions.Pending_Close_Buffer =>
             return Localization.Text ("ui.closing_buffer");
          when Editor.Pending_Transitions.Pending_Close_All_Buffers =>

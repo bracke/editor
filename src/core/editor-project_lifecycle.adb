@@ -101,15 +101,15 @@ package body Editor.Project_Lifecycle is
       end if;
 
       if Result.Project_State_Reset then
-         Append_Part (Parts, "project state reset");
+         Append_Part (Parts, Localization.Text ("ui.project_lifecycle.project_state_reset"));
       end if;
 
       if Result.Recent_Project_Promoted then
-         Append_Part (Parts, "recent project updated");
+         Append_Part (Parts, Localization.Text ("ui.project_lifecycle.recent_project_updated"));
       end if;
 
       if Result.Workspace_State_Restored then
-         Append_Part (Parts, "workspace state restored");
+         Append_Part (Parts, Localization.Text ("ui.project_lifecycle.workspace_state_restored"));
       end if;
 
       if Length (Parts) = 0 then

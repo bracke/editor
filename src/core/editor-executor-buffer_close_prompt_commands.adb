@@ -27,14 +27,6 @@ use type Editor.State_Buffer.Dirty_Close_Scope;
 
 package body Editor.Executor.Buffer_Close_Prompt_Commands is
 
-   function Natural_Text
-     (Value : Natural) return String
-   is
-      Image : constant String := Natural'Image (Value);
-   begin
-      return Image (Image'First + 1 .. Image'Last);
-   end Natural_Text;
-
    procedure Clear_Dirty_Close_Prompt
      (S : in out Editor.State.State_Type)
    is
@@ -121,11 +113,10 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
 
       Append
         (Message,
-         Natural_Text (Summary.Dirty_Count)
-         & (if Summary.Dirty_Count = 1 then
-               " dirty buffer requires confirmation"
-            else
-               " dirty buffers require confirmation"));
+         Localization.Counted
+           ("ui.buffer_close_prompt.dirty_requires_confirmation_one",
+            "ui.buffer_close_prompt.dirty_requires_confirmation_many",
+            Summary.Dirty_Count));
       if Summary.File_Backed_Count > 0 or else Summary.Untitled_Count > 0 then
          Append (Message, " (");
          declare
@@ -133,19 +124,19 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
 
             procedure Add
               (Count : Natural;
-               Label : String)
+               Key   : String)
             is
             begin
                if Count > 0 then
                   if Length (Categories) > 0 then
                      Append (Categories, ", ");
                   end if;
-                  Append (Categories, Natural_Text (Count) & " " & Label);
+                  Append (Categories, Localization.Text (Key, "count", Localization.Number (Count)));
                end if;
             end Add;
          begin
-            Add (Summary.File_Backed_Count, "file-backed");
-            Add (Summary.Untitled_Count, Localization.Text ("ui.scratch_2"));
+            Add (Summary.File_Backed_Count, "ui.buffer_close_prompt.count_file_backed");
+            Add (Summary.Untitled_Count, "ui.buffer_close_prompt.count_scratch");
             Append (Message, To_String (Categories));
          end;
          Append (Message, ")");
@@ -590,8 +581,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
            or else not Dirty_Close_Current_Dirty_Set_Was_Reviewed (S)
          then
             Clear_Dirty_Close_Prompt (S);
-            Editor.Executor.Shared_Services.Report_Warning (S,
-                                                            Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+            Editor.Executor.Shared_Services.Report_Warning
+              (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             return;
          end if;
       end if;
@@ -686,8 +677,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
            or else not Dirty_Close_Current_Dirty_Set_Was_Reviewed (S)
          then
             Clear_Dirty_Close_Prompt (S);
-            Editor.Executor.Shared_Services.Report_Warning (S,
-                                                            Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+            Editor.Executor.Shared_Services.Report_Warning
+              (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             return;
          end if;
       end if;

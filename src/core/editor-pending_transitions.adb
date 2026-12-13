@@ -4,20 +4,12 @@ with Editor.Localization;
 
 package body Editor.Pending_Transitions is
 
-   function Count_Text (Count : Natural) return String is
-   begin
-      return Ada.Strings.Fixed.Trim (Natural'Image (Count), Ada.Strings.Both);
-   end Count_Text;
-
    function Summary_Text
      (Summary : Editor.Dirty_Guards.Dirty_Buffer_Summary) return String
    is
    begin
-      if Summary.Dirty_Count = 1 then
-         return "1 unsaved buffer";
-      else
-         return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Text (Summary.Dirty_Count));
-      end if;
+      return Localization.Counted
+        ("ui.pending_transitions.unsaved_buffer_one", "ui.tpl.unsaved_buffers", Summary.Dirty_Count);
    end Summary_Text;
 
    procedure Clear
@@ -253,7 +245,7 @@ package body Editor.Pending_Transitions is
          when No_Pending_Transition =>
             return "";
          when Pending_Close_Buffer =>
-            What := To_Unbounded_String ("buffer close");
+            What := To_Unbounded_String (Localization.Text ("ui.pending_transitions.buffer_close"));
          when Pending_Close_All_Buffers =>
             What := To_Unbounded_String (Localization.Text ("ui.closing_all_buffers"));
          when Pending_Close_Other_Buffers =>

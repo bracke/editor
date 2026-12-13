@@ -31,7 +31,7 @@ package body Editor.Terminal_Tasks is
          when Task_Not_Available =>
             return Localization.Text ("ui.not_available");
          when Task_Rejected =>
-            return "rejected";
+            return Localization.Text ("ui.terminal_tasks.status_rejected");
          when Task_Timed_Out =>
             return Localization.Text ("ui.timed_out");
          when Task_Cancelled =>
@@ -43,21 +43,21 @@ package body Editor.Terminal_Tasks is
    begin
       case Profile is
          when Task_Profile_Default =>
-            return "default";
+            return Localization.Text ("ui.settings_panel.option_default");
          when Task_Profile_Build =>
-            return "build";
+            return Localization.Text ("ui.terminal_tasks.profile_build");
          when Task_Profile_Run =>
-            return "run";
+            return Localization.Text ("ui.terminal_tasks.profile_run");
          when Task_Profile_Development =>
-            return "development";
+            return Localization.Text ("ui.terminal_tasks.profile_development");
          when Task_Profile_Release =>
-            return "release";
+            return Localization.Text ("ui.terminal_tasks.profile_release");
          when Task_Profile_Validation =>
-            return "validation";
+            return Localization.Text ("ui.terminal_tasks.profile_validation");
          when Task_Profile_Test =>
-            return "test";
+            return Localization.Text ("ui.terminal_tasks.profile_test");
          when Task_Profile_Custom =>
-            return "custom";
+            return Localization.Text ("ui.terminal_tasks.profile_custom");
       end case;
    end Profile_Text;
 

@@ -3,6 +3,7 @@ with Editor.Buffer_Switcher.Rows;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Buffers;
 with Editor.Buffer_Switcher.Review_Operations;
+with Editor.Localization;
 
 package body Editor.Buffer_Switcher.Pending_Close_Operations is
    use Editor.Buffer_Switcher.Reviews;
@@ -324,7 +325,7 @@ package body Editor.Buffer_Switcher.Pending_Close_Operations is
          end;
       end loop;
       if Length (Removed_Name) = 0 then
-         Removed_Name := To_Unbounded_String ("unnamed buffer");
+         Removed_Name := To_Unbounded_String (Localization.Text ("ui.buffer_switcher.unnamed_buffer"));
       end if;
 
       State.Pending_Targets.Delete (Removed_Index);

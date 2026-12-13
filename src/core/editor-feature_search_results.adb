@@ -149,7 +149,8 @@ package body Editor.Feature_Search_Results is
       Line_Text    : String) return String
    is
       Prefix : constant String :=
-        (if Source_Label'Length = 0 then "buffer" else Source_Label)
+        (if Source_Label'Length = 0 then Localization.Text ("ui.feature_search_results.buffer_source")
+         else Source_Label)
         & ":" & Editor.Image_Helpers.Trim_Image (Match_Line) & ": ";
    begin
       return Prefix & Build_Search_Result_Context (Line_Text, Match_Column, Match_Length);
@@ -663,8 +664,8 @@ package body Editor.Feature_Search_Results is
    function Header_Text (Results : Search_Results_Feature_State) return String is
       Query : constant String := To_String (Results.Query_Text);
       Mode  : constant String :=
-        (if Results.Results_Stale then "stale - "
-         elsif Results.Case_Sensitive then "case-sensitive - "
+        (if Results.Results_Stale then Localization.Text ("ui.stale_2") & " - "
+         elsif Results.Case_Sensitive then Localization.Text ("ui.feature_search_results.mode_case_sensitive") & " - "
          else "");
       Prefix : constant String := Localization.Text ("ui.tpl.search_results_2", "mode", Mode);
    begin

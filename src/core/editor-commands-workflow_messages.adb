@@ -859,7 +859,7 @@ package body Editor.Commands.Workflow_Messages is
       elsif Trimmed = "Editor ready"
         or else Trimmed = "Editor ready."
       then
-         return "Ready.";
+         return Localization.Text ("ui.workflow_messages.ready");
       elsif Trimmed = "Editor ready with configuration warnings"
         or else Trimmed = "Editor ready with configuration warnings."
       then

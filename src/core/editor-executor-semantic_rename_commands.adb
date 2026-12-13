@@ -45,9 +45,9 @@ package body Editor.Executor.Semantic_Rename_Commands is
          when Editor.Ada_Language_Service.Service_Unavailable =>
             return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
-            return "ambiguous";
+            return Localization.Text ("ui.semantic_service_commands.status_ambiguous");
          when Editor.Ada_Language_Service.Service_Overflow =>
-            return "overflow";
+            return Localization.Text ("ui.semantic_service_commands.status_overflow");
          when Editor.Ada_Language_Service.Service_Stale =>
             return Localization.Text ("ui.stale_2");
       end case;
@@ -198,8 +198,11 @@ package body Editor.Executor.Semantic_Rename_Commands is
 
       if Preview.Status /= Editor.Ada_Language_Service.Service_Success then
          Reason := To_Unbounded_String
-           ("Rename apply unavailable for " & Old_Name & ": " &
-            Service_Status_Image (Preview.Status) & ".");
+           (Localization.Text
+              ("ui.semantic_rename_commands.rename_apply_unavailable",
+               Arguments =>
+                 [Localization.Argument_Of ("name", Old_Name),
+                  Localization.Argument_Of ("status", Service_Status_Image (Preview.Status))]));
          return False;
       elsif Preview.Conflict_Count > 0 then
          Reason := To_Unbounded_String
@@ -419,8 +422,12 @@ package body Editor.Executor.Semantic_Rename_Commands is
                end if;
 
                Report_Info
-                 (S, "Rename preview unavailable for " & Name & ": " &
-                  Service_Status_Image (Result.Status) & ".");
+                 (S,
+                  Localization.Text
+                    ("ui.semantic_rename_commands.rename_preview_unavailable",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;
@@ -648,8 +655,11 @@ package body Editor.Executor.Semantic_Rename_Commands is
                return Editor.Commands.Availability_Metadata.Available;
             end if;
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Rename preview unavailable for " & Name & ": " &
-               Service_Status_Image (Result.Status) & ".");
+              (Localization.Text
+                 ("ui.semantic_rename_commands.rename_preview_unavailable",
+                  Arguments =>
+                    [Localization.Argument_Of ("name", Name),
+                     Localization.Argument_Of ("status", Service_Status_Image (Result.Status))]));
 
          when Editor.Command_Ids.Command_Rename_Symbol_Apply =>
             declare

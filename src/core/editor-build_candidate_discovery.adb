@@ -7,7 +7,6 @@ with Editor.Build_Candidates;
 with Editor.Build_Working_Context;
 with Editor.External_Producers;
 with Editor.External_Producers.Build_Types;
-with Editor.Image_Helpers;
 with Editor.Path_Helpers;
 with Editor.Text_Helpers;
 with Editor.Localization;
@@ -584,12 +583,14 @@ package body Editor.Build_Candidate_Discovery is
       elsif Total = 0 then
          Text := To_Unbounded_String (Localization.Text ("ui.no_build_candidates_found_sentence"));
          if Result.Limit_Reached then
-            Append (Text, " Build candidate discovery limit reached.");
+            Append (Text, " " & Localization.Text ("ui.build_candidate_discovery.limit_reached"));
          end if;
          if Result.Skipped_Directory_Count > 0 then
-            Append (Text, " Skipped ");
-            Append (Text, Editor.Image_Helpers.Trim_Image (Result.Skipped_Directory_Count));
-            Append (Text, " directories.");
+            Append
+              (Text,
+               " " & Localization.Text
+                       ("ui.build_candidate_discovery.skipped_directories", "count",
+                        Localization.Number (Result.Skipped_Directory_Count)));
          end if;
          return To_String (Text);
       end if;
@@ -603,17 +604,22 @@ package body Editor.Build_Candidate_Discovery is
                Localization.Number (Total)));
       end if;
       Append (Text, ": ");
-      Append (Text, Editor.Image_Helpers.Trim_Image (Result.Alire_Candidate_Count));
-      Append (Text, " Alire, ");
-      Append (Text, Editor.Image_Helpers.Trim_Image (Result.Gpr_Candidate_Count));
-      Append (Text, " GPR.");
+      Append
+        (Text,
+         Localization.Text
+           ("ui.build_candidate_discovery.kind_counts",
+            Arguments =>
+              [Localization.Argument_Of ("alire", Localization.Number (Result.Alire_Candidate_Count)),
+               Localization.Argument_Of ("gpr", Localization.Number (Result.Gpr_Candidate_Count))]));
       if Result.Limit_Reached then
-         Append (Text, " Build candidate discovery limit reached.");
+         Append (Text, " " & Localization.Text ("ui.build_candidate_discovery.limit_reached"));
       end if;
       if Result.Skipped_Directory_Count > 0 then
-         Append (Text, " Skipped ");
-         Append (Text, Editor.Image_Helpers.Trim_Image (Result.Skipped_Directory_Count));
-         Append (Text, " directories.");
+         Append
+           (Text,
+            " " & Localization.Text
+                    ("ui.build_candidate_discovery.skipped_directories", "count",
+                     Localization.Number (Result.Skipped_Directory_Count)));
       end if;
       return To_String (Text);
    end Build_Candidate_Discovery_Summary;

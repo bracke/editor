@@ -301,7 +301,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
                Report_Info (S, Localization.Text ("ui.target_no_longer_exists_sentence"));
             elsif Localization.English_Of (Reason) = "Target line unavailable" then
                Report_Info (S, Localization.Text ("ui.target_line_is_unavailable_sentence"));
-            elsif Reason = Editor.Commands.Workflow_Messages.Reason_Target_Stale then
+            elsif Localization.English_Of (Reason) = "Target is stale; refresh required." then
                Report_Info (S, Editor.Commands.Workflow_Messages.Reason_Target_Stale);
             elsif Reason'Length > 0 then
                Report_Info

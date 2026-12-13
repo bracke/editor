@@ -24,7 +24,6 @@ with Editor.Panels;
 with Editor.Project;
 with Editor.Project_Search;
 with Editor.Project_Search_Bar;
-with Editor.Image_Helpers;
 with Editor.Render_Cache;
 with Editor.Selection;
 with Editor.State;
@@ -177,34 +176,36 @@ package body Editor.Executor.Project_Search_Result_Commands is
             if Editor.Project_Search.Skipped_Missing_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
-                  " missing="
-                  & Editor.Image_Helpers.Trim_Image
-                      (Editor.Project_Search.Skipped_Missing_Count (S.Surface.Project_Search)));
+                  " " & Localization.Text
+                          ("ui.project_search_result.skipped_missing", "count",
+                           Localization.Number
+                             (Editor.Project_Search.Skipped_Missing_Count (S.Surface.Project_Search))));
             end if;
             if Editor.Project_Search.Skipped_Large_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
-                  " large="
-                  & Editor.Image_Helpers.Trim_Image
-                      (Editor.Project_Search.Skipped_Large_Count (S.Surface.Project_Search)));
+                  " " & Localization.Text
+                          ("ui.project_search_result.skipped_large", "count",
+                           Localization.Number (Editor.Project_Search.Skipped_Large_Count (S.Surface.Project_Search))));
             end if;
             if Editor.Project_Search.Skipped_Binary_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
-                  " binary="
-                  & Editor.Image_Helpers.Trim_Image
-                      (Editor.Project_Search.Skipped_Binary_Count (S.Surface.Project_Search)));
+                  " " & Localization.Text
+                          ("ui.project_search_result.skipped_binary", "count",
+                           Localization.Number
+                             (Editor.Project_Search.Skipped_Binary_Count (S.Surface.Project_Search))));
             end if;
             if Editor.Project_Search.Read_Error_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
-                  " unreadable="
-                  & Editor.Image_Helpers.Trim_Image
-                      (Editor.Project_Search.Read_Error_Count (S.Surface.Project_Search)));
+                  " " & Localization.Text
+                          ("ui.project_search_result.skipped_unreadable", "count",
+                           Localization.Number (Editor.Project_Search.Read_Error_Count (S.Surface.Project_Search))));
             end if;
          end if;
          if Editor.Project_Search.Was_Truncated (S.Surface.Project_Search) then
-            Append (Text, "; result limit reached");
+            Append (Text, Localization.Text ("ui.project_search_result.result_limit_reached"));
             if Editor.Project_Search.Matches_Truncated_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
@@ -767,8 +768,11 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if Line_Available then
          Report_Info
            (S,
-            (if Was_Open then "Activated " else "Opened ")
-            & Relative_Path & ":" & Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both));
+            Localization.Text
+              ((if Was_Open then "ui.project_search_result.activated_at" else "ui.project_search_result.opened_at"),
+               Arguments =>
+                 [Localization.Argument_Of ("file", Relative_Path),
+                  Localization.Argument_Of ("line", Localization.Number (Result.Row))]));
       else
          Report_Info
            (S,

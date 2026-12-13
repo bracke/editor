@@ -287,7 +287,7 @@ package body Editor.Empty_State_Guidance is
          when No_Recent_Projects_State => return Localization.Text ("ui.no_recent_projects_2");
          when No_Diagnostics_State => return Localization.Text ("ui.no_diagnostics_2");
          when Filtered_None_State => return Localization.Text ("ui.filtered_none");
-         when Source_Less_Selected_State => return "source-less selected";
+         when Source_Less_Selected_State => return Localization.Text ("ui.empty_state_guidance.source_less_selected");
          when No_Build_Diagnostics_State => return Localization.Text ("ui.no_build_diagnostics_2");
          when No_Query_State => return Localization.Text ("ui.no_query_2");
          when No_Matches_State => return Localization.Text ("ui.no_matches_2");

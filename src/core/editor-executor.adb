@@ -1010,15 +1010,15 @@ package body Editor.Executor is
          when Editor.File_Tree.File_Tree_No_Project =>
             return Localization.Text ("ui.no_project_2");
          when Editor.File_Tree.File_Tree_Invalid_Root =>
-            return "invalid root";
+            return Localization.Text ("ui.file_tree.invalid_root");
          when Editor.File_Tree.File_Tree_Root_Not_Found =>
-            return "root not found";
+            return Localization.Text ("ui.file_tree.root_not_found");
          when Editor.File_Tree.File_Tree_Root_Not_Directory =>
-            return "root is not a directory";
+            return Localization.Text ("ui.file_tree.root_not_directory");
          when Editor.File_Tree.File_Tree_Permission_Denied =>
-            return "permission denied";
+            return Localization.Text ("ui.file_tree.permission_denied");
          when Editor.File_Tree.File_Tree_Read_Error =>
-            return "file tree read error";
+            return Localization.Text ("ui.file_tree.read_error");
       end case;
    end File_Tree_Status_Message;
    function File_Tree_Refresh_Failure_Message
@@ -1120,11 +1120,7 @@ package body Editor.Executor is
    end Natural_Image_Trimmed;
    function File_Count_Text (Count : Natural) return String is
    begin
-      if Count = 1 then
-         return "1 file";
-      else
-         return Localization.Text ("ui.tpl.files", "count", Localization.Number (Count));
-      end if;
+      return Localization.Counted ("ui.project_file_index.one_file", "ui.tpl.files", Count);
    end File_Count_Text;
    function Format_Project_File_Refresh_Message
      (Result : Editor.Project.Project_File_Refresh_Result) return String
@@ -1145,23 +1141,26 @@ package body Editor.Executor is
       if Result.Ignored_Path_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path" else "ui.tpl.excluded_ignored_paths"),
-               "count", Localization.Number (Result.Ignored_Path_Count)));
+            Localization.Counted
+              ("ui.tpl.excluded_ignored_path",
+               "ui.tpl.excluded_ignored_paths",
+               Result.Ignored_Path_Count));
       end if;
       if Result.Invalid_Ignore_Pattern_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.ignored_invalid_pattern" else "ui.tpl.ignored_invalid_patterns"),
-               "count", Localization.Number (Result.Invalid_Ignore_Pattern_Count)));
+            Localization.Counted
+              ("ui.tpl.ignored_invalid_pattern",
+               "ui.tpl.ignored_invalid_patterns",
+               Result.Invalid_Ignore_Pattern_Count));
       end if;
       if Result.Skipped_Directory_Count > 0 then
          Append
            (Text,
-            Localization.Text
-              ((if Result.Skipped_Directory_Count = 1 then "ui.tpl.skipped_directory" else "ui.tpl.skipped_directories"),
-               "count", Localization.Number (Result.Skipped_Directory_Count)));
+            Localization.Counted
+              ("ui.tpl.skipped_directory",
+               "ui.tpl.skipped_directories",
+               Result.Skipped_Directory_Count));
       end if;
       return To_String (Text);
    end Format_Project_File_Refresh_Message;
@@ -1204,18 +1203,18 @@ package body Editor.Executor is
                  (Text,
                   (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";"
                    else Localization.Text ("ui.last_refresh_fragment"))
-                  & " " & Localization.Text
-                    ((if Summary.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path_short"
-                      else "ui.tpl.excluded_ignored_paths_short"),
-                     "count", Localization.Number (Summary.Ignored_Path_Count)));
+                  & " " & Localization.Counted
+                    ("ui.tpl.excluded_ignored_path_short",
+                     "ui.tpl.excluded_ignored_paths_short",
+                     Summary.Ignored_Path_Count));
             end if;
             if Summary.Invalid_Ignore_Pattern_Count > 0 then
                Append
                  (Text,
-                  Localization.Text
-                    ((if Summary.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.last_refresh_ignored_invalid_pattern"
-                      else "ui.tpl.last_refresh_ignored_invalid_patterns"),
-                     "count", Localization.Number (Summary.Invalid_Ignore_Pattern_Count)));
+                  Localization.Counted
+                    ("ui.tpl.last_refresh_ignored_invalid_pattern",
+                     "ui.tpl.last_refresh_ignored_invalid_patterns",
+                     Summary.Invalid_Ignore_Pattern_Count));
             end if;
             return To_String (Text);
          end;

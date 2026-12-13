@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Bookmarks.Surface_Rendering;
 with Editor.Build_UI.Surface_Rendering;
@@ -91,12 +92,12 @@ package body Editor.Render_Packet.Chrome_Surfaces is
          Columns : Natural) return String
       is
       begin
-         if Text'Length <= Columns then
+         if Editor.Interface_Text.Columns (Text) <= Columns then
             return Text;
          elsif Columns <= 3 then
-            return Text (Text'First .. Text'First + Columns - 1);
+            return Editor.Interface_Text.Head (Text, Columns);
          else
-            return Text (Text'First .. Text'First + Columns - 4) & "...";
+            return Editor.Interface_Text.Head (Text, Columns - 3) & "...";
          end if;
       end Truncate_Right;
 
@@ -107,12 +108,12 @@ package body Editor.Render_Packet.Chrome_Surfaces is
       begin
          if Columns = 0 then
             return "";
-         elsif Text'Length <= Columns then
+         elsif Editor.Interface_Text.Columns (Text) <= Columns then
             return Text;
          elsif Columns = 1 then
             return "~";
          else
-            return Text (Text'First .. Text'First + Columns - 2) & "~";
+            return Editor.Interface_Text.Head (Text, Columns - 1) & "~";
          end if;
       end Truncate_To_Columns;
 

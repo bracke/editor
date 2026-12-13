@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Commands.Workflow_Messages;
@@ -53,7 +54,7 @@ package body Editor.Status_Bar.Text_Format is
 
       if Max_Columns = 0 then
          return "";
-      elsif Clean'Length <= Max_Columns then
+      elsif Editor.Interface_Text.Columns (Clean) <= Max_Columns then
          return Clean;
       elsif Max_Columns = 1 then
          return ".";
@@ -62,7 +63,7 @@ package body Editor.Status_Bar.Text_Format is
       elsif Max_Columns = 3 then
          return "...";
       else
-         return Clean (Clean'First .. Clean'First + Max_Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Clean, Max_Columns - 3) & "...";
       end if;
    end Status_Truncate_Label;
 

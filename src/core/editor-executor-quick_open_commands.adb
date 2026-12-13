@@ -582,7 +582,11 @@ package body Editor.Executor.Quick_Open_Commands is
                        [Localization.Argument_Of ("file", Label),
                         Localization.Argument_Of
                           ("reason",
-                           (case Preflight.Status is when Editor.Files.File_Open_Not_Found => Localization.Text ("ui.file_not_found_lower"), when Editor.Files.File_Open_Permission_Denied => Localization.Text ("ui.permission_denied_lower"), when others => Editor.Files.Status_Message (Preflight)))]));
+                           (case Preflight.Status is
+                              when Editor.Files.File_Open_Not_Found => Localization.Text ("ui.file_not_found_lower"),
+                              when Editor.Files.File_Open_Permission_Denied =>
+                                Localization.Text ("ui.permission_denied_lower"),
+                              when others => Editor.Files.Status_Message (Preflight)))]));
             Editor.Render_Cache.Invalidate_All;
             return;
          end if;

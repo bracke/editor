@@ -246,9 +246,9 @@ package body Editor.Settings is
       elsif Key = Setting_Name_Cursor_Blink then
          return Localization.Text ("ui.cursor_blink");
       elsif Key = Setting_Name_Minimap_Visible then
-         return "Minimap";
+         return Localization.Text ("ui.settings.minimap");
       elsif Key = Setting_Name_Scrollbars_Visible then
-         return "Scrollbars";
+         return Localization.Text ("ui.settings.scrollbars");
       elsif Key = Setting_Name_Command_Palette_Show_Unavailable then
          return Localization.Text ("ui.show_unavailable_commands");
       elsif Key = Setting_Name_Command_Palette_Show_Keybindings then

@@ -42,14 +42,17 @@ package body Editor.Configuration_Recovery is
       case Status is
          when Domain_Ok => return Localization.Text ("ui.ok");
          when Domain_Missing => return Localization.Text ("ui.missing");
-         when Domain_Unreadable => return "unreadable";
-         when Domain_Malformed => return "malformed";
-         when Domain_Loaded_With_Warnings => return "loaded with warnings";
-         when Domain_Loaded_With_Defaults => return "loaded with defaults";
-         when Domain_Partially_Loaded => return "partially loaded";
-         when Domain_Ignored_Unsupported_Fields => return "ignored unsupported fields";
-         when Domain_Reset_Required => return "reset required";
-         when Domain_Reset_Available => return "reset available";
+         when Domain_Unreadable => return Localization.Text ("ui.configuration_recovery.unreadable");
+         when Domain_Malformed => return Localization.Text ("ui.configuration_recovery.malformed");
+         when Domain_Loaded_With_Warnings =>
+            return Localization.Text ("ui.configuration_recovery.loaded_with_warnings");
+         when Domain_Loaded_With_Defaults =>
+            return Localization.Text ("ui.configuration_recovery.loaded_with_defaults");
+         when Domain_Partially_Loaded => return Localization.Text ("ui.configuration_recovery.partially_loaded");
+         when Domain_Ignored_Unsupported_Fields =>
+            return Localization.Text ("ui.configuration_recovery.ignored_unsupported_fields");
+         when Domain_Reset_Required => return Localization.Text ("ui.configuration_recovery.reset_required");
+         when Domain_Reset_Available => return Localization.Text ("ui.configuration_recovery.reset_available");
       end case;
    end Load_Status_Label;
 
@@ -1098,12 +1101,12 @@ package body Editor.Configuration_Recovery is
       Append (Summary, Row);
       Surface := Build_Surface_Snapshot (Summary, 1);
       return Surface.Row_Count = 1
-        and then To_String (Surface.Rows (1).Domain_Label) = "Keybindings"
-        and then To_String (Surface.Rows (1).Status_Label) = "partially loaded"
+        and then Localization.English_Of (To_String (Surface.Rows (1).Domain_Label)) = "Keybindings"
+        and then Localization.English_Of (To_String (Surface.Rows (1).Status_Label)) = "partially loaded"
         and then Surface.Rows (1).Warning_Count = 1
         and then Surface.Rows (1).Rejected_Entry_Count = 3
         and then Surface.Rows (1).Invalid_Entry_Count = 3
-        and then To_String (Surface.Rows (1).Action_Label) = "Valid entries were kept."
+        and then Localization.English_Of (To_String (Surface.Rows (1).Action_Label)) = "Valid entries were kept."
         and then Surface.Rows (1).Selected;
    end Assert_Surface_Contains_Actionable_Domain_Details;
 
@@ -1154,9 +1157,9 @@ package body Editor.Configuration_Recovery is
       return Settings_Reset.Available
         and then Settings_Save.Available
         and then not Keybindings_Reset.Available
-        and then To_String (Keybindings_Reset.Reason) = "Domain already clean."
+        and then Localization.English_Of (To_String (Keybindings_Reset.Reason)) = "Domain already clean."
         and then not Confirm_Reset_All.Available
-        and then To_String (Confirm_Reset_All.Reason) =
+        and then Localization.English_Of (To_String (Confirm_Reset_All.Reason)) =
           "No pending reset-all confirmation.";
    end Assert_Recovery_Command_Availability_Is_Domain_Local;
 
@@ -1221,7 +1224,7 @@ package body Editor.Configuration_Recovery is
    begin
       return Surface.Row_Count = 0
         and then Surface.Bounded
-        and then To_String (Surface.Summary_Label) = "Configuration recovery clean";
+        and then Localization.English_Of (To_String (Surface.Summary_Label)) = "Configuration recovery clean";
    end Assert_Recovery_State_Not_Persisted;
 
 
@@ -1454,9 +1457,9 @@ package body Editor.Configuration_Recovery is
         and then not Reset_Settings.Available
         and then not Save_Settings.Available
         and then not Reset_All.Available
-        and then To_String (Reset_Settings.Reason) = "Domain already clean."
-        and then To_String (Save_Settings.Reason) = "Domain already clean."
-        and then To_String (Reset_All.Reason) = "No recovery issues.";
+        and then Localization.English_Of (To_String (Reset_Settings.Reason)) = "Domain already clean."
+        and then Localization.English_Of (To_String (Save_Settings.Reason)) = "Domain already clean."
+        and then Localization.English_Of (To_String (Reset_All.Reason)) = "No recovery issues.";
    end Assert_Clean_Summary_Disables_Reset_And_Save_Clean;
 
    function Assert_Domain_Local_Status_Record_Is_Bounded return Boolean is
@@ -1527,9 +1530,9 @@ package body Editor.Configuration_Recovery is
 
       return not Reset_Settings.Available
         and then not Save_Settings.Available
-        and then To_String (Reset_Settings.Reason) =
+        and then Localization.English_Of (To_String (Reset_Settings.Reason)) =
           "Command unavailable while confirmation is pending."
-        and then To_String (Save_Settings.Reason) =
+        and then Localization.English_Of (To_String (Save_Settings.Reason)) =
           "Command unavailable while confirmation is pending."
         and then Show_Recovery.Available
         and then Confirm_All.Available;

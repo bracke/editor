@@ -38,7 +38,7 @@ package body Editor.Core_Editing_Workflow is
          if S.Buffer_Lifecycle.File_Info.Last_Save_Failed then
             return Localization.Text ("ui.dirty_save_failed");
          else
-            return "Dirty";
+            return Localization.Text ("ui.core_editing_workflow.dirty");
          end if;
       elsif S.Buffer_Lifecycle.File_Info.Last_Save_Failed then
          --  A clean buffer can still surface a past lifecycle failure until the

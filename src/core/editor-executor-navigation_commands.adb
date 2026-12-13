@@ -319,9 +319,9 @@ package body Editor.Executor.Navigation_Commands is
    begin
       case Status is
          when Editor.Executor.Navigation_Target_Invalid_Location =>
-            return "invalid location";
+            return Localization.Text ("ui.navigation_commands.invalid_location");
          when others =>
-            return "file not found";
+            return Localization.Text ("ui.file_not_found_lower");
       end case;
    end Navigation_Failure_Detail;
 

@@ -1,6 +1,7 @@
 with Editor.Buffer_Switcher.Reviews;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Buffers;
+with Editor.Localization;
 with Editor.Buffer_Switcher.Pending_Close_Operations;
 with Editor.Buffer_Switcher.Review_Operations;
 
@@ -273,7 +274,7 @@ package body Editor.Buffer_Switcher.Dirty_Prune_Operations is
          end;
       end loop;
       if Length (Removed_Name) = 0 then
-         Removed_Name := To_Unbounded_String ("unnamed buffer");
+         Removed_Name := To_Unbounded_String (Localization.Text ("ui.buffer_switcher.unnamed_buffer"));
       end if;
 
       State.Dirty_Prune_Targets.Delete (Removed_Index);
@@ -615,7 +616,7 @@ package body Editor.Buffer_Switcher.Dirty_Prune_Operations is
          end;
       end loop;
       if Length (Removed_Name) = 0 then
-         Removed_Name := To_Unbounded_String ("unnamed buffer");
+         Removed_Name := To_Unbounded_String (Localization.Text ("ui.buffer_switcher.unnamed_buffer"));
       end if;
       State.Dirty_Prune_Apply_Targets.Delete (Removed_Index);
       declare

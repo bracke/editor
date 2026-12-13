@@ -1,3 +1,4 @@
+with Editor.Interface_Text;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
@@ -20,15 +21,15 @@ package body Editor.Search_Results is
    begin
       case Editor.Project_Search.Replace_Preview_Status (Search) is
          when Editor.Project_Search.Project_Replace_Search_Stale =>
-            return " [stale]";
+            return " " & Localization.Text ("ui.search_results.tag_stale");
          when Editor.Project_Search.Project_Replace_Overlapping_Matches =>
-            return " [overlap]";
+            return " " & Localization.Text ("ui.search_results.tag_overlap");
          when Editor.Project_Search.Project_Replace_Invalid_Target =>
-            return " [invalid]";
+            return " " & Localization.Text ("ui.search_results.tag_invalid");
          when Editor.Project_Search.Project_Replace_Invalid_Replacement_Text =>
-            return " [invalid replacement text]";
+            return " " & Localization.Text ("ui.search_results.tag_invalid_replacement_text");
          when Editor.Project_Search.Project_Replace_No_Search_Results =>
-            return " [no search results]";
+            return " " & Localization.Text ("ui.search_results.tag_no_search_results");
          when Editor.Project_Search.Project_Replace_No_Preview =>
             return "";
          when Editor.Project_Search.Project_Replace_Preview_Ok =>
@@ -59,7 +60,8 @@ package body Editor.Search_Results is
                      Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (Search))),
                   Localization.Argument_Of
                     ("case",
-                     Localization.Text (if Editor.Project_Search.Case_Sensitive (Search) then "ui.sensitive" else "ui.insensitive")),
+                     Localization.Text (if Editor.Project_Search.Case_Sensitive
+                                             (Search) then "ui.sensitive" else "ui.insensitive")),
                   Localization.Argument_Of ("whole_word", On_Off (Editor.Project_Search.Whole_Word (Search))),
                   Localization.Argument_Of ("regex", On_Off (Editor.Project_Search.Regex_Enabled (Search)))]));
       begin
@@ -80,12 +82,12 @@ package body Editor.Search_Results is
    begin
       if Max_Columns = 0 then
          return "";
-      elsif Text'Length <= Max_Columns then
+      elsif Editor.Interface_Text.Columns (Text) <= Max_Columns then
          return Text;
       elsif Max_Columns <= 3 then
-         return Text (Text'First .. Text'First + Max_Columns - 1);
+         return Editor.Interface_Text.Head (Text, Max_Columns);
       else
-         return Text (Text'First .. Text'First + Max_Columns - 4) & "...";
+         return Editor.Interface_Text.Head (Text, Max_Columns - 3) & "...";
       end if;
    end Truncate_Text;
 
@@ -100,7 +102,7 @@ package body Editor.Search_Results is
       Text     : Unbounded_String;
       Suffix   : constant String :=
         (if Editor.Project_Search.Is_Stale (Search) then
-            " - Results may be stale - rerun search"
+            " - " & Localization.Text ("ui.search_results.results_may_be_stale")
          else "");
    begin
       case Editor.Project_Search.Status (Search) is
@@ -159,27 +161,42 @@ package body Editor.Search_Results is
                                ("ui.tpl.skipped", "skipped",
                                 Localization.Number (Skipped)));
                if Editor.Project_Search.Read_Error_Count (Search) > 0 then
-                  Append (Text, " unreadable="
-                    & Trim_Natural (Editor.Project_Search.Read_Error_Count (Search)));
+                  Append
+                    (Text,
+                     " " & Localization.Text
+                       ("ui.search_results.detail_unreadable", "count",
+                        Localization.Number (Editor.Project_Search.Read_Error_Count (Search))));
                end if;
                if Editor.Project_Search.Skipped_Missing_Count (Search) > 0 then
-                  Append (Text, " missing="
-                    & Trim_Natural (Editor.Project_Search.Skipped_Missing_Count (Search)));
+                  Append
+                    (Text,
+                     " " & Localization.Text
+                       ("ui.search_results.detail_missing", "count",
+                        Localization.Number (Editor.Project_Search.Skipped_Missing_Count (Search))));
                end if;
                if Editor.Project_Search.Skipped_Large_Count (Search) > 0 then
-                  Append (Text, " large="
-                    & Trim_Natural (Editor.Project_Search.Skipped_Large_Count (Search)));
+                  Append
+                    (Text,
+                     " " & Localization.Text
+                       ("ui.search_results.detail_large", "count",
+                        Localization.Number (Editor.Project_Search.Skipped_Large_Count (Search))));
                end if;
                if Editor.Project_Search.Skipped_Binary_Count (Search) > 0 then
-                  Append (Text, " binary="
-                    & Trim_Natural (Editor.Project_Search.Skipped_Binary_Count (Search)));
+                  Append
+                    (Text,
+                     " " & Localization.Text
+                       ("ui.search_results.detail_binary", "count",
+                        Localization.Number (Editor.Project_Search.Skipped_Binary_Count (Search))));
                end if;
             end if;
             if Editor.Project_Search.Was_Truncated (Search) then
-               Append (Text, "; result limit reached");
+               Append (Text, "; " & Localization.Text ("ui.search_results.result_limit_reached"));
                if Editor.Project_Search.Matches_Truncated_Count (Search) > 0 then
-                  Append (Text, " truncated="
-                    & Trim_Natural (Editor.Project_Search.Matches_Truncated_Count (Search)));
+                  Append
+                    (Text,
+                     " " & Localization.Text
+                       ("ui.search_results.detail_truncated", "count",
+                        Localization.Number (Editor.Project_Search.Matches_Truncated_Count (Search))));
                end if;
             end if;
             Append (Text, " - " & Format_Options (Search) & Suffix);
@@ -193,8 +210,10 @@ package body Editor.Search_Results is
                                        Localization.Number (Editor.Project_Search.Included_Replacement_Count (Search))),
                                     Localization.Argument_Of
                                       ("included_replacement_file_coun",
-                                       Localization.Number (Editor.Project_Search.Included_Replacement_File_Count (Search))),
-                                    Localization.Argument_Of ("replace_status_suffix", Replace_Status_Suffix (Search))]));
+                                       Localization.Number (Editor.Project_Search.Included_Replacement_File_Count
+                                                              (Search))),
+                                    Localization.Argument_Of ("replace_status_suffix", Replace_Status_Suffix
+                                                                                         (Search))]));
             end if;
             return To_String (Text);
       end case;
@@ -243,16 +262,20 @@ package body Editor.Search_Results is
                         ("ui.tpl.enter_a_search_query_to_search_project_files", "format_options",
                          Format_Options (Search));
             elsif Editor.Project_Search.Eligible_File_Count (Search) = 0 then
-               return "No project files match the current search scope for """
-                 & Effective_Query & """ - " & Format_Options (Search)
-                 & ". Clear scope/filter or adjust the query.";
+               return Localization.Text
+                 ("ui.search_results.no_files_in_scope",
+                  Arguments =>
+                    [Localization.Argument_Of ("query", Effective_Query),
+                     Localization.Argument_Of ("options", Format_Options (Search))]);
             else
                Text := To_Unbounded_String
-                 ("No Project Search matches for """ & Effective_Query
-                  & """ - " & Format_Options (Search)
-                  & ". Clear filters or adjust the query.");
+                 (Localization.Text
+                    ("ui.search_results.no_project_search_matches",
+                     Arguments =>
+                       [Localization.Argument_Of ("query", Effective_Query),
+                        Localization.Argument_Of ("options", Format_Options (Search))]));
                if Editor.Project_Search.Replace_Mode_Active (Search) then
-                  Append (Text, " Replace preview needs search results.");
+                  Append (Text, " " & Localization.Text ("ui.search_results.replace_preview_needs_results"));
                end if;
                return To_String (Text);
             end if;
@@ -298,7 +321,9 @@ package body Editor.Search_Results is
    is
       Prefix : constant String :=
         (if Row.Included then "[x] " else "[ ] ")
-        & (if Row.Stale then "[stale] " elsif Row.Invalid then "[invalid] " else "")
+        & (if Row.Stale then Localization.Text ("ui.search_results.tag_stale") & " "
+           elsif Row.Invalid then Localization.Text ("ui.search_results.tag_invalid") & " "
+           else "")
         & Trim_Natural (Row.Row) & ":" & Trim_Natural (Row.Start_Column + 1) & ": ";
       Message_Body : constant String :=
         To_String (Row.Before_Excerpt) & " => " & To_String (Row.After_Excerpt);
@@ -324,13 +349,13 @@ package body Editor.Search_Results is
       Text : Unbounded_String := Null_Unbounded_String;
    begin
       if Is_Open then
-         Append (Text, "[open] ");
+         Append (Text, Localization.Text ("ui.search_results.tag_open") & " ");
       end if;
       if Is_Active then
-         Append (Text, "[active] ");
+         Append (Text, Localization.Text ("ui.search_results.tag_active") & " ");
       end if;
       if Is_Dirty then
-         Append (Text, "[dirty] ");
+         Append (Text, Localization.Text ("ui.search_results.tag_dirty") & " ");
       end if;
       return To_String (Text);
    end Marker_Prefix;

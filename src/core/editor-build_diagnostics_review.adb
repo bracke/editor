@@ -62,11 +62,11 @@ package body Editor.Build_Diagnostics_Review is
                      ("ui.tpl.diagnostics_ingested", "count",
                       Localization.Number (Count));
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_No_Input =>
-            return "diagnostics not requested";
+            return Localization.Text ("ui.build_diagnostics_review.not_requested");
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_No_Diagnostics =>
             return Localization.Text ("ui.no_diagnostics_2");
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_Malformed_Only =>
-            return "diagnostics parse partial";
+            return Localization.Text ("ui.build_diagnostics_review.parse_partial");
       end case;
    end Build_Diagnostics_Ingestion_Summary;
 

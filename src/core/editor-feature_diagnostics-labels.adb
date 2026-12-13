@@ -13,21 +13,21 @@ package body Editor.Feature_Diagnostics.Labels is
    begin
       case Severity is
          when Diagnostic_Info    => return Localization.Text ("ui.info_2");
-         when Diagnostic_Note    => return "note";
+         when Diagnostic_Note    => return Localization.Text ("ui.feature_diagnostics.note");
          when Diagnostic_Warning => return Localization.Text ("ui.warning_2");
          when Diagnostic_Error   => return Localization.Text ("ui.error_2");
-         when Diagnostic_Unknown => return "unknown";
+         when Diagnostic_Unknown => return Localization.Text ("ui.feature_diagnostics.unknown");
       end case;
    end Severity_Label;
 
    function Source_Kind_Label (Source_Kind : Diagnostic_Source_Kind) return String is
    begin
       case Source_Kind is
-         when Editor_Diagnostic_Source   => return "editor";
-         when File_Diagnostic_Source     => return "file";
-         when Project_Diagnostic_Source  => return "project";
-         when External_Diagnostic_Source => return "external";
-         when Unknown_Diagnostic_Source  => return "unknown";
+         when Editor_Diagnostic_Source   => return Localization.Text ("ui.feature_diagnostics.source_editor");
+         when File_Diagnostic_Source     => return Localization.Text ("ui.feature_diagnostics.source_file");
+         when Project_Diagnostic_Source  => return Localization.Text ("ui.feature_diagnostics.source_project");
+         when External_Diagnostic_Source => return Localization.Text ("ui.feature_diagnostics.source_external");
+         when Unknown_Diagnostic_Source  => return Localization.Text ("ui.feature_diagnostics.source_unknown");
       end case;
    end Source_Kind_Label;
 
@@ -143,7 +143,9 @@ package body Editor.Feature_Diagnostics.Labels is
       then
          return Localization.Text ("ui.no_source_target");
       elsif Source'Length = 0 and then Item.Target_Buffer /= No_Buffer then
-         return "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer) &
+         return Localization.Text
+                  ("ui.tpl.buffer_2", "target_buffer",
+                   Localization.Number (Item.Target_Buffer)) &
            (if Position'Length > 0 then ":" & Position else "") &
            " — " & Target_Unavailable_Label (Item);
       elsif Position'Length > 0 then
@@ -171,7 +173,7 @@ package body Editor.Feature_Diagnostics.Labels is
         and then Item.Target_Buffer /= No_Buffer
         and then Item.Target_Line > 0
       then
-         return "openable";
+         return Localization.Text ("ui.feature_diagnostics.openable");
       elsif Localization.English_Of (Target_Label) = "No source target" then
          return Localization.Text ("ui.no_source");
       elsif Localization.English_Of (Target_Label) = "Target line unavailable" then
@@ -189,25 +191,25 @@ package body Editor.Feature_Diagnostics.Labels is
         (Severity_Label (Item.Severity) & ": " & To_String (Item.Message) &
          " — " & Source_Display_Label (Item) &
          " [" & Producer_Label (Item) & "]" &
-         (if Item.Is_Stale then " — stale" else ""),
+         (if Item.Is_Stale then " — " & Localization.Text ("ui.stale_2") else ""),
          Max_Diagnostic_Message_Text_Length, "");
    end Label_For;
 
    function Detail_For (Item : Diagnostic_Item) return String is
       Target_Label : constant String := Target_Unavailable_Label (Item);
    begin
-      return "state: " & Row_State_Label (Item) & " | " &
+      return Localization.Text ("ui.feature_diagnostics.state", "state", Row_State_Label (Item)) & " | " &
         Source_Display_Label (Item) &
-        " | producer: " & Producer_Label (Item) &
+        " | " & Localization.Text ("ui.feature_diagnostics.producer", "producer", Producer_Label (Item)) &
         (if Length (Item.Quick_Fix_Label) > 0
          then " " & Localization.Text ("ui.tpl.action", "quick_fix_label", To_String (Item.Quick_Fix_Label))
-         elsif Item.Has_Edit then " | action: Apply edit"
+         elsif Item.Has_Edit then " | " & Localization.Text ("ui.feature_diagnostics.action_apply_edit")
          else "") &
         (if Length (Item.Quick_Fix_Detail) > 0
          then " | " & To_String (Item.Quick_Fix_Detail)
          else "") &
         (if Target_Label'Length = 0 then "" else " | " & Target_Label) &
-        (if Item.Is_Stale then " | stale diagnostic" else "");
+        (if Item.Is_Stale then " | " & Localization.Text ("ui.feature_diagnostics.stale_diagnostic") else "");
    end Detail_For;
 
    function Group_Label_For (Item : Diagnostic_Item) return String is
@@ -219,7 +221,9 @@ package body Editor.Feature_Diagnostics.Labels is
       then
          return Localization.Text ("ui.no_source_target");
       elsif Source'Length = 0 and then Item.Target_Buffer /= No_Buffer then
-         return "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer) &
+         return Localization.Text
+                  ("ui.tpl.buffer_2", "target_buffer",
+                   Localization.Number (Item.Target_Buffer)) &
            (if Item.Has_Target then "" else " — " & Target_Unavailable_Label (Item));
       elsif Source'Length = 0 and then Item.Target_Line > 0 then
          return Localization.Text ("ui.target_file_missing");

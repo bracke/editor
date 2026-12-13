@@ -111,12 +111,16 @@ package body Editor.Build_Output_Details is
          when Build_Output_Runner_Succeeded => return Localization.Text ("ui.succeeded");
          when Build_Output_Runner_Failed => return Localization.Text ("ui.failed");
          when Build_Output_Runner_Not_Available => return Localization.Text ("ui.not_available");
-         when Build_Output_Runner_Rejected => return "rejected";
-         when Build_Output_Runner_Execution_Error => return "execution error";
+         when Build_Output_Runner_Rejected =>
+            return Localization.Text ("ui.build_output_details.rejected");
+         when Build_Output_Runner_Execution_Error =>
+            return Localization.Text ("ui.build_output_details.execution_error");
          when Build_Output_Runner_Timed_Out => return Localization.Text ("ui.timed_out");
          when Build_Output_Runner_Cancelled => return Localization.Text ("ui.cancelled");
-         when Build_Output_Runner_Cancellation_Unsupported => return "cancellation unsupported";
-         when Build_Output_Runner_Output_Truncated => return "output truncated";
+         when Build_Output_Runner_Cancellation_Unsupported =>
+            return Localization.Text ("ui.build_output_details.cancellation_unsupported");
+         when Build_Output_Runner_Output_Truncated =>
+            return Localization.Text ("ui.build_output_details.output_truncated");
       end case;
    end Build_Status_Label;
 
@@ -238,8 +242,9 @@ package body Editor.Build_Output_Details is
           Cancelled => Runner_Status = Build_Output_Runner_Cancelled,
           Runner_Status => To_Unbounded_String (Build_Status_Label (Runner_Status)),
           Output_Limit_Label => To_Unbounded_String
-            ("bounded display excerpt <=" &
-             Natural'Image (Max_Build_Output_Detail_Excerpt_Bytes) & " bytes"),
+            (Localization.Text
+               ("ui.build_output_details.excerpt_limit", "bytes",
+                Localization.Number (Max_Build_Output_Detail_Excerpt_Bytes))),
           Build_Output_Details_Visible => False,
           Build_Output_Details_Focused => False,
           Selected_Output_Stream =>
@@ -261,8 +266,9 @@ package body Editor.Build_Output_Details is
          Associated_Result_Identity => To_Unbounded_String (Label),
          Runner_Status => To_Unbounded_String (Localization.Text ("ui.not_available")),
          Output_Limit_Label => To_Unbounded_String
-           ("bounded display excerpt <=" &
-            Natural'Image (Max_Build_Output_Detail_Excerpt_Bytes) & " bytes"),
+           (Localization.Text
+              ("ui.build_output_details.excerpt_limit", "bytes",
+               Localization.Number (Max_Build_Output_Detail_Excerpt_Bytes))),
          others => <>);
    end Build_Unavailable_Output_Details;
 
@@ -313,8 +319,9 @@ package body Editor.Build_Output_Details is
 
       if Length (Result.Output_Limit_Label) = 0 then
          Result.Output_Limit_Label := To_Unbounded_String
-           ("bounded display excerpt <=" &
-            Natural'Image (Max_Build_Output_Detail_Excerpt_Bytes) & " bytes");
+           (Localization.Text
+              ("ui.build_output_details.excerpt_limit", "bytes",
+               Localization.Number (Max_Build_Output_Detail_Excerpt_Bytes)));
       end if;
 
       return Result;
@@ -458,13 +465,13 @@ package body Editor.Build_Output_Details is
    is
    begin
       if Details.Stdout_Truncated and then Details.Stdout_Display_Truncated then
-         return "stdout runner/display truncated";
+         return Localization.Text ("ui.build_output_details.stdout_runner_display_truncated");
       elsif Details.Stdout_Truncated then
-         return "stdout truncated";
+         return Localization.Text ("ui.build_output_details.stdout_truncated");
       elsif Details.Stdout_Display_Truncated then
-         return "stdout display truncated";
+         return Localization.Text ("ui.build_output_details.stdout_display_truncated");
       elsif Details.Stdout_Available then
-         return "stdout captured within display bound";
+         return Localization.Text ("ui.build_output_details.stdout_within_bound");
       else
          return Localization.Text ("ui.no_stdout_captured_sentence");
       end if;
@@ -475,13 +482,13 @@ package body Editor.Build_Output_Details is
    is
    begin
       if Details.Stderr_Truncated and then Details.Stderr_Display_Truncated then
-         return "stderr runner/display truncated";
+         return Localization.Text ("ui.build_output_details.stderr_runner_display_truncated");
       elsif Details.Stderr_Truncated then
-         return "stderr truncated";
+         return Localization.Text ("ui.build_output_details.stderr_truncated");
       elsif Details.Stderr_Display_Truncated then
-         return "stderr display truncated";
+         return Localization.Text ("ui.build_output_details.stderr_display_truncated");
       elsif Details.Stderr_Available then
-         return "stderr captured within display bound";
+         return Localization.Text ("ui.build_output_details.stderr_within_bound");
       else
          return Localization.Text ("ui.no_stderr_captured_sentence");
       end if;
@@ -492,13 +499,13 @@ package body Editor.Build_Output_Details is
    is
    begin
       if Details.Timed_Out then
-         return "partial output: build timed out";
+         return Localization.Text ("ui.build_output_details.partial_timed_out");
       elsif Details.Cancelled then
-         return "partial output: build cancelled";
+         return Localization.Text ("ui.build_output_details.partial_cancelled");
       elsif Details.Output_Partial then
          return Localization.Text ("ui.partial_output_captured");
       else
-         return "output captured completely within bounds";
+         return Localization.Text ("ui.build_output_details.captured_completely");
       end if;
    end Partial_Output_Label;
 
@@ -512,7 +519,7 @@ package body Editor.Build_Output_Details is
       then
          return Localization.Text ("ui.no_build_output_captured_sentence");
       end if;
-      return "build output captured";
+      return Localization.Text ("ui.build_output_details.output_captured");
    end No_Output_Label;
 
    function Render_Snapshot

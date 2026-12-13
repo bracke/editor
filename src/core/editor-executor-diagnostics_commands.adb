@@ -656,21 +656,21 @@ package body Editor.Executor.Diagnostics_Commands is
    begin
       case Effect is
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Navigate =>
-            return "navigate";
+            return Localization.Text ("ui.diagnostics_commands.effect_navigate");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Explain =>
-            return "explain";
+            return Localization.Text ("ui.diagnostics_commands.effect_explain");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Edit =>
-            return "edit";
+            return Localization.Text ("ui.diagnostics_commands.effect_edit");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Expression =>
-            return "review expression";
+            return Localization.Text ("ui.diagnostics_commands.effect_review_expression");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Overload_Ranking =>
-            return "review overload ranking";
+            return Localization.Text ("ui.diagnostics_commands.effect_review_overload_ranking");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Generic =>
-            return "review generic";
+            return Localization.Text ("ui.diagnostics_commands.effect_review_generic");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Cross_Unit =>
-            return "review cross-unit";
+            return Localization.Text ("ui.diagnostics_commands.effect_review_cross_unit");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Representation =>
-            return "review representation";
+            return Localization.Text ("ui.diagnostics_commands.effect_review_representation");
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_None =>
             return Localization.Text ("ui.none_2");
       end case;

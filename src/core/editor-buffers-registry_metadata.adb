@@ -97,7 +97,7 @@ package body Editor.Buffers.Registry_Metadata is
       File : constant File_Identity := Buffer_File_Info (Registry, Id);
    begin
       if I = Natural'Last then
-         return "<invalid buffer>";
+         return Localization.Text ("ui.buffers.invalid_buffer");
       end if;
 
       return To_String (File.Display_Name);
@@ -111,7 +111,7 @@ package body Editor.Buffers.Registry_Metadata is
       File : constant File_Identity := Buffer_File_Info (Registry, Id);
    begin
       if I = Natural'Last then
-         return "<invalid buffer>";
+         return Localization.Text ("ui.buffers.invalid_buffer");
       end if;
 
       declare
@@ -160,7 +160,7 @@ package body Editor.Buffers.Registry_Metadata is
                                                         To_String (Registry.Items (I).Label)));
          end if;
          if Registry.Items (I).Pinned then
-            Append (Decorated, " [Pinned]");
+            Append (Decorated, " " & Localization.Text ("ui.buffers.pinned_badge"));
          end if;
          if Registry.Items (I).Has_Group then
             Append (Decorated, " " & Localization.Text ("ui.tpl.group_2", "items",

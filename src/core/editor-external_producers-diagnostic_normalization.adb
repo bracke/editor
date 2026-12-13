@@ -17,6 +17,7 @@ with Editor.External_Producers.Diagnostics_Types;
 with Editor.External_Producers.Build_Runner_Audits;
 with Editor.External_Producers.Diagnostic_Line_Pipeline;
 with Editor.External_Producers.Source_Metadata;
+with Editor.Localization;
 
 package body Editor.External_Producers.Diagnostic_Normalization is
 
@@ -213,7 +214,7 @@ package body Editor.External_Producers.Diagnostic_Normalization is
       Fallback_Source : constant String :=
         (if Source_Label'Length > 0 then Source_Label
          elsif Editor.External_Producers.Source_Metadata.Producer_Source_Is_Valid (Producer) then To_String (Producer.Display_Label)
-         else "compiler diagnostics");
+         else Localization.Text ("ui.diagnostic_normalization.compiler_diagnostics"));
       Resolution : constant Editor.External_Producers.Diagnostics.Buffer_Target_Resolution :=
         Resolve_Diagnostic_File_Target (S, To_String (Input.File_Label));
       Target : constant Editor.Feature_Targets.Feature_Row_Target_Validation :=
