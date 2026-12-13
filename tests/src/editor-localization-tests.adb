@@ -83,6 +83,14 @@ package body Editor.Localization.Tests is
       Assert (Contains (German_Open, "main.adb") and then not Contains (German_Open, "Could not open")
               and then not Contains (German_Open, "file not found"),
               "a message with a file name is German throughout: " & German_Open);
+      Assert_Equal
+        (Text ("ui.tpl.replaced_matches_in_files_files_failed",
+               Arguments =>
+                 [Argument_Of ("total_replaced", "5"), Argument_Of ("changed_files", "3"),
+                  Argument_Of ("failed_files", "1")],
+               Locale    => "en"),
+         "Replaced 5 matches in 3 files; 1 files failed.",
+         "the counts in a replace summary are spaced from the words around them");
       Assert (Columns ("Größe") = 5, "columns count characters, not bytes");
       Assert_Equal (Head ("Größe", 3), "Grö", "a head is cut between characters");
    end Test_Interface_Text;
