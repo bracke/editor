@@ -26,6 +26,7 @@ with Editor.Line_Edit.Text_Delete_Character_Tests;
 with Editor.Line_Edit.Line_Join_Split_Tests;
 with Editor.Line_Edit.Indentation_Comment_Format_Tests;
 with Editor.Line_Edit.Line_Delete_Duplicate_Move_Tests;
+with Editor.Localization.Tests;
 with Editor.Missing_Stale_Recovery.Tests;
 with Editor.Navigation.Tests;
 with Editor.Navigation_History.Tests;
@@ -46,6 +47,7 @@ package body Editor_Core_Suite is
       Ret.Add_Test (new Editor.Instance.Tests.Instance_Test_Case);
       Ret.Add_Test (new Editor.State.Tests.State_Test_Case);
       Ret.Add_Test (new Editor.Search.Tests.Search_Test_Case);
+      Ret.Add_Test (new Editor.Localization.Tests.Localization_Test_Case);
       Ret.Add_Test (new Editor.Active_Find.Tests.Active_Find_Test_Case);
       Ret.Add_Test (new Editor.Go_To_Line.Tests.Go_To_Line_Test_Case);
       Ret.Add_Test (new Editor.Quick_Open.Tests.Quick_Open_Test_Case);
