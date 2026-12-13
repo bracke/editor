@@ -66,6 +66,22 @@ zlib = { path = "../zlib" }
 jpeglib = { path = "../jpeglib" }
 giflib = { path = "../giflib" }
 
+# Bundle the i18n data the editor reads into share/i18n after every build, as
+# files and archive bundle theirs: the number formats its interface text writes
+# counts with and the NFC its name filters fold over (tools/i18n_bundle lists
+# them). The load-only i18n serves them at runtime from Exe/../share/i18n
+# (Editor.Localization.Locate_Locale_Data). bundle_i18n_data is a standalone Ada
+# tool kept out of the app's own bin so it is never installed; build it, then run
+# it. Both steps are plain executables -- no shell. gprbuild is incremental, so
+# the build step is a no-op once current.
+[[actions]]
+type = "post-build"
+command = ["gprbuild", "-P", "tools/i18n_bundle/bundle_i18n_data.gpr", "-p", "-q"]
+
+[[actions]]
+type = "post-build"
+command = ["tools/i18n_bundle/bin/bundle_i18n_data"]
+
 # On Windows, editor.exe carries the editor's icon (packaging/windows/editor.ico, made by
 # tools/packaging/bin/make_icons) as a resource: windres, part of the GNAT toolchain
 # there, compiles editor.rc into the object editor.gpr links.

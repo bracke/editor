@@ -49,7 +49,8 @@ project Editor_Tools is
       "language_validation_check.adb",
       "outline_static_sanity.adb",
       "show_developer_tools.adb",
-      "ada_keyword_identifier_check.adb");
+      "ada_keyword_identifier_check.adb",
+      "message_catalog_check.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use ("-gnat2022", "-gnatyM120");

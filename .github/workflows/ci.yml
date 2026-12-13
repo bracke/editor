@@ -252,6 +252,21 @@ jobs:
           tools/bin/check_docs
           tools/bin/check_repo_hygiene
 
+      # messages' own checker over the interface text: the English base catalogue
+      # ("Editor" is the program's name and stays as written) and every locale
+      # shard, whose arguments must be the base's. tools/release_check runs the same.
+      - name: Check the message catalogue (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: messages/tools/catalog_check
+        run: |
+          alr --non-interactive build
+          ./bin/catalog_check ../../../editor/share/editor.catalog --verbatim=Editor
+          for locale in ../../../editor/share/locales/editor-*.catalog; do
+            ./bin/catalog_check "$locale" \
+              --base=../../../editor/share/editor.catalog --arguments-only
+          done
+
       # The packaging tools (tools/packaging, its own Alire crate: imagelib draws the
       # icons, project_tools makes the installers). The icons the packages ship must be
       # what share/icons/hicolor/scalable/apps/editor.svg gives: an edit to the SVG
@@ -298,6 +313,11 @@ jobs:
           root="$dist/$name"
           mkdir -p "$root/bin" "$root/share/editor/shaders"
           cp -R share/icons "$root/share/"
+          # The interface text: the English base catalogue, the locale shards
+          # (share/locales) and the i18n data the post-build action bundled
+          # (share/i18n). Editor.Localization finds them at bin/../share.
+          cp share/editor.catalog "$root/share/"
+          cp -R share/locales share/i18n "$root/share/"
           cp src/runtime/shaders/*.spv "$root/share/editor/shaders/"
           cp packaging/INSTALL.md README.md "$root/"
 

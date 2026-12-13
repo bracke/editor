@@ -47,6 +47,30 @@ archived under `docs/archive/`; current release gates are documented in
 surfaces, pending transitions, render packets, focused smokes, and test
 selection are documented in `docs/editor_workflow_contracts.md`.
 
+## Languages
+
+The editor speaks the user's language (`LC_ALL`, `LC_MESSAGES`, `LANG`): its
+window chrome, status bar, panels, prompts, command names and descriptions,
+key names, `--help` and command-line errors. The English base catalogue is
+`share/editor.catalog`; `share/locales/editor-<locale>.catalog` holds the
+translations (Danish, German, Dutch, Finnish, French, Hebrew, Italian,
+Norwegian Bokmål, Persian, Portuguese, Spanish, Swedish, Urdu, Yiddish and
+Arabic -- machine-made and not yet reviewed) and, for the other locales, the
+weekday and relative-day names from CLDR. A regional locale falls back to its
+language and then to English. `Editor.Localization` is the facade over guikit's
+`Guikit.Localization`; `Editor.Interface_Text` shows the editor's English in
+the user's language where it is drawn, so the code, its tests and its
+keybinding files keep the English and the stable command names. File
+contents, compiler and build output, language keywords, stable command names,
+`--version` and tool/CI report lines are not translated. Right-to-left text is
+laid out and joined (`Guikit.Bidi`) but the frame is not mirrored: chrome and
+code share one cell grid, and code must not be mirrored.
+
+The number formats and NFC normalization the editor reads come from the i18n
+crate's data, bundled into `share/i18n` by a post-build action
+(`tools/i18n_bundle`). `tools/bin/message_catalog_check` checks the catalogues
+with messages' `catalog_check`; `tools/bin/release_check` and CI run it.
+
 ## Install
 
 CI builds the editor for Linux, Windows and macOS (Intel) on every push to

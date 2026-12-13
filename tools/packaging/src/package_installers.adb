@@ -7,7 +7,9 @@ with Project_Tools.Files;
 with Project_Tools.Packaging;
 
 --  The editor's installers, built from the staged tree its archive is made from
---  (bin/editor, share/, README.md, INSTALL.md):
+--  (bin/editor, share/, README.md, INSTALL.md). share/ goes in whole: the shaders and
+--  icons, and the interface text -- editor.catalog, the locale shards in share/locales
+--  and the i18n data in share/i18n, which the program finds at bin/../share:
 --
 --    package_installers linux   STAGED VERSION OUT
 --    package_installers macos   STAGED VERSION OUT PLATFORM

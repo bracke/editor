@@ -1043,6 +1043,7 @@ begin
    Run_Tool_Gate ("runtime_missing_asset_check", "runtime missing-shader negative gate");
    Run_Tool_Gate ("check_docs", "documentation/tooling contract gate");
    Run_Tool_Gate ("check_repo_hygiene", "repository hygiene gate");
+   Run_Tool_Gate ("message_catalog_check", "message catalogue gate");
    Run_Tool_Gate ("shader_toolchain_manifest_check", "shader toolchain manifest gate");
    Run_Tool_Gate ("release_candidate_check", "release-candidate state/evidence gate");
    Run_Tool_Gate ("strict_runtime_preflight", "strict runtime validation preflight gate");

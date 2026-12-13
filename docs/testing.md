@@ -189,6 +189,7 @@ development gates for matching changed paths.
 | Focused smoke wrappers or slice resolver | `tools/bin/product_smoke_focus_selftest` |
 | Documentation/testing policy | `tools/bin/check_docs` |
 | Generated artifacts or smoke fixtures in status | `tools/bin/check_repo_hygiene` |
+| Interface text catalogues (`share/editor.catalog`, `share/locales`) | `tools/bin/message_catalog_check` |
 
 ## Development Gates
 
