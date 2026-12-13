@@ -281,6 +281,13 @@ procedure Ada_Keyword_Identifier_Check is
                end;
             end;
          else
+            --  A delimiter ends the header the previous words began: in
+            --  "access procedure) return Boolean" the return belongs to the
+            --  enclosing function, not to the anonymous procedure.
+            if Line (I) /= ' ' and then Line (I) /= ASCII.HT then
+               Prev_Len := 0;
+               Prev2_Len := 0;
+            end if;
             I := I + 1;
          end if;
       end loop;
