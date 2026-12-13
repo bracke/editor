@@ -9,6 +9,14 @@ procedure Release_Check is
    Tool : constant String := "release_check";
    Supervisor_Body : constant String :=
      "src/core/editor-external_producers-build_command_execution-real_process.adb";
+   Build_Types_Spec : constant String := "src/core/editor-external_producers-build_types.ads";
+   Execution_Policy_Spec : constant String := "src/core/editor-external_producers-execution_policy.ads";
+   Execution_Policy_Body : constant String := "src/core/editor-external_producers-execution_policy.adb";
+   Build_State_Spec : constant String := "src/core/editor-state_build.ads";
+   Build_Registry_Spec : constant String := "src/core/editor-build_command-registry.ads";
+   Build_Registry_Body : constant String := "src/core/editor-build_command-registry.adb";
+   Build_Execution_Body : constant String := "src/core/editor-build_command-execution.adb";
+   Platform_Support_Doc : constant String := "docs/release/BUILD_PROCESS_PLATFORM_SUPPORT.md";
 
    Tools_Build_Attempted : Boolean := False;
    Tools_Build_Ok        : Boolean := False;
@@ -19,6 +27,17 @@ procedure Release_Check is
       Release_Check_Failed := True;
       Editor_Tool_Common.Fail (Tool, Message);
    end Fail;
+
+   --  The async build pool spans the Build_Command body and the Registry and Execution
+   --  children it was split into (e3efd36); a name the release check forbids must not
+   --  reappear in any of them.
+   function Build_Pool_Contains (Needle : String) return Boolean is
+   begin
+      return File_Contains ("src/core/editor-build_command.adb", Needle)
+        or else File_Contains (Build_Registry_Spec, Needle)
+        or else File_Contains (Build_Registry_Body, Needle)
+        or else File_Contains (Build_Execution_Body, Needle);
+   end Build_Pool_Contains;
 
    function Tool_Path (Name : String) return String is
    begin
@@ -792,42 +811,65 @@ begin
    end if;
 
 
-   if not File_Contains ("src/core/editor-external_producers.ads", "Native_Process_Control_Backend")
-     or else not File_Contains ("src/core/editor-external_producers.ads", "Native_Process_Control_POSIX")
-     or else not File_Contains ("src/core/editor-external_producers.ads", "Current_Native_Process_Control_Backend")
-     or else not File_Contains ("src/core/editor-external_producers.ads", "Native_Process_Control_Platform_Audit_Passes")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "POSIX/fork-exec-waitpid-kill")
+   --  Process control is Hostkit.Process since 01f3e03, with a body per host: the
+   --  POSIX-only scope this rule once enforced ended there. The backend enum moved to
+   --  Build_Types (eebcab3) and its queries to Execution_Policy (e3efd36), and the
+   --  backend is read from Hostkit.Host since ccd6001. The rule now requires that the
+   --  backend stays explicit per host, and that the POSIX-only real-process cancel
+   --  test keeps skipping off POSIX (the Windows CI hang).
+   if not File_Contains (Build_Types_Spec, "type Native_Process_Control_Backend")
+     or else not File_Contains (Build_Types_Spec, "Native_Process_Control_POSIX")
+     or else not File_Contains (Build_Types_Spec, "Native_Process_Control_Windows")
+     or else not File_Contains (Execution_Policy_Spec, "Current_Native_Process_Control_Backend")
+     or else not File_Contains (Execution_Policy_Spec, "Native_Process_Control_Is_POSIX")
+     or else not File_Contains (Execution_Policy_Spec, "Native_Process_Control_Platform_Audit_Passes")
+     or else not File_Contains (Execution_Policy_Body, "Hostkit.Host.Current = Hostkit.Host.Windows")
+     or else not File_Contains (Execution_Policy_Body, "Hostkit.Process.Native_Backend_Label")
+     or else not File_Contains ("src/core/editor-build_command.adb", "Execution_Policy.Native_Process_Control_Is_POSIX")
      or else not File_Contains ("tests/src/editor-build_execution_workflow-tests.adb", "Test_Native_Process_Control_Backend_Is_Explicitly_POSIX")
-     or else not File_Contains ("docs/release/BUILD_PROCESS_PLATFORM_SUPPORT.md", "POSIX/fork-exec-waitpid-kill")
-     or else not File_Contains ("docs/release/BUILD_PROCESS_PLATFORM_SUPPORT.md", "CreateProcess")
+     or else not File_Contains (Platform_Support_Doc, "POSIX/fork-exec-waitpid-kill")
+     or else not File_Contains (Platform_Support_Doc, "Windows/CreateProcess-TerminateProcess")
+     or else not File_Contains (Platform_Support_Doc, "Hostkit.Host.Current")
      or else not File_Contains ("docs/release/RELEASE_CHECKLIST.md", "Native_Process_Control_POSIX")
+     or else not File_Contains ("docs/release/RELEASE_CHECKLIST.md", "Native_Process_Control_Windows")
      or else not File_Contains ("README.md", "BUILD_PROCESS_PLATFORM_SUPPORT.md")
    then
-      Fail (Tool, "build process-control platform support must be explicit and POSIX-scoped until another backend is implemented");
+      Fail
+        (Tool,
+         "build process-control platform support must be explicit: one Hostkit.Process backend per host, "
+         & "chosen by Hostkit.Host and documented");
    end if;
 
 
+   --  The raw kill(SIGTERM) import became Hostkit.Process.Request_Stop (60f45c9), the
+   --  handle moved to the nested build state (c91cc42), and the runner that publishes
+   --  it to Real_Process (9ce1bdf). Hostkit also asks the runner's cancel check while
+   --  it waits, and ends the process itself (01f3e03).
    if not File_Contains ("src/core/editor-build_process_control.ads", "Build_Process_Handle")
-     or else not File_Contains ("src/core/editor-build_process_control.adb", "External_Name => ""kill""")
+     or else not File_Contains ("src/core/editor-build_process_control.adb", "Hostkit.Process.Request_Stop")
      or else not File_Contains ("src/core/editor-build_command.adb", "Request_Cancel")
      or else not File_Contains ("src/core/editor-build_command.ads", "Register_Public_Build_Process")
-     or else not File_Contains ("src/core/editor-state.ads", "Public_Build_Process_Handle")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Register_Active_Build_Process")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "From_System_Process_Id")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Clear_Active_Build_Process")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Execute_Process_Request_Gated_With_State")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Process_Run_Cancelled")
+     or else not File_Contains (Build_State_Spec, "Public_Process_Handle :")
+     or else not File_Contains (Supervisor_Body, "Register_Active_Build_Process")
+     or else not File_Contains (Supervisor_Body, "From_System_Process_Id")
+     or else not File_Contains (Supervisor_Body, "Clear_Active_Build_Process")
+     or else not File_Contains (Supervisor_Body, "=> Publish'Unrestricted_Access")
+     or else not File_Contains (Supervisor_Body, "=> Cancellation_Requested'Unrestricted_Access")
+     or else not File_Contains (Supervisor_Body, "Execute_Process_Request_Gated_With_State")
+     or else not File_Contains (Supervisor_Body, "Process_Run_Cancelled")
    then
       Fail (Tool, "build.cancel must signal the live real-runner child process handle instead of only a test/manual handle");
    end if;
 
-   if not File_Contains ("src/core/editor-external_producers.adb", "Stdout_Capture_File")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Stderr_Capture_File")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "C_Dup2 (Out_Fd, 1)")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "C_Dup2 (Err_Fd, 2)")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Output_Capture_Mode => Process_Output_Capture_Separated")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "return Process_Output_Capture_Separated")
-     or else File_Contains ("src/core/editor-external_producers.adb", "Err_To_Out")
+   --  The child's dup2 of stdout/stderr onto two capture files became Run_Captured's
+   --  Stdout_Path/Stderr_Path, which Hostkit opens for the child (01f3e03).
+   if not File_Contains (Supervisor_Body, "Stdout_Capture_File : constant String")
+     or else not File_Contains (Supervisor_Body, "Stderr_Capture_File : constant String")
+     or else not File_Contains (Supervisor_Body, "Stdout_Path       => Stdout_Capture_File")
+     or else not File_Contains (Supervisor_Body, "Stderr_Path       => Stderr_Capture_File")
+     or else not File_Contains (Supervisor_Body, "Output_Capture_Mode => Process_Output_Capture_Separated")
+     or else not File_Contains (Execution_Policy_Body, "return Process_Output_Capture_Separated")
+     or else File_Contains (Supervisor_Body, "Err_To_Out")
      or else File_Contains ("docs/release/BUILD_RUNNER_PROCESS_MANAGEMENT.md", "separated stdout/stderr capture remains a later")
      or else File_Contains ("README.md", "real runner uses an explicit no-loss merged")
    then
@@ -842,28 +884,35 @@ begin
       Fail (Tool, "build cancellation documentation/source must not describe cancellation as permanently unsupported");
    end if;
 
+   --  The worker pool, job registry and slot allocator moved from the Build_Command body
+   --  to Build_Command.Registry, and the job start/poll bodies to Build_Command.Execution
+   --  (e3efd36); the async job markers to the nested build state (c91cc42); the executor
+   --  calls to Executor.Build_Commands (9822cda) and Executor.Command_Result_Commands
+   --  (3b39e28); the idle-tick poll to Input_Bridge.Async_Ticks (84776ea); the lifecycle
+   --  shutdown request to Executor.Project_Lifecycle_Commands (9822cda).
    if not File_Contains ("src/core/editor-build_command.ads", "Start_Public_Build_Run_Asynchronously")
      or else not File_Contains ("src/core/editor-build_command.ads", "Poll_Public_Build_Run_Completion")
-     or else not File_Contains ("src/core/editor-state.ads", "Public_Build_Async_Slot_Id")
-     or else not File_Contains ("src/core/editor-state.ads", "Public_Build_Async_Job_Queued")
-     or else not File_Contains ("src/core/editor-executor.adb", "Start_Public_Build_Run_Asynchronously")
-     or else not File_Contains ("src/core/editor-executor.adb", "Poll_Public_Build_Run_Completion")
+     or else not File_Contains (Build_State_Spec, "Public_Async_Slot_Id : Natural")
+     or else not File_Contains (Build_State_Spec, "Public_Async_Job_Queued : Boolean")
+     or else not File_Contains ("src/core/editor-executor-build_commands.adb", "Start_Public_Build_Run_Asynchronously")
+     or else not File_Contains
+       ("src/core/editor-executor-command_result_commands.adb", "Poll_Public_Build_Run_Completion")
      or else not File_Contains ("src/core/editor-input_bridge.ads", "Tick_Async_Build_Jobs")
      or else not File_Contains ("src/core/editor-input_bridge.adb", "Tick_Async_Build_Jobs")
-     or else not File_Contains ("src/core/editor-input_bridge.adb", "Poll_Public_Build_Run_Completion")
+     or else not File_Contains ("src/core/editor-input_bridge-async_ticks.adb", "Poll_Public_Build_Run_Completion")
      or else not File_Contains ("src/core/editor-c_api.adb", "Tick_Async_Build_Jobs")
      or else not File_Contains ("tests/src/editor-input_bridge-tests.adb", "Test_Async_Build_Idle_Tick_Hook_Is_Callable")
-     or else not File_Contains ("src/core/editor-build_command.adb", "task type Public_Build_Worker")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Max_Public_Build_Async_Slots")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Slot_Allocator")
-     or else not File_Contains ("src/core/editor-build_command.adb", "type Public_Build_Worker_Array")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Workers : Public_Build_Worker_Array")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Slot_Index_For")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Slot_Available_For")
-     or else not File_Contains ("src/core/editor-build_command.adb", "async build slot pool exhausted")
-     or else not File_Contains ("src/core/editor-build_command.adb", "protected type Public_Build_Job_Registry")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Jobs.Store_Queued")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Jobs.Final_Result")
+     or else not File_Contains (Build_Registry_Spec, "task type Public_Build_Worker")
+     or else not File_Contains (Build_Registry_Spec, "Max_Public_Build_Async_Slots")
+     or else not File_Contains (Build_Registry_Spec, "Public_Build_Slot_Allocator")
+     or else not File_Contains (Build_Registry_Spec, "type Public_Build_Worker_Array")
+     or else not File_Contains (Build_Registry_Spec, "Public_Build_Workers : Public_Build_Worker_Array")
+     or else not File_Contains (Build_Registry_Spec, "Slot_Index_For")
+     or else not File_Contains (Build_Registry_Spec, "Slot_Available_For")
+     or else not File_Contains (Build_Execution_Body, "async build slot pool exhausted")
+     or else not File_Contains (Build_Registry_Spec, "protected type Public_Build_Job_Registry")
+     or else not File_Contains (Build_Execution_Body, "Public_Build_Jobs.Store_Queued")
+     or else not File_Contains (Build_Execution_Body, "Public_Build_Jobs.Final_Result")
      or else not File_Contains ("src/core/editor-build_command.ads", "Assert_Async_Build_Cancel_Handoff_Behavior")
      or else not File_Contains ("src/core/editor-build_command.ads", "Assert_Async_Build_Output_Snapshot_Handoff_Behavior")
      or else not File_Contains ("src/core/editor-build_command.ads", "Assert_Async_Build_Partial_Stdout_Stderr_Before_Completion")
@@ -876,14 +925,15 @@ begin
      or else not File_Contains ("src/core/editor-build_command.ads", "Assert_Async_Build_Slot_Id_Is_Stable_Per_State")
      or else not File_Contains ("src/core/editor-build_command.ads", "Assert_Async_Build_Slot_Pool_Exhaustion_Is_Rejected")
      or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Async_Slot_Id is deliberately stable")
-     or else not File_Contains ("src/core/editor-build_command.adb", "entry Drain")
-     or else not File_Contains ("src/core/editor-build_command.adb", "entry Stop")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Public_Build_Worker_Lifecycle")
+     or else not File_Contains (Build_Registry_Spec, "entry Drain")
+     or else not File_Contains (Build_Registry_Spec, "entry Stop")
+     or else not File_Contains (Build_Registry_Spec, "Public_Build_Worker_Lifecycle")
      or else not File_Contains ("src/core/editor-build_command.adb", "Stop_Public_Build_Workers_For_Application_Exit")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Build unavailable: async build worker pool is stopping")
+     or else not File_Contains (Build_Execution_Body, "Build unavailable: async build worker pool is stopping")
      or else not File_Contains ("src/core/editor-build_command.adb", "Assert_Async_Build_Worker_Stop_Terminates_Pool_Behavior")
      or else not File_Contains ("src/core/editor-build_command.adb", "Drain_Public_Build_Worker_For_Shutdown")
-     or else not File_Contains ("src/core/editor-executor.adb", "Request_Build_Shutdown_For_Lifecycle")
+     or else not File_Contains
+       ("src/core/editor-executor-project_lifecycle_commands.adb", "Request_Build_Shutdown_For_Lifecycle")
      or else not File_Contains ("tests/src/editor-build_execution_workflow-tests.adb", "Test_Async_Build_Cancel_Handoff_State_Machine")
      or else not File_Contains ("tests/src/editor-build_execution_workflow-tests.adb", "Test_Async_Build_Output_Snapshot_Handoff_State_Machine")
      or else not File_Contains ("tests/src/editor-build_execution_workflow-tests.adb", "Test_Async_Build_Partial_Stdout_Stderr_Before_Completion")
@@ -896,20 +946,20 @@ begin
      or else not File_Contains ("tests/src/editor-build_execution_workflow-tests.adb", "Test_Async_Build_Worker_Stop_Terminates_Pool")
      or else not File_Contains ("docs/release/BUILD_RUNNER_PROCESS_MANAGEMENT.md", "ninth simultaneous occupied slot is rejected")
      or else not File_Contains ("docs/release/BUILD_RUNNER_PROCESS_MANAGEMENT.md", "worker stop/termination")
-     or else not File_Contains ("src/core/editor-build_command.adb", "Build still running")
+     or else not File_Contains (Build_Execution_Body, "Build still running")
      or else not File_Contains ("src/core/editor-build_command.adb", "return False;")
-     or else File_Contains ("src/core/editor-build_command.adb", "the actual process still starts and waits inside the poll function")
-     or else File_Contains ("src/core/editor-build_command.adb", "Pending_Public_Build_Request :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Pending_Public_Build_Runner_Gate :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Pending_Public_Build_Result_Gate :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Async_Worker_State :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Async_Worker_Result :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Async_Worker_Running :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Async_Worker_Result_Ready :")
-     or else File_Contains ("src/core/editor-build_command.adb", "Public_Build_Job : Public_Build_Job_Handoff")
-     or else File_Contains ("src/core/editor-build_command.adb", "Public_Build_Job : Public_Build_Job_Registry")
-     or else File_Contains ("src/core/editor-build_command.adb", "Public_Build_Worker_Task : Public_Build_Worker;")
-     or else File_Contains ("src/core/editor-build_command.adb", "Public_Build_Worker_For_Slot")
+     or else Build_Pool_Contains ("the actual process still starts and waits inside the poll function")
+     or else Build_Pool_Contains ("Pending_Public_Build_Request :")
+     or else Build_Pool_Contains ("Pending_Public_Build_Runner_Gate :")
+     or else Build_Pool_Contains ("Pending_Public_Build_Result_Gate :")
+     or else Build_Pool_Contains ("Async_Worker_State :")
+     or else Build_Pool_Contains ("Async_Worker_Result :")
+     or else Build_Pool_Contains ("Async_Worker_Running :")
+     or else Build_Pool_Contains ("Async_Worker_Result_Ready :")
+     or else Build_Pool_Contains ("Public_Build_Job : Public_Build_Job_Handoff")
+     or else Build_Pool_Contains ("Public_Build_Job : Public_Build_Job_Registry")
+     or else Build_Pool_Contains ("Public_Build_Worker_Task : Public_Build_Worker;")
+     or else Build_Pool_Contains ("Public_Build_Worker_For_Slot")
      or else not File_Contains ("docs/release/BUILD_RUNNER_PROCESS_MANAGEMENT.md", "Async worker shutdown/drain")
    then
       Fail (Tool, "public build.run must use a worker-backed asynchronous build-job lifecycle instead of deferred blocking poll execution");
@@ -924,9 +974,9 @@ begin
      or else not File_Contains ("src/core/editor-build_command.adb", "stdout-before-completion")
      or else not File_Contains ("src/core/editor-build_command.adb", "stderr-before-completion")
      or else not File_Contains ("src/core/editor-build_process_control.adb", "protected type Active_Build_Process_State")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Publish_Active_Process")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Publish_Active_Output_Stream")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Active_Cancel_Requested")
+     or else not File_Contains (Supervisor_Body, "Publish_Active_Process")
+     or else not File_Contains (Supervisor_Body, "Publish_Active_Output_Stream")
+     or else not File_Contains (Supervisor_Body, "Active_Cancel_Requested")
      or else not File_Contains ("src/core/editor-build_command.adb", "Active_Process_Handle")
      or else not File_Contains ("src/core/editor-build_command.adb", "Active_Output_Stream")
      or else not File_Contains ("src/core/editor-build_command.adb", "/bin/sleep")
@@ -935,8 +985,9 @@ begin
       Fail (Tool, "asynchronous build cancellation/output must use synchronized active process state for build.cancel and live stream snapshots");
    end if;
 
-   if not File_Contains ("src/core/editor-external_producers.adb", "Stream_Capture_Deltas")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Append_Build_Output_Stream_Chunk")
+   if not File_Contains (Supervisor_Body, "Stream_Capture_Deltas")
+     or else not File_Contains (Supervisor_Body, "Poll              => Stream_While_Running'Unrestricted_Access")
+     or else not File_Contains (Supervisor_Body, "Append_Build_Output_Stream_Chunk")
      or else File_Contains ("README.md", "final bounded chunk only")
      or else File_Contains ("README.md", "live separate stdout/stderr capture")
      or else File_Contains ("docs/dogfood_scenario.md", "represented unavailable result")

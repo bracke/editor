@@ -94,8 +94,10 @@ the packages and their SHA-256 sums as a GitHub release.
 - `tools/bin/product_smoke` and `tools/bin/real_build_runner_smoke` pass.
 - `tools/bin/release_candidate_check` passes before changing release state.
 - `tools/bin/final_release_validation_check` passes after recording evidence.
-- Build process-control support remains explicitly POSIX-scoped through
-  `Native_Process_Control_POSIX` until another backend is implemented.
+- Build process-control support stays explicit per host: `Hostkit.Process`
+  runs builds, and `Current_Native_Process_Control_Backend` reports
+  `Native_Process_Control_POSIX` or `Native_Process_Control_Windows` from
+  `Hostkit.Host.Current`.
 - Source archives include source/docs/tools/tests, and exclude generated `obj/`,
   `bin/`, root-level Ada build artifacts, and `lib/` build products.
 

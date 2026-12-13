@@ -23,17 +23,20 @@ output is forwarded into Diagnostics.
   `Editor.Input_Bridge.Tick_Async_Build_Jobs`, so idle frames poll queued build
   jobs and can refresh Build Output/completion state without waiting for the
   next user command.
-- The real runner uses the native process supervisor for execution. The child
-  process redirects stdout and stderr into separate bounded capture files before
-  `execvp`, so final real-runner results carry separated stdout/stderr
+- The real runner uses the native process supervisor for execution, which runs
+  the build through `Hostkit.Process.Run_Captured`. Hostkit sends the child's
+  stdout and stderr into two separate capture files, which the runner reads
+  bounded, so final real-runner results carry separated stdout/stderr
   provenance instead of merged fallback provenance.
 - Diagnostics prefer stderr when it is present while keeping stdout visible.
   Supplied/test results may still carry merged-output provenance for result-model
   coverage, but real build execution must not collapse stderr into stdout.
 - A positive timeout is enforced by the native process supervisor in the real
-  runner. The runner starts the process directly, polls for completion, sends
-  `SIGTERM` at the deadline, escalates to `SIGKILL` if needed, and maps the
-  result to the build timed-out status while preserving bounded partial output.
+  runner. It passes the deadline to `Hostkit.Process.Run_Captured`, which starts
+  the process directly, waits for it, and at the deadline asks it to stop and
+  then makes it (`SIGTERM` then `SIGKILL` on POSIX, `TerminateProcess` on
+  Windows). The runner maps that to the build timed-out status while preserving
+  bounded partial output.
 - `tools/bin/real_build_runner_smoke` builds and runs a real gprbuild fixture
   when `gprbuild` is available. The smoke executable checks the success path,
   failure path, separated-output provenance, Diagnostics ingestion, Build Output
@@ -53,18 +56,21 @@ rather than pretending termination occurred. The real-runner output path
 captures stdout and stderr separately and updates the active Build Output stream
 with bounded source-tagged chunks while the native child is running. It does not
 provide terminal emulation or unbounded output.
-The native process-control implementation is POSIX-backed (`fork`, `execvp`,
-`waitpid`, `kill`, `dup2`, `SIGTERM`, `SIGKILL`). The backend is exposed as
-`Native_Process_Control_POSIX`; the product does not claim Windows
-`CreateProcess` support until a separate backend is implemented and
-release-gated. See `docs/release/BUILD_PROCESS_PLATFORM_SUPPORT.md`.
+Native process control is `Hostkit.Process`, with a body per host: `fork`,
+`execvp`, `waitpid` and `kill` on POSIX, `CreateProcessW` and
+`TerminateProcess` on Windows. While it waits, Hostkit asks the runner whether
+the build was cancelled and ends the process itself; `build.cancel` also asks
+the published process to stop through `Hostkit.Process.Request_Stop`. The
+backend is exposed as `Native_Process_Control_POSIX` or
+`Native_Process_Control_Windows`, chosen by `Hostkit.Host.Current`. See
+`docs/release/BUILD_PROCESS_PLATFORM_SUPPORT.md`.
 
 
 Async build behavioral coverage includes protected handoff state-machine checks plus a POSIX real-process cancellation integration check that starts a live `/bin/sleep` child when available, requests `build.cancel`, and verifies cancelled finalization.
 
 
-Async build ownership note: each editor state receives a stable `State_Type.Public_Build_Async_Slot_Id`. A bounded protected build-job registry plus worker pool stores transient request/result payloads by slot and job id, so the implementation no longer has a single unnamed worker/handoff. The pool supports `Max_Public_Build_Async_Slots` simultaneous occupied async slots; a ninth simultaneous occupied slot is rejected with `Build unavailable: async build slot pool exhausted.` instead of silently colliding through modulo worker routing. Release checks reject the previous single-worker/single-handoff names and require the slot-exhaustion guard.
-Async build slot lifetime: `State_Type.Public_Build_Async_Slot_Id` is stable for the editor state after its first public build job. It is not reset on build completion. Each new build uses a new `Public_Build_Job_Id` within the same state slot, while transient request/result payloads are cleared from the protected job registry. This keeps worker-pool routing stable without treating the slot id as per-build state.
+Async build ownership note: each editor state receives a stable `State_Type.Build.Public_Async_Slot_Id`. A bounded protected build-job registry plus worker pool stores transient request/result payloads by slot and job id, so the implementation no longer has a single unnamed worker/handoff. The pool supports `Max_Public_Build_Async_Slots` simultaneous occupied async slots; a ninth simultaneous occupied slot is rejected with `Build unavailable: async build slot pool exhausted.` instead of silently colliding through modulo worker routing. Release checks reject the previous single-worker/single-handoff names and require the slot-exhaustion guard.
+Async build slot lifetime: `State_Type.Build.Public_Async_Slot_Id` is stable for the editor state after its first public build job. It is not reset on build completion. Each new build uses a new `Public_Job_Id` within the same state slot, while transient request/result payloads are cleared from the protected job registry. This keeps worker-pool routing stable without treating the slot id as per-build state.
 
 
 Lifecycle shutdown note: project open, project switch, and project close request cancellation of any active async public build before mutating project-scoped state. The transition is deferred until later polling finalizes the build result, so close/switch/open cannot leave a live build process attached to a stale project context.
