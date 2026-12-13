@@ -31,7 +31,8 @@ Navigation and search commands:
 - `project.search.show`, `project.search.run`,
   `project.search.open-selected`
 - `find.show`, `find.next`, `find.previous`
-- `outline.show`, `outline.refresh`, `outline.open-selected`
+- `outline.show`, `outline.refresh`, `outline.open-selected`,
+  `outline.select-current-symbol`
 
 Build and diagnostics commands:
 
