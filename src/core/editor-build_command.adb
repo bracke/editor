@@ -27,6 +27,7 @@ with Editor.External_Producers.Diagnostic_Line_Parsing;
 with Editor.Keybindings;
 with Editor.Project;
 with Editor.View;
+with Editor.Localization;
 
 
 package body Editor.Build_Command is
@@ -154,7 +155,7 @@ package body Editor.Build_Command is
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("No active build job."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.no_active_build_job")));
          return Result;
       end if;
 
@@ -173,7 +174,7 @@ package body Editor.Build_Command is
                Output_Partial => True),
             Diagnostic_Result => Empty_Diagnostics,
             Command_Message   => To_Unbounded_String
-              ("Build cancellation requested."));
+              (Localization.Text ("ui.build_cancellation_requested")));
       end if;
 
       declare
@@ -198,7 +199,7 @@ package body Editor.Build_Command is
                  (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
                     (Editor.External_Producers.Build_Types.Build_Run_Cancelled),
                   Diagnostic_Result => Empty_Diagnostics,
-                  Command_Message   => To_Unbounded_String ("Build cancellation requested."));
+                  Command_Message   => To_Unbounded_String (Localization.Text ("ui.build_cancellation_requested")));
                State.Build.Latest_Result :=
                  Editor.Build_Result_Summary.Replace_Latest_Build_Result_Summary
                    (State.Build.Latest_Result,
@@ -208,8 +209,8 @@ package body Editor.Build_Command is
                        Tool_Kind => Editor.Build_Result_Summary.Build_Result_No_Tool,
                        Request_Mode => Editor.Build_Result_Summary.Build_Result_Request_Test_Or_Internal,
                        Working_Context_Label => To_String (State.Build.Public_Job_Label),
-                       Runner_Status_Label => "cancelled",
-                       Primary_Message => "Build cancellation requested",
+                       Runner_Status_Label => Localization.Text ("ui.cancelled"),
+                       Primary_Message => Localization.Text ("ui.build_cancellation_requested_2"),
                        Cancelled => True,
                        Output_Partial => True));
                State.Build.Latest_Output_Details :=
@@ -234,7 +235,7 @@ package body Editor.Build_Command is
                     (Editor.External_Producers.Build_Types.Build_Run_Cancellation_Unsupported),
                   Diagnostic_Result => Empty_Diagnostics,
                   Command_Message   =>
-                    To_Unbounded_String ("Build unavailable: cancellation unsupported."));
+                    To_Unbounded_String (Localization.Text ("ui.build_unavailable_cancellation_unsupported_sentence")));
 
             when Editor.Build_Process_Control.Build_Process_Cancel_Failed =>
                State.Build.Public_Job_Cancellation :=
@@ -244,7 +245,7 @@ package body Editor.Build_Command is
                     (Editor.External_Producers.Build_Types.Build_Run_Execution_Error),
                   Diagnostic_Result => Empty_Diagnostics,
                   Command_Message   =>
-                    To_Unbounded_String ("Build cancellation failed."));
+                    To_Unbounded_String (Localization.Text ("ui.build_cancellation_failed")));
          end case;
       end;
 
@@ -258,7 +259,7 @@ package body Editor.Build_Command is
               Request_Mode => Editor.Build_Result_Summary.Build_Result_Request_Test_Or_Internal,
               Working_Context_Label => To_String (State.Build.Public_Job_Label),
               Runner_Status_Label => "cancellation unsupported",
-              Primary_Message => "Build unavailable: cancellation unsupported",
+              Primary_Message => Localization.Text ("ui.build_unavailable_cancellation_unsupported"),
               Cancellation_Unsupported => True,
               Output_Partial => True));
       State.Build.Latest_Output_Details :=
@@ -290,7 +291,7 @@ package body Editor.Build_Command is
             Empty_Diagnostic_Line_Command_Result;
       Message : constant String :=
         (if Reason'Length = 0 then
-            "Build cancellation requested before lifecycle transition."
+            Localization.Text ("ui.build_cancellation_requested_before_lifecycle_transition")
          else
             "Build cancellation requested before " & Reason & ".");
    begin
@@ -299,7 +300,7 @@ package body Editor.Build_Command is
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("No active build job."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.no_active_build_job")));
       end if;
 
       State.Build.Public_Job_Cancellation :=
@@ -347,7 +348,7 @@ package body Editor.Build_Command is
                Output_Partial => True),
             Diagnostic_Result => Empty_Diagnostics,
             Command_Message   => To_Unbounded_String
-              ("Build cancellation requested before " & Reason & "; process signal failed."));
+              (Localization.Text ("ui.tpl.build_cancellation_requested_before_process_signal", "reason", Reason)));
       else
          Result :=
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
@@ -377,7 +378,7 @@ package body Editor.Build_Command is
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("No active build job."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.no_active_build_job")));
       end if;
 
       Result := Request_Public_Build_Lifecycle_Shutdown (State, Reason);
@@ -648,7 +649,7 @@ package body Editor.Build_Command is
           Diagnostic_Result =>
             Editor.External_Producers.Diagnostic_Line_Parsing.
               Empty_Diagnostic_Line_Command_Result,
-          Command_Message => To_Unbounded_String ("Build cancelled")));
+          Command_Message => To_Unbounded_String (Localization.Text ("ui.build_cancelled"))));
 
       Completed := Poll_Public_Build_Run_Completion (S, Poll_Result);
       return Completed
@@ -761,7 +762,7 @@ package body Editor.Build_Command is
 
       Completed := Poll_Public_Build_Run_Completion (S, Result);
       if Completed
-        or else Result.Command_Message /= To_Unbounded_String ("Build still running.")
+        or else Result.Command_Message /= To_Unbounded_String (Localization.Text ("ui.build_still_running"))
         or else not S.Build.Public_Output_Stream.Active
         or else S.Build.Public_Output_Stream.Chunk_Count /= 1
         or else not S.Build.Latest_Output_Details.Output_Partial
@@ -788,7 +789,7 @@ package body Editor.Build_Command is
       declare
          OK : constant Boolean :=
            (not Completed)
-           and then Result.Command_Message = To_Unbounded_String ("Build still running.")
+           and then Result.Command_Message = To_Unbounded_String (Localization.Text ("ui.build_still_running"))
            and then S.Build.Public_Output_Stream.Active
            and then S.Build.Public_Output_Stream.Chunk_Count = 2
            and then S.Build.Latest_Output_Details.Kind =
@@ -890,8 +891,8 @@ package body Editor.Build_Command is
               To_Unbounded_String
                 ((if Process_Result.Status =
                        Editor.External_Producers.Build_Types.Process_Run_Cancelled
-                  then "Build cancelled"
-                  else "Build finished")));
+                  then Localization.Text ("ui.build_cancelled")
+                  else Localization.Text ("ui.build_finished"))));
          Public_Build_Jobs.Store_Worker_Result (Worker_Slot, Worker_State, Build_Result);
       exception
          when others =>
@@ -902,7 +903,7 @@ package body Editor.Build_Command is
                 Diagnostic_Result =>
                   Editor.External_Producers.Diagnostic_Line_Parsing.
                     Empty_Diagnostic_Line_Command_Result,
-                Command_Message => To_Unbounded_String ("Build worker failed")));
+                Command_Message => To_Unbounded_String (Localization.Text ("ui.build_worker_failed"))));
       end Real_Process_Cancel_Worker;
 
       Worker : Real_Process_Cancel_Worker;
@@ -976,7 +977,7 @@ package body Editor.Build_Command is
 
       Completed := Poll_Public_Build_Run_Completion (S, Poll_Result);
       if Completed
-        or else Poll_Result.Command_Message /= To_Unbounded_String ("Build still running.")
+        or else Poll_Result.Command_Message /= To_Unbounded_String (Localization.Text ("ui.build_still_running"))
         or else not S.Build.Public_Job_Active
         or else not S.Build.Public_Async_Job_Queued
       then
@@ -1240,7 +1241,7 @@ package body Editor.Build_Command is
         (S.Build.Public_Async_Slot_Id, S, Request, Gate, Gate, S.Build.Public_Job_Id);
       Public_Build_Jobs.Mark_Worker_Running (S.Build.Public_Async_Slot_Id);
 
-      Result := Request_Public_Build_Lifecycle_Shutdown (S, "closing project");
+      Result := Request_Public_Build_Lifecycle_Shutdown (S, Localization.Text ("ui.closing_project"));
       Public_Build_Jobs.Snapshot_While_Running (S.Build.Public_Async_Slot_Id, Worker_State);
 
       if Result.Build_Result.Status /= Editor.External_Producers.Build_Types.Build_Run_Cancelled

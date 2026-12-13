@@ -18,6 +18,7 @@ with Editor.State;
 
 
 with Editor.Commands.Audits;
+with Editor.Localization;
 
 
 package body Editor.Feature_Panel_Audit is
@@ -476,29 +477,29 @@ package body Editor.Feature_Panel_Audit is
    is
    begin
       if Review.Review_Passed then
-         return "Feature Panel: contract healthy";
+         return Localization.Text ("ui.feature_panel_contract_healthy");
       elsif not Review.Active_Feature_Valid then
-         return "Feature Panel: invalid active feature";
+         return Localization.Text ("ui.feature_panel_invalid_active_feature");
       elsif not Review.Rows_Transient or else not Review.Persistence_Clean then
-         return "Feature Panel: persistent transient state detected";
+         return Localization.Text ("ui.feature_panel_persistent_transient_state_detected");
       elsif not Review.Selection_Valid then
-         return "Feature Panel: invalid selection detected";
+         return Localization.Text ("ui.feature_panel_invalid_selection_detected");
       elsif not Review.Selection_Clamped then
-         return "Feature Panel: selection clamp failed";
+         return Localization.Text ("ui.feature_panel_selection_clamp_failed");
       elsif not Review.Activation_Routed then
-         return "Feature Panel: activation route invalid";
+         return Localization.Text ("ui.feature_panel_activation_route_invalid");
       elsif not Review.Targets_Validated then
-         return "Feature Panel: stale target validation failed";
+         return Localization.Text ("ui.feature_panel_stale_target_validation_failed");
       elsif not Review.Lifecycle_Reset_Stable then
-         return "Feature Panel: lifecycle reset unstable";
+         return Localization.Text ("ui.feature_panel_lifecycle_reset_unstable");
       elsif not Review.Render_Snapshot_Pure then
-         return "Feature Panel: render snapshot mutation detected";
+         return Localization.Text ("ui.feature_panel_render_snapshot_mutation_detected");
       elsif not Review.Command_Surface_Intact then
-         return "Feature Panel: command surface review failed";
+         return Localization.Text ("ui.feature_panel_command_surface_review_failed");
       elsif not Review.Public_Build_Guardrail_Intact then
-         return "Feature Panel: public build guardrail failed";
+         return Localization.Text ("ui.feature_panel_public_build_guardrail_failed");
       else
-         return "Feature Panel: invalid selection detected";
+         return Localization.Text ("ui.feature_panel_invalid_selection_detected");
       end if;
    end Build_Feature_Panel_Contract_Review_Feedback;
 

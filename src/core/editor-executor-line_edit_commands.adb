@@ -21,6 +21,7 @@ with Editor.Selection;
 with Editor.State;
 with Editor.Unicode;
 with Editor.UTF8;
+with Editor.Localization;
 
 package body Editor.Executor.Line_Edit_Commands is
 
@@ -368,124 +369,124 @@ package body Editor.Executor.Line_Edit_Commands is
    begin
       case Status is
          when Editor.Executor.Edits.Line_Deleted =>
-            Report_Success (S, "Deleted line");
+            Report_Success (S, Localization.Text ("ui.deleted_line"));
          when Editor.Executor.Edits.Line_Duplicated =>
-            Report_Success (S, "Duplicated line");
+            Report_Success (S, Localization.Text ("ui.duplicated_line"));
          when Editor.Executor.Edits.Line_Moved_Up =>
-            Report_Success (S, "Moved line up");
+            Report_Success (S, Localization.Text ("ui.moved_line_up"));
          when Editor.Executor.Edits.Line_Moved_Down =>
-            Report_Success (S, "Moved line down");
+            Report_Success (S, Localization.Text ("ui.moved_line_down"));
          when Editor.Executor.Edits.Line_Indented =>
-            Report_Success (S, "Indented line");
+            Report_Success (S, Localization.Text ("ui.indented_line"));
          when Editor.Executor.Edits.Line_Outdented =>
-            Report_Success (S, "Outdented line");
+            Report_Success (S, Localization.Text ("ui.outdented_line"));
          when Editor.Executor.Edits.Line_Commented =>
-            Report_Success (S, "Commented line");
+            Report_Success (S, Localization.Text ("ui.commented_line"));
          when Editor.Executor.Edits.Line_Uncommented =>
-            Report_Success (S, "Uncommented line");
+            Report_Success (S, Localization.Text ("ui.uncommented_line"));
          when Editor.Executor.Edits.Line_Joined =>
-            Report_Success (S, "Joined line");
+            Report_Success (S, Localization.Text ("ui.joined_line"));
          when Editor.Executor.Edits.Line_Split =>
-            Report_Success (S, "Split line");
+            Report_Success (S, Localization.Text ("ui.split_line"));
          when Editor.Executor.Edits.Trailing_Whitespace_Trimmed =>
-            Report_Success (S, "Trimmed trailing whitespace");
+            Report_Success (S, Localization.Text ("ui.trimmed_trailing_whitespace"));
          when Editor.Executor.Edits.Text_Inserted =>
-            Report_Success (S, "Inserted text");
+            Report_Success (S, Localization.Text ("ui.inserted_text"));
          when Editor.Executor.Edits.Selection_Replaced =>
-            Report_Success (S, "Replaced selection");
+            Report_Success (S, Localization.Text ("ui.replaced_selection"));
          when Editor.Executor.Edits.Previous_Character_Deleted =>
-            Report_Success (S, "Deleted previous character");
+            Report_Success (S, Localization.Text ("ui.deleted_previous_character"));
          when Editor.Executor.Edits.Next_Character_Deleted =>
-            Report_Success (S, "Deleted next character");
+            Report_Success (S, Localization.Text ("ui.deleted_next_character"));
          when Editor.Executor.Edits.Previous_Word_Deleted =>
-            Report_Success (S, "Deleted previous word");
+            Report_Success (S, Localization.Text ("ui.deleted_previous_word"));
          when Editor.Executor.Edits.Next_Word_Deleted =>
-            Report_Success (S, "Deleted next word");
+            Report_Success (S, Localization.Text ("ui.deleted_next_word"));
          when Editor.Executor.Edits.Selection_Deleted =>
-            Report_Success (S, "Deleted selection");
+            Report_Success (S, Localization.Text ("ui.deleted_selection"));
          when Editor.Executor.Edits.Nothing_Selected =>
-            Report_Info (S, "Nothing selected");
+            Report_Info (S, Localization.Text ("ui.nothing_selected"));
          when Editor.Executor.Edits.Invalid_Selection =>
-            Report_Error (S, "Invalid selection");
+            Report_Error (S, Localization.Text ("ui.invalid_selection"));
          when Editor.Executor.Edits.Selection_Delete_Failed =>
-            Report_Error (S, "Could not delete selection");
+            Report_Error (S, Localization.Text ("ui.could_not_delete_selection"));
          when Editor.Executor.Edits.No_Active_Buffer =>
-            Report_Info (S, "No active buffer.");
+            Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          when Editor.Executor.Edits.Nothing_To_Insert =>
-            Report_Info (S, "Nothing to insert");
+            Report_Info (S, Localization.Text ("ui.nothing_to_insert"));
          when Editor.Executor.Edits.Invalid_Text_Input =>
-            Report_Error (S, "Invalid text input");
+            Report_Error (S, Localization.Text ("ui.invalid_text_input"));
          when Editor.Executor.Edits.Text_Insert_Failed =>
-            Report_Error (S, "Could not insert text");
+            Report_Error (S, Localization.Text ("ui.could_not_insert_text"));
          when Editor.Executor.Edits.Line_Already_Commented =>
-            Report_Info (S, "Line already commented");
+            Report_Info (S, Localization.Text ("ui.line_already_commented"));
          when Editor.Executor.Edits.Nothing_To_Delete =>
-            Report_Info (S, "Nothing to delete");
+            Report_Info (S, Localization.Text ("ui.nothing_to_delete"));
          when Editor.Executor.Edits.Nothing_To_Duplicate =>
-            Report_Info (S, "Nothing to duplicate");
+            Report_Info (S, Localization.Text ("ui.nothing_to_duplicate"));
          when Editor.Executor.Edits.Nothing_To_Indent =>
-            Report_Info (S, "Nothing to indent");
+            Report_Info (S, Localization.Text ("ui.nothing_to_indent"));
          when Editor.Executor.Edits.Nothing_To_Outdent =>
-            Report_Info (S, "Nothing to outdent");
+            Report_Info (S, Localization.Text ("ui.nothing_to_outdent"));
          when Editor.Executor.Edits.Nothing_To_Comment =>
-            Report_Info (S, "Nothing to comment");
+            Report_Info (S, Localization.Text ("ui.nothing_to_comment"));
          when Editor.Executor.Edits.Nothing_To_Uncomment =>
-            Report_Info (S, "Nothing to uncomment");
+            Report_Info (S, Localization.Text ("ui.nothing_to_uncomment"));
          when Editor.Executor.Edits.Nothing_To_Join =>
-            Report_Info (S, "Nothing to join");
+            Report_Info (S, Localization.Text ("ui.nothing_to_join"));
          when Editor.Executor.Edits.Nothing_To_Split =>
-            Report_Info (S, "Nothing to split");
+            Report_Info (S, Localization.Text ("ui.nothing_to_split"));
          when Editor.Executor.Edits.Nothing_To_Trim =>
-            Report_Info (S, "Nothing to trim");
+            Report_Info (S, Localization.Text ("ui.nothing_to_trim"));
          when Editor.Executor.Edits.Comment_Failed =>
-            Report_Error (S, "Could not comment line");
+            Report_Error (S, Localization.Text ("ui.could_not_comment_line"));
          when Editor.Executor.Edits.Uncomment_Failed =>
-            Report_Error (S, "Could not uncomment line");
+            Report_Error (S, Localization.Text ("ui.could_not_uncomment_line"));
          when Editor.Executor.Edits.Line_Join_Failed =>
-            Report_Error (S, "Could not join line");
+            Report_Error (S, Localization.Text ("ui.could_not_join_line"));
          when Editor.Executor.Edits.Line_Split_Failed =>
-            Report_Error (S, "Could not split line");
+            Report_Error (S, Localization.Text ("ui.could_not_split_line"));
          when Editor.Executor.Edits.Trim_Trailing_Whitespace_Failed =>
-            Report_Error (S, "Could not trim trailing whitespace");
+            Report_Error (S, Localization.Text ("ui.could_not_trim_trailing_whitespace"));
          when Editor.Executor.Edits.Delete_Previous_Character_Failed =>
-            Report_Error (S, "Could not delete previous character");
+            Report_Error (S, Localization.Text ("ui.could_not_delete_previous_character"));
          when Editor.Executor.Edits.Delete_Next_Character_Failed =>
-            Report_Error (S, "Could not delete next character");
+            Report_Error (S, Localization.Text ("ui.could_not_delete_next_character"));
          when Editor.Executor.Edits.Delete_Previous_Word_Failed =>
-            Report_Error (S, "Could not delete previous word");
+            Report_Error (S, Localization.Text ("ui.could_not_delete_previous_word"));
          when Editor.Executor.Edits.Delete_Next_Word_Failed =>
-            Report_Error (S, "Could not delete next word");
+            Report_Error (S, Localization.Text ("ui.could_not_delete_next_word"));
          when Editor.Executor.Edits.Already_First_Line =>
-            Report_Info (S, "Already at first line");
+            Report_Info (S, Localization.Text ("ui.already_at_first_line"));
          when Editor.Executor.Edits.Already_Last_Line =>
-            Report_Info (S, "Already at last line");
+            Report_Info (S, Localization.Text ("ui.already_at_last_line"));
          when Editor.Executor.Edits.No_Caret_Location =>
-            Report_Info (S, "No caret location");
+            Report_Info (S, Localization.Text ("ui.no_caret_location"));
          when Editor.Executor.Edits.Line_Edit_Failed =>
             case Command is
                when Editor.Command_Ids.Command_Line_Delete =>
-                  Report_Error (S, "Could not delete line");
+                  Report_Error (S, Localization.Text ("ui.could_not_delete_line"));
                when Editor.Command_Ids.Command_Line_Duplicate =>
-                  Report_Error (S, "Could not duplicate line");
+                  Report_Error (S, Localization.Text ("ui.could_not_duplicate_line"));
                when Editor.Command_Ids.Command_Line_Move_Up =>
-                  Report_Error (S, "Could not move line up");
+                  Report_Error (S, Localization.Text ("ui.could_not_move_line_up"));
                when Editor.Command_Ids.Command_Line_Move_Down =>
-                  Report_Error (S, "Could not move line down");
+                  Report_Error (S, Localization.Text ("ui.could_not_move_line_down"));
                when Editor.Command_Ids.Command_Indent_Increase =>
-                  Report_Error (S, "Could not indent line");
+                  Report_Error (S, Localization.Text ("ui.could_not_indent_line"));
                when Editor.Command_Ids.Command_Indent_Decrease =>
-                  Report_Error (S, "Could not outdent line");
+                  Report_Error (S, Localization.Text ("ui.could_not_outdent_line"));
                when Editor.Command_Ids.Command_Comment_Line
                   | Editor.Command_Ids.Command_Toggle_Line_Comment =>
-                  Report_Error (S, "Could not comment line");
+                  Report_Error (S, Localization.Text ("ui.could_not_comment_line"));
                when Editor.Command_Ids.Command_Uncomment_Line =>
-                  Report_Error (S, "Could not uncomment line");
+                  Report_Error (S, Localization.Text ("ui.could_not_uncomment_line"));
                when Editor.Command_Ids.Command_Line_Join_Next =>
-                  Report_Error (S, "Could not join line");
+                  Report_Error (S, Localization.Text ("ui.could_not_join_line"));
                when Editor.Command_Ids.Command_Line_Split_At_Caret =>
-                  Report_Error (S, "Could not split line");
+                  Report_Error (S, Localization.Text ("ui.could_not_split_line"));
                when others =>
-                  Report_Error (S, "Could not edit line");
+                  Report_Error (S, Localization.Text ("ui.could_not_edit_line"));
             end case;
          when Editor.Executor.Edits.Line_Edit_None =>
             null;
@@ -868,9 +869,9 @@ package body Editor.Executor.Line_Edit_Commands is
    is
    begin
       if not Has_Buffer (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_buffer_sentence"));
       elsif S.Caret.Carets.Length = 0 then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No caret location");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_caret_location"));
       end if;
 
       case Id is
@@ -887,7 +888,7 @@ package body Editor.Executor.Line_Edit_Commands is
             | Editor.Command_Ids.Command_Line_Split_At_Caret =>
             return Editor.Commands.Availability_Metadata.Available;
          when others =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("Not a line edit command");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.not_a_line_edit_command"));
       end case;
    end Line_Edit_Command_Availability;
 

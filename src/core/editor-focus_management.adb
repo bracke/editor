@@ -12,6 +12,7 @@ with Editor.Panels;
 with Editor.Pending_Transitions;
 with Editor.Project_Search_Bar;
 with Editor.Project;
+with Editor.Localization;
 
 package body Editor.Focus_Management is
 
@@ -134,25 +135,25 @@ package body Editor.Focus_Management is
    is
    begin
       case Owner is
-         when Focus_None => return "None";
-         when Focus_Editor => return "Editor";
-         when Focus_Command_Palette => return "Command Palette";
-         when Focus_Quick_Open => return "Quick Open";
-         when Focus_Project_Search_Query => return "Project Search";
-         when Focus_Project_Search_Results => return "Project Search Results";
-         when Focus_Project_Replace_Input => return "Project Replace";
-         when Focus_File_Tree => return "File Tree";
-         when Focus_Outline => return "Outline";
-         when Focus_Outline_Filter => return "Outline Filter";
-         when Focus_Diagnostics => return "Diagnostics";
-         when Focus_Terminal => return "Terminal";
-         when Focus_Build_UI => return "Build Output";
-         when Focus_Build_Result_Summary => return "Build Result";
-         when Focus_Build_Output_Details => return "Build Output";
-         when Focus_Buffer_List => return "Buffer List";
-         when Focus_Recent_Projects => return "Recent Projects";
-         when Focus_Workspace_Prompt => return "Prompt";
-         when Focus_Pending_Confirmation => return "Pending Confirmation";
+         when Focus_None => return Localization.Text ("ui.none");
+         when Focus_Editor => return Localization.Text ("ui.editor");
+         when Focus_Command_Palette => return Localization.Text ("ui.command_palette");
+         when Focus_Quick_Open => return Localization.Text ("ui.quick_open");
+         when Focus_Project_Search_Query => return Localization.Text ("ui.project_search");
+         when Focus_Project_Search_Results => return Localization.Text ("ui.project_search_results");
+         when Focus_Project_Replace_Input => return Localization.Text ("ui.project_replace");
+         when Focus_File_Tree => return Localization.Text ("ui.file_tree");
+         when Focus_Outline => return Localization.Text ("ui.outline");
+         when Focus_Outline_Filter => return Localization.Text ("ui.outline_filter");
+         when Focus_Diagnostics => return Localization.Text ("ui.diagnostics");
+         when Focus_Terminal => return Localization.Text ("ui.terminal");
+         when Focus_Build_UI => return Localization.Text ("ui.build_output");
+         when Focus_Build_Result_Summary => return Localization.Text ("ui.build_result");
+         when Focus_Build_Output_Details => return Localization.Text ("ui.build_output");
+         when Focus_Buffer_List => return Localization.Text ("ui.buffer_list");
+         when Focus_Recent_Projects => return Localization.Text ("ui.recent_projects");
+         when Focus_Workspace_Prompt => return Localization.Text ("ui.prompt");
+         when Focus_Pending_Confirmation => return Localization.Text ("ui.pending_confirmation");
       end case;
    end Focus_Owner_Label;
 
@@ -161,24 +162,24 @@ package body Editor.Focus_Management is
    is
    begin
       case Owner is
-         when Focus_Command_Palette => return "Command Palette";
-         when Focus_Quick_Open => return "Quick Open";
+         when Focus_Command_Palette => return Localization.Text ("ui.command_palette");
+         when Focus_Quick_Open => return Localization.Text ("ui.quick_open");
          when Focus_Project_Search_Query
             | Focus_Project_Search_Results
-            | Focus_Project_Replace_Input => return "Project Search";
-         when Focus_File_Tree => return "File Tree";
-         when Focus_Outline | Focus_Outline_Filter => return "Outline";
-         when Focus_Diagnostics => return "Diagnostics";
-         when Focus_Terminal => return "Terminal";
-         when Focus_Build_UI => return "Build Output";
-         when Focus_Build_Result_Summary => return "Build Result";
-         when Focus_Build_Output_Details => return "Build Output";
-         when Focus_Buffer_List => return "Buffer List";
-         when Focus_Recent_Projects => return "Recent Projects";
-         when Focus_Workspace_Prompt => return "Prompt";
-         when Focus_Pending_Confirmation => return "Pending Confirmation";
-         when Focus_Editor => return "Editor";
-         when Focus_None => return "None";
+            | Focus_Project_Replace_Input => return Localization.Text ("ui.project_search");
+         when Focus_File_Tree => return Localization.Text ("ui.file_tree");
+         when Focus_Outline | Focus_Outline_Filter => return Localization.Text ("ui.outline");
+         when Focus_Diagnostics => return Localization.Text ("ui.diagnostics");
+         when Focus_Terminal => return Localization.Text ("ui.terminal");
+         when Focus_Build_UI => return Localization.Text ("ui.build_output");
+         when Focus_Build_Result_Summary => return Localization.Text ("ui.build_result");
+         when Focus_Build_Output_Details => return Localization.Text ("ui.build_output");
+         when Focus_Buffer_List => return Localization.Text ("ui.buffer_list");
+         when Focus_Recent_Projects => return Localization.Text ("ui.recent_projects");
+         when Focus_Workspace_Prompt => return Localization.Text ("ui.prompt");
+         when Focus_Pending_Confirmation => return Localization.Text ("ui.pending_confirmation");
+         when Focus_Editor => return Localization.Text ("ui.editor");
+         when Focus_None => return Localization.Text ("ui.none");
       end case;
    end Active_Panel_Label;
 
@@ -187,19 +188,19 @@ package body Editor.Focus_Management is
    is
    begin
       if Owner = Focus_Pending_Confirmation then
-         return "Modal";
+         return Localization.Text ("ui.modal");
       elsif Text_Input_Owner (Owner) then
          if Owner = Focus_Editor then
-            return "Editor Text";
+            return Localization.Text ("ui.editor_text");
          else
-            return "Overlay Text";
+            return Localization.Text ("ui.overlay_text");
          end if;
       elsif Navigation_Panel_Owner (Owner) then
-         return "Panel Navigation";
+         return Localization.Text ("ui.panel_navigation");
       elsif Owner = Focus_None then
-         return "None";
+         return Localization.Text ("ui.none");
       else
-         return "Global Commands";
+         return Localization.Text ("ui.global_commands");
       end if;
    end Input_Mode_Label;
 

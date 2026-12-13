@@ -36,6 +36,7 @@ with Editor.Status_Bar.Surface_Rendering;
 with Editor.Terminal_Tasks.Surface_Rendering;
 with Editor.View;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 
 package body Editor.Render_Packet.Panel_Surfaces is
 
@@ -62,11 +63,11 @@ package body Editor.Render_Packet.Panel_Surfaces is
       begin
          case Line_Number_Config.Mode is
             when Editor.Line_Numbers.Absolute_Line_Numbers =>
-               return "absolute lines";
+               return Localization.Text ("ui.absolute_lines");
             when Editor.Line_Numbers.Relative_Line_Numbers =>
-               return "relative lines";
+               return Localization.Text ("ui.relative_lines");
             when Editor.Line_Numbers.Hybrid_Line_Numbers =>
-               return "hybrid lines";
+               return Localization.Text ("ui.hybrid_lines");
          end case;
       end Line_Mode_Text;
 
@@ -75,14 +76,15 @@ package body Editor.Render_Packet.Panel_Surfaces is
       is
       begin
          case Severity is
+            --  Severity tokens the status bar classifies, not words it shows.
             when Editor.Messages.Info_Message =>
-               return "info";
+               return Localization.Text ("ui.info_2");
             when Editor.Messages.Success_Message =>
-               return "ok";
+               return Localization.Text ("ui.ok");
             when Editor.Messages.Warning_Message =>
-               return "warn";
+               return Localization.Text ("ui.warn");
             when Editor.Messages.Error_Message =>
-               return "error";
+               return Localization.Text ("ui.error_2");
          end case;
       end Severity_Label;
 
@@ -157,8 +159,10 @@ package body Editor.Render_Packet.Panel_Surfaces is
       end Input_Mode_Label;
 
       function Is_Restore_Feedback
-        (Text : String) return Boolean
+        (Shown : String) return Boolean
       is
+         --  The message's English, whatever language it is shown in.
+         Text : constant String := Localization.English_Of (Shown);
       begin
          return Text = "Workspace restored."
            or else Text = "Workspace restored with missing entries skipped."
@@ -177,7 +181,7 @@ package body Editor.Render_Packet.Panel_Surfaces is
       is
       begin
          if not Editor.State.Has_Active_Buffer (S) then
-            return "No active buffer.";
+            return Localization.Text ("ui.no_active_buffer_sentence");
          elsif S.Buffer_Lifecycle.File_Info.Has_Path then
             if Editor.Project.Has_Project (S.Project_Runtime.Project)
               and then Editor.Project.Is_Under_Project
@@ -191,7 +195,7 @@ package body Editor.Render_Packet.Panel_Surfaces is
          elsif Length (S.Buffer_Lifecycle.File_Info.Display_Name) > 0 then
             return To_String (S.Buffer_Lifecycle.File_Info.Display_Name);
          else
-            return "Untitled";
+            return Localization.Text ("ui.untitled");
          end if;
       end File_Label;
 
@@ -199,18 +203,18 @@ package body Editor.Render_Packet.Panel_Surfaces is
       is
       begin
          if not Editor.State.Has_Active_Buffer (S) then
-            return "No buffer";
+            return Localization.Text ("ui.no_buffer");
          elsif S.Buffer_Lifecycle.File_Info.Has_Path then
             if Editor.Project.Has_Project (S.Project_Runtime.Project)
               and then not Editor.Project.Is_Under_Project
                 (S.Project_Runtime.Project, To_String (S.Buffer_Lifecycle.File_Info.Path))
             then
-               return "File-backed, outside project";
+               return Localization.Text ("ui.file_backed_outside_project");
             else
-               return "File-backed";
+               return Localization.Text ("ui.file_backed");
             end if;
          else
-            return "Scratch";
+            return Localization.Text ("ui.scratch");
          end if;
       end Buffer_Kind_Label;
 
@@ -218,28 +222,28 @@ package body Editor.Render_Packet.Panel_Surfaces is
       is
       begin
          if not Editor.State.Has_Active_Buffer (S) then
-            return "Unavailable";
+            return Localization.Text ("ui.unavailable");
          elsif S.Buffer_Lifecycle.File_Conflict_Prompt_Active then
-            return "Conflict pending";
+            return Localization.Text ("ui.conflict_pending");
          elsif S.Buffer_Lifecycle.File_Info.Missing_Target_Surfaced then
-            return "Missing on disk";
+            return Localization.Text ("ui.missing_on_disk");
          elsif S.Buffer_Lifecycle.File_Info.External_Change_Surfaced and then S.Buffer_Lifecycle.File_Info.Dirty then
-            return "Conflict pending";
+            return Localization.Text ("ui.conflict_pending");
          elsif S.Buffer_Lifecycle.File_Info.External_Change_Surfaced then
-            return "Changed on disk";
+            return Localization.Text ("ui.changed_on_disk");
          elsif S.Buffer_Lifecycle.File_Info.Unreadable_Target_Surfaced
            or else S.Buffer_Lifecycle.File_Info.Last_Reload_Failed
            or else S.Buffer_Lifecycle.File_Info.Last_Revert_Failed
          then
-            return "Unreadable";
+            return Localization.Text ("ui.unreadable");
          elsif S.Buffer_Lifecycle.File_Info.Unwritable_Target_Surfaced then
-            return "Read-only";
+            return Localization.Text ("ui.read_only");
          elsif S.Buffer_Lifecycle.File_Info.Last_Save_Failed then
-            return "Save conflict";
+            return Localization.Text ("ui.save_conflict");
          elsif S.Buffer_Lifecycle.File_Info.Dirty then
-            return "Modified";
+            return Localization.Text ("ui.modified");
          else
-            return "Clean";
+            return Localization.Text ("ui.clean");
          end if;
       end File_State_Label;
 
@@ -247,32 +251,33 @@ package body Editor.Render_Packet.Panel_Surfaces is
       is
       begin
          if Editor.Pending_Transitions.Has_Pending (S.Workflow.Pending_Transitions) then
-            return "Confirmation required: "
-              & Editor.Pending_Transitions.Display_Text (S.Workflow.Pending_Transitions);
+            return Localization.Text
+                     ("ui.tpl.confirmation_required", "question",
+                      Editor.Pending_Transitions.Display_Text (S.Workflow.Pending_Transitions));
          elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Active then
             if S.Buffer_Lifecycle.Dirty_Close_Prompt_Save_Failure_Count > 0 then
-               return "Dirty close review: save failed; buffer remains open";
+               return Localization.Text ("ui.dirty_close_review_save_failed_buffer_remains_open");
             elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Conflicted_Count > 0 then
-               return "Dirty close review: file conflict requires resolution";
+               return Localization.Text ("ui.dirty_close_review_file_conflict_requires_resolution");
             elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Unwritable_Count > 0 then
-               return "Dirty close review: file is unwritable";
+               return Localization.Text ("ui.dirty_close_review_file_is_unwritable");
             elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Missing_Count > 0 then
-               return "Dirty close review: backing file is missing";
+               return Localization.Text ("ui.dirty_close_review_backing_file_is_missing");
             elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Untitled_Count > 0 then
-               return "Dirty close review: scratch buffer requires discard or cancel";
+               return Localization.Text ("ui.dirty_close_review_scratch_buffer_requires_discard_or_ca");
             elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_All_Buffers then
-               return "Dirty close review: save all, discard all, or cancel";
+               return Localization.Text ("ui.dirty_close_review_save_all_discard_all_or_cancel");
             else
-               return "Dirty close review: save, discard, or cancel";
+               return Localization.Text ("ui.dirty_close_review_save_discard_or_cancel");
             end if;
          elsif S.Buffer_Lifecycle.File_Conflict_Prompt_Active then
             if S.Buffer_Lifecycle.File_Conflict_Prompt_Dirty then
-               return "File conflict: keep buffer, reload from disk, overwrite disk, or cancel";
+               return Localization.Text ("ui.file_conflict_keep_buffer_reload_from_disk_overwrite_dis");
             else
-               return "File conflict: keep buffer, reload from disk, or cancel";
+               return Localization.Text ("ui.file_conflict_keep_buffer_reload_from_disk_or_cancel");
             end if;
          elsif S.Buffer_Lifecycle.File_Target_Prompt_Active then
-            return "Pending file target";
+            return Localization.Text ("ui.pending_file_target");
          else
             return "";
          end if;
@@ -288,18 +293,18 @@ package body Editor.Render_Packet.Panel_Surfaces is
                | Editor.Pending_Transitions.Pending_Switch_Project
                | Editor.Pending_Transitions.Pending_Open_Recent_Project
                | Editor.Pending_Transitions.Pending_Restore_Workspace =>
-               return "Project switch pending";
+               return Localization.Text ("ui.project_switch_pending");
             when Editor.Pending_Transitions.Pending_Close_Project
                | Editor.Pending_Transitions.Pending_Clear_Project =>
-               return "Project close pending";
+               return Localization.Text ("ui.project_close_pending");
             when others =>
                null;
          end case;
 
          if Snap.Has_Project then
-            return "Project: " & To_String (Snap.Project_Label);
+            return Localization.Text ("ui.tpl.project_name", "project", To_String (Snap.Project_Label));
          else
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          end if;
       end Project_State_Label;
 
@@ -309,13 +314,13 @@ package body Editor.Render_Packet.Panel_Surfaces is
          Redo : constant Boolean := not Editor.History.Redo_Stack.Is_Empty;
       begin
          if Undo and Redo then
-            return "Undo/Redo available";
+            return Localization.Text ("ui.undo_redo_available");
          elsif Undo then
-            return "Undo available";
+            return Localization.Text ("ui.undo_available");
          elsif Redo then
-            return "Redo available";
+            return Localization.Text ("ui.redo_available");
          else
-            return "Undo/Redo unavailable";
+            return Localization.Text ("ui.undo_redo_unavailable");
          end if;
       end Undo_Redo_Label;
 
@@ -328,29 +333,35 @@ package body Editor.Render_Packet.Panel_Surfaces is
          if Editor.Outline.Last_Extraction_Source_Class (S.Outline_Runtime.Outline) =
            Editor.Outline.Stale_Extracted_Outline
          then
-            return "Outline: stale";
+            return Localization.Text ("ui.outline_stale");
          end if;
 
          case Summary.Source_Class is
             when Editor.Outline.No_Outline =>
-               return "Outline: not refreshed";
+               return Localization.Text ("ui.outline_not_refreshed_3");
             when Editor.Outline.Stale_Extracted_Outline =>
-               return "Outline: stale";
+               return Localization.Text ("ui.outline_stale");
             when Editor.Outline.Unsupported_Content | Editor.Outline.Extraction_Failed =>
-               return "Outline: unavailable";
+               return Localization.Text ("ui.outline_unavailable");
             when others =>
                if Filter /= "" then
-                  return "Outline: filter " & Natural'Image
-                    (Editor.Outline.Filtered_Navigable_Symbol_Count (S.Outline_Runtime.Outline)) &
-                    " of" & Natural'Image
-                    (Editor.Outline.Navigable_Symbol_Count (S.Outline_Runtime.Outline));
+                  return Localization.Text
+                           ("ui.tpl.outline_filter_of",
+                            Arguments =>
+                              [Localization.Argument_Of
+                                 ("filtered_navigable_symbol_coun",
+                                  Localization.Number (Editor.Outline.Filtered_Navigable_Symbol_Count (S.Outline_Runtime.Outline))),
+                               Localization.Argument_Of
+                                 ("navigable_symbol_count",
+                                  Localization.Number (Editor.Outline.Navigable_Symbol_Count (S.Outline_Runtime.Outline)))]);
                elsif Editor.Outline.Has_Current_Symbol (S.Outline_Runtime.Outline) then
-                  return "Current: " &
-                    Editor.Outline.Current_Symbol_Label (S.Outline_Runtime.Outline);
+                  return Localization.Text
+                           ("ui.tpl.outline_current", "symbol",
+                            Editor.Outline.Current_Symbol_Label (S.Outline_Runtime.Outline));
                else
-                  return "Outline:" & Natural'Image
-                    (Editor.Outline.Navigable_Symbol_Count (S.Outline_Runtime.Outline)) &
-                    " symbols";
+                  return Localization.Text
+                           ("ui.tpl.outline_symbols", "count",
+                            Localization.Number (Editor.Outline.Navigable_Symbol_Count (S.Outline_Runtime.Outline)));
                end if;
          end case;
       end Outline_Status_Label;
@@ -385,16 +396,17 @@ package body Editor.Render_Packet.Panel_Surfaces is
          end loop;
 
          if Snap.Total_Diagnostic_Count = 0 then
-            return "No diagnostics.";
+            return Localization.Text ("ui.no_diagnostics_sentence");
          elsif Errors > 0 or else Warnings > 0 then
             return "Diagnostics:"
               & Natural'Image (Errors) & " "
-              & Status_Plural (Errors, "error", "errors") & ","
+              & Status_Plural (Errors, Localization.Text ("ui.error_2"), "errors") & ","
               & Natural'Image (Warnings) & " "
-              & Status_Plural (Warnings, "warning", "warnings");
+              & Status_Plural (Warnings, Localization.Text ("ui.warning_2"), "warnings");
          else
-            return "Diagnostics:" & Natural'Image (Snap.Total_Diagnostic_Count)
-              & " total";
+            return Localization.Text
+                     ("ui.tpl.diagnostics_total", "count",
+                      Localization.Number (Snap.Total_Diagnostic_Count));
          end if;
       end Diagnostics_Status_Label;
 
@@ -441,7 +453,7 @@ package body Editor.Render_Packet.Panel_Surfaces is
             Label : constant String :=
               Editor.Build_Result_Summary.Command_Label (S.Build.Latest_Result);
          begin
-            if Label = "command unavailable" then
+            if Localization.English_Of (Label) = "command unavailable" then
                return "";
             else
                return ", " & Label;
@@ -452,9 +464,9 @@ package body Editor.Render_Packet.Panel_Surfaces is
          is
          begin
             if S.Build.Latest_Result.Has_Diagnostics_Count then
-               return ", diagnostics"
-                 & Natural'Image
-                   (S.Build.Latest_Result.Diagnostics_Count_If_Available);
+               return Localization.Text
+                        ("ui.tpl.diagnostics_3", "diagnostics_count_if_available",
+                         Localization.Number (S.Build.Latest_Result.Diagnostics_Count_If_Available));
             else
                return "";
             end if;
@@ -526,29 +538,41 @@ package body Editor.Render_Packet.Panel_Surfaces is
               or else S.Build.Latest_Result.Stderr_Truncated
             then
                if Candidate_Stale then
-                  return "Build: " & Normalized_Result_Label
-                    & Detail_Suffix & ", output truncated, candidate stale";
+                  return Localization.Text
+                           ("ui.tpl.build_output_truncated_candidate_stale",
+                            Arguments =>
+                              [Localization.Argument_Of ("normalized_result_label", Normalized_Result_Label),
+                               Localization.Argument_Of ("detail_suffix", Detail_Suffix)]);
                else
-                  return "Build: " & Normalized_Result_Label
-                    & Detail_Suffix & ", output truncated";
+                  return Localization.Text
+                           ("ui.tpl.build_output_truncated",
+                            Arguments =>
+                              [Localization.Argument_Of ("normalized_result_label", Normalized_Result_Label),
+                               Localization.Argument_Of ("detail_suffix", Detail_Suffix)]);
                end if;
             elsif Candidate_Stale then
-               return "Build: " & Normalized_Result_Label
-                 & Detail_Suffix & ", candidate stale";
+               return Localization.Text
+                        ("ui.tpl.build_candidate_stale",
+                         Arguments =>
+                           [Localization.Argument_Of ("normalized_result_label", Normalized_Result_Label),
+                            Localization.Argument_Of ("detail_suffix", Detail_Suffix)]);
             else
-               return "Build: " & Normalized_Result_Label & Detail_Suffix;
+               return Localization.Text
+                        ("ui.tpl.build",
+                         Arguments =>
+                           [Localization.Argument_Of ("normalized_result_label", Normalized_Result_Label),
+                            Localization.Argument_Of ("detail_suffix", Detail_Suffix)]);
             end if;
          elsif Candidate_Stale then
-            return "Build: candidate stale";
+            return Localization.Text ("ui.build_candidate_stale");
          elsif Validation = Editor.Build_UI.Build_UI_Rejected_Missing_Consent
            or else Validation = Editor.Build_UI.Build_UI_Rejected_Stale_Consent
          then
-            return "Build: consent required";
+            return Localization.Text ("ui.build_consent_required_3");
          elsif Validation = Editor.Build_UI.Build_UI_Valid then
-            return "Build: ready";
+            return Localization.Text ("ui.build_ready_2");
          else
-            return "Build: "
-              & Editor.Build_UI.Recovery_Message (Validation);
+            return Localization.Text ("ui.tpl.build_status", "status", Editor.Build_UI.Recovery_Message (Validation));
          end if;
       end Build_Status_Label;
 
@@ -560,24 +584,29 @@ package body Editor.Render_Packet.Panel_Surfaces is
            Editor.Project_Search.Included_Replacement_Count (S.Surface.Project_Search);
       begin
          if Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-            return "Replace: stale preview";
+            return Localization.Text ("ui.replace_stale_preview");
          elsif Editor.Project_Search.Replace_Preview_Status (S.Surface.Project_Search) =
            Editor.Project_Search.Project_Replace_Preview_Ok
          then
-            return "Replace: preview" & Natural'Image (Replace_Count)
-              & " replacements";
+            return Localization.Text
+                     ("ui.tpl.replace_preview", "count",
+                      Localization.Number (Replace_Count));
          elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
-            return "Search: stale";
+            return Localization.Text ("ui.search_stale");
          elsif not Editor.Project_Search.Has_Query (S.Surface.Project_Search) then
-            return "Search: no query";
+            return Localization.Text ("ui.search_no_query");
          elsif Editor.Project_Search.Results_Truncated (S.Surface.Project_Search)
            or else Editor.Project_Search.Was_Truncated (S.Surface.Project_Search)
          then
-            return "Search:" & Natural'Image (Count) & " results, limit reached";
+            return Localization.Text
+                     ("ui.tpl.search_results_limit_reached", "count",
+                      Localization.Number (Count));
          elsif Count = 0 then
-            return "Search: no matches";
+            return Localization.Text ("ui.search_no_matches_2");
          else
-            return "Search:" & Natural'Image (Count) & " results";
+            return Localization.Text
+                     ("ui.tpl.search_results", "count",
+                      Localization.Number (Count));
          end if;
       end Search_Status_Label;
 
@@ -592,18 +621,26 @@ package body Editor.Render_Packet.Panel_Surfaces is
             if Scope'Length = 0 and then Filter = Editor.Quick_Open.All_Files then
                return "";
             elsif Scope'Length > 0 then
-               return "Quick Open: scope " & Scope & ", "
-                 & Editor.Quick_Open.File_Kind_Filter_Name (Filter);
+               return Localization.Text
+                        ("ui.tpl.quick_open_scope_3",
+                         Arguments =>
+                           [Localization.Argument_Of ("scope", Scope),
+                            Localization.Argument_Of
+                              ("file_kind_filter_name",
+                               Editor.Quick_Open.File_Kind_Filter_Name (Filter))]);
             else
-               return "Quick Open: "
-                 & Editor.Quick_Open.File_Kind_Filter_Name (Filter);
+               return Localization.Text
+                        ("ui.tpl.quick_open_status", "status",
+                         Editor.Quick_Open.File_Kind_Filter_Name (Filter));
             end if;
          elsif Editor.Quick_Open.Query_Text (S.Surface.Quick_Open) = "" then
-            return "Quick Open: type to open file";
+            return Localization.Text ("ui.quick_open_type_to_open_file");
          elsif Count = 0 then
-            return "Quick Open: no matches";
+            return Localization.Text ("ui.quick_open_no_matches_2");
          else
-            return "Quick Open:" & Natural'Image (Count) & " matches";
+            return Localization.Text
+                     ("ui.tpl.quick_open_matches", "count",
+                      Localization.Number (Count));
          end if;
       end Quick_Open_Status_Label;
 
@@ -615,18 +652,20 @@ package body Editor.Render_Packet.Panel_Surfaces is
       begin
          case Scan.Status is
             when Editor.File_Tree.File_Tree_No_Project =>
-               return "File Tree: No project open.";
+               return Localization.Text ("ui.file_tree_no_project_open_sentence");
             when Editor.File_Tree.File_Tree_Scan_Ok =>
                if Files = 0 then
-                  return "File Tree: ready";
+                  return Localization.Text ("ui.file_tree_ready_2");
                else
-                  return "File Tree:" & Natural'Image (Files) & " files";
+                  return Localization.Text
+                           ("ui.tpl.file_tree_files", "count",
+                            Localization.Number (Files));
                end if;
             when Editor.File_Tree.File_Tree_Root_Not_Found
                | Editor.File_Tree.File_Tree_Invalid_Root =>
-               return "File Tree: refresh required";
+               return Localization.Text ("ui.file_tree_refresh_required_2");
             when others =>
-               return "File Tree: unavailable";
+               return Localization.Text ("ui.file_tree_unavailable_2");
          end case;
       end File_Tree_Status_Label;
 
@@ -636,11 +675,11 @@ package body Editor.Render_Packet.Panel_Surfaces is
          if S.Project_Runtime.Post_Restore_Feedback_Current
            and then S.Project_Runtime.Last_Restore_Summary_Available
          then
-            return "Workspace: "
-              & Editor.Workspace_Persistence.Restore_Details_Label
-                (S.Project_Runtime.Last_Restore_Summary);
+            return Localization.Text
+                     ("ui.tpl.workspace_label", "status",
+                      Editor.Workspace_Persistence.Restore_Details_Label (S.Project_Runtime.Last_Restore_Summary));
          elsif S.Project_Runtime.Post_Restore_Feedback_Current then
-            return "Workspace: restore feedback";
+            return Localization.Text ("ui.workspace_restore_feedback");
          else
             return "";
          end if;
@@ -655,10 +694,15 @@ package body Editor.Render_Packet.Panel_Surfaces is
          if Count = 0 then
             return "";
          elsif Missing > 0 then
-            return "Recent Projects:" & Natural'Image (Count)
-              & " entries," & Natural'Image (Missing) & " missing";
+            return Localization.Text
+                     ("ui.tpl.recent_projects_entries_missing",
+                      Arguments =>
+                        [Localization.Argument_Of ("count", Localization.Number (Count)),
+                         Localization.Argument_Of ("missing", Localization.Number (Missing))]);
          else
-            return "Recent Projects:" & Natural'Image (Count) & " entries";
+            return Localization.Text
+                     ("ui.tpl.recent_entries", "count",
+                      Localization.Number (Count));
          end if;
       end Recent_Projects_Status_Label;
 
@@ -683,7 +727,7 @@ package body Editor.Render_Packet.Panel_Surfaces is
       begin
          Result.File_Name := Snap.File_Name;
          if Length (Result.File_Name) = 0 then
-            Result.File_Name := To_Unbounded_String ("Untitled");
+            Result.File_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
          end if;
          Result.File_Label := To_Unbounded_String (File_Label);
          Result.Buffer_Kind_Label := To_Unbounded_String (Buffer_Kind_Label);
@@ -691,7 +735,7 @@ package body Editor.Render_Packet.Panel_Surfaces is
          Result.Has_Active_Buffer := Editor.State.Has_Active_Buffer (S);
          Result.Is_Dirty := Snap.Is_Dirty;
          if Snap.Is_Dirty then
-            Result.Dirty_State_Label := To_Unbounded_String ("Modified");
+            Result.Dirty_State_Label := To_Unbounded_String (Localization.Text ("ui.modified"));
          end if;
          Result.Cursor_Row := Snap.Primary_Caret_Logical_Row;
          Result.Cursor_Column := Snap.Primary_Caret_Col;
@@ -765,7 +809,9 @@ package body Editor.Render_Packet.Panel_Surfaces is
             end if;
             Append
               (Result.Lifecycle_Hint,
-               "Group: " & Editor.Buffers.Global_Active_Buffer_Group);
+               Localization.Text
+                 ("ui.tpl.group_4", "global_active_buffer_group",
+                  Editor.Buffers.Global_Active_Buffer_Group));
          end if;
          if Snap.Feature_Panel_Visible
            and then Editor.Feature_Panel.Is_Known_Feature (Snap.Active_Feature)

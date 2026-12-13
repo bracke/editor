@@ -11,6 +11,7 @@ with Editor.Executor.Semantic_Language_Command_Surface;
 with Editor.Executor.Semantic_Navigation_Commands;
 with Editor.Executor.Semantic_Symbol_Selection;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Commands is
 
@@ -72,15 +73,15 @@ package body Editor.Executor.Semantic_Commands is
    begin
       case Status is
          when Editor.Ada_Language_Service.Service_Success =>
-            return "success";
+            return Localization.Text ("ui.success");
          when Editor.Ada_Language_Service.Service_Unavailable =>
-            return "unavailable";
+            return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
             return "ambiguous";
          when Editor.Ada_Language_Service.Service_Overflow =>
             return "overflow";
          when Editor.Ada_Language_Service.Service_Stale =>
-            return "stale";
+            return Localization.Text ("ui.stale_2");
       end case;
    end Service_Status_Image;
 
@@ -128,7 +129,7 @@ package body Editor.Executor.Semantic_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported semantic command.");
+              (Localization.Text ("ui.unsupported_semantic_command"));
       end case;
    end Semantic_Command_Availability;
 

@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Status_Bar.Text_Format;
+with Editor.Localization;
 
 package body Editor.Status_Bar.Surfaces is
 
@@ -275,7 +276,7 @@ package body Editor.Status_Bar.Surfaces is
         (if Length (Snapshot.Dirty_State_Label) > 0
          then Status_Segment_Text (Snapshot.Dirty_State_Label)
          elsif Snapshot.Is_Dirty
-         then "Modified"
+         then Localization.Text ("ui.modified")
          else "");
       Result : Unbounded_String := Null_Unbounded_String;
 
@@ -291,7 +292,7 @@ package body Editor.Status_Bar.Surfaces is
       end Append_Part;
    begin
       if not Snapshot.Has_Active_Buffer then
-         return "No active buffer.";
+         return Localization.Text ("ui.no_active_buffer_sentence");
       end if;
 
       Append_Part (Kind_Text);
@@ -299,11 +300,79 @@ package body Editor.Status_Bar.Surfaces is
       Append_Part (Dirty_Text);
 
       if Length (Result) = 0 then
-         return (if Snapshot.Has_Active_Buffer then "Clean" else "No active buffer.");
+         return (if Snapshot.Has_Active_Buffer then Localization.Text ("ui.clean") else
+           Localization.Text ("ui.no_active_buffer_sentence"));
       else
          return To_String (Result);
       end if;
    end Status_Dirty_File_State_Segment;
+
+   function Count_Number (Value : Natural) return String is
+     (Localization.Number (Value));
+
+   --  "Ln 4, Col 2 | 1 caret": where the caret is, and how many carets.
+   function Caret_Position_Text
+     (Snapshot : Status_Bar_Snapshot) return String
+   is
+      Position : constant String :=
+        Localization.Text
+          ("ui.tpl.ln_col",
+           Arguments =>
+             [Localization.Argument_Of ("line", Count_Number (Snapshot.Cursor_Row + 1)),
+              Localization.Argument_Of ("column", Count_Number (Snapshot.Cursor_Column + 1))]);
+      Carets   : constant String :=
+        (if Snapshot.Caret_Count = 1 then Localization.Text ("ui.tpl.carets_one")
+         else Localization.Text ("ui.tpl.carets", "count", Count_Number (Snapshot.Caret_Count)));
+   begin
+      return Position & " | " & Carets;
+   end Caret_Position_Text;
+
+   --  "Selected: 12 chars, 2 lines" or "Selected: 3 ranges".
+   function Selected_Text
+     (Snapshot : Status_Bar_Snapshot) return String
+   is
+      Lines : constant Natural := Natural'Max (1, Snapshot.Selected_Line_Count);
+      Chars : constant Natural := Snapshot.Selected_Character_Count;
+   begin
+      if Chars = 0 then
+         return
+           (if Snapshot.Selection_Count = 1 then Localization.Text ("ui.tpl.selected_range")
+            else Localization.Text ("ui.tpl.selected_ranges", "count", Count_Number (Snapshot.Selection_Count)));
+      elsif Chars = 1 and then Lines = 1 then
+         return Localization.Text ("ui.tpl.selected_char_line");
+      elsif Chars = 1 then
+         return Localization.Text ("ui.tpl.selected_char_lines", "lines", Count_Number (Lines));
+      elsif Lines = 1 then
+         return Localization.Text ("ui.tpl.selected_chars_line", "chars", Count_Number (Chars));
+      else
+         return Localization.Text
+                  ("ui.tpl.selected_chars_lines",
+                   Arguments =>
+                     [Localization.Argument_Of ("chars", Count_Number (Chars)),
+                      Localization.Argument_Of ("lines", Count_Number (Lines))]);
+      end if;
+   end Selected_Text;
+
+   --  "Find: 2 of 5", "Find: 2 of 5 wrapped", "Find: 5 matches".
+   function Find_Count_Text
+     (Snapshot : Status_Bar_Snapshot) return String is
+   begin
+      if Snapshot.Find_Active_Match > 0 and then Snapshot.Active_Find_Match_Count > 0 then
+         return Localization.Text
+                  ((if Snapshot.Find_Wrapped then "ui.tpl.find_of_wrapped" else "ui.tpl.find_of"),
+                   Arguments =>
+                     [Localization.Argument_Of ("current", Count_Number (Snapshot.Find_Active_Match)),
+                      Localization.Argument_Of ("total", Count_Number (Snapshot.Active_Find_Match_Count))]);
+      elsif Snapshot.Active_Find_Match_Count = 1 then
+         return Localization.Text ("ui.tpl.find_match");
+      else
+         return Localization.Text ("ui.tpl.find_matches", "count", Count_Number (Snapshot.Active_Find_Match_Count));
+      end if;
+   end Find_Count_Text;
+
+   function Project_Name_Text
+     (Snapshot : Status_Bar_Snapshot) return String is
+     (Localization.Text ("ui.tpl.project_name", "project", Field_Or_Fallback (Snapshot.Project_Label, "?")));
 
    function Status_Project_Segment
      (Snapshot : Status_Bar_Snapshot) return String
@@ -312,62 +381,54 @@ package body Editor.Status_Bar.Surfaces is
       if Length (Snapshot.Project_State_Label) > 0 then
          return Segment_Text (Snapshot.Project_State_Label);
       elsif Snapshot.Has_Project then
-         return "Project: " & Field_Or_Fallback (Snapshot.Project_Label, "?");
+         return Project_Name_Text (Snapshot);
       else
-         return "No project open.";
+         return Localization.Text ("ui.no_project_open_sentence");
       end if;
    end Status_Project_Segment;
 
    function Status_Focus_Segment
      (Snapshot : Status_Bar_Snapshot) return String
    is
-      Focus_Text : constant String := Field_Or_Fallback (Snapshot.Focus_Label, "Editor");
+      Focus_Text : constant String := Field_Or_Fallback (Snapshot.Focus_Label, Localization.Text ("ui.editor"));
       Panel_Text : constant String :=
         (if Length (Snapshot.Active_Panel_Label) = 0
          then ""
-         else " | Panel: " & Segment_Text (Snapshot.Active_Panel_Label));
+         else " " & Localization.Text ("ui.tpl.panel", "segment_text", Segment_Text (Snapshot.Active_Panel_Label)));
       Input_Mode_Text : constant String :=
         (if Length (Snapshot.Input_Mode_Label) = 0
          then ""
-         else " | Mode: " & Segment_Text (Snapshot.Input_Mode_Label));
+         else " " & Localization.Text ("ui.tpl.mode", "segment_text", Segment_Text (Snapshot.Input_Mode_Label)));
       Overlay_Text : constant String :=
-        (if Snapshot.Overlay_Query_Active then " | Overlay input" else "");
+        (if Snapshot.Overlay_Query_Active then " | " & Localization.Text ("ui.overlay_input") else "");
       Feature_Text : constant String :=
         (if Length (Snapshot.Active_Feature_Label) = 0
          then ""
          else " | " & Segment_Text (Snapshot.Active_Feature_Label));
    begin
-      return "Focus: " & Focus_Text
-        & Panel_Text
-        & Input_Mode_Text
-        & Overlay_Text
-        & Feature_Text;
+      return Localization.Text
+               ("ui.tpl.focus",
+                Arguments =>
+                  [Localization.Argument_Of ("focus_text", Focus_Text),
+                   Localization.Argument_Of ("panel_text", Panel_Text),
+                   Localization.Argument_Of ("input_mode_text", Input_Mode_Text),
+                   Localization.Argument_Of ("overlay_text", Overlay_Text),
+                   Localization.Argument_Of ("feature_text", Feature_Text)]);
    end Status_Focus_Segment;
 
    function Status_Caret_Selection_Segment
      (Snapshot : Status_Bar_Snapshot) return String
    is
-      Row_Display : constant Natural := Snapshot.Cursor_Row + 1;
-      Col_Display : constant Natural := Snapshot.Cursor_Column + 1;
       Caret_Text : constant String :=
         (if Snapshot.Has_Active_Buffer
-         then "Ln" & Natural'Image (Row_Display)
-           & ", Col" & Natural'Image (Col_Display)
-           & " |" & Natural'Image (Snapshot.Caret_Count)
-           & " " & Plural (Snapshot.Caret_Count, "caret", "carets")
-         else "No caret");
+         then Caret_Position_Text (Snapshot)
+         else Localization.Text ("ui.no_caret"));
       Selection_Text : constant String :=
         (if Snapshot.Rectangular_Selection_Active
-         then "rect selection"
-         elsif Snapshot.Selected_Character_Count > 0
-         then "Selected:" & Natural'Image (Snapshot.Selected_Character_Count)
-           & " " & Plural (Snapshot.Selected_Character_Count, "char", "chars")
-           & "," & Natural'Image (Natural'Max (1, Snapshot.Selected_Line_Count))
-           & " " & Plural (Natural'Max (1, Snapshot.Selected_Line_Count), "line", "lines")
-         elsif Snapshot.Selection_Count = 0
-         then "No selection"
-         else "Selected:" & Natural'Image (Snapshot.Selection_Count)
-           & " " & Plural (Snapshot.Selection_Count, "range", "ranges"));
+         then Localization.Text ("ui.rect_selection")
+         elsif Snapshot.Selected_Character_Count = 0 and then Snapshot.Selection_Count = 0
+         then Localization.Text ("ui.no_selection")
+         else Selected_Text (Snapshot));
    begin
       return Caret_Text & " | " & Selection_Text;
    end Status_Caret_Selection_Segment;
@@ -410,9 +471,11 @@ package body Editor.Status_Bar.Surfaces is
       if Length (Snapshot.Diagnostics_Status_Label) > 0 then
          return Status_Segment_Text (Snapshot.Diagnostics_Status_Label);
       elsif Snapshot.Diagnostic_Count = 0 then
-         return "No diagnostics.";
+         return Localization.Text ("ui.no_diagnostics_sentence");
       else
-         return "Diagnostics:" & Natural'Image (Snapshot.Diagnostic_Count) & " total";
+         return Localization.Text
+                  ("ui.tpl.diagnostics_total", "count",
+                   Localization.Number (Snapshot.Diagnostic_Count));
       end if;
    end Status_Diagnostics_Segment;
 
@@ -481,21 +544,16 @@ package body Editor.Status_Bar.Surfaces is
    function Format_Right
      (Snapshot : Status_Bar_Snapshot) return String
    is
-      Row_Display : constant Natural := Snapshot.Cursor_Row + 1;
-      Col_Display : constant Natural := Snapshot.Cursor_Column + 1;
       Caret_Text : constant String :=
         (if Snapshot.Has_Active_Buffer
-         then "Ln" & Natural'Image (Row_Display)
-           & ", Col" & Natural'Image (Col_Display)
-           & " |" & Natural'Image (Snapshot.Caret_Count)
-           & " " & Plural (Snapshot.Caret_Count, "caret", "carets")
-         else "No caret");
+         then Caret_Position_Text (Snapshot)
+         else Localization.Text ("ui.no_caret"));
       Project_Text : constant String :=
         (if Length (Snapshot.Project_State_Label) > 0
          then Segment_Text (Snapshot.Project_State_Label)
          elsif Snapshot.Has_Project
-         then "Project: " & Field_Or_Fallback (Snapshot.Project_Label, "?")
-         else "No project open.");
+         then Project_Name_Text (Snapshot)
+         else Localization.Text ("ui.no_project_open_sentence"));
       Focus_Text : constant String := Status_Focus_Segment (Snapshot);
       Hint_Text : constant String :=
         (if Length (Snapshot.Focus_Hint) = 0
@@ -555,16 +613,10 @@ package body Editor.Status_Bar.Surfaces is
          else "");
       Selection_Text : constant String :=
         (if Snapshot.Rectangular_Selection_Active
-         then "rect selection"
-         elsif Snapshot.Selected_Character_Count > 0
-         then "Selected:" & Natural'Image (Snapshot.Selected_Character_Count)
-           & " " & Plural (Snapshot.Selected_Character_Count, "char", "chars")
-           & "," & Natural'Image (Natural'Max (1, Snapshot.Selected_Line_Count))
-           & " " & Plural (Natural'Max (1, Snapshot.Selected_Line_Count), "line", "lines")
-         elsif Snapshot.Selection_Count = 0
-         then "No selection"
-         else "Selected:" & Natural'Image (Snapshot.Selection_Count)
-           & " " & Plural (Snapshot.Selection_Count, "range", "ranges"));
+         then Localization.Text ("ui.rect_selection")
+         elsif Snapshot.Selected_Character_Count = 0 and then Snapshot.Selection_Count = 0
+         then Localization.Text ("ui.no_selection")
+         else Selected_Text (Snapshot));
       Feedback_Text : constant String :=
         (if Snapshot.Has_Command_Feedback
            and then not Is_Priority_Feedback (Snapshot.Command_Feedback_Severity)
@@ -580,16 +632,10 @@ package body Editor.Status_Bar.Surfaces is
         & " | " & Segment_Text (Snapshot.Line_Number_Mode)
         & " | "
         & (if Snapshot.Find_Input_Open and then not Snapshot.Find_Query_Present
-           then "Find: No search query."
+           then Localization.Text ("ui.find_no_search_query")
            elsif Snapshot.Find_Query_Present and then Snapshot.Active_Find_Match_Count = 0
-           then "Find: No matches."
-           elsif Snapshot.Find_Active_Match > 0
-              and then Snapshot.Active_Find_Match_Count > 0
-           then "Find:" & Natural'Image (Snapshot.Find_Active_Match)
-                & " of" & Natural'Image (Snapshot.Active_Find_Match_Count)
-                & (if Snapshot.Find_Wrapped then " wrapped" else "")
-           else "Find:" & Natural'Image (Snapshot.Active_Find_Match_Count)
-                & " " & Plural (Snapshot.Active_Find_Match_Count, "match", "matches"))
+           then Localization.Text ("ui.find_no_matches")
+           else Find_Count_Text (Snapshot))
         & Undo_Redo_Text
         & Hint_Text
         & Lifecycle_Text

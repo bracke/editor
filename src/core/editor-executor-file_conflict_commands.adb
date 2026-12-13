@@ -32,6 +32,7 @@ with Editor.Project_Search;
 with Editor.Build_UI;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.File_Conflict_Commands is
 
@@ -201,7 +202,7 @@ package body Editor.Executor.File_Conflict_Commands is
    is
    begin
       Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "File conflict cancelled");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_conflict_cancelled"));
    end Execute_File_Conflict_Cancel;
 
    procedure Execute_File_Conflict_Keep_Buffer
@@ -210,13 +211,14 @@ package body Editor.Executor.File_Conflict_Commands is
    begin
       if not Editor.Executor.File_Save_Commands.File_Conflict_Prompt_Is_Valid (S) then
          Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
-         Editor.Executor.Shared_Services.Report_Warning (S, "Conflict prompt is stale");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.conflict_prompt_is_stale"));
          return;
       end if;
       Editor.Executor.File_Save_Commands.Load_File_Conflict_Buffer (S);
       Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
       Editor.Buffers.Sync_Global_Active_From_State (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "Kept buffer changes; file remains conflicted");
+      Editor.Executor.Shared_Services.Report_Info (S,
+        Localization.Text ("ui.kept_buffer_changes_file_remains_conflicted"));
    end Execute_File_Conflict_Keep_Buffer;
 
    procedure Execute_File_Conflict_Reload_From_Disk
@@ -228,7 +230,7 @@ package body Editor.Executor.File_Conflict_Commands is
    begin
       if not Editor.Executor.File_Save_Commands.File_Conflict_Prompt_Is_Valid (S) then
          Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
-         Editor.Executor.Shared_Services.Report_Warning (S, "Conflict prompt is stale");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.conflict_prompt_is_stale"));
          return;
       end if;
       Editor.Executor.File_Save_Commands.Load_File_Conflict_Buffer (S);
@@ -246,7 +248,8 @@ package body Editor.Executor.File_Conflict_Commands is
              | Editor.Files.File_Open_Is_Directory
              | Editor.Files.File_Open_Invalid_Path;
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not reload file; buffer unchanged");
+         Editor.Executor.Shared_Services.Report_Error (S,
+           Localization.Text ("ui.could_not_reload_file_buffer_unchanged"));
          return;
       end if;
       Apply_Reloaded_Text_After_Read (S, Result.Contents);
@@ -254,14 +257,14 @@ package body Editor.Executor.File_Conflict_Commands is
       Update_Saved_Baseline_After_Reload (S, Reload_Path, Reload_Display);
       Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
       File_Lifecycle_Invalidate_Derived_State
-        (S, "Derived state is stale after reload");
+        (S, Localization.Text ("ui.derived_state_is_stale_after_reload"));
       Editor.Executor.Project_Search_Result_Commands
         .Refresh_Project_Search_After_File_Lifecycle (S);
       if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
          Editor.Executor.Recompute_Quick_Open (S);
       end if;
       Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "File reloaded from disk");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_reloaded_from_disk"));
    end Execute_File_Conflict_Reload_From_Disk;
 
    procedure Resume_Close_After_Overwrite
@@ -298,12 +301,12 @@ package body Editor.Executor.File_Conflict_Commands is
                end if;
             end;
          elsif Closed then
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffer closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_closed"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No changes to overwrite");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_changes_to_overwrite"));
          end if;
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "No changes to overwrite");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_changes_to_overwrite"));
       end if;
    end Resume_Close_After_Overwrite;
 
@@ -319,7 +322,7 @@ package body Editor.Executor.File_Conflict_Commands is
    begin
       if not Editor.Executor.File_Save_Commands.File_Conflict_Prompt_Is_Valid (S) then
          Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
-         Editor.Executor.Shared_Services.Report_Warning (S, "Conflict prompt is stale");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.conflict_prompt_is_stale"));
          return;
       end if;
 
@@ -339,7 +342,7 @@ package body Editor.Executor.File_Conflict_Commands is
             Resume_Close_After_Overwrite
               (S, Resume_Buffer, Resume_Selected, Resume_All, Closed);
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No changes to overwrite");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_changes_to_overwrite"));
          end if;
          return;
       end if;
@@ -349,7 +352,7 @@ package body Editor.Executor.File_Conflict_Commands is
       if Editor.Files.Is_Success (Result) then
          Mark_Active_Buffer_Saved_After_Overwrite (S, Result);
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after overwrite");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_overwrite"));
          Editor.Executor.Project_Search_Result_Commands
            .Refresh_Project_Search_After_File_Lifecycle (S);
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
@@ -364,7 +367,7 @@ package body Editor.Executor.File_Conflict_Commands is
             Resume_Close_After_Overwrite
               (S, Resume_Buffer, Resume_Selected, Resume_All, Closed);
          else
-            Editor.Executor.Shared_Services.Report_Success (S, "Overwrite confirmed");
+            Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.overwrite_confirmed"));
          end if;
       else
          S.Buffer_Lifecycle.File_Info.Last_Save_Failed := True;
@@ -377,7 +380,8 @@ package body Editor.Executor.File_Conflict_Commands is
              | Editor.Files.File_Save_Write_Error
              | Editor.Files.File_Save_Is_Directory;
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Error (S, "Overwrite failed; buffer remains dirty");
+         Editor.Executor.Shared_Services.Report_Error (S,
+           Localization.Text ("ui.overwrite_failed_buffer_remains_dirty"));
       end if;
    end Execute_File_Conflict_Overwrite_Disk;
 

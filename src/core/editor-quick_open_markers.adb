@@ -11,6 +11,7 @@ with Editor.Project;
 with Editor.Quick_Open;
 with Editor.Recent_Buffers;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Quick_Open_Markers is
 
@@ -535,11 +536,11 @@ package body Editor.Quick_Open_Markers is
          if Path'Length > 0 then
             return Path;
          elsif not Summary.Has_Path then
-            return "Untitled";
+            return Localization.Text ("ui.untitled");
          elsif Name'Length > 0 then
             return Name;
          else
-            return "Untitled";
+            return Localization.Text ("ui.untitled");
          end if;
       end Open_Buffer_Display_Path;
 
@@ -656,19 +657,24 @@ package body Editor.Quick_Open_Markers is
       procedure Refresh_Header_Text is
       begin
          Snapshot.Header_Text := To_Unbounded_String
-           ("Kind: " & Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter)
+           (Localization.Text ("ui.tpl.kind", "kind",
+                               Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter))
             & (if Length (Snapshot.Path_Scope) > 0
-               then " | Scope: " & To_String (Snapshot.Path_Scope)
+               then " " & Localization.Text ("ui.tpl.scope_2", "path_scope", To_String (Snapshot.Path_Scope))
                else "")
-            & " | Priority: "
-            & (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent
-               then "Open/Recent" else "Path")
-            & (if not Snapshot.Has_Project then " | No project open."
-               elsif Snapshot.Known_Count = 0 then " | No project files."
-               else " | Results: "
-                 & Editor.Image_Helpers.Trim_Image (Snapshot.Total_Filtered_Count)
-                 & " of "
-                 & Editor.Image_Helpers.Trim_Image (Snapshot.Known_Count)));
+            & " | "
+            & Localization.Text
+                ("ui.tpl.priority", "priority",
+                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+            & (if not Snapshot.Has_Project then " | " & Localization.Text ("ui.no_project_open_sentence")
+               elsif Snapshot.Known_Count = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")
+               else " " & Localization.Text
+                            ("ui.tpl.results_of_2",
+                             Arguments =>
+                               [Localization.Argument_Of
+                                  ("total_filtered_count",
+                                   Localization.Number (Snapshot.Total_Filtered_Count)),
+                                Localization.Argument_Of ("known_count", Localization.Number (Snapshot.Known_Count))])));
       end Refresh_Header_Text;
 
       function No_Matches_Message return String is
@@ -678,12 +684,12 @@ package body Editor.Quick_Open_Markers is
          if Snapshot.File_Kind_Filter = Editor.Quick_Open.All_Files
            and then Length (Snapshot.Path_Scope) = 0
          then
-            return "No Quick Open matches.";
+            return Localization.Text ("ui.no_quick_open_matches");
          end if;
 
          return "No Quick Open matches for """ & Query & """"
            & (if Length (Snapshot.Path_Scope) > 0
-              then " in " & To_String (Snapshot.Path_Scope)
+              then " " & Localization.Text ("ui.tpl.in_2", "path_scope", To_String (Snapshot.Path_Scope))
               else "")
            & " (" & Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter)
            & "). Clear scope/filter or adjust the query.";
@@ -832,11 +838,11 @@ package body Editor.Quick_Open_Markers is
             Snapshot.Selected_Index := 0;
             Snapshot.Selected_Path := Null_Unbounded_String;
             if not Snapshot.Has_Project then
-               Snapshot.Empty_Message := To_Unbounded_String ("No project open.");
+               Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_open_sentence"));
             elsif Snapshot.Known_Count = 0 then
-               Snapshot.Empty_Message := To_Unbounded_String ("No project files.");
+               Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_files_sentence"));
             elsif not Snapshot.Has_Query then
-               Snapshot.Empty_Message := To_Unbounded_String ("Type to open file.");
+               Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.type_to_open_file"));
             else
                Snapshot.Empty_Message := To_Unbounded_String (No_Matches_Message);
             end if;
@@ -864,7 +870,7 @@ package body Editor.Quick_Open_Markers is
          Snapshot.Total_Filtered_Count := 0;
          Snapshot.Selected_Index := 0;
          Snapshot.Selected_Path := Null_Unbounded_String;
-         Snapshot.Empty_Message := To_Unbounded_String ("No project open.");
+         Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_open_sentence"));
          Refresh_Header_Text;
          return Snapshot;
       end if;
@@ -1091,11 +1097,11 @@ package body Editor.Quick_Open_Markers is
          if Path'Length > 0 then
             return Path;
          elsif not Summary.Has_Path then
-            return "Untitled";
+            return Localization.Text ("ui.untitled");
          elsif Name'Length > 0 then
             return Name;
          else
-            return "Untitled";
+            return Localization.Text ("ui.untitled");
          end if;
       end Open_Buffer_Display_Path;
 
@@ -1160,19 +1166,24 @@ package body Editor.Quick_Open_Markers is
       procedure Refresh_Header_Text is
       begin
          Snapshot.Header_Text := To_Unbounded_String
-           ("Kind: " & Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter)
+           (Localization.Text ("ui.tpl.kind", "kind",
+                               Editor.Quick_Open.File_Kind_Filter_Name (Snapshot.File_Kind_Filter))
             & (if Length (Snapshot.Path_Scope) > 0
-               then " | Scope: " & To_String (Snapshot.Path_Scope)
+               then " " & Localization.Text ("ui.tpl.scope_2", "path_scope", To_String (Snapshot.Path_Scope))
                else "")
-            & " | Priority: "
-            & (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent
-               then "Open/Recent" else "Path")
-            & (if not Snapshot.Has_Project then " | No project open."
-               elsif Snapshot.Known_Count = 0 then " | No project files."
-               else " | Results: "
-                 & Editor.Image_Helpers.Trim_Image (Snapshot.Total_Filtered_Count)
-                 & " of "
-                 & Editor.Image_Helpers.Trim_Image (Snapshot.Known_Count)));
+            & " | "
+            & Localization.Text
+                ("ui.tpl.priority", "priority",
+                 (if Snapshot.Priority_Mode = Editor.Quick_Open.Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+            & (if not Snapshot.Has_Project then " | " & Localization.Text ("ui.no_project_open_sentence")
+               elsif Snapshot.Known_Count = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")
+               else " " & Localization.Text
+                            ("ui.tpl.results_of_2",
+                             Arguments =>
+                               [Localization.Argument_Of
+                                  ("total_filtered_count",
+                                   Localization.Number (Snapshot.Total_Filtered_Count)),
+                                Localization.Argument_Of ("known_count", Localization.Number (Snapshot.Known_Count))])));
       end Refresh_Header_Text;
 
       procedure Recompute_Selection_After_Sort is
@@ -1212,7 +1223,7 @@ package body Editor.Quick_Open_Markers is
          Snapshot.Total_Filtered_Count := 0;
          Snapshot.Selected_Index := 0;
          Snapshot.Selected_Path := Null_Unbounded_String;
-         Snapshot.Empty_Message := To_Unbounded_String ("No project open.");
+         Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_open_sentence"));
          Refresh_Header_Text;
          return Snapshot;
       end if;
@@ -1297,13 +1308,13 @@ package body Editor.Quick_Open_Markers is
          Snapshot.Selected_Index := 0;
          Snapshot.Selected_Path := Null_Unbounded_String;
          if not Snapshot.Has_Project then
-            Snapshot.Empty_Message := To_Unbounded_String ("No project open.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_open_sentence"));
          elsif Snapshot.Known_Count = 0 then
-            Snapshot.Empty_Message := To_Unbounded_String ("No project files.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_files_sentence"));
          elsif not Snapshot.Has_Query then
-            Snapshot.Empty_Message := To_Unbounded_String ("Type to open file.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.type_to_open_file"));
          else
-            Snapshot.Empty_Message := To_Unbounded_String ("No Quick Open matches.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_quick_open_matches"));
          end if;
       else
          Snapshot.Empty_Message := Null_Unbounded_String;

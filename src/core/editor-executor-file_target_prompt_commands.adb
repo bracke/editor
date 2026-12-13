@@ -14,6 +14,7 @@ with Editor.Render_Cache;
 with Editor.State;
 
 with Editor.Commands.Reference_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Executor.File_Target_Prompt_Commands is
@@ -77,7 +78,7 @@ package body Editor.Executor.File_Target_Prompt_Commands is
             Reason : constant String :=
               Editor.Commands.Availability_Metadata.Unavailable_Reason (Availability);
          begin
-            if Reason = "Command unavailable while confirmation is pending." then
+            if Localization.English_Of (Reason) = "Command unavailable while confirmation is pending." then
                Editor.Executor.Shared_Services.Report_Warning (S, Reason);
             else
                Editor.Executor.Shared_Services.Report_Info (S, Reason);

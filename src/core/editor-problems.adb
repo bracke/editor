@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Cursors;
+with Editor.Localization;
 
 package body Editor.Problems is
 
@@ -77,7 +78,7 @@ package body Editor.Problems is
          when Problems_Show_Warnings =>
             return "warnings";
          when Problems_Show_Info =>
-            return "info";
+            return Localization.Text ("ui.info_2");
          when Problems_Show_Hints =>
             return "hints";
       end case;
@@ -86,7 +87,7 @@ package body Editor.Problems is
    function Source_Group_Label (Source_File : Unbounded_String) return String is
    begin
       if Length (Source_File) = 0 then
-         return "current buffer";
+         return Localization.Text ("ui.current_buffer");
       else
          return To_String (Source_File);
       end if;
@@ -109,10 +110,10 @@ package body Editor.Problems is
    is
    begin
       case Severity is
-         when Problem_Error   => return "Error";
-         when Problem_Warning => return "Warning";
-         when Problem_Info    => return "Info";
-         when Problem_Hint    => return "Hint";
+         when Problem_Error   => return Localization.Text ("ui.error");
+         when Problem_Warning => return Localization.Text ("ui.warning");
+         when Problem_Info    => return Localization.Text ("ui.info");
+         when Problem_Hint    => return Localization.Text ("ui.hint");
       end case;
    end Severity_Name;
 
@@ -164,11 +165,13 @@ package body Editor.Problems is
    begin
       case Action is
          when Problems_Header_Filter_Action =>
-            return "[filter " & Severity_Filter_Label (View.Severity_Filter) & "]";
+            return Localization.Text
+                     ("ui.tpl.filter_2", "severity_filter_label",
+                      Severity_Filter_Label (View.Severity_Filter));
          when Problems_Header_Sort_Action =>
-            return "[sort " & Sort_Mode_Label (View.Sort_Mode) & "]";
+            return Localization.Text ("ui.tpl.sort_2", "sort_mode_label", Sort_Mode_Label (View.Sort_Mode));
          when Problems_Header_Group_Action =>
-            return "[group " & Group_Mode_Label (View.Group_Mode) & "]";
+            return Localization.Text ("ui.tpl.group_3", "group_mode_label", Group_Mode_Label (View.Group_Mode));
       end case;
    end Header_Action_Label;
 
@@ -176,12 +179,18 @@ package body Editor.Problems is
      (View : Problems_View_State) return String
    is
    begin
-      return "actions: "
-        & Header_Action_Label (View, Problems_Header_Filter_Action)
-        & " "
-        & Header_Action_Label (View, Problems_Header_Sort_Action)
-        & " "
-        & Header_Action_Label (View, Problems_Header_Group_Action);
+      return Localization.Text
+               ("ui.tpl.actions",
+                Arguments =>
+                  [Localization.Argument_Of
+                     ("header_action_label",
+                      Header_Action_Label (View, Problems_Header_Filter_Action)),
+                   Localization.Argument_Of
+                     ("header_action_label_2",
+                      Header_Action_Label (View, Problems_Header_Sort_Action)),
+                   Localization.Argument_Of
+                     ("header_action_label_3",
+                      Header_Action_Label (View, Problems_Header_Group_Action))]);
    end Header_Action_Hint;
 
    function Group_Label
@@ -327,12 +336,12 @@ package body Editor.Problems is
 
    function Message_No_Problems return String is
    begin
-      return "No diagnostics.";
+      return Localization.Text ("ui.no_diagnostics_sentence");
    end Message_No_Problems;
 
    function Message_No_Visible_Problems return String is
    begin
-      return "No diagnostics match the current filter.";
+      return Localization.Text ("ui.no_diagnostics_match_the_current_filter");
    end Message_No_Visible_Problems;
 
    function Empty_State_Message
@@ -357,10 +366,13 @@ package body Editor.Problems is
       pragma Unreferenced (Config);
    begin
       if Filter = Problems_Show_All then
-         return "Problems: " & Natural_Image (Count);
+         return Localization.Text ("ui.tpl.problems_count", "count", Localization.Number (Count));
       else
-         return "Problems: " & Natural_Image (Count)
-           & " (" & Severity_Filter_Label (Filter) & ")";
+         return Localization.Text
+                  ("ui.tpl.problems_count_filter",
+                   Arguments =>
+                     [Localization.Argument_Of ("count", Localization.Number (Count)),
+                      Localization.Argument_Of ("filter", Severity_Filter_Label (Filter))]);
       end if;
    end Format_Header;
 
@@ -490,9 +502,9 @@ package body Editor.Problems is
    is
    begin
       if Row.Diagnostic_Index = Editor.Diagnostics.No_Diagnostic then
-         return "No diagnostic selected";
+         return Localization.Text ("ui.no_diagnostic_selected");
       elsif not Row.Has_Target then
-         return "Selected diagnostic has no source target.";
+         return Localization.Text ("ui.selected_diagnostic_has_no_source_target_sentence");
       else
          return "";
       end if;

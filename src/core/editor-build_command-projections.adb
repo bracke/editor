@@ -13,6 +13,7 @@ with Editor.External_Producers.Diagnostic_Line_Parsing;
 with Editor.External_Producers.Execution_Policy;
 with Editor.Project;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Build_Command.Projections is
 
@@ -174,13 +175,14 @@ package body Editor.Build_Command.Projections is
    is
    begin
       case Status is
-         when Editor.External_Producers.Build_Types.Build_Run_Succeeded => return "succeeded";
-         when Editor.External_Producers.Build_Types.Build_Run_Failed => return "failed";
-         when Editor.External_Producers.Build_Types.Build_Run_Not_Available => return "not available";
+         when Editor.External_Producers.Build_Types.Build_Run_Succeeded => return Localization.Text ("ui.succeeded");
+         when Editor.External_Producers.Build_Types.Build_Run_Failed => return Localization.Text ("ui.failed");
+         when Editor.External_Producers.Build_Types.Build_Run_Not_Available => return
+           Localization.Text ("ui.not_available");
          when Editor.External_Producers.Build_Types.Build_Run_Rejected => return "rejected";
          when Editor.External_Producers.Build_Types.Build_Run_Execution_Error => return "execution error";
-         when Editor.External_Producers.Build_Types.Build_Run_Timed_Out => return "timed out";
-         when Editor.External_Producers.Build_Types.Build_Run_Cancelled => return "cancelled";
+         when Editor.External_Producers.Build_Types.Build_Run_Timed_Out => return Localization.Text ("ui.timed_out");
+         when Editor.External_Producers.Build_Types.Build_Run_Cancelled => return Localization.Text ("ui.cancelled");
          when Editor.External_Producers.Build_Types.Build_Run_Cancellation_Unsupported => return "cancellation unsupported";
          when Editor.External_Producers.Build_Types.Build_Run_Output_Truncated => return "output truncated";
       end case;

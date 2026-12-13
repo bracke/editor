@@ -1,4 +1,5 @@
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Target_Use_Policies is
 
@@ -71,28 +72,28 @@ package body Editor.Missing_Stale_Recovery.Target_Use_Policies is
    is
    begin
       if Target_Use_May_Proceed (Result, Use_Kind) then
-         return "Target validated for command execution.";
+         return Localization.Text ("ui.target_validated_for_command_execution");
       end if;
 
       case Use_Kind is
          when Use_Save_Target =>
             if Result.State = Target_Parent_Directory_Missing then
-               return "Parent directory is unavailable.";
+               return Localization.Text ("ui.parent_directory_is_unavailable_sentence");
             elsif Result.State = Target_Unwritable then
-               return "File is not writable.";
+               return Localization.Text ("ui.file_is_not_writable_sentence");
             else
                return Target_Messages.Target_Outcome_Message (Result);
             end if;
          when Use_Reload_Target | Use_Revert_Target =>
             if Result.State = Target_Missing then
-               return "Could not reload file.";
+               return Localization.Text ("ui.could_not_reload_file_sentence");
             elsif Result.State = Target_Unreadable then
-               return "File is not readable.";
+               return Localization.Text ("ui.file_is_not_readable_sentence");
             else
                return Target_Messages.Target_Outcome_Message (Result);
             end if;
          when Use_Apply_Replace_Target =>
-            return "Replace preview is stale; rerun search.";
+            return Localization.Text ("ui.replace_preview_is_stale_rerun_search");
          when Use_Run_Build_Target =>
             return Target_Messages.Target_Outcome_Message (Result);
          when Use_Navigate_Target | Use_Reveal_Target | Use_Open_Target =>

@@ -12,6 +12,7 @@ with Editor.State;
 with Editor.Feature_Diagnostics;
 with Editor.Feature_Panel;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Diagnostics_Navigation_Commands is
 
@@ -39,7 +40,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
         Editor.Layout.Current;
    begin
       if not Target.Found then
-         Report_Warning (S, "Diagnostic not found");
+         Report_Warning (S, Localization.Text ("ui.diagnostic_not_found"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -99,7 +100,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
         Editor.Diagnostics.No_Diagnostic;
    begin
       if Editor.Diagnostics.Diagnostic_Count (S.Panel.Diagnostics) = 0 then
-         Report_Info (S, "No diagnostics");
+         Report_Info (S, Localization.Text ("ui.no_diagnostics"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -126,7 +127,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       if Found then
          Execute_Jump_To_Diagnostic (S, Index);
       else
-         Report_Info (S, "No diagnostics");
+         Report_Info (S, Localization.Text ("ui.no_diagnostics"));
          Editor.Render_Cache.Invalidate_All;
       end if;
    end Execute_Next_Diagnostic;
@@ -141,7 +142,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
         Editor.Diagnostics.No_Diagnostic;
    begin
       if Editor.Diagnostics.Diagnostic_Count (S.Panel.Diagnostics) = 0 then
-         Report_Info (S, "No diagnostics");
+         Report_Info (S, Localization.Text ("ui.no_diagnostics"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -168,7 +169,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       if Found then
          Execute_Jump_To_Diagnostic (S, Index);
       else
-         Report_Info (S, "No diagnostics");
+         Report_Info (S, Localization.Text ("ui.no_diagnostics"));
          Editor.Render_Cache.Invalidate_All;
       end if;
    end Execute_Previous_Diagnostic;
@@ -185,7 +186,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       if Found then
          Execute_Jump_To_Diagnostic (S, Index);
       else
-         Report_Warning (S, "Diagnostic not found");
+         Report_Warning (S, Localization.Text ("ui.diagnostic_not_found"));
          Editor.Render_Cache.Invalidate_All;
       end if;
    end Execute_Jump_To_Diagnostic_On_Row;
@@ -205,7 +206,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       Target_Column : Natural;
    begin
       if Mapped = 0 then
-         Report_Info (S, "Navigation target unavailable.");
+         Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.No_Op
            (Editor.Command_Ids.Command_Feature_Panel_Open_Selected);
@@ -244,7 +245,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       if not Editor.Executor.Focus_Feature_Target_Buffer
         (S, Target_Buffer)
       then
-         Report_Info (S, "Diagnostic target file is unavailable.");
+         Report_Info (S, Localization.Text ("ui.diagnostic_target_file_is_unavailable_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.No_Op
            (Editor.Command_Ids.Command_Feature_Panel_Open_Selected);
@@ -275,12 +276,12 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
            Expected_Panel_Generation);
    begin
       if Row = 0 then
-         Report_Info (S, "No selection");
+         Report_Info (S, Localization.Text ("ui.no_selection"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.No_Op
            (Editor.Command_Ids.Command_Feature_Panel_Open_Selected);
       elsif Mapped = 0 then
-         Report_Info (S, "Selected diagnostic is no longer available.");
+         Report_Info (S, Localization.Text ("ui.selected_diagnostic_is_no_longer_available"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.No_Op
            (Editor.Command_Ids.Command_Feature_Panel_Open_Selected);
@@ -292,21 +293,21 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
               Editor.Feature_Diagnostics.Item_Target_Unavailable_Label
                 (S.Panel.Feature_Diagnostics, Positive (Mapped));
          begin
-            if Reason = "No source target" then
+            if Localization.English_Of (Reason) = "No source target" then
                Report_Info (S, Editor.Feature_Diagnostics.Message_No_Target);
-            elsif Reason = "Target file missing or unavailable"
-              or else Reason = "Target file missing"
+            elsif Localization.English_Of (Reason) = "Target file missing or unavailable"
+              or else Localization.English_Of (Reason) = "Target file missing"
             then
-               Report_Info (S, "Target no longer exists.");
-            elsif Reason = "Target line unavailable" then
-               Report_Info (S, "Target line is unavailable.");
+               Report_Info (S, Localization.Text ("ui.target_no_longer_exists_sentence"));
+            elsif Localization.English_Of (Reason) = "Target line unavailable" then
+               Report_Info (S, Localization.Text ("ui.target_line_is_unavailable_sentence"));
             elsif Reason = Editor.Commands.Workflow_Messages.Reason_Target_Stale then
                Report_Info (S, Editor.Commands.Workflow_Messages.Reason_Target_Stale);
             elsif Reason'Length > 0 then
                Report_Info
                  (S, Reason & (if Reason (Reason'Last) = '.' then "" else "."));
             else
-               Report_Info (S, "Navigation target unavailable.");
+               Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
             end if;
          end;
          Editor.Render_Cache.Invalidate_All;
@@ -315,7 +316,7 @@ package body Editor.Executor.Diagnostics_Navigation_Commands is
       elsif not Editor.Feature_Panel.Row_Is_Activatable
         (S.Panel.Feature_Panel, Positive (Row))
       then
-         Report_Info (S, "Navigation target unavailable.");
+         Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.No_Op
            (Editor.Command_Ids.Command_Feature_Panel_Open_Selected);

@@ -44,6 +44,7 @@ with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 use type Editor.Workspace_Persistence.Bottom_Content_Id;
 use type Editor.Workspace_Persistence.Workspace_Persistence_Status;
 
@@ -62,13 +63,13 @@ package body Editor.Executor.Workspace_Commands is
             | Command_Restore_Workspace_State
             | Command_Clear_Workspace_State =>
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a workspace command");
+              (Localization.Text ("ui.command_is_not_a_workspace_command"));
       end case;
    end Workspace_Command_Availability;
 
@@ -121,11 +122,13 @@ package body Editor.Executor.Workspace_Commands is
    is
    begin
       if Partial then
-         return "Workspace restored with missing entries skipped. "
-           & Editor.Workspace_Persistence.Restore_Details_Label (Summary);
+         return Localization.Text
+                  ("ui.tpl.workspace_restored_with_missing_entries_skipped", "restore_details_label",
+                   Editor.Workspace_Persistence.Restore_Details_Label (Summary));
       else
-         return "Workspace restored. "
-           & Editor.Workspace_Persistence.Restore_Details_Label (Summary);
+         return Localization.Text
+                  ("ui.tpl.workspace_restored", "restore_details_label",
+                   Editor.Workspace_Persistence.Restore_Details_Label (Summary));
       end if;
    end Restore_Summary_Message;
 
@@ -136,14 +139,14 @@ package body Editor.Executor.Workspace_Commands is
    begin
       case Status is
          when Editor.Workspace_Persistence.Workspace_Persistence_Not_Found =>
-            Report_Info (S, "No workspace state");
+            Report_Info (S, Localization.Text ("ui.no_workspace_state"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Invalid_Format =>
-            Report_Error (S, "Workspace could not be restored.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Unsupported_Version =>
-            Report_Error (S, "Workspace could not be restored.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Read_Error
             | Editor.Workspace_Persistence.Workspace_Persistence_Write_Error =>
-            Report_Error (S, "Load workspace state failed");
+            Report_Error (S, Localization.Text ("ui.load_workspace_state_failed"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Ok
             | Editor.Workspace_Persistence.Workspace_Persistence_Partial_Restore =>
             null;
@@ -684,7 +687,7 @@ package body Editor.Executor.Workspace_Commands is
       Status   : Editor.Workspace_Persistence.Workspace_Persistence_Status;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
 
@@ -698,7 +701,7 @@ package body Editor.Executor.Workspace_Commands is
       if Status = Editor.Workspace_Persistence.Workspace_Persistence_Ok then
          Report_Success (S, Editor.Dirty_Guards.Workspace_State_Saved_Message);
       else
-         Report_Error (S, "Save workspace state failed");
+         Report_Error (S, Localization.Text ("ui.save_workspace_state_failed"));
       end if;
    end Execute_Save_Workspace_State;
 
@@ -711,7 +714,7 @@ package body Editor.Executor.Workspace_Commands is
       Summary        : Editor.Workspace_Persistence.Workspace_Restore_Summary;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
 
@@ -747,7 +750,7 @@ package body Editor.Executor.Workspace_Commands is
               and then Editor.Workspace_Persistence.Project_Root (Snapshot) /=
                 Editor.Project.Root_Path (S.Project_Runtime.Project)
             then
-               Report_Error (S, "Workspace could not be restored.");
+               Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
                return;
             end if;
 
@@ -769,15 +772,15 @@ package body Editor.Executor.Workspace_Commands is
                Report_Workspace_Load_Status (S, Restore_Status);
             end if;
          when Editor.Workspace_Persistence.Workspace_Persistence_Not_Found =>
-            Report_Info (S, "No workspace state");
+            Report_Info (S, Localization.Text ("ui.no_workspace_state"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Invalid_Format =>
-            Report_Error (S, "Workspace could not be restored.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Unsupported_Version =>
-            Report_Error (S, "Workspace could not be restored.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Read_Error =>
-            Report_Error (S, "Load workspace state failed");
+            Report_Error (S, Localization.Text ("ui.load_workspace_state_failed"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Write_Error =>
-            Report_Error (S, "Load workspace state failed");
+            Report_Error (S, Localization.Text ("ui.load_workspace_state_failed"));
       end case;
    end Execute_Restore_Workspace_State;
 
@@ -787,7 +790,7 @@ package body Editor.Executor.Workspace_Commands is
       Path : Unbounded_String;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
 
@@ -797,7 +800,7 @@ package body Editor.Executor.Workspace_Commands is
 
       if not Ada.Directories.Exists (To_String (Path)) then
          Invalidate_Pending_Transition_If_Stale (S);
-         Report_Info (S, "No workspace state");
+         Report_Info (S, Localization.Text ("ui.no_workspace_state"));
          return;
       end if;
 
@@ -811,28 +814,28 @@ package body Editor.Executor.Workspace_Commands is
             (Dirty_Count       => 0,
              Untitled_Count    => 0,
              File_Backed_Count => 0));
-         Report_Warning (S, "Clear workspace state? Retry to confirm.");
+         Report_Warning (S, Localization.Text ("ui.clear_workspace_state_retry_to_confirm"));
          return;
       elsif Editor.Pending_Transitions.Target_Kind (S.Workflow.Pending_Transitions) /=
         Editor.Pending_Transitions.Pending_Clear_Workspace_State
       then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       elsif not Pending_Target_Is_Valid
         (S, Editor.Pending_Transitions.Target (S.Workflow.Pending_Transitions))
       then
          Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-         Report_Info (S, "No workspace state");
+         Report_Info (S, Localization.Text ("ui.no_workspace_state"));
          return;
       end if;
 
       begin
          Ada.Directories.Delete_File (To_String (Path));
          Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-         Report_Success (S, "Workspace cleared.");
+         Report_Success (S, Localization.Text ("ui.workspace_cleared_sentence"));
       exception
          when others =>
-            Report_Error (S, "Workspace could not be cleared.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_cleared_sentence"));
       end;
    end Execute_Clear_Workspace_State;
 

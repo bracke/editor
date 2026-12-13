@@ -21,6 +21,7 @@ with Editor.Messages;
 with Editor.Overlay_Focus;
 with Editor.Recent_Buffers;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Selected_Commands is
 
@@ -38,7 +39,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "No selected buffer");
+      Report_Info (S, Localization.Text ("ui.no_selected_buffer"));
    end Report_No_Selected_Switcher_Buffer;
 
    function Active_Buffer_Switcher_Overlay
@@ -66,16 +67,18 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       Row   : Editor.Buffer_Switcher.Rows.Buffer_Switcher_Row;
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       end if;
 
       Row := Selected_Row (S, Found);
       if not Found then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
       elsif Row.Id = Editor.Buffers.No_Buffer then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected row is not a buffer");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_row_is_not_a_buffer"));
       elsif not Editor.Buffers.Global_Contains (Row.Id) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected buffer is no longer open");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_buffer_is_no_longer_open"));
       end if;
 
       return Editor.Commands.Availability_Metadata.Available;
@@ -161,14 +164,13 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
             Editor.Buffers.Load_Global_Active_Into_State (S);
          end if;
          Editor.Executor.Pending_Transition_Policy.Invalidate_Pending_Transition_If_Stale (S);
-         Report_Info (S, "Closed " & To_String (Name));
+         Report_Info (S, Localization.Text ("ui.tpl.closed", "name", To_String (Name)));
          Editor.Executor.Buffer_Switcher_Shared
            .Recompute_Buffer_Switcher_After_Selected_Action
              (S, Editor.Buffers.No_Buffer, Fallback_Index);
       else
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Close blocked: " & To_String (Name) &
-             " has unsaved changes");
+           (S, Localization.Text ("ui.tpl.close_blocked_has_unsaved_changes", "name", To_String (Name)));
          Editor.Executor.Buffer_Switcher_Shared
            .Recompute_Buffer_Switcher_After_Selected_Action
              (S, Row.Id, Fallback_Index);
@@ -219,7 +221,9 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       end if;
       Name := To_Unbounded_String (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Pin_Buffer (Row.Id);
-      Editor.Executor.Shared_Services.Report_Success (S, "Pinned " & To_String (Name));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.pinned_2", "name",
+                                                            To_String (Name)));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -242,7 +246,9 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       end if;
       Name := To_Unbounded_String (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Unpin_Buffer (Row.Id);
-      Editor.Executor.Shared_Services.Report_Success (S, "Unpinned " & To_String (Name));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.unpinned_2", "name",
+                                                            To_String (Name)));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -268,9 +274,13 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       Was_Pinned := Editor.Buffers.Global_Is_Buffer_Pinned (Row.Id);
       Editor.Buffers.Global_Toggle_Buffer_Pin (Row.Id);
       if Was_Pinned then
-         Editor.Executor.Shared_Services.Report_Success (S, "Unpinned " & To_String (Name));
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.unpinned_2", "name",
+                                                               To_String (Name)));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "Pinned " & To_String (Name));
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.pinned_2", "name",
+                                                               To_String (Name)));
       end if;
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
@@ -292,7 +302,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       Display        : Unbounded_String := Null_Unbounded_String;
    begin
       if Group'Length = 0 then
-         Report_Info (S, "No group name");
+         Report_Info (S, Localization.Text ("ui.no_group_name"));
          return;
       end if;
       Ensure_Selected_Open_Buffer (S, Row, Found, Fallback_Index, Available);
@@ -303,7 +313,11 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
         (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Assign_Buffer_Group (Row.Id, Group);
       Editor.Executor.Shared_Services.Report_Success
-        (S, "Assigned " & To_String (Display) & " to group " & Group);
+        (S, Localization.Text
+              ("ui.tpl.assigned_to_group_2",
+               Arguments =>
+                 [Localization.Argument_Of ("display", To_String (Display)),
+                  Localization.Argument_Of ("group", Group)]));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -328,7 +342,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
         (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Clear_Buffer_Group (Row.Id);
       Editor.Executor.Shared_Services.Report_Success
-        (S, "Cleared group for " & To_String (Display));
+        (S, Localization.Text ("ui.tpl.cleared_group_for", "display", To_String (Display)));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -349,10 +363,10 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       Display        : Unbounded_String := Null_Unbounded_String;
    begin
       if Text'Length > Editor.Buffers.Max_Buffer_Label_Length then
-         Report_Info (S, "Label too long");
+         Report_Info (S, Localization.Text ("ui.label_too_long"));
          return;
       elsif not Editor.Executor.Valid_Buffer_Label_Text (Text) then
-         Report_Info (S, "Invalid label");
+         Report_Info (S, Localization.Text ("ui.invalid_label"));
          return;
       end if;
       Ensure_Selected_Open_Buffer (S, Row, Found, Fallback_Index, Available);
@@ -364,11 +378,15 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       if Text'Length = 0 then
          Editor.Buffers.Global_Clear_Buffer_Label (Row.Id);
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Label cleared for " & To_String (Display));
+           (S, Localization.Text ("ui.tpl.label_cleared_for_2", "display", To_String (Display)));
       else
          Editor.Buffers.Global_Set_Buffer_Label (Row.Id, Text);
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Label set for " & To_String (Display) & ": " & Text);
+           (S, Localization.Text
+                 ("ui.tpl.label_set_for_2",
+                  Arguments =>
+                    [Localization.Argument_Of ("display", To_String (Display)),
+                     Localization.Argument_Of ("text", Text)]));
       end if;
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
@@ -394,7 +412,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
         (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Clear_Buffer_Label (Row.Id);
       Editor.Executor.Shared_Services.Report_Success
-        (S, "Label cleared for " & To_String (Display));
+        (S, Localization.Text ("ui.tpl.label_cleared_for_2", "display", To_String (Display)));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -415,7 +433,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       Display        : Unbounded_String := Null_Unbounded_String;
    begin
       if Text'Length > Editor.Buffers.Max_Buffer_Note_Length then
-         Report_Info (S, "Note too long");
+         Report_Info (S, Localization.Text ("ui.note_too_long"));
          return;
       end if;
       Ensure_Selected_Open_Buffer (S, Row, Found, Fallback_Index, Available);
@@ -427,11 +445,11 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
       if Text'Length = 0 then
          Editor.Buffers.Global_Clear_Buffer_Note (Row.Id);
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Note cleared for " & To_String (Display));
+           (S, Localization.Text ("ui.tpl.note_cleared_for_2", "display", To_String (Display)));
       else
          Editor.Buffers.Global_Set_Buffer_Note (Row.Id, Text);
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Note set for " & To_String (Display));
+           (S, Localization.Text ("ui.tpl.note_set_for_2", "display", To_String (Display)));
       end if;
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
@@ -457,7 +475,7 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
         (Editor.Buffers.Global_Display_Name (Row.Id));
       Editor.Buffers.Global_Clear_Buffer_Note (Row.Id);
       Editor.Executor.Shared_Services.Report_Success
-        (S, "Note cleared for " & To_String (Display));
+        (S, Localization.Text ("ui.tpl.note_cleared_for_2", "display", To_String (Display)));
       Editor.Executor.Buffer_Switcher_Shared
         .Recompute_Buffer_Switcher_After_Selected_Action
           (S, Row.Id, Fallback_Index);
@@ -498,33 +516,34 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
               and then Found
               and then Row.Is_Pinned
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Buffer already pinned");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.buffer_already_pinned"));
             elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Selected_Unpin
               and then Found
               and then not Row.Is_Pinned
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Buffer is not pinned");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.buffer_is_not_pinned"));
             elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Selected_Group_Clear
               and then Found
               and then not Row.Has_Group
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Buffer has no group");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.buffer_has_no_group"));
             elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Selected_Label_Clear
               and then Found
               and then not Row.Has_Label
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Buffer has no label");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.buffer_has_no_label"));
             elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Selected_Note_Clear
               and then Found
               and then not Row.Has_Note
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Buffer has no note");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.buffer_has_no_note"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a buffer switcher selected-row command");
+              (Localization.Text ("ui.not_a_buffer_switcher_selected_row_command"));
       end case;
    end Buffer_Switcher_Selected_Command_Availability;
 
@@ -602,15 +621,15 @@ package body Editor.Executor.Buffer_Switcher_Selected_Commands is
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Toggle_Pin =>
             Execute_Buffer_Switcher_Selected_Toggle_Pin (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Group_Assign =>
-            Report_Info (S, "No group name");
+            Report_Info (S, Localization.Text ("ui.no_group_name"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Group_Clear =>
             Execute_Buffer_Switcher_Selected_Group_Clear (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Label_Set =>
-            Report_Info (S, "No label text");
+            Report_Info (S, Localization.Text ("ui.no_label_text"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Label_Clear =>
             Execute_Buffer_Switcher_Selected_Label_Clear (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Note_Set =>
-            Report_Info (S, "No note text");
+            Report_Info (S, Localization.Text ("ui.no_note_text"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Selected_Note_Clear =>
             Execute_Buffer_Switcher_Selected_Note_Clear (S);
          when others =>

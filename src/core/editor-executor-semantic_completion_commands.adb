@@ -15,6 +15,7 @@ use Editor.Executor.Shared_Services;
 with Editor.Executor.History;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Completion_Commands is
 
@@ -79,16 +80,19 @@ package body Editor.Executor.Semantic_Completion_Commands is
             if Semantic_Completion_Popup_Is_Active (S) then
                return Editor.Commands.Availability_Metadata.Available;
             end if;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No completion menu is open.");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_completion_menu_is_open"));
 
          when Editor.Command_Ids.Command_Semantic_Popup_Dismiss =>
             if Semantic_Popup_Is_Active (S) then
                return Editor.Commands.Availability_Metadata.Available;
             end if;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No semantic popup is open.");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_semantic_popup_is_open"));
 
          when others =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("Unsupported semantic popup/ completion command.");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.unsupported_semantic_popup_completion_command"));
       end case;
    end Semantic_Completion_Command_Availability;
 
@@ -121,7 +125,7 @@ package body Editor.Executor.Semantic_Completion_Commands is
    is
    begin
       if not Semantic_Popup_Is_Active (S) then
-         Report_Info (S, "No semantic popup is open.");
+         Report_Info (S, Localization.Text ("ui.no_semantic_popup_is_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -143,7 +147,7 @@ package body Editor.Executor.Semantic_Completion_Commands is
       Before_Text : Unbounded_String;
    begin
       if not Semantic_Completion_Popup_Is_Active (S) then
-         Report_Info (S, "No completion menu is open.");
+         Report_Info (S, Localization.Text ("ui.no_completion_menu_is_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;

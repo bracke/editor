@@ -1,12 +1,16 @@
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Ada.Strings.Fixed;
+with Editor.Localization;
 
 package body Editor.Commands.Workflow_Messages is
 
    function Normalize_Workflow_Message
      (Text : String) return String
    is
-      Trimmed : constant String := Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+      --  The message as its English reads: the variants folded below are
+      --  recognized by what they say, in whatever language they are shown.
+      Trimmed : constant String :=
+        Localization.English_Of (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
    begin
       if Trimmed = "No project open"
         or else Trimmed = "No project open."
@@ -27,7 +31,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build unavailable: no project open or no build request ready"
         or else Trimmed = "Build unavailable: no project open or no build request ready."
       then
-         return "No project open.";
+         return Localization.Text ("ui.no_project_open_sentence");
       elsif Trimmed = "No active buffer"
         or else Trimmed = "No active buffer."
         or else Trimmed = "No active buffer available for saving"
@@ -39,93 +43,93 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Bookmark unavailable: no active buffer"
         or else Trimmed = "Bookmark unavailable: no active buffer."
       then
-         return "No active buffer.";
+         return Localization.Text ("ui.no_active_buffer_sentence");
       elsif Trimmed = "No buffer selected"
         or else Trimmed = "No buffer selected."
       then
-         return "No buffer selected.";
+         return Localization.Text ("ui.no_buffer_selected_sentence");
       elsif Trimmed = "No selection"
         or else Trimmed = "No selection."
         or else Trimmed = "No selected text"
         or else Trimmed = "No selected text."
       then
-         return "No selected text";
+         return Localization.Text ("ui.no_selected_text");
       elsif Trimmed = "Clipboard is empty"
         or else Trimmed = "Clipboard is empty."
         or else Trimmed = "No clipboard to clear"
         or else Trimmed = "No clipboard to clear."
       then
-         return "Clipboard is empty";
+         return Localization.Text ("ui.clipboard_is_empty");
       elsif Trimmed = "Invalid selection"
         or else Trimmed = "Invalid selection."
       then
-         return "Invalid selection";
+         return Localization.Text ("ui.invalid_selection");
       elsif Trimmed = "No open buffers"
         or else Trimmed = "No open buffers."
         or else Trimmed = "No buffers open"
         or else Trimmed = "No buffers open."
       then
-         return "No buffers open.";
+         return Localization.Text ("ui.no_buffers_open_sentence");
       elsif Trimmed = "No matching open buffers"
         or else Trimmed = "No matching open buffers."
         or else Trimmed = "No matching buffers"
         or else Trimmed = "No matching buffers."
       then
-         return "No matching open buffers.";
+         return Localization.Text ("ui.no_matching_open_buffers_sentence");
       elsif Trimmed = "No matches"
         or else Trimmed = "No matches."
       then
-         return "No matches";
+         return Localization.Text ("ui.no_matches");
       elsif Trimmed = "No marked buffers"
         or else Trimmed = "No marked buffers."
       then
-         return "No marked buffers.";
+         return Localization.Text ("ui.no_marked_buffers_sentence");
       elsif Trimmed = "No pending close targets"
         or else Trimmed = "No pending close targets."
         or else Trimmed = "No pending marked targets"
         or else Trimmed = "No pending marked targets."
       then
-         return "No pending close targets.";
+         return Localization.Text ("ui.no_pending_close_targets_sentence");
       elsif Trimmed = "No pruned pending close targets"
         or else Trimmed = "No pruned pending close targets."
       then
-         return "No pruned pending close targets.";
+         return Localization.Text ("ui.no_pruned_pending_close_targets_sentence");
       elsif Trimmed = "No dirty pending close targets"
         or else Trimmed = "No dirty pending close targets."
       then
-         return "No dirty pending close targets";
+         return Localization.Text ("ui.no_dirty_pending_close_targets");
       elsif Trimmed = "No dirty-prune preview targets"
         or else Trimmed = "No dirty-prune preview targets."
       then
-         return "No dirty-prune preview targets.";
+         return Localization.Text ("ui.no_dirty_prune_preview_targets_sentence");
       elsif Trimmed = "No removed dirty-prune preview targets"
         or else Trimmed = "No removed dirty-prune preview targets."
       then
-         return "No removed dirty-prune preview targets";
+         return Localization.Text ("ui.no_removed_dirty_prune_preview_targets");
       elsif Trimmed = "No dirty-prune apply targets"
         or else Trimmed = "No dirty-prune apply targets."
       then
-         return "No dirty-prune apply targets.";
+         return Localization.Text ("ui.no_dirty_prune_apply_targets_sentence");
       elsif Trimmed = "No removed dirty-prune apply targets"
         or else Trimmed = "No removed dirty-prune apply targets."
       then
-         return "No removed dirty-prune apply targets.";
+         return Localization.Text ("ui.no_removed_dirty_prune_apply_targets_sentence");
       elsif Trimmed = "Only one buffer open"
         or else Trimmed = "Only one buffer open."
       then
-         return "No other buffer.";
+         return Localization.Text ("ui.no_other_buffer");
       elsif Trimmed = "No next buffer"
         or else Trimmed = "No next buffer."
       then
-         return "No next buffer.";
+         return Localization.Text ("ui.no_next_buffer_sentence");
       elsif Trimmed = "No previous buffer"
         or else Trimmed = "No previous buffer."
       then
-         return "No previous buffer.";
+         return Localization.Text ("ui.no_previous_buffer_sentence");
       elsif Trimmed = "Selected row is not a buffer"
         or else Trimmed = "Selected row is not a buffer."
       then
-         return "Selected row is not a buffer.";
+         return Localization.Text ("ui.selected_row_is_not_a_buffer_sentence");
       elsif Trimmed = "No File Tree node selected"
         or else Trimmed = "No File Tree node selected."
         or else Trimmed = "No file tree node selected"
@@ -133,25 +137,25 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "File Tree unavailable: no item selected"
         or else Trimmed = "File Tree unavailable: no item selected."
       then
-         return "No file selected.";
+         return Localization.Text ("ui.no_file_selected_sentence");
       elsif Trimmed = "No diagnostic selected"
         or else Trimmed = "No diagnostic selected."
       then
-         return "No diagnostic selected";
+         return Localization.Text ("ui.no_diagnostic_selected");
       elsif Trimmed = "No search result selected"
         or else Trimmed = "No search result selected."
       then
-         return "No search result selected.";
+         return Localization.Text ("ui.no_search_result_selected_sentence");
       elsif Trimmed = "No outline item selected"
         or else Trimmed = "No outline item selected."
       then
-         return "No outline item selected.";
+         return Localization.Text ("ui.no_outline_item_selected_sentence");
       elsif Trimmed = "No outline items item selected"
         or else Trimmed = "No outline items item selected."
         or else Trimmed = "Outline unavailable: no item selected"
         or else Trimmed = "Outline unavailable: no item selected."
       then
-         return "No file selected.";
+         return Localization.Text ("ui.no_file_selected_sentence");
       elsif Trimmed = "No file selected"
         or else Trimmed = "No file selected."
         or else Trimmed = "No Quick Open selection"
@@ -175,7 +179,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Diagnostics unavailable: no item selected"
         or else Trimmed = "Diagnostics unavailable: no item selected."
       then
-         return "No file selected.";
+         return Localization.Text ("ui.no_file_selected_sentence");
       elsif Trimmed = "No project search query"
         or else Trimmed = "No project search query."
         or else Trimmed = "No search query"
@@ -183,11 +187,11 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Search Results: no query"
         or else Trimmed = "Search Results: no query."
       then
-         return "No search query.";
+         return Localization.Text ("ui.no_search_query_sentence");
       elsif Trimmed = "No project search results"
         or else Trimmed = "No project search results."
       then
-         return "No project search results";
+         return Localization.Text ("ui.no_project_search_results");
       elsif Trimmed = "No project search"
         or else Trimmed = "No search results"
         or else Trimmed = "No search results."
@@ -198,15 +202,15 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Search Results: no matches"
         or else Trimmed = "Search Results: no matches."
       then
-         return "No search results.";
+         return Localization.Text ("ui.no_search_results_sentence");
       elsif Trimmed = "Project Search shown"
         or else Trimmed = "Project Search shown."
       then
-         return "Project Search shown.";
+         return Localization.Text ("ui.project_search_shown_sentence");
       elsif Trimmed = "Project Search hidden"
         or else Trimmed = "Project Search hidden."
       then
-         return "Project Search hidden.";
+         return Localization.Text ("ui.project_search_hidden_sentence");
       elsif Trimmed = "Invalid Project Search scope"
         or else Trimmed = "Invalid Project Search scope."
         or else Trimmed = "Invalid Project Search include filter"
@@ -214,7 +218,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Invalid Project Search exclude filter"
         or else Trimmed = "Invalid Project Search exclude filter."
       then
-         return "Invalid Project Search filter.";
+         return Localization.Text ("ui.invalid_project_search_filter");
       elsif Trimmed = "No Project Search kind filter to clear"
         or else Trimmed = "No Project Search kind filter to clear."
         or else Trimmed = "No Project Search scope to clear"
@@ -222,22 +226,22 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "No Project Search include filter to clear"
         or else Trimmed = "No Project Search include filter to clear."
       then
-         return "No Project Search filter to clear.";
+         return Localization.Text ("ui.no_project_search_filter_to_clear");
       elsif Trimmed = "No replacement preview"
         or else Trimmed = "No replacement preview."
       then
-         return "No replacement preview.";
-      elsif Trimmed = Reason_Project_Search_Result_Stale
+         return Localization.Text ("ui.no_replacement_preview_sentence");
+      elsif Trimmed = Localization.English_Of (Reason_Project_Search_Result_Stale)
         or else Trimmed = "Search result is stale; rerun search"
-        or else Trimmed = Reason_Search_Result_Stale_Rerun
+        or else Trimmed = Localization.English_Of (Reason_Search_Result_Stale_Rerun)
         or else Trimmed = "Replacement target changed; rerun search"
         or else Trimmed = "Replacement target changed; rerun search."
         or else Trimmed = "Search results are stale"
         or else Trimmed = "Search results are stale."
         or else Trimmed = "Search results are stale; rerun search."
-        or else Trimmed = Reason_Replacement_Preview_Stale
+        or else Trimmed = Localization.English_Of (Reason_Replacement_Preview_Stale)
         or else Trimmed = "Replacement preview is stale."
-        or else Trimmed = Reason_Selected_Replacement_Stale
+        or else Trimmed = Localization.English_Of (Reason_Selected_Replacement_Stale)
         or else Trimmed = "Selected replacement is stale."
         or else Trimmed = "Selected result is stale."
         or else Trimmed = "Quick Open result is stale."
@@ -261,7 +265,7 @@ package body Editor.Commands.Workflow_Messages is
       elsif Trimmed = "Selected buffer is no longer open"
         or else Trimmed = "Selected buffer is no longer open."
       then
-         return "Selected buffer is no longer open";
+         return Localization.Text ("ui.selected_buffer_is_no_longer_open");
       elsif Trimmed = "Selected file is no longer in project"
         or else Trimmed = "Selected file is no longer in project."
         or else Trimmed = "File no longer exists"
@@ -319,19 +323,19 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build working directory is rejected"
         or else Trimmed = "Build working directory is rejected."
       then
-         return "Target is outside the current project.";
+         return Localization.Text ("ui.target_is_outside_the_current_project_sentence");
       elsif Trimmed = "Backing file no longer exists"
         or else Trimmed = "Backing file no longer exists."
       then
-         return "Backing file missing.";
+         return Localization.Text ("ui.backing_file_missing_sentence");
       elsif Trimmed = "Backing file missing"
         or else Trimmed = "Backing file missing."
       then
-         return "Backing file missing.";
+         return Localization.Text ("ui.backing_file_missing_sentence");
       elsif Trimmed = "Save As required before saving this buffer"
         or else Trimmed = "Save As required before saving this buffer."
       then
-         return "Buffer has no file path.";
+         return Localization.Text ("ui.buffer_has_no_file_path_sentence");
       elsif Trimmed = "Parent directory is unavailable"
         or else Trimmed = "Parent directory is unavailable."
         or else Trimmed = "Parent directory unavailable"
@@ -339,35 +343,35 @@ package body Editor.Commands.Workflow_Messages is
         or else Ada.Strings.Fixed.Index
           (Trimmed, "Parent directory does not exist:") = Trimmed'First
       then
-         return "Parent directory is unavailable.";
+         return Localization.Text ("ui.parent_directory_is_unavailable_sentence");
       elsif Trimmed = "File is not readable"
         or else Trimmed = "File is not readable."
       then
-         return "File is not readable.";
+         return Localization.Text ("ui.file_is_not_readable_sentence");
       elsif Trimmed = "File is not writable"
         or else Trimmed = "File is not writable."
         or else Trimmed = "Replacement target is read-only"
         or else Trimmed = "Replacement target is read-only."
       then
-         return "File is not writable.";
+         return Localization.Text ("ui.file_is_not_writable_sentence");
       elsif Trimmed = "Replacement target is not a regular file"
         or else Trimmed = "Replacement target is not a regular file."
       then
-         return "Target is not a file.";
+         return Localization.Text ("ui.target_is_not_a_file");
       elsif Trimmed = "Replacement target path is invalid"
         or else Trimmed = "Replacement target path is invalid."
         or else Trimmed = "Invalid project file path"
         or else Trimmed = "Invalid project file path."
       then
-         return "Invalid file path.";
+         return Localization.Text ("ui.invalid_file_path");
       elsif Trimmed = "Replacement text must be single-line"
         or else Trimmed = "Replacement text must be single-line."
       then
-         return "Replacement text must be single-line.";
+         return Localization.Text ("ui.replacement_text_must_be_single_line_sentence");
       elsif Trimmed = "Could not open file for replacement"
         or else Trimmed = "Could not open file for replacement."
       then
-         return "Could not open file.";
+         return Localization.Text ("ui.could_not_open_file");
       elsif Trimmed = "Could not reload file"
         or else Trimmed = "Could not reload file."
         or else Trimmed = "Could not reload file; buffer unchanged"
@@ -375,13 +379,13 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Could not reload buffer"
         or else Trimmed = "Could not reload buffer."
       then
-         return "Could not reload file.";
+         return Localization.Text ("ui.could_not_reload_file_sentence");
       elsif Trimmed = "Could not save file"
         or else Trimmed = "Could not save file."
         or else Trimmed = "Could not write file; buffer remains dirty"
         or else Trimmed = "Could not write file; buffer remains dirty."
       then
-         return "Could not save file.";
+         return Localization.Text ("ui.could_not_save_file_sentence");
       elsif Trimmed = "Rename blocked by unsaved changes"
         or else Trimmed = "Rename blocked by unsaved changes."
         or else Trimmed = "Delete blocked by unsaved changes"
@@ -391,7 +395,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Dirty buffer file cannot be deleted"
         or else Trimmed = "Dirty buffer file cannot be deleted."
       then
-         return "Dirty buffer preserved.";
+         return Localization.Text ("ui.dirty_buffer_preserved");
       elsif Trimmed = "Unsaved changes require confirmation"
         or else Trimmed = "Unsaved changes require confirmation."
         or else Trimmed = "Dirty buffer cannot be closed"
@@ -415,11 +419,11 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Dirty buffer file cannot be moved"
         or else Trimmed = "Dirty buffer file cannot be moved."
       then
-         return "Unsaved changes require confirmation.";
+         return Localization.Text ("ui.unsaved_changes_require_confirmation_sentence");
       elsif Trimmed = "No unsaved changes"
         or else Trimmed = "No unsaved changes."
       then
-         return "No unsaved changes.";
+         return Localization.Text ("ui.no_unsaved_changes_sentence");
       elsif Trimmed = "File conflict requires resolution"
         or else Trimmed = "File conflict requires resolution."
         or else Trimmed = "File conflict requires resolution before save-and-close"
@@ -429,52 +433,52 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "File conflict detected; choose how to proceed"
         or else Trimmed = "File conflict detected; choose how to proceed."
       then
-         return "File conflict requires resolution.";
+         return Localization.Text ("ui.file_conflict_requires_resolution_sentence");
       elsif Trimmed = "Reload will discard unsaved changes"
         or else Trimmed = "Reload will discard unsaved changes."
         or else Trimmed = "Reload will discard unsaved changes. Disk version has changed since file was opened."
         or else Trimmed = "Reload will discard unsaved changes, but the backing file is missing."
         or else Trimmed = "Reload will discard unsaved changes. Backing file was replaced."
       then
-         return "Reload will discard unsaved changes.";
+         return Localization.Text ("ui.reload_will_discard_unsaved_changes_sentence");
       elsif Trimmed = "Kept buffer changes; file remains conflicted"
         or else Trimmed = "Kept buffer changes; file remains conflicted."
       then
-         return "Kept buffer changes; file remains conflicted.";
+         return Localization.Text ("ui.kept_buffer_changes_file_remains_conflicted_sentence");
       elsif Trimmed = "File conflict cancelled"
         or else Trimmed = "File conflict cancelled."
         or else Trimmed = "File conflict canceled"
         or else Trimmed = "File conflict canceled."
       then
-         return "File conflict cancelled.";
+         return Localization.Text ("ui.file_conflict_cancelled_sentence");
       elsif Trimmed = "No changes to overwrite"
         or else Trimmed = "No changes to overwrite."
       then
-         return "No changes to overwrite.";
+         return Localization.Text ("ui.no_changes_to_overwrite_sentence");
       elsif Trimmed = "No previous navigation location"
         or else Trimmed = "No previous navigation location."
       then
-         return "No previous navigation location.";
+         return Localization.Text ("ui.no_previous_navigation_location_sentence");
       elsif Trimmed = "Navigation: no previous navigation location"
         or else Trimmed = "Navigation: No previous navigation location"
         or else Trimmed = "Navigation: No previous navigation location."
       then
-         return "Navigation: No previous navigation location.";
+         return Localization.Text ("ui.navigation_no_previous_navigation_location_sentence");
       elsif Trimmed = "No next navigation location"
         or else Trimmed = "No next navigation location."
       then
-         return "No next navigation location.";
+         return Localization.Text ("ui.no_next_navigation_location_sentence");
       elsif Trimmed = "Navigation: no next navigation location"
         or else Trimmed = "Navigation: No next navigation location"
         or else Trimmed = "Navigation: No next navigation location."
       then
-         return "Navigation: No next navigation location.";
+         return Localization.Text ("ui.navigation_no_next_navigation_location_sentence");
       elsif Trimmed = "No navigation history"
         or else Trimmed = "No navigation history."
         or else Trimmed = "No navigation history to clear"
         or else Trimmed = "No navigation history to clear."
       then
-         return "No navigation history.";
+         return Localization.Text ("ui.no_navigation_history_sentence");
       elsif Trimmed = "Navigation: no navigation history"
         or else Trimmed = "Navigation: No navigation history"
         or else Trimmed = "Navigation: No navigation history."
@@ -482,11 +486,11 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Navigation: No navigation history to clear"
         or else Trimmed = "Navigation: No navigation history to clear."
       then
-         return "Navigation: No navigation history.";
+         return Localization.Text ("ui.navigation_no_navigation_history_sentence");
       elsif Trimmed = "Navigation target unavailable"
         or else Trimmed = "Navigation target unavailable."
       then
-         return "Target no longer exists.";
+         return Localization.Text ("ui.target_no_longer_exists_sentence");
       elsif Trimmed = "Navigation: navigation target unavailable"
         or else Trimmed = "Navigation: Navigation target unavailable"
         or else Trimmed = "Navigation: Navigation target unavailable."
@@ -494,21 +498,21 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Navigation: Target no longer exists"
         or else Trimmed = "Navigation: Target no longer exists."
       then
-         return "Navigation: Target no longer exists.";
+         return Localization.Text ("ui.navigation_target_no_longer_exists_sentence");
       elsif Trimmed = "No clean buffers"
         or else Trimmed = "No clean buffers."
       then
-         return "No clean buffers.";
+         return Localization.Text ("ui.no_clean_buffers_sentence");
       elsif Trimmed = "No dirty file-backed buffers"
         or else Trimmed = "No dirty file-backed buffers."
       then
-         return "No dirty file-backed buffers.";
+         return Localization.Text ("ui.no_dirty_file_backed_buffers_sentence");
       elsif Trimmed = "Close cancelled"
         or else Trimmed = "Close cancelled."
         or else Trimmed = "Close canceled"
         or else Trimmed = "Close canceled."
       then
-         return "Close cancelled.";
+         return Localization.Text ("ui.close_cancelled_sentence");
       elsif Trimmed = "Save failed; buffer remains open"
         or else Trimmed = "Save failed; buffer remains open."
         or else Trimmed = "Save failed; buffer remains open and dirty"
@@ -516,35 +520,35 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Save failed; project close cancelled"
         or else Trimmed = "Save failed; project close cancelled."
       then
-         return "Save failed; buffer remains open.";
+         return Localization.Text ("ui.save_failed_buffer_remains_open_sentence");
       elsif Trimmed = "Save As required before saving this buffer"
         or else Trimmed = "Save As required before saving this buffer."
       then
-         return "Save As required before saving this buffer";
+         return Localization.Text ("ui.save_as_required_before_saving_this_buffer");
       elsif Trimmed = "Buffer has no file path"
         or else Trimmed = "Buffer has no file path."
       then
-         return "Buffer has no file path.";
+         return Localization.Text ("ui.buffer_has_no_file_path_sentence");
       elsif Trimmed = "Command unavailable while confirmation is pending"
         or else Trimmed = "Command unavailable while confirmation is pending."
       then
-         return "Command unavailable while confirmation is pending.";
+         return Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence");
       elsif Trimmed = "Another prompt is active"
         or else Trimmed = "Another prompt is active."
       then
-         return "Another prompt is active.";
+         return Localization.Text ("ui.another_prompt_is_active_sentence");
       elsif Trimmed = "Prompt cancelled"
         or else Trimmed = "Prompt cancelled."
         or else Trimmed = "Prompt canceled"
         or else Trimmed = "Prompt canceled."
       then
-         return "Prompt cancelled.";
+         return Localization.Text ("ui.prompt_cancelled_sentence");
       elsif Trimmed = "Conflict prompt is stale"
         or else Trimmed = "Conflict prompt is stale."
         or else Trimmed = "Prompt is stale"
         or else Trimmed = "Prompt is stale."
       then
-         return "Prompt is stale.";
+         return Localization.Text ("ui.prompt_is_stale_sentence");
       elsif Trimmed = "No pending confirmation"
         or else Trimmed = "No pending confirmation."
         or else Trimmed = "No close confirmation pending"
@@ -554,57 +558,57 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "No pending reset-all confirmation"
         or else Trimmed = "No pending reset-all confirmation."
       then
-         return "No pending confirmation.";
+         return Localization.Text ("ui.no_pending_confirmation_sentence");
       elsif Trimmed = "Reload/revert requires its own explicit confirmation"
         or else Trimmed = "Reload/revert requires its own explicit confirmation."
       then
-         return "Reload or revert requires confirmation.";
+         return Localization.Text ("ui.reload_or_revert_requires_confirmation");
       elsif Trimmed = "Reset requires confirmation"
         or else Trimmed = "Reset requires confirmation."
       then
-         return "Reset requires confirmation.";
+         return Localization.Text ("ui.reset_requires_confirmation_sentence");
       elsif Trimmed = "Pending transition cancelled"
         or else Trimmed = "Pending transition cancelled."
         or else Trimmed = "Pending transition canceled"
         or else Trimmed = "Pending transition canceled."
       then
-         return "Pending transition cancelled.";
+         return Localization.Text ("ui.pending_transition_cancelled_sentence");
       elsif Trimmed = "Switch project cancelled"
         or else Trimmed = "Switch project cancelled."
         or else Trimmed = "Switch project canceled"
         or else Trimmed = "Switch project canceled."
       then
-         return "Switch project cancelled.";
+         return Localization.Text ("ui.switch_project_cancelled_sentence");
       elsif Trimmed = "Close project cancelled"
         or else Trimmed = "Close project cancelled."
         or else Trimmed = "Close project canceled"
         or else Trimmed = "Close project canceled."
       then
-         return "Close project cancelled.";
+         return Localization.Text ("ui.close_project_cancelled_sentence");
       elsif Trimmed = "Project open cancelled"
         or else Trimmed = "Project open cancelled."
         or else Trimmed = "Project open canceled"
         or else Trimmed = "Project open canceled."
       then
-         return "Project open cancelled.";
+         return Localization.Text ("ui.project_open_cancelled_sentence");
       elsif Trimmed = "Reload cancelled"
         or else Trimmed = "Reload cancelled."
         or else Trimmed = "Reload canceled"
         or else Trimmed = "Reload canceled."
       then
-         return "Reload cancelled.";
+         return Localization.Text ("ui.reload_cancelled_sentence");
       elsif Trimmed = "Revert cancelled"
         or else Trimmed = "Revert cancelled."
         or else Trimmed = "Revert canceled"
         or else Trimmed = "Revert canceled."
       then
-         return "Revert cancelled.";
+         return Localization.Text ("ui.revert_cancelled_sentence");
       elsif Trimmed = "No build candidates found"
         or else Trimmed = "No build candidates found."
         or else Trimmed = "No build candidates"
         or else Trimmed = "No build candidates."
       then
-         return "No build candidates.";
+         return Localization.Text ("ui.no_build_candidates_sentence");
       elsif Trimmed = "No build tool selected"
         or else Trimmed = "No build tool selected."
         or else Trimmed = "Build run unavailable: choose a build tool first"
@@ -612,7 +616,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build unavailable: build tool required"
         or else Trimmed = "Build unavailable: build tool required."
       then
-         return "No build tool selected.";
+         return Localization.Text ("ui.no_build_tool_selected_sentence");
       elsif Trimmed = "No build candidate selected"
         or else Trimmed = "No build candidate selected."
         or else Trimmed = "No build candidate selected after working context change"
@@ -622,7 +626,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build run unavailable: no build candidate selected"
         or else Trimmed = "Build run unavailable: no build candidate selected."
       then
-         return "No build candidate selected.";
+         return Localization.Text ("ui.no_build_candidate_selected_sentence");
       elsif Trimmed = "Build run unavailable: review the request and acknowledge consent first"
         or else Trimmed = "Build run unavailable: review the request and acknowledge consent first."
         or else Trimmed = "Build unavailable: consent required"
@@ -634,7 +638,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build candidate applied to transient request; Consent missing: review and acknowledge the build request"
         or else Trimmed = "Build candidate applied to transient request; Consent missing: review and acknowledge the build request."
       then
-         return "Build consent required.";
+         return Localization.Text ("ui.build_consent_required");
       elsif Trimmed = "Consent stale"
         or else Trimmed = "Consent stale."
         or else Trimmed = "Consent stale: review the changed build request"
@@ -642,7 +646,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build run unavailable: consent is stale after the request changed"
         or else Trimmed = "Build run unavailable: consent is stale after the request changed."
       then
-         return "Build consent is stale.";
+         return Localization.Text ("ui.build_consent_is_stale");
       elsif Trimmed = "Build candidate file no longer exists"
         or else Trimmed = "Build candidate file no longer exists."
         or else Trimmed = "Build run unavailable: selected project working context is unavailable"
@@ -654,13 +658,13 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build working directory is unavailable"
         or else Trimmed = "Build working directory is unavailable."
       then
-         return "Target no longer exists.";
+         return Localization.Text ("ui.target_no_longer_exists_sentence");
       elsif Trimmed = "Build run unavailable: working context must come from the current project/workspace"
         or else Trimmed = "Build run unavailable: working context must come from the current project/workspace."
         or else Trimmed = "Build working context canonical path required"
         or else Trimmed = "Build working context canonical path required."
       then
-         return "Target is outside the current project.";
+         return Localization.Text ("ui.target_is_outside_the_current_project_sentence");
       elsif Trimmed = "Build run unavailable: no project working context selected"
         or else Trimmed = "Build run unavailable: no project working context selected."
         or else Trimmed = "Build working directory is required"
@@ -670,7 +674,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "No canonical project/workspace context"
         or else Trimmed = "No canonical project/workspace context."
       then
-         return "No project open.";
+         return Localization.Text ("ui.no_project_open_sentence");
       elsif Trimmed = "Build execution is unavailable"
         or else Trimmed = "Build execution is unavailable."
         or else Trimmed = "Build execution backend is disabled"
@@ -682,7 +686,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build unavailable: cancellation unsupported"
         or else Trimmed = "Build unavailable: cancellation unsupported."
       then
-         return "Build execution is unavailable.";
+         return Localization.Text ("ui.build_execution_is_unavailable_sentence");
       elsif Trimmed = "No build request"
         or else Trimmed = "No build request."
         or else Trimmed = "No build request ready"
@@ -706,7 +710,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Build run unavailable: request option is not supported for the selected candidate"
         or else Trimmed = "Build run unavailable: request option is not supported for the selected candidate."
       then
-         return "No build request ready.";
+         return Localization.Text ("ui.no_build_request_ready_sentence");
       elsif Trimmed = "No build output captured"
         or else Trimmed = "No build output captured."
         or else Trimmed = "No build output"
@@ -718,70 +722,70 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "output unavailable"
         or else Trimmed = "output unavailable."
       then
-         return "No build output captured.";
+         return Localization.Text ("ui.no_build_output_captured_sentence");
       elsif Trimmed = "No stdout captured"
         or else Trimmed = "No stdout captured."
         or else Trimmed = "No standard output captured"
         or else Trimmed = "No standard output captured."
       then
-         return "No stdout captured.";
+         return Localization.Text ("ui.no_stdout_captured_sentence");
       elsif Trimmed = "No stderr captured"
         or else Trimmed = "No stderr captured."
         or else Trimmed = "No standard error captured"
         or else Trimmed = "No standard error captured."
       then
-         return "No stderr captured.";
+         return Localization.Text ("ui.no_stderr_captured_sentence");
       elsif Trimmed = "Item could not be renamed"
         or else Trimmed = "Item could not be renamed."
       then
-         return "File or directory could not be renamed.";
+         return Localization.Text ("ui.file_or_directory_could_not_be_renamed");
       elsif Trimmed = "File renamed"
         or else Trimmed = "File renamed."
       then
-         return "File renamed.";
+         return Localization.Text ("ui.file_renamed_sentence");
       elsif Trimmed = "Directory renamed"
         or else Trimmed = "Directory renamed."
       then
-         return "Directory renamed.";
+         return Localization.Text ("ui.directory_renamed_sentence");
       elsif Trimmed = "File deleted"
         or else Trimmed = "File deleted."
       then
-         return "File deleted.";
+         return Localization.Text ("ui.file_deleted_sentence");
       elsif Trimmed = "Directory deleted"
         or else Trimmed = "Directory deleted."
       then
-         return "Directory deleted.";
+         return Localization.Text ("ui.directory_deleted_sentence");
       elsif Trimmed = "Create file cancelled"
         or else Trimmed = "Create file cancelled."
       then
-         return "Create file cancelled.";
+         return Localization.Text ("ui.create_file_cancelled_sentence");
       elsif Trimmed = "Create directory cancelled"
         or else Trimmed = "Create directory cancelled."
       then
-         return "Create directory cancelled.";
+         return Localization.Text ("ui.create_directory_cancelled_sentence");
       elsif Trimmed = "Rename cancelled"
         or else Trimmed = "Rename cancelled."
       then
-         return "Rename cancelled.";
+         return Localization.Text ("ui.rename_cancelled_sentence");
       elsif Trimmed = "Delete cancelled"
         or else Trimmed = "Delete cancelled."
       then
-         return "Delete cancelled.";
+         return Localization.Text ("ui.delete_cancelled_sentence");
       elsif Trimmed = "File created; refresh failed"
         or else Trimmed = "File created; refresh failed."
       then
-         return "File created; refresh failed.";
+         return Localization.Text ("ui.file_created_refresh_failed_sentence");
       elsif Trimmed = "Directory created; refresh failed"
         or else Trimmed = "Directory created; refresh failed."
       then
-         return "Directory created; refresh failed.";
+         return Localization.Text ("ui.directory_created_refresh_failed_sentence");
 
       elsif Trimmed = "Workspace state restored"
         or else Trimmed = "Workspace state restored."
         or else Trimmed = "Workspace restored"
         or else Trimmed = "Workspace restored."
       then
-         return "Workspace restored.";
+         return Localization.Text ("ui.workspace_restored_sentence");
       elsif Trimmed = "No workspace restored"
         or else Trimmed = "No workspace restored."
         or else Trimmed = "No workspace session restored"
@@ -791,7 +795,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Workspace session unreadable; no session restored"
         or else Trimmed = "Workspace session unreadable; no session restored."
       then
-         return "No workspace restored.";
+         return Localization.Text ("ui.no_workspace_restored_sentence");
       elsif Trimmed = "Workspace state is invalid"
         or else Trimmed = "Workspace state is invalid."
         or else Trimmed = "Workspace state version is unsupported"
@@ -801,7 +805,7 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Workspace could not be restored"
         or else Trimmed = "Workspace could not be restored."
       then
-         return "Workspace could not be restored.";
+         return Localization.Text ("ui.workspace_could_not_be_restored_sentence");
       elsif Trimmed = "Workspace state available"
         or else Trimmed = "Workspace state available."
         or else Trimmed = "Workspace available"
@@ -809,19 +813,19 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Workspace available. Run Restore Workspace."
         or else Trimmed = "Workspace available. Run Restore Workspace State."
       then
-         return "Workspace available. Run Restore Workspace.";
+         return Localization.Text ("ui.workspace_available_run_restore_workspace");
       elsif Trimmed = "Workspace state cleared"
         or else Trimmed = "Workspace state cleared."
         or else Trimmed = "Workspace cleared"
         or else Trimmed = "Workspace cleared."
       then
-         return "Workspace cleared.";
+         return Localization.Text ("ui.workspace_cleared_sentence");
       elsif Trimmed = "Clear workspace state failed"
         or else Trimmed = "Clear workspace state failed."
         or else Trimmed = "Workspace could not be cleared"
         or else Trimmed = "Workspace could not be cleared."
       then
-         return "Workspace could not be cleared.";
+         return Localization.Text ("ui.workspace_could_not_be_cleared_sentence");
       elsif Trimmed = "Workspace state partially restored"
         or else Trimmed = "Workspace state partially restored."
         or else Trimmed = "Workspace restored with missing files skipped"
@@ -831,13 +835,13 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Workspace loaded with stale or unsupported structural entries ignored"
         or else Trimmed = "Workspace loaded with stale or unsupported structural entries ignored."
       then
-         return "Workspace restored with missing entries skipped.";
+         return Localization.Text ("ui.workspace_restored_with_missing_entries_skipped");
       elsif Trimmed = "No recent projects"
         or else Trimmed = "No recent projects."
         or else Trimmed = "Recent Projects list empty"
         or else Trimmed = "Recent Projects list empty."
       then
-         return "No recent projects.";
+         return Localization.Text ("ui.no_recent_projects_sentence");
       elsif Trimmed = "Recent project is unavailable"
         or else Trimmed = "Recent project is unavailable."
         or else Trimmed = "Project path no longer exists"
@@ -845,13 +849,13 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Recent project path no longer exists"
         or else Trimmed = "Recent project path no longer exists."
       then
-         return "Target no longer exists.";
+         return Localization.Text ("ui.target_no_longer_exists_sentence");
       elsif Trimmed = "Recent Projects loaded with invalid entries ignored"
         or else Trimmed = "Recent Projects loaded with invalid entries ignored."
         or else Trimmed = "Recent Projects loaded with invalid lightweight entries ignored"
         or else Trimmed = "Recent Projects loaded with invalid lightweight entries ignored."
       then
-         return "Recent Projects loaded with invalid entries ignored.";
+         return Localization.Text ("ui.recent_projects_loaded_with_invalid_entries_ignored_sentence");
       elsif Trimmed = "Editor ready"
         or else Trimmed = "Editor ready."
       then
@@ -859,11 +863,11 @@ package body Editor.Commands.Workflow_Messages is
       elsif Trimmed = "Editor ready with configuration warnings"
         or else Trimmed = "Editor ready with configuration warnings."
       then
-         return "Ready with configuration warnings.";
+         return Localization.Text ("ui.ready_with_configuration_warnings");
       elsif Trimmed = "Editor ready with workspace project unavailable"
         or else Trimmed = "Editor ready with workspace project unavailable."
       then
-         return "Ready with workspace project unavailable.";
+         return Localization.Text ("ui.ready_with_workspace_project_unavailable");
       elsif Trimmed = "Settings file malformed; using defaults"
         or else Trimmed = "Settings file malformed; using defaults."
         or else Trimmed = "Settings file has an invalid format"
@@ -871,57 +875,57 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Settings file is invalid"
         or else Trimmed = "Settings file is invalid."
       then
-         return "Settings file is invalid.";
+         return Localization.Text ("ui.settings_file_is_invalid_sentence");
       elsif Trimmed = "Settings loaded with invalid values reset to defaults"
         or else Trimmed = "Settings loaded with invalid values reset to defaults."
         or else Trimmed = "Settings loaded with ignored invalid entries"
         or else Trimmed = "Settings loaded with ignored invalid entries."
       then
-         return "Settings loaded with invalid values reset to defaults.";
+         return Localization.Text ("ui.settings_loaded_with_invalid_values_reset_to_defaults_sentence");
       elsif Trimmed = "Settings file unavailable"
         or else Trimmed = "Settings file unavailable."
       then
-         return "Settings file unavailable.";
+         return Localization.Text ("ui.settings_file_unavailable_sentence");
       elsif Trimmed = "Settings reset to defaults"
         or else Trimmed = "Settings reset to defaults."
       then
-         return "Settings reset to defaults.";
+         return Localization.Text ("ui.settings_reset_to_defaults_sentence");
       elsif Trimmed = "No setting selected"
         or else Trimmed = "No setting selected."
       then
-         return "No setting selected.";
+         return Localization.Text ("ui.no_setting_selected_sentence");
       elsif Trimmed = "Selected setting is not editable"
         or else Trimmed = "Selected setting is not editable."
       then
-         return "Selected setting is not editable.";
+         return Localization.Text ("ui.selected_setting_is_not_editable_sentence");
       elsif Trimmed = "Selected setting is not toggleable"
         or else Trimmed = "Selected setting is not toggleable."
       then
-         return "Selected setting is not toggleable.";
+         return Localization.Text ("ui.selected_setting_is_not_toggleable_sentence");
       elsif Trimmed = "Selected setting is already default"
         or else Trimmed = "Selected setting is already default."
         or else Trimmed = "Setting is already default"
         or else Trimmed = "Setting is already default."
       then
-         return "Selected setting is already default.";
+         return Localization.Text ("ui.selected_setting_is_already_default_sentence");
       elsif Trimmed = "Invalid setting value"
         or else Trimmed = "Invalid setting value."
         or else Trimmed = "Setting value is invalid"
         or else Trimmed = "Setting value is invalid."
       then
-         return "Invalid setting value.";
+         return Localization.Text ("ui.invalid_setting_value_sentence");
       elsif Trimmed = "Keybindings file malformed; default keybindings active"
         or else Trimmed = "Keybindings file malformed; default keybindings active."
         or else Trimmed = "Keybindings file has an invalid format"
         or else Trimmed = "Keybindings file has an invalid format."
       then
-         return "Default keybindings active.";
+         return Localization.Text ("ui.default_keybindings_active");
       elsif Trimmed = "Keybindings loaded with rejected invalid bindings"
         or else Trimmed = "Keybindings loaded with rejected invalid bindings."
         or else Trimmed = "Keybindings loaded with ignored invalid entries"
         or else Trimmed = "Keybindings loaded with ignored invalid entries."
       then
-         return "Keybindings loaded with rejected bindings.";
+         return Localization.Text ("ui.keybindings_loaded_with_rejected_bindings");
       elsif Trimmed = "Keybinding entry is malformed"
         or else Trimmed = "Keybinding entry is malformed."
         or else Trimmed = "Invalid shortcut"
@@ -929,146 +933,146 @@ package body Editor.Commands.Workflow_Messages is
         or else Trimmed = "Shortcut is invalid"
         or else Trimmed = "Shortcut is invalid."
       then
-         return "Shortcut is invalid.";
+         return Localization.Text ("ui.shortcut_is_invalid_sentence");
       elsif Trimmed = "Shortcut is already assigned"
         or else Trimmed = "Shortcut is already assigned."
         or else Trimmed = "Keybinding conflict: shortcut already assigned"
         or else Trimmed = "Keybinding conflict: shortcut already assigned."
       then
-         return "Shortcut is already assigned.";
+         return Localization.Text ("ui.shortcut_is_already_assigned_sentence");
       elsif Trimmed = "Command is not bindable"
         or else Trimmed = "Command is not bindable."
         or else Trimmed = "Selected command is not bindable"
         or else Trimmed = "Selected command is not bindable."
       then
-         return "Selected command is not bindable.";
+         return Localization.Text ("ui.selected_command_is_not_bindable_sentence");
       elsif Trimmed = "No command selected"
         or else Trimmed = "No command selected."
       then
-         return "No command selected.";
+         return Localization.Text ("ui.no_command_selected_sentence");
       elsif Trimmed = "No keybinding selected"
         or else Trimmed = "No keybinding selected."
       then
-         return "No keybinding selected.";
+         return Localization.Text ("ui.no_keybinding_selected_sentence");
       elsif Trimmed = "Keybinding assignment cancelled"
         or else Trimmed = "Keybinding assignment cancelled."
         or else Trimmed = "Keybinding assignment canceled"
         or else Trimmed = "Keybinding assignment canceled."
       then
-         return "Keybinding assignment cancelled.";
+         return Localization.Text ("ui.keybinding_assignment_cancelled_sentence");
       elsif Trimmed = "Keybindings reset to defaults"
         or else Trimmed = "Keybindings reset to defaults."
       then
-         return "Keybindings reset to defaults.";
+         return Localization.Text ("ui.keybindings_reset_to_defaults_sentence");
       elsif Trimmed = "No configuration audit results"
         or else Trimmed = "No configuration audit results."
       then
-         return "No configuration audit results.";
+         return Localization.Text ("ui.no_configuration_audit_results_sentence");
       elsif Trimmed = "All configuration domains reset after explicit confirmation"
         or else Trimmed = "All configuration domains reset after explicit confirmation."
       then
-         return "All configuration domains reset.";
+         return Localization.Text ("ui.all_configuration_domains_reset");
       elsif Trimmed = "Reset all configuration requested. Run configuration.reset-all.confirm to confirm or configuration.reset-all.cancel to cancel; project files and dirty buffers will not be changed"
         or else Trimmed = "Reset all configuration requested. Run configuration.reset-all.confirm to confirm or configuration.reset-all.cancel to cancel; project files and dirty buffers will not be changed."
       then
-         return "Reset all configuration requires confirmation.";
+         return Localization.Text ("ui.reset_all_configuration_requires_confirmation");
       elsif Trimmed = "Command Palette closed"
         or else Trimmed = "Command Palette closed."
         or else Trimmed = "Command Palette is closed"
         or else Trimmed = "Command Palette is closed."
       then
-         return "Command Palette closed.";
+         return Localization.Text ("ui.command_palette_closed_sentence");
       elsif Trimmed = "No commands"
         or else Trimmed = "No commands."
       then
-         return "No commands.";
+         return Localization.Text ("ui.no_commands_sentence");
       elsif Trimmed = "No available commands"
         or else Trimmed = "No available commands."
       then
-         return "No available commands.";
+         return Localization.Text ("ui.no_available_commands_sentence");
       elsif Ada.Strings.Fixed.Index
           (Trimmed, "No available commands match") = Trimmed'First
       then
-         return "No matching available commands.";
+         return Localization.Text ("ui.no_matching_available_commands");
       elsif Ada.Strings.Fixed.Index
           (Trimmed, "No commands match") = Trimmed'First
       then
-         return "No matching commands.";
+         return Localization.Text ("ui.no_matching_commands_sentence");
       elsif Trimmed = "No bookmarks"
         or else Trimmed = "No bookmarks."
       then
-         return "No bookmarks.";
+         return Localization.Text ("ui.no_bookmarks_sentence");
       elsif Trimmed = "No bookmarkable location"
         or else Trimmed = "No bookmarkable location."
       then
-         return "No bookmarkable location.";
+         return Localization.Text ("ui.no_bookmarkable_location_sentence");
       elsif Trimmed = "No bookmark in active file"
         or else Trimmed = "No bookmark in active file."
       then
-         return "No bookmark in active file.";
+         return Localization.Text ("ui.no_bookmark_in_active_file_sentence");
       elsif Trimmed = "Bookmark target unavailable"
         or else Trimmed = "Bookmark target unavailable."
         or else Trimmed = "Bookmark target no longer exists"
         or else Trimmed = "Bookmark target no longer exists."
       then
-         return "Target no longer exists.";
+         return Localization.Text ("ui.target_no_longer_exists_sentence");
       elsif Trimmed = "Outline shown"
         or else Trimmed = "Outline shown."
       then
-         return "Outline shown.";
+         return Localization.Text ("ui.outline_shown_sentence");
       elsif Trimmed = "Outline focused"
         or else Trimmed = "Outline focused."
       then
-         return "Outline focused.";
+         return Localization.Text ("ui.outline_focused_sentence");
       elsif Trimmed = "Build UI shown"
         or else Trimmed = "Build UI shown."
       then
-         return "Build Output shown.";
+         return Localization.Text ("ui.build_output_shown");
       elsif Trimmed = "Build UI focused"
         or else Trimmed = "Build UI focused."
       then
-         return "Build Output focused.";
+         return Localization.Text ("ui.build_output_focused");
       elsif Trimmed = "Build UI hidden"
         or else Trimmed = "Build UI hidden."
       then
-         return "Build Output hidden.";
+         return Localization.Text ("ui.build_output_hidden");
       elsif Trimmed = "Build UI toggled"
         or else Trimmed = "Build UI toggled."
       then
-         return "Build Output toggled.";
+         return Localization.Text ("ui.build_output_toggled");
       elsif Trimmed = "Build panel is closed; open Build before running build.run"
         or else Trimmed = "Build panel is closed; open Build before running build.run."
       then
-         return "Build Output is closed; open Build Output before running build.run.";
+         return Localization.Text ("ui.build_output_is_closed_open_build_output_before_running");
       elsif Trimmed = "Diagnostics shown"
         or else Trimmed = "Diagnostics shown."
       then
-         return "Diagnostics shown.";
+         return Localization.Text ("ui.diagnostics_shown_sentence");
       elsif Trimmed = "Diagnostics cleared"
         or else Trimmed = "Diagnostics cleared."
       then
-         return "Diagnostics cleared.";
+         return Localization.Text ("ui.diagnostics_cleared_sentence");
       elsif Trimmed = "Diagnostics updated"
         or else Trimmed = "Diagnostics updated."
       then
-         return "Diagnostics updated.";
+         return Localization.Text ("ui.diagnostics_updated_sentence");
       elsif Trimmed = "No diagnostics produced"
         or else Trimmed = "No diagnostics produced."
         or else Trimmed = "No diagnostics to reveal yet"
         or else Trimmed = "No diagnostics to reveal yet."
       then
-         return "No diagnostics.";
+         return Localization.Text ("ui.no_diagnostics_sentence");
       elsif Trimmed = "No diagnostics"
         or else Trimmed = "No diagnostics."
         or else Trimmed = "Diagnostics: none"
       then
-         return "No diagnostics.";
+         return Localization.Text ("ui.no_diagnostics_sentence");
       elsif Trimmed = "No source target"
         or else Trimmed = "No source target."
         or else Trimmed = "Selected diagnostic has no source target"
         or else Trimmed = "Selected diagnostic has no source target."
       then
-         return "Selected diagnostic has no source target.";
+         return Localization.Text ("ui.selected_diagnostic_has_no_source_target_sentence");
       else
          return Text;
       end if;

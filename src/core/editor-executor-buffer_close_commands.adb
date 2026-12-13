@@ -60,6 +60,7 @@ use type Editor.State_Buffer.File_Conflict_Kind;
 with Editor.View;
 with Editor.Build_UI;
 with Editor.Executor.File_Open_Commands;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Close_Commands is
 
@@ -134,14 +135,18 @@ package body Editor.Executor.Buffer_Close_Commands is
          Message := To_Unbounded_String (None);
       else
          Message := To_Unbounded_String
-           ("Buffers: closed " & Natural_Text (Closed));
+           (Localization.Text ("ui.tpl.buffers_closed", "closed", Localization.Number (Closed)));
       end if;
 
       if Skipped_Dirty > 0 then
-         Append (Message, ", skipped " & Natural_Text (Skipped_Dirty) & " dirty");
+         Append (Message, Localization.Text
+                            ("ui.tpl.skipped_dirty", "skipped_dirty",
+                             Localization.Number (Skipped_Dirty)));
       end if;
       if Skipped_Pinned > 0 then
-         Append (Message, ", kept " & Natural_Text (Skipped_Pinned) & " pinned");
+         Append (Message, Localization.Text
+                            ("ui.tpl.kept_pinned", "skipped_pinned",
+                             Localization.Number (Skipped_Pinned)));
       end if;
       return To_String (Message);
    end Cleanup_Feedback;
@@ -189,7 +194,7 @@ package body Editor.Executor.Buffer_Close_Commands is
       Active := Editor.Buffers.Global_Active_Buffer;
 
       if Active = Editor.Buffers.No_Buffer then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
@@ -249,7 +254,8 @@ package body Editor.Executor.Buffer_Close_Commands is
       Editor.Buffers.Load_Global_Active_Into_State (S);
       Editor.Executor.Pending_Transition_Policy.Invalidate_Pending_Transition_If_Stale (S);
       Editor.Executor.Shared_Services.Report_Info (S, Cleanup_Feedback
-          (Closed_Total, Skipped, Skipped_Pinned, "Buffers: no other unpinned clean buffers to close"));
+          (Closed_Total, Skipped, Skipped_Pinned,
+            Localization.Text ("ui.buffers_no_other_unpinned_clean_buffers_to_close")));
    end Execute_Close_Other_Buffers;
 
 
@@ -373,7 +379,8 @@ package body Editor.Executor.Buffer_Close_Commands is
                  (S, Editor.Buffers.Buffer_Id (Target.Buffer_Id));
             else
                Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-               Editor.Executor.Shared_Services.Report_Warning (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+               Editor.Executor.Shared_Services.Report_Warning (S,
+                                                               Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             end if;
          when Editor.Pending_Transitions.Pending_Open_Project
             | Editor.Pending_Transitions.Pending_Switch_Project
@@ -426,22 +433,26 @@ package body Editor.Executor.Buffer_Close_Commands is
       if Target.Kind in Editor.Pending_Transitions.Pending_Reload_Active_Buffer
           | Editor.Pending_Transitions.Pending_Revert_Active_Buffer
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Reload/revert requires its own explicit confirmation");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.reload_revert_requires_its_own_explicit_confirmation"));
          return;
       elsif Target.Kind = Editor.Pending_Transitions.Pending_Clear_Workspace_State then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Clear workspace requires Retry to confirm");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.clear_workspace_requires_retry_to_confirm"));
          return;
       end if;
 
       if not Editor.Executor.Pending_Transition_Policy.Pending_Target_Is_Valid (S, Target) then
          Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-         Editor.Executor.Shared_Services.Report_Warning (S, Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
+         Editor.Executor.Shared_Services.Report_Warning (S,
+                                                         Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
          return;
       end if;
 
       Discard_Dirty_Buffers_For_Pending_Target (S, Target, Closed, Kept);
       if Kept > 0 then
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not discard all affected dirty buffers");
+         Editor.Executor.Shared_Services.Report_Error (S,
+           Localization.Text ("ui.could_not_discard_all_affected_dirty_buffers"));
          return;
       end if;
 
@@ -489,9 +500,10 @@ package body Editor.Executor.Buffer_Close_Commands is
 
       if Target.Kind = Editor.Pending_Transitions.Pending_Close_Buffer then
          if Closed > 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffer closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_closed"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No affected dirty buffers to discard");
+            Editor.Executor.Shared_Services.Report_Info (S,
+              Localization.Text ("ui.no_affected_dirty_buffers_to_discard"));
          end if;
       end if;
    end Execute_Discard_Pending_Transition;
@@ -505,7 +517,7 @@ package body Editor.Executor.Buffer_Close_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
 
       if Editor.Buffers.Global_Count = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No buffers to close");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffers_to_close"));
          return;
       end if;
 
@@ -528,7 +540,8 @@ package body Editor.Executor.Buffer_Close_Commands is
       Closed       : Boolean := False;
    begin
       if Editor.Executor.File_Lifecycle_Confirmation_Pending (S) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
@@ -590,7 +603,7 @@ package body Editor.Executor.Buffer_Close_Commands is
          Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
       end if;
       Editor.Executor.Shared_Services.Report_Info (S, Cleanup_Feedback
-          (Closed_Total, Skipped, Skipped_Pinned, "Buffers: no unpinned clean buffers to close"));
+          (Closed_Total, Skipped, Skipped_Pinned, Localization.Text ("ui.buffers_no_unpinned_clean_buffers_to_close")));
    end Execute_Close_All_Clean_Buffers;
 
    function Resolve_Active_Buffer_Close_Target
@@ -629,7 +642,8 @@ package body Editor.Executor.Buffer_Close_Commands is
 
       declare
          Guard : constant Editor.Dirty_Guards.Dirty_Transition_Result :=
-           Editor.Executor.Pending_Transition_Policy.Check_Dirty_Transition (S, Editor.Dirty_Guards.Close_Buffer_Transition);
+           Editor.Executor.Pending_Transition_Policy.Check_Dirty_Transition (S,
+                                                                             Editor.Dirty_Guards.Close_Buffer_Transition);
       begin
          Editor.Executor.Pending_Transition_Policy.Set_Pending_Dirty_Transition (S,
             Editor.Executor.Pending_Transition_Policy.Pending_Target_For (Editor.Pending_Transitions.Pending_Close_Buffer,
@@ -721,10 +735,10 @@ package body Editor.Executor.Buffer_Close_Commands is
       Id := Resolve_Active_Buffer_Close_Target (S);
 
       if Id = Editor.Buffers.No_Buffer then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not Editor.Buffers.Global_Contains (Id) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not close buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_close_buffer"));
          return;
       end if;
 
@@ -751,17 +765,19 @@ package body Editor.Executor.Buffer_Close_Commands is
          return;
       end if;
 
-      Editor.Executor.File_Open_Commands.Candidate_For_Closed_Associated_Buffer (Id, Candidate_Has_Path, Candidate_Path, Candidate_Label);
+      Editor.Executor.File_Open_Commands.Candidate_For_Closed_Associated_Buffer (Id, Candidate_Has_Path,
+                                                                                 Candidate_Path, Candidate_Label);
 
       Close_Active_Buffer_Through_Canonical_Lifecycle (S, Id, Closed);
       if Closed then
          if Candidate_Has_Path then
-            Editor.Executor.File_Open_Commands.Register_Reopen_Candidate_After_Close (S, To_String (Candidate_Path), To_String (Candidate_Label));
+            Editor.Executor.File_Open_Commands.Register_Reopen_Candidate_After_Close (S, To_String (Candidate_Path),
+                                                                                      To_String (Candidate_Label));
          end if;
          Finish_Active_Buffer_Close_Lifecycle (S, Id);
-         Editor.Executor.Shared_Services.Report_Info (S, "Buffer closed");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_closed"));
       else
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not close buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_close_buffer"));
       end if;
    end Execute_Close_Active_Buffer;
 
@@ -777,9 +793,9 @@ package body Editor.Executor.Buffer_Close_Commands is
       if Id = Editor.Buffers.Global_Active_Buffer then
          Execute_Close_Active_Buffer (S);
       elsif Id = Editor.Buffers.No_Buffer then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
       else
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not close buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_close_buffer"));
       end if;
    end Execute_Close_Buffer;
 

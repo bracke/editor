@@ -46,6 +46,7 @@ with Editor.Render_Cache;
 with Editor.State;
 with Editor.Syntax_Semantics;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Commands is
 
@@ -93,7 +94,7 @@ package body Editor.Executor.File_Tree_Commands is
             | Command_Refresh_Project_Files
             | Command_Focus_File_Tree =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -103,18 +104,21 @@ package body Editor.Executor.File_Tree_Commands is
          when Command_Reveal_Active_File_In_Tree
             | Command_File_Tree_Expand_To_Active_File =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not S.Buffer_Lifecycle.File_Info.Has_Path or else Length (S.Buffer_Lifecycle.File_Info.Path) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Active buffer has no file path");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.active_buffer_has_no_file_path"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Editor.Project.Is_Under_Project
               (S.Project_Runtime.Project, To_String (S.Buffer_Lifecycle.File_Info.Path))
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Active file is outside the current project");
+                 (Localization.Text ("ui.active_file_is_outside_the_current_project"));
             elsif Editor.File_Tree.Is_Empty (S.Surface.File_Tree) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("File Tree unavailable");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.file_tree_unavailable"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -123,19 +127,22 @@ package body Editor.Executor.File_Tree_Commands is
             | Command_File_Tree_Page_Up
             | Command_File_Tree_Page_Down =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Editor.Panel_Focus.File_Tree_Has_Focus (S.Panel.Panel_Focus) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_File_Tree_Open_Selected =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Editor.Panel_Focus.File_Tree_Has_Focus (S.Panel.Panel_Focus) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             elsif not File_Tree_Has_Selected_Row then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No File Tree node selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_file_tree_node_selected"));
             else
                declare
                   Found : Boolean := False;
@@ -143,15 +150,16 @@ package body Editor.Executor.File_Tree_Commands is
                     Selected_File_Tree_Node (Found);
                begin
                   if not Found then
-                     return Editor.Commands.Availability_Metadata.Unavailable ("No File Tree node selected");
+                     return Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_file_tree_node_selected"));
                   elsif Node.Kind /= Editor.File_Tree.File_Node then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected row is not a file");
+                       (Localization.Text ("ui.selected_row_is_not_a_file"));
                   elsif not Editor.Project.Is_Under_Project
                     (S.Project_Runtime.Project, To_String (Node.Absolute_Path))
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Target path is outside the project");
+                       (Localization.Text ("ui.target_path_is_outside_the_project"));
                   end if;
                end;
             end if;
@@ -162,12 +170,13 @@ package body Editor.Executor.File_Tree_Commands is
             | Command_File_Tree_Rename_Selected
             | Command_File_Tree_Delete_Selected =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not File_Tree_Has_Selected_Row
               and then Id /= Command_File_Tree_Create_File
               and then Id /= Command_File_Tree_Create_Directory
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No File Tree node selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_file_tree_node_selected"));
             elsif Id = Command_File_Tree_Rename_Selected
               or else Id = Command_File_Tree_Delete_Selected
             then
@@ -178,19 +187,19 @@ package body Editor.Executor.File_Tree_Commands is
                begin
                   if not Found then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("No File Tree node selected");
+                       (Localization.Text ("ui.no_file_tree_node_selected"));
                   elsif not Editor.Project.Is_Under_Project
                     (S.Project_Runtime.Project, To_String (Node.Absolute_Path))
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Target path is outside the project");
+                       (Localization.Text ("ui.target_path_is_outside_the_project"));
                   elsif Node.Parent = Editor.File_Tree.No_File_Tree_Node then
                      if Id = Command_File_Tree_Rename_Selected then
                         return Editor.Commands.Availability_Metadata.Unavailable
-                          ("Cannot rename project root");
+                          (Localization.Text ("ui.cannot_rename_project_root"));
                      else
                         return Editor.Commands.Availability_Metadata.Unavailable
-                          ("Cannot delete project root");
+                          (Localization.Text ("ui.cannot_delete_project_root"));
                      end if;
                   end if;
                end;
@@ -201,11 +210,13 @@ package body Editor.Executor.File_Tree_Commands is
             | Command_File_Tree_Collapse_Selected
             | Command_File_Tree_Toggle_Selected =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Editor.Panel_Focus.File_Tree_Has_Focus (S.Panel.Panel_Focus) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             elsif not File_Tree_Has_Selected_Row then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No File Tree node selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_file_tree_node_selected"));
             else
                declare
                   Found : Boolean := False;
@@ -213,15 +224,16 @@ package body Editor.Executor.File_Tree_Commands is
                     Selected_File_Tree_Node (Found);
                begin
                   if not Found then
-                     return Editor.Commands.Availability_Metadata.Unavailable ("No File Tree node selected");
+                     return Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_file_tree_node_selected"));
                   elsif not Editor.Project.Is_Under_Project
                     (S.Project_Runtime.Project, To_String (Node.Absolute_Path))
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Target path is outside the project");
+                       (Localization.Text ("ui.target_path_is_outside_the_project"));
                   elsif Node.Kind /= Editor.File_Tree.Directory_Node then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected row is not a directory");
+                       (Localization.Text ("ui.selected_row_is_not_a_directory"));
                   end if;
                end;
             end if;
@@ -229,15 +241,16 @@ package body Editor.Executor.File_Tree_Commands is
 
          when Command_File_Tree_Collapse_All =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.File_Tree.Is_Empty (S.Surface.File_Tree) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("File Tree unavailable");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.file_tree_unavailable"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a file tree command");
+              (Localization.Text ("ui.command_is_not_a_file_tree_command"));
       end case;
    end File_Tree_Command_Availability;
 

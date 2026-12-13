@@ -11,6 +11,7 @@ with Editor.External_Producers.Execution_Policy;
 with Editor.External_Producers.Build_Requests;
 with Editor.Project;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Build_Command.Readiness is
 
@@ -63,35 +64,35 @@ package body Editor.Build_Command.Readiness is
    begin
       case Status is
          when Build_Run_Readiness_Ready =>
-            return "Build request ready";
+            return Localization.Text ("ui.build_request_ready");
          when Build_Run_Readiness_No_Project_Open =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Build_Run_Readiness_No_Candidate_Selected =>
-            return "No build candidate selected.";
+            return Localization.Text ("ui.no_build_candidate_selected_sentence");
          when Build_Run_Readiness_Selected_Candidate_Stale =>
-            return "Selected build candidate is stale.";
+            return Localization.Text ("ui.selected_build_candidate_is_stale_sentence");
          when Build_Run_Readiness_Candidate_File_Missing =>
-            return "Build candidate file no longer exists.";
+            return Localization.Text ("ui.build_candidate_file_no_longer_exists_sentence");
          when Build_Run_Readiness_Request_Incomplete =>
-            return "Build request is not ready.";
+            return Localization.Text ("ui.build_request_is_not_ready_sentence");
          when Build_Run_Readiness_Tool_Required =>
-            return "Build unavailable: build tool required.";
+            return Localization.Text ("ui.build_unavailable_build_tool_required_sentence");
          when Build_Run_Readiness_Arguments_Invalid =>
-            return "Build unavailable: structured arguments invalid.";
+            return Localization.Text ("ui.build_unavailable_structured_arguments_invalid_sentence");
          when Build_Run_Readiness_Working_Context_Required =>
-            return "Build working directory is required.";
+            return Localization.Text ("ui.build_working_directory_is_required_sentence");
          when Build_Run_Readiness_Working_Context_Unavailable =>
-            return "Build working directory is unavailable.";
+            return Localization.Text ("ui.build_working_directory_is_unavailable_sentence");
          when Build_Run_Readiness_Working_Context_Invalid =>
-            return "Build working directory is rejected.";
+            return Localization.Text ("ui.build_working_directory_is_rejected_sentence");
          when Build_Run_Readiness_Consent_Required =>
-            return "Consent required.";
+            return Localization.Text ("ui.consent_required_sentence");
          when Build_Run_Readiness_Consent_Stale =>
-            return "Consent stale.";
+            return Localization.Text ("ui.consent_stale_sentence");
          when Build_Run_Readiness_Execution_Backend_Disabled =>
-            return "Build execution backend is disabled.";
+            return Localization.Text ("ui.build_execution_backend_is_disabled_sentence");
          when Build_Run_Readiness_Job_Already_Active =>
-            return "Build unavailable: another build job is active.";
+            return Localization.Text ("ui.build_unavailable_another_build_job_is_active");
       end case;
    end Build_Run_Unavailable_Reason;
 
@@ -101,35 +102,35 @@ package body Editor.Build_Command.Readiness is
    begin
       case Status is
          when Build_Run_Readiness_Ready =>
-            return "Run build";
+            return Localization.Text ("ui.run_build");
          when Build_Run_Readiness_No_Project_Open =>
-            return "Open a project first";
+            return Localization.Text ("ui.open_a_project_first");
          when Build_Run_Readiness_No_Candidate_Selected =>
-            return "Refresh build candidates and select one";
+            return Localization.Text ("ui.refresh_build_candidates_and_select_one");
          when Build_Run_Readiness_Selected_Candidate_Stale =>
-            return "Refresh build candidates";
+            return Localization.Text ("ui.refresh_build_candidates");
          when Build_Run_Readiness_Candidate_File_Missing =>
-            return "Refresh candidates or choose another project file";
+            return Localization.Text ("ui.refresh_candidates_or_choose_another_project_file");
          when Build_Run_Readiness_Request_Incomplete =>
-            return "Review the Build panel request";
+            return Localization.Text ("ui.review_the_build_panel_request");
          when Build_Run_Readiness_Tool_Required =>
-            return "Choose a supported build tool";
+            return Localization.Text ("ui.choose_a_supported_build_tool");
          when Build_Run_Readiness_Arguments_Invalid =>
-            return "Use structured build arguments";
+            return Localization.Text ("ui.use_structured_build_arguments");
          when Build_Run_Readiness_Working_Context_Required =>
-            return "Select a project working directory";
+            return Localization.Text ("ui.select_a_project_working_directory");
          when Build_Run_Readiness_Working_Context_Unavailable =>
-            return "Refresh the project working context";
+            return Localization.Text ("ui.refresh_the_project_working_context");
          when Build_Run_Readiness_Working_Context_Invalid =>
-            return "Use the current project or workspace context";
+            return Localization.Text ("ui.use_the_current_project_or_workspace_context");
          when Build_Run_Readiness_Consent_Required =>
-            return "Review the request and acknowledge consent";
+            return Localization.Text ("ui.review_the_request_and_acknowledge_consent");
          when Build_Run_Readiness_Consent_Stale =>
-            return "Review changed request and acknowledge consent again";
+            return Localization.Text ("ui.review_changed_request_and_acknowledge_consent_again");
          when Build_Run_Readiness_Execution_Backend_Disabled =>
-            return "Enable bounded build execution policy";
+            return Localization.Text ("ui.enable_bounded_build_execution_policy");
          when Build_Run_Readiness_Job_Already_Active =>
-            return "Wait for the active build or cancel it";
+            return Localization.Text ("ui.wait_for_the_active_build_or_cancel_it");
       end case;
    end Build_Run_Recovery_Hint;
 
@@ -158,7 +159,7 @@ package body Editor.Build_Command.Readiness is
       if State.Build.Public_Job_Active then
          return Editor.Commands.Availability_Metadata.Available;
       end if;
-      return Editor.Commands.Availability_Metadata.Unavailable ("No active build job.");
+      return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_build_job"));
    end Build_Cancel_Availability;
 
    function Validate_Build_Run_Invocation

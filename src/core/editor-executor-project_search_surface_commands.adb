@@ -8,6 +8,7 @@ with Editor.Project_Search;
 with Editor.Project_Search_Bar;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Project_Search_Surface_Commands is
 
@@ -38,7 +39,7 @@ package body Editor.Executor.Project_Search_Surface_Commands is
         (S.Surface.Project_Search_Bar, Editor.Project_Search.Replace_Text (S.Surface.Project_Search));
       Editor.Project_Search_Bar.Open (S.Surface.Project_Search_Bar);
       Editor.Render_Cache.Invalidate_All;
-      Report_Info (S, "Project Search shown.");
+      Report_Info (S, Localization.Text ("ui.project_search_shown_sentence"));
    end Execute_Open_Project_Search_Bar;
 
    procedure Execute_Close_Project_Search_Bar
@@ -54,7 +55,7 @@ package body Editor.Executor.Project_Search_Surface_Commands is
          Editor.Project_Search_Bar.Close (S.Surface.Project_Search_Bar);
          Editor.Render_Cache.Invalidate_All;
       end if;
-      Report_Info (S, "Project Search hidden.");
+      Report_Info (S, Localization.Text ("ui.project_search_hidden_sentence"));
    end Execute_Close_Project_Search_Bar;
 
    procedure Execute_Toggle_Project_Search_Bar

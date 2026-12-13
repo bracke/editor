@@ -3,6 +3,7 @@ with Editor.Feature_Panel;
 with Editor.Outline.Filtering; use Editor.Outline.Filtering;
 with Editor.Outline.Projection; use Editor.Outline.Projection;
 with Editor.Outline.Selection; use Editor.Outline.Selection;
+with Editor.Localization;
 
 package body Editor.Outline.Activation is
 
@@ -119,22 +120,22 @@ package body Editor.Outline.Activation is
 
    function Message_Outline_Refreshed return String is
    begin
-      return "Outline refreshed";
+      return Localization.Text ("ui.outline_refreshed");
    end Message_Outline_Refreshed;
 
    function Message_Outline_Cleared return String is
    begin
-      return "Outline cleared";
+      return Localization.Text ("ui.outline_cleared");
    end Message_Outline_Cleared;
 
    function Message_Outline_Shown return String is
    begin
-      return "Outline shown.";
+      return Localization.Text ("ui.outline_shown_sentence");
    end Message_Outline_Shown;
 
    function Message_Outline_Focused return String is
    begin
-      return "Outline focused.";
+      return Localization.Text ("ui.outline_focused_sentence");
    end Message_Outline_Focused;
 
    function Message_Outline_Item_Has_No_Target return String is
@@ -144,57 +145,57 @@ package body Editor.Outline.Activation is
 
    function Message_Outline_Refresh_Failed return String is
    begin
-      return "Outline refresh failed.";
+      return Localization.Text ("ui.outline_refresh_failed");
    end Message_Outline_Refresh_Failed;
 
    function Message_Outline_No_Current_Symbol return String is
    begin
-      return "Outline: no current symbol";
+      return Localization.Text ("ui.outline_no_current_symbol");
    end Message_Outline_No_Current_Symbol;
 
    function Message_Outline_Current_Symbol_Revealed return String is
    begin
-      return "Outline current symbol revealed";
+      return Localization.Text ("ui.outline_current_symbol_revealed");
    end Message_Outline_Current_Symbol_Revealed;
 
    function Message_Outline_No_Active_Buffer return String is
    begin
-      return "Outline unavailable: no active buffer.";
+      return Localization.Text ("ui.outline_unavailable_no_active_buffer_sentence");
    end Message_Outline_No_Active_Buffer;
 
    function Message_Outline_Unsupported_Buffer return String is
    begin
-      return "Outline unavailable: active buffer is not supported.";
+      return Localization.Text ("ui.outline_unavailable_active_buffer_is_not_supported");
    end Message_Outline_Unsupported_Buffer;
 
    function Message_Outline_No_Symbols return String is
    begin
-      return "No outline items found.";
+      return Localization.Text ("ui.no_outline_items_found");
    end Message_Outline_No_Symbols;
 
    function Message_Outline_No_Matching_Symbols return String is
    begin
-      return "No outline items match the current filter.";
+      return Localization.Text ("ui.no_outline_items_match_the_current_filter");
    end Message_Outline_No_Matching_Symbols;
 
    function Message_Outline_No_Selected_Symbol return String is
    begin
-      return "No outline item selected.";
+      return Localization.Text ("ui.no_outline_item_selected_sentence");
    end Message_Outline_No_Selected_Symbol;
 
    function Message_Outline_Stale_Result_Discarded return String is
    begin
-      return "Outline may be stale; refresh Outline before navigating.";
+      return Localization.Text ("ui.outline_may_be_stale_refresh_outline_before_navigating");
    end Message_Outline_Stale_Result_Discarded;
 
    function Reason_No_Active_Buffer return String is
    begin
-      return "Outline unavailable: no active buffer";
+      return Localization.Text ("ui.outline_unavailable_no_active_buffer");
    end Reason_No_Active_Buffer;
 
    function Reason_No_Outline_Items return String is
    begin
-      return "No outline items";
+      return Localization.Text ("ui.no_outline_items");
    end Reason_No_Outline_Items;
 
    function Reason_No_Outline_Item_Selected return String is
@@ -204,22 +205,22 @@ package body Editor.Outline.Activation is
 
    function Reason_Outline_Belongs_To_Another_Buffer return String is
    begin
-      return "Outline belongs to another buffer";
+      return Localization.Text ("ui.outline_belongs_to_another_buffer_2");
    end Reason_Outline_Belongs_To_Another_Buffer;
 
    function Reason_Feature_Panel_Hidden return String is
    begin
-      return "Feature panel hidden; show the panel before activating Outline rows";
+      return Localization.Text ("ui.feature_panel_hidden_show_the_panel_before_activating_outlin");
    end Reason_Feature_Panel_Hidden;
 
    function Reason_Feature_Panel_Already_Shown return String is
    begin
-      return "Feature panel already shown";
+      return Localization.Text ("ui.feature_panel_already_shown");
    end Reason_Feature_Panel_Already_Shown;
 
    function Reason_Feature_Panel_Already_Focused return String is
    begin
-      return "Feature panel already focused";
+      return Localization.Text ("ui.feature_panel_already_focused");
    end Reason_Feature_Panel_Already_Focused;
 
 end Editor.Outline.Activation;

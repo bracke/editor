@@ -17,6 +17,7 @@ with Editor.Render_Cache;
 with Editor.Search;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Active_Find_Commands is
 
@@ -262,9 +263,13 @@ package body Editor.Executor.Active_Find_Commands is
       if not Include_Count then
          return Prefix;
       elsif Count = 0 then
-         return Prefix & "; no matches";
+         return Localization.Text ("ui.tpl.no_matches", "prefix", Prefix);
       else
-         return Prefix & "; " & Image_Of (Count) & " matches";
+         return Localization.Text
+                  ("ui.tpl.matches",
+                   Arguments =>
+                     [Localization.Argument_Of ("prefix", Prefix),
+                      Localization.Argument_Of ("count", Localization.Number (Count))]);
       end if;
    end Find_Option_Message;
 
@@ -341,21 +346,23 @@ package body Editor.Executor.Active_Find_Commands is
          S.Search.Active_Find_Match := Editor.Search.No_Match;
          S.Search.Active_Find_Stale := False;
          S.Search.Active_Find_Source_Buffer_Token := 0;
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
       elsif not Has_Find_Target_Buffer (S) then
          S.Search.Active_Find_Matches.Clear;
          S.Search.Active_Find_Match := Editor.Search.No_Match;
          S.Search.Active_Find_Stale := True;
          S.Search.Active_Find_Source_Buffer_Token := 0;
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
       else
          Recompute_Active_Find_Matches (S);
          Select_Active_Find_Nearest_Caret (S);
          Count := Natural (S.Search.Active_Find_Matches.Length);
          if Count = 0 then
-            Report_Info (S, "Find query set: no matches");
+            Report_Info (S, Localization.Text ("ui.find_query_set_no_matches"));
          else
-            Report_Info (S, "Find query set: " & Image_Of (Count) & " matches");
+            Report_Info (S, Localization.Text
+                              ("ui.tpl.find_query_set_matches", "count",
+                               Localization.Number (Count)));
          end if;
       end if;
    end Set_Active_Find_Query_And_Report;
@@ -372,8 +379,8 @@ package body Editor.Executor.Active_Find_Commands is
          Find_Option_Message
            (S,
             (if S.Search.Active_Find_Case_Sensitive
-             then "Find case: sensitive"
-             else "Find case: insensitive"),
+             then Localization.Text ("ui.find_case_sensitive")
+             else Localization.Text ("ui.find_case_insensitive")),
             Include_Count and then Has_Find_Target_Buffer (S)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Case_Toggle;
@@ -384,7 +391,7 @@ package body Editor.Executor.Active_Find_Commands is
       Include_Count : constant Boolean := Length (S.Search.Active_Find_Query) > 0;
    begin
       if not S.Search.Active_Find_Case_Sensitive then
-         Report_Info (S, "Find case already insensitive");
+         Report_Info (S, Localization.Text ("ui.find_case_already_insensitive"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -394,7 +401,7 @@ package body Editor.Executor.Active_Find_Commands is
       Report_Info
         (S,
          Find_Option_Message
-           (S, "Find case: insensitive",
+           (S, Localization.Text ("ui.find_case_insensitive"),
             Include_Count and then Has_Find_Target_Buffer (S)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Case_Clear;
@@ -411,8 +418,8 @@ package body Editor.Executor.Active_Find_Commands is
          Find_Option_Message
            (S,
             (if S.Search.Active_Find_Whole_Word
-             then "Find whole word: on"
-             else "Find whole word: off"),
+             then Localization.Text ("ui.find_whole_word_on")
+             else Localization.Text ("ui.find_whole_word_off")),
             Include_Count and then Has_Find_Target_Buffer (S)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Whole_Word_Toggle;
@@ -423,7 +430,7 @@ package body Editor.Executor.Active_Find_Commands is
       Include_Count : constant Boolean := Length (S.Search.Active_Find_Query) > 0;
    begin
       if not S.Search.Active_Find_Whole_Word then
-         Report_Info (S, "Find whole word already off");
+         Report_Info (S, Localization.Text ("ui.find_whole_word_already_off"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -433,7 +440,7 @@ package body Editor.Executor.Active_Find_Commands is
       Report_Info
         (S,
          Find_Option_Message
-           (S, "Find whole word: off",
+           (S, Localization.Text ("ui.find_whole_word_off"),
             Include_Count and then Has_Find_Target_Buffer (S)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Whole_Word_Clear;
@@ -492,11 +499,11 @@ package body Editor.Executor.Active_Find_Commands is
       Previous : Editor.Navigation_History.Navigation_Location;
    begin
       if not Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -509,7 +516,7 @@ package body Editor.Executor.Active_Find_Commands is
       Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -534,7 +541,11 @@ package body Editor.Executor.Active_Find_Commands is
       Move_To_Find_Match
         (S, Match, Previous, Editor.Navigation_History.Navigation_Reason_Find_Next);
       Report_Success
-        (S, "Found match " & Image_Of (Ordinal) & " of " & Image_Of (Count));
+        (S, Localization.Text
+              ("ui.tpl.found_match_of",
+               Arguments =>
+                 [Localization.Argument_Of ("ordinal", Localization.Number (Ordinal)),
+                  Localization.Argument_Of ("count", Localization.Number (Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Next;
 
@@ -550,11 +561,11 @@ package body Editor.Executor.Active_Find_Commands is
       Previous : Editor.Navigation_History.Navigation_Location;
    begin
       if not Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -567,7 +578,7 @@ package body Editor.Executor.Active_Find_Commands is
       Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -594,7 +605,11 @@ package body Editor.Executor.Active_Find_Commands is
       Move_To_Find_Match
         (S, Match, Previous, Editor.Navigation_History.Navigation_Reason_Find_Previous);
       Report_Success
-        (S, "Found previous match " & Image_Of (Ordinal) & " of " & Image_Of (Count));
+        (S, Localization.Text
+              ("ui.tpl.found_previous_match_of",
+               Arguments =>
+                 [Localization.Argument_Of ("ordinal", Localization.Number (Ordinal)),
+                  Localization.Argument_Of ("count", Localization.Number (Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Previous;
 
@@ -607,11 +622,11 @@ package body Editor.Executor.Active_Find_Commands is
       Previous : Editor.Navigation_History.Navigation_Location;
    begin
       if not Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -619,7 +634,7 @@ package body Editor.Executor.Active_Find_Commands is
       Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -630,7 +645,9 @@ package body Editor.Executor.Active_Find_Commands is
       Move_To_Find_Match
         (S, Match, Previous, Editor.Navigation_History.Navigation_Reason_Find_Next);
       Report_Success
-        (S, "Found first match 1 of " & Image_Of (Count));
+        (S, Localization.Text
+              ("ui.tpl.found_first_match_1_of", "count",
+               Localization.Number (Count)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_First;
 
@@ -643,11 +660,11 @@ package body Editor.Executor.Active_Find_Commands is
       Previous : Editor.Navigation_History.Navigation_Location;
    begin
       if not Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -655,7 +672,7 @@ package body Editor.Executor.Active_Find_Commands is
       Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -666,7 +683,11 @@ package body Editor.Executor.Active_Find_Commands is
       Move_To_Find_Match
         (S, Match, Previous, Editor.Navigation_History.Navigation_Reason_Find_Previous);
       Report_Success
-        (S, "Found last match " & Image_Of (Count) & " of " & Image_Of (Count));
+        (S, Localization.Text
+              ("ui.tpl.found_last_match_of",
+               Arguments =>
+                 [Localization.Argument_Of ("count", Localization.Number (Count)),
+                  Localization.Argument_Of ("count_2", Localization.Number (Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Last;
 
@@ -678,11 +699,11 @@ package body Editor.Executor.Active_Find_Commands is
       Ordinal : Natural := 0;
    begin
       if not Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -690,7 +711,7 @@ package body Editor.Executor.Active_Find_Commands is
       Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -698,7 +719,11 @@ package body Editor.Executor.Active_Find_Commands is
       Ordinal := Find_Ordinal_For_Current_Caret (S);
       S.Search.Active_Find_Match := Find_Match_By_Ordinal (S, Ordinal);
       Report_Success
-        (S, "Selected find match " & Image_Of (Ordinal) & " of " & Image_Of (Count));
+        (S, Localization.Text
+              ("ui.tpl.selected_find_match_of",
+               Arguments =>
+                 [Localization.Argument_Of ("ordinal", Localization.Number (Ordinal)),
+                  Localization.Argument_Of ("count", Localization.Number (Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Reveal_Current;
 

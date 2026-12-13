@@ -6,6 +6,7 @@ with Editor.Feature_Diagnostics.Item_Queries;
 with Editor.Feature_Diagnostics.Labels;
 with Editor.Feature_Diagnostics.Item_Accessors;
 with Editor.Feature_Diagnostics.Filtering;
+with Editor.Localization;
 
 package body Editor.Feature_Diagnostics.Selection is
 
@@ -111,7 +112,7 @@ package body Editor.Feature_Diagnostics.Selection is
          Editor.Feature_Panel.Append_Row
            (Panel,
             Kind        => Editor.Feature_Panel.Feature_Row_Empty_State,
-            Label       => "No diagnostics.",
+            Label       => Localization.Text ("ui.no_diagnostics_sentence"),
             Detail      => Editor.Contextual_Help.Empty_Diagnostics_Detail,
             Selectable  => False,
             Activatable => False,
@@ -122,8 +123,8 @@ package body Editor.Feature_Diagnostics.Selection is
          Editor.Feature_Panel.Append_Row
            (Panel,
             Kind        => Editor.Feature_Panel.Feature_Row_Empty_State,
-            Label       => "No matching diagnostics",
-            Detail      => "Clear the filter to show diagnostics.",
+            Label       => Localization.Text ("ui.no_matching_diagnostics"),
+            Detail      => Localization.Text ("ui.clear_the_filter_to_show_diagnostics"),
             Selectable  => False,
             Activatable => False,
             Has_Target  => False,
@@ -267,7 +268,7 @@ package body Editor.Feature_Diagnostics.Selection is
       Source : constant Natural := Selected_Diagnostic_Source_Index (Diagnostics, Panel);
    begin
       if Source = 0 then
-         return "Selected diagnostic is no longer available.";
+         return Localization.Text ("ui.selected_diagnostic_is_no_longer_available");
       else
          return Editor.Feature_Diagnostics.Item_Accessors.Item_Target_Unavailable_Label
            (Diagnostics, Positive (Source));
@@ -281,20 +282,20 @@ package body Editor.Feature_Diagnostics.Selection is
       Label : constant String :=
         Selected_Diagnostic_Target_Unavailable_Label (Diagnostics, Panel);
    begin
-      if Label = "No source target" then
-         return "Selected diagnostic has no source target";
-      elsif Label = "Target file missing or unavailable"
-        or else Label = "Target file missing"
+      if Localization.English_Of (Label) = "No source target" then
+         return Localization.Text ("ui.selected_diagnostic_has_no_source_target");
+      elsif Localization.English_Of (Label) = "Target file missing or unavailable"
+        or else Localization.English_Of (Label) = "Target file missing"
       then
-         return "Target no longer exists.";
-      elsif Label = "Target line unavailable" then
-         return "Diagnostic target line is unavailable";
+         return Localization.Text ("ui.target_no_longer_exists_sentence");
+      elsif Localization.English_Of (Label) = "Target line unavailable" then
+         return Localization.Text ("ui.diagnostic_target_line_is_unavailable");
       elsif Label = Editor.Commands.Workflow_Messages.Reason_Target_Stale then
          return Editor.Commands.Workflow_Messages.Reason_Target_Stale;
       elsif Label'Length > 0 then
          return Label;
       else
-         return "Diagnostic target unavailable";
+         return Localization.Text ("ui.diagnostic_target_unavailable");
       end if;
    end Selected_Diagnostic_Open_Unavailable_Reason;
 

@@ -9,6 +9,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Panels;
 with Guikit.Draw;
 with Guikit.List_Panel;
+with Editor.Localization;
 
 package body Editor.Bookmarks.Surface_Rendering is
 
@@ -21,9 +22,9 @@ package body Editor.Bookmarks.Surface_Rendering is
         & (if Row.Has_Column then ":"
            & Editor.Image_Helpers.Trim_Image (Row.Column) else "");
       Markers : constant String :=
-        (if Row.Is_Open then " [" & Shown ("open") & "]" else "") &
-        (if Row.Is_Active then " [" & Shown ("active") & "]" else "") &
-        (if Row.Is_Dirty then " [" & Shown ("dirty") & "]" else "");
+        (if Row.Is_Open then " [" & Shown (Localization.Text ("ui.open")) & "]" else "") &
+        (if Row.Is_Active then " [" & Shown (Localization.Text ("ui.active")) & "]" else "") &
+        (if Row.Is_Dirty then " [" & Shown (Localization.Text ("ui.dirty")) & "]" else "");
    begin
       return (if Row.Is_Selected then "> " else "  ") & Location & Markers;
    end Row_Text;
@@ -49,7 +50,7 @@ package body Editor.Bookmarks.Surface_Rendering is
       Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Texts      : Guikit.Draw.Text_Command_Vectors.Vector;
       Config : constant Guikit.List_Panel.List_Panel_Configuration :=
-        (Title               => To_Unbounded_String (Shown ("Bookmarks")),
+        (Title               => To_Unbounded_String (Shown (Localization.Text ("ui.bookmarks"))),
          Empty_State         => To_Unbounded_String (Shown (To_String (Snapshot.Bookmark_Empty_Message))),
          Line_Height         => Cell_H,
          Text_Padding        => Cell_W,

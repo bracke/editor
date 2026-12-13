@@ -1,4 +1,5 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Build_Output_Details is
 
@@ -107,13 +108,13 @@ package body Editor.Build_Output_Details is
    is
    begin
       case Status is
-         when Build_Output_Runner_Succeeded => return "succeeded";
-         when Build_Output_Runner_Failed => return "failed";
-         when Build_Output_Runner_Not_Available => return "not available";
+         when Build_Output_Runner_Succeeded => return Localization.Text ("ui.succeeded");
+         when Build_Output_Runner_Failed => return Localization.Text ("ui.failed");
+         when Build_Output_Runner_Not_Available => return Localization.Text ("ui.not_available");
          when Build_Output_Runner_Rejected => return "rejected";
          when Build_Output_Runner_Execution_Error => return "execution error";
-         when Build_Output_Runner_Timed_Out => return "timed out";
-         when Build_Output_Runner_Cancelled => return "cancelled";
+         when Build_Output_Runner_Timed_Out => return Localization.Text ("ui.timed_out");
+         when Build_Output_Runner_Cancelled => return Localization.Text ("ui.cancelled");
          when Build_Output_Runner_Cancellation_Unsupported => return "cancellation unsupported";
          when Build_Output_Runner_Output_Truncated => return "output truncated";
       end case;
@@ -252,13 +253,13 @@ package body Editor.Build_Output_Details is
      (Reason : String := "") return Latest_Build_Output_Details
    is
       Label : constant String :=
-        (if Reason'Length > 0 then Reason else "output unavailable");
+        (if Reason'Length > 0 then Reason else Localization.Text ("ui.output_unavailable_2"));
    begin
       return
         (Has_Output_Details => True,
          Kind => Build_Output_Details_Unavailable,
          Associated_Result_Identity => To_Unbounded_String (Label),
-         Runner_Status => To_Unbounded_String ("not available"),
+         Runner_Status => To_Unbounded_String (Localization.Text ("ui.not_available")),
          Output_Limit_Label => To_Unbounded_String
            ("bounded display excerpt <=" &
             Natural'Image (Max_Build_Output_Detail_Excerpt_Bytes) & " bytes"),
@@ -441,14 +442,14 @@ package body Editor.Build_Output_Details is
    function Status_Label (Details : Latest_Build_Output_Details) return String is
    begin
       if not Details.Has_Output_Details then
-         return "No build output captured.";
+         return Localization.Text ("ui.no_build_output_captured_sentence");
       end if;
       case Details.Kind is
-         when Build_Output_Details_None => return "No build output captured.";
-         when Build_Output_Details_Available => return "Build output captured.";
-         when Build_Output_Details_Unavailable => return "No build output captured.";
-         when Build_Output_Details_Truncated => return "Build output captured and truncated.";
-         when Build_Output_Details_Partial => return "Build output captured partially.";
+         when Build_Output_Details_None => return Localization.Text ("ui.no_build_output_captured_sentence");
+         when Build_Output_Details_Available => return Localization.Text ("ui.build_output_captured");
+         when Build_Output_Details_Unavailable => return Localization.Text ("ui.no_build_output_captured_sentence");
+         when Build_Output_Details_Truncated => return Localization.Text ("ui.build_output_captured_and_truncated");
+         when Build_Output_Details_Partial => return Localization.Text ("ui.build_output_captured_partially");
       end case;
    end Status_Label;
 
@@ -465,7 +466,7 @@ package body Editor.Build_Output_Details is
       elsif Details.Stdout_Available then
          return "stdout captured within display bound";
       else
-         return "No stdout captured.";
+         return Localization.Text ("ui.no_stdout_captured_sentence");
       end if;
    end Stdout_Truncation_Label;
 
@@ -482,7 +483,7 @@ package body Editor.Build_Output_Details is
       elsif Details.Stderr_Available then
          return "stderr captured within display bound";
       else
-         return "No stderr captured.";
+         return Localization.Text ("ui.no_stderr_captured_sentence");
       end if;
    end Stderr_Truncation_Label;
 
@@ -495,7 +496,7 @@ package body Editor.Build_Output_Details is
       elsif Details.Cancelled then
          return "partial output: build cancelled";
       elsif Details.Output_Partial then
-         return "Partial output captured";
+         return Localization.Text ("ui.partial_output_captured");
       else
          return "output captured completely within bounds";
       end if;
@@ -509,7 +510,7 @@ package body Editor.Build_Output_Details is
         and then not Details.Stdout_Available
         and then not Details.Stderr_Available
       then
-         return "No build output captured.";
+         return Localization.Text ("ui.no_build_output_captured_sentence");
       end if;
       return "build output captured";
    end No_Output_Label;
@@ -540,10 +541,10 @@ package body Editor.Build_Output_Details is
          Stderr_Available => Canonical.Stderr_Available,
          Stdout_No_Output_Label =>
            (if Canonical.Stdout_Available then Null_Unbounded_String
-            else To_Unbounded_String ("No stdout captured.")),
+            else To_Unbounded_String (Localization.Text ("ui.no_stdout_captured_sentence"))),
          Stderr_No_Output_Label =>
            (if Canonical.Stderr_Available then Null_Unbounded_String
-            else To_Unbounded_String ("No stderr captured.")),
+            else To_Unbounded_String (Localization.Text ("ui.no_stderr_captured_sentence"))),
          Stdout_Excerpt => Canonical.Stdout_Excerpt,
          Stderr_Excerpt => Canonical.Stderr_Excerpt,
          Stdout_Truncation_Label => To_Unbounded_String

@@ -15,6 +15,7 @@ with Editor.Problems;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Panel_Focus_Commands is
 
@@ -41,13 +42,14 @@ package body Editor.Executor.Panel_Focus_Commands is
 
          when Editor.Command_Ids.Command_Focus_Problems =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a panel/focus command");
+              (Localization.Text ("ui.command_is_not_a_panel_focus_command"));
       end case;
    end Panel_Focus_Command_Availability;
 
@@ -133,7 +135,7 @@ package body Editor.Executor.Panel_Focus_Commands is
       Editor.Problems.Ensure_Selected_Row_Visible
         (S.Panel.Problems_View, Snapshot, Problems_Visible_Row_Count);
       if Editor.Problems.Row_Count (Full_Snapshot) = 0 then
-         Report_Info (S, "No problems");
+         Report_Info (S, Localization.Text ("ui.no_problems"));
       end if;
 
       Editor.Panels.Set_Current (S.Panel.Panels);
@@ -166,7 +168,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    is
    begin
       Editor.Build_UI_Actions.Toggle_Build_UI (S);
-      Report_Info (S, "Build Output toggled.");
+      Report_Info (S, Localization.Text ("ui.build_output_toggled"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Toggle_Build_Output;
 
@@ -175,7 +177,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    is
    begin
       Editor.Build_UI_Actions.Show_Build_UI (S);
-      Report_Info (S, "Build Output shown.");
+      Report_Info (S, Localization.Text ("ui.build_output_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Show_Build_Output;
 
@@ -184,7 +186,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    is
    begin
       Editor.Build_UI_Actions.Hide_Build_UI (S);
-      Report_Info (S, "Build Output hidden.");
+      Report_Info (S, Localization.Text ("ui.build_output_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Hide_Build_Output;
 
@@ -193,7 +195,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    is
    begin
       Editor.Build_UI_Actions.Focus_Build_UI (S);
-      Report_Info (S, "Build Output focused.");
+      Report_Info (S, Localization.Text ("ui.build_output_focused"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Focus_Build_Output;
 
@@ -203,7 +205,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    begin
       Editor.Focus_Management.Set_Focus_Owner
         (S, Editor.Focus_Management.Focus_Build_Result_Summary);
-      Report_Info (S, "Build result focused.");
+      Report_Info (S, Localization.Text ("ui.build_result_focused"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Focus_Build_Result;
 
@@ -213,7 +215,7 @@ package body Editor.Executor.Panel_Focus_Commands is
    begin
       Editor.Focus_Management.Set_Focus_Owner
         (S, Editor.Focus_Management.Focus_Build_Output_Details);
-      Report_Info (S, "Build output details focused.");
+      Report_Info (S, Localization.Text ("ui.build_output_details_focused"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Focus_Build_Output_Details;
 

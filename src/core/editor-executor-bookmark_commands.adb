@@ -24,6 +24,7 @@ with Editor.Image_Helpers;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Bookmark_Commands is
 
@@ -42,9 +43,10 @@ package body Editor.Executor.Bookmark_Commands is
       case Id is
          when Command_Clear_Bookmarks =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not Editor.Gutter_Markers.Has_Bookmarks (S.Gutter.Markers) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarks");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_bookmarks"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -53,20 +55,22 @@ package body Editor.Executor.Bookmark_Commands is
             | Command_Clear_All_Bookmarks =>
             if Editor.Buffers.Global_Count = 0 then
                if not Editor.Gutter_Markers.Has_Bookmarks (S.Gutter.Markers) then
-                  return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarks");
+                  return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_bookmarks"));
                end if;
             elsif not Editor.Buffers.Global_Has_Bookmarks
               and then not Editor.Gutter_Markers.Has_Bookmarks (S.Gutter.Markers)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarks");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_bookmarks"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Bookmark_Toggle_Current_Location =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not S.Buffer_Lifecycle.File_Info.Has_Path then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarkable location");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_bookmarkable_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -78,24 +82,26 @@ package body Editor.Executor.Bookmark_Commands is
             | Command_Bookmark_Goto_Next
             | Command_Bookmark_Goto_Previous =>
             if not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarks");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_bookmarks"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Bookmark_Open_Selected
             | Command_Bookmark_Remove_Selected =>
             if not Editor.Bookmarks.Has_Selected (S.Navigation.Bookmarks) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No selected bookmark");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_selected_bookmark"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Bookmark_Reveal_Current =>
             if not Editor.State.Has_Active_Buffer (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarks");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_bookmarks"));
             elsif not S.Buffer_Lifecycle.File_Info.Has_Path then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No bookmarkable location");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_bookmarkable_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -104,13 +110,13 @@ package body Editor.Executor.Bookmark_Commands is
 
          when Command_Bookmark_Hide =>
             if not Editor.Bookmarks.Is_Visible (S.Navigation.Bookmarks) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Bookmarks hidden");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.bookmarks_hidden"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a bookmark command");
+              (Localization.Text ("ui.command_is_not_a_bookmark_command"));
       end case;
    end Bookmark_Command_Availability;
 
@@ -255,10 +261,10 @@ package body Editor.Executor.Bookmark_Commands is
       Has_Project_Relative : Boolean := False;
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not S.Buffer_Lifecycle.File_Info.Has_Path then
-         Report_Info (S, "No bookmarkable location");
+         Report_Info (S, Localization.Text ("ui.no_bookmarkable_location"));
          return;
       end if;
 
@@ -288,17 +294,19 @@ package body Editor.Executor.Bookmark_Commands is
       if Added then
          Report_Info
            (S,
-            "Bookmark added: "
-            & To_String (Display)
-            & ":"
-            & Editor.Image_Helpers.Trim_Image (Line));
+            Localization.Text
+              ("ui.tpl.bookmark_added",
+               Arguments =>
+                 [Localization.Argument_Of ("display", To_String (Display)),
+                  Localization.Argument_Of ("line", Localization.Number (Line))]));
       else
          Report_Info
            (S,
-            "Bookmark removed: "
-            & To_String (Display)
-            & ":"
-            & Editor.Image_Helpers.Trim_Image (Line));
+            Localization.Text
+              ("ui.tpl.bookmark_removed",
+               Arguments =>
+                 [Localization.Argument_Of ("display", To_String (Display)),
+                  Localization.Argument_Of ("line", Localization.Number (Line))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Toggle_Current_Location;
@@ -308,7 +316,7 @@ package body Editor.Executor.Bookmark_Commands is
    is
    begin
       Editor.Bookmarks.Show (S.Navigation.Bookmarks);
-      Report_Info (S, "Bookmarks shown");
+      Report_Info (S, Localization.Text ("ui.bookmarks_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Show;
 
@@ -317,7 +325,7 @@ package body Editor.Executor.Bookmark_Commands is
    is
    begin
       Editor.Bookmarks.Hide (S.Navigation.Bookmarks);
-      Report_Info (S, "Bookmarks hidden");
+      Report_Info (S, Localization.Text ("ui.bookmarks_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Hide;
 
@@ -327,9 +335,9 @@ package body Editor.Executor.Bookmark_Commands is
    begin
       Editor.Bookmarks.Toggle_Visible (S.Navigation.Bookmarks);
       if Editor.Bookmarks.Is_Visible (S.Navigation.Bookmarks) then
-         Report_Info (S, "Bookmarks shown");
+         Report_Info (S, Localization.Text ("ui.bookmarks_shown"));
       else
-         Report_Info (S, "Bookmarks hidden");
+         Report_Info (S, Localization.Text ("ui.bookmarks_hidden"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Toggle_Surface;
@@ -340,12 +348,12 @@ package body Editor.Executor.Bookmark_Commands is
       Count : constant Natural := Editor.Bookmarks.Count (S.Navigation.Bookmarks);
    begin
       if Count = 0 then
-         Report_Info (S, "No bookmarks");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks"));
       else
          Editor.Bookmarks.Clear_Bookmarks (S.Navigation.Bookmarks);
          Report_Info
            (S,
-            "Cleared " & Editor.Image_Helpers.Trim_Image (Count) & " bookmarks");
+            Localization.Text ("ui.tpl.cleared_bookmarks", "count", Localization.Number (Count)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Clear_All;
@@ -355,10 +363,10 @@ package body Editor.Executor.Bookmark_Commands is
    is
    begin
       if not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-         Report_Info (S, "No bookmarks");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks"));
       else
          Editor.Bookmarks.Select_Next (S.Navigation.Bookmarks);
-         Report_Info (S, "Selected next bookmark");
+         Report_Info (S, Localization.Text ("ui.selected_next_bookmark"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Next;
@@ -368,10 +376,10 @@ package body Editor.Executor.Bookmark_Commands is
    is
    begin
       if not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-         Report_Info (S, "No bookmarks");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks"));
       else
          Editor.Bookmarks.Select_Previous (S.Navigation.Bookmarks);
-         Report_Info (S, "Selected previous bookmark");
+         Report_Info (S, Localization.Text ("ui.selected_previous_bookmark"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Previous;
@@ -387,13 +395,13 @@ package body Editor.Executor.Bookmark_Commands is
       Item  : Editor.Bookmarks.Bookmark_Entry;
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-         Report_Info (S, "No bookmarks");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks"));
          return;
       elsif not S.Buffer_Lifecycle.File_Info.Has_Path then
-         Report_Info (S, "No bookmarkable location");
+         Report_Info (S, Localization.Text ("ui.no_bookmarkable_location"));
          return;
       end if;
 
@@ -410,19 +418,23 @@ package body Editor.Executor.Bookmark_Commands is
          when Editor.Bookmarks.Reveal_Selected_Exact =>
             Editor.Bookmarks.Show (S.Navigation.Bookmarks);
             Report_Info
-              (S, "Selected bookmark at current location: "
-               & To_String (Item.Display_Path) & ":"
-               & Editor.Image_Helpers.Trim_Image (Item.Line_Number));
+              (S, Localization.Text
+                    ("ui.tpl.selected_bookmark_at_current_location",
+                     Arguments =>
+                       [Localization.Argument_Of ("display_path", To_String (Item.Display_Path)),
+                        Localization.Argument_Of ("line_number", Localization.Number (Item.Line_Number))]));
          when Editor.Bookmarks.Reveal_Selected_Nearest_In_File =>
             Editor.Bookmarks.Show (S.Navigation.Bookmarks);
             Report_Info
-              (S, "Selected bookmark in active file: "
-               & To_String (Item.Display_Path) & ":"
-               & Editor.Image_Helpers.Trim_Image (Item.Line_Number));
+              (S, Localization.Text
+                    ("ui.tpl.selected_bookmark_in_active_file",
+                     Arguments =>
+                       [Localization.Argument_Of ("display_path", To_String (Item.Display_Path)),
+                        Localization.Argument_Of ("line_number", Localization.Number (Item.Line_Number))]));
          when Editor.Bookmarks.Reveal_No_Bookmarks =>
-            Report_Info (S, "No bookmarks");
+            Report_Info (S, Localization.Text ("ui.no_bookmarks"));
          when Editor.Bookmarks.Reveal_No_Bookmark_In_Active_File =>
-            Report_Info (S, "No bookmark in active file");
+            Report_Info (S, Localization.Text ("ui.no_bookmark_in_active_file"));
       end case;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Reveal_Current;
@@ -434,10 +446,10 @@ package body Editor.Executor.Bookmark_Commands is
       Item   : Editor.Bookmarks.Bookmark_Entry;
    begin
       if not Editor.Bookmarks.Has_Bookmarks (S.Navigation.Bookmarks) then
-         Report_Info (S, "No bookmarks");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks"));
          return;
       elsif not Editor.Bookmarks.Has_Selected (S.Navigation.Bookmarks) then
-         Report_Info (S, "No selected bookmark");
+         Report_Info (S, Localization.Text ("ui.no_selected_bookmark"));
          return;
       end if;
 
@@ -445,10 +457,13 @@ package body Editor.Executor.Bookmark_Commands is
       if Removed then
          Editor.Bookmarks.Show (S.Navigation.Bookmarks);
          Report_Info
-           (S, "Bookmark removed: " & To_String (Item.Display_Path) & ":"
-            & Editor.Image_Helpers.Trim_Image (Item.Line_Number));
+           (S, Localization.Text
+                 ("ui.tpl.bookmark_removed_2",
+                  Arguments =>
+                    [Localization.Argument_Of ("display_path", To_String (Item.Display_Path)),
+                     Localization.Argument_Of ("line_number", Localization.Number (Item.Line_Number))]));
       else
-         Report_Info (S, "No selected bookmark");
+         Report_Info (S, Localization.Text ("ui.no_selected_bookmark"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Bookmark_Remove_Selected;
@@ -494,7 +509,7 @@ package body Editor.Executor.Bookmark_Commands is
          if Show_On_Failure then
             Editor.Bookmarks.Show (S.Navigation.Bookmarks);
          end if;
-         Report_Warning (S, "Could not open " & Display & ": file not found");
+         Report_Warning (S, Localization.Text ("ui.tpl.could_not_open_file_not_found", "display", Display));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -506,7 +521,7 @@ package body Editor.Executor.Bookmark_Commands is
          if Show_On_Failure then
             Editor.Bookmarks.Show (S.Navigation.Bookmarks);
          end if;
-         Report_Warning (S, "Could not open " & Display);
+         Report_Warning (S, Localization.Text ("ui.tpl.could_not_open", "display", Display));
          return;
       end if;
 
@@ -537,7 +552,8 @@ package body Editor.Executor.Bookmark_Commands is
          Visible_Row := Target_Row;
       end if;
       Viewport_Rows := Natural'Max (1, Editor.Layout.Visible_Row_Count (Layout, Editor.View.Viewport_Height));
-      Visible_Count := Natural'Max (1, Editor.Folding.Visible_Row_Count (S.Syntax.Folding, Editor.State.Line_Count (S)));
+      Visible_Count := Natural'Max (1, Editor.Folding.Visible_Row_Count (S.Syntax.Folding,
+                                                                         Editor.State.Line_Count (S)));
       if Visible_Row > Viewport_Rows / 2 then
          Desired := Visible_Row - Viewport_Rows / 2;
       else
@@ -615,7 +631,7 @@ package body Editor.Executor.Bookmark_Commands is
 
       case Status is
          when Editor.Bookmarks.Bookmark_Goto_No_Bookmarks =>
-            Report_Info (S, "No bookmarks");
+            Report_Info (S, Localization.Text ("ui.no_bookmarks"));
             Editor.Render_Cache.Invalidate_All;
          when Editor.Bookmarks.Bookmark_Goto_Target_Found =>
             Open_Bookmark_Target
@@ -648,7 +664,7 @@ package body Editor.Executor.Bookmark_Commands is
 
       case Status is
          when Editor.Bookmarks.Bookmark_Goto_No_Bookmarks =>
-            Report_Info (S, "No bookmarks");
+            Report_Info (S, Localization.Text ("ui.no_bookmarks"));
             Editor.Render_Cache.Invalidate_All;
          when Editor.Bookmarks.Bookmark_Goto_Target_Found =>
             Open_Bookmark_Target
@@ -664,7 +680,7 @@ package body Editor.Executor.Bookmark_Commands is
         Editor.Bookmarks.Selected (S.Navigation.Bookmarks, Found);
    begin
       if not Found then
-         Report_Info (S, "No selected bookmark");
+         Report_Info (S, Localization.Text ("ui.no_selected_bookmark"));
          return;
       end if;
 
@@ -683,7 +699,7 @@ package body Editor.Executor.Bookmark_Commands is
       if not Editor.State.Has_Active_Buffer (S)
         or else Row >= Editor.State.Line_Count (S)
       then
-         Report_Info (S, "Bookmark unavailable: no active buffer");
+         Report_Info (S, Localization.Text ("ui.bookmark_unavailable_no_active_buffer"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -693,9 +709,9 @@ package body Editor.Executor.Bookmark_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
 
       if Had_Bookmark then
-         Report_Info (S, "Bookmark removed");
+         Report_Info (S, Localization.Text ("ui.bookmark_removed"));
       else
-         Report_Info (S, "Bookmark added");
+         Report_Info (S, Localization.Text ("ui.bookmark_added"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Toggle_Bookmark_At_Row;
@@ -907,25 +923,25 @@ package body Editor.Executor.Bookmark_Commands is
       Editor.Buffers.Load_Global_Active_Into_State (S);
 
       if not Find_Bookmark_Target (S, True, Target) then
-         Report_Info (S, "Bookmark: no bookmarks");
+         Report_Info (S, Localization.Text ("ui.bookmark_no_bookmarks"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
 
       if Same_Navigation_Place (S, Target) then
-         Report_Info (S, "Bookmark: next");
+         Report_Info (S, Localization.Text ("ui.bookmark_next"));
       else
          declare
             Status : Navigation_Apply_Status := Navigation_Target_Missing;
          begin
             if not Apply_Navigation_Location (S, Target, Status) then
-               Report_Info (S, "Bookmark: no valid bookmarks");
+               Report_Info (S, Localization.Text ("ui.bookmark_no_valid_bookmarks"));
                Editor.Render_Cache.Invalidate_All;
                return;
             end if;
          end;
          Record_Navigation_If_Target_Changed (S, Before_Location, Target);
-         Report_Info (S, "Bookmark: next");
+         Report_Info (S, Localization.Text ("ui.bookmark_next"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Next_Bookmark;
@@ -946,25 +962,25 @@ package body Editor.Executor.Bookmark_Commands is
       Editor.Buffers.Load_Global_Active_Into_State (S);
 
       if not Find_Bookmark_Target (S, False, Target) then
-         Report_Info (S, "Bookmark: no bookmarks");
+         Report_Info (S, Localization.Text ("ui.bookmark_no_bookmarks"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
 
       if Same_Navigation_Place (S, Target) then
-         Report_Info (S, "Bookmark: previous");
+         Report_Info (S, Localization.Text ("ui.bookmark_previous"));
       else
          declare
             Status : Navigation_Apply_Status := Navigation_Target_Missing;
          begin
             if not Apply_Navigation_Location (S, Target, Status) then
-               Report_Info (S, "Bookmark: no valid bookmarks");
+               Report_Info (S, Localization.Text ("ui.bookmark_no_valid_bookmarks"));
                Editor.Render_Cache.Invalidate_All;
                return;
             end if;
          end;
          Record_Navigation_If_Target_Changed (S, Before_Location, Target);
-         Report_Info (S, "Bookmark: previous");
+         Report_Info (S, Localization.Text ("ui.bookmark_previous"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Previous_Bookmark;
@@ -974,13 +990,13 @@ package body Editor.Executor.Bookmark_Commands is
    is
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "Bookmark unavailable: no active buffer");
+         Report_Info (S, Localization.Text ("ui.bookmark_unavailable_no_active_buffer"));
       elsif not Editor.Gutter_Markers.Has_Bookmarks (S.Gutter.Markers) then
-         Report_Info (S, "No bookmarks to clear");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks_to_clear"));
       else
          Editor.Gutter_Markers.Clear_Bookmarks (S.Gutter.Markers);
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Report_Info (S, "Bookmarks cleared for buffer");
+         Report_Info (S, Localization.Text ("ui.bookmarks_cleared_for_buffer"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Clear_Bookmarks;
@@ -992,11 +1008,11 @@ package body Editor.Executor.Bookmark_Commands is
       Editor.Buffers.Ensure_Global_Registry (S);
       Editor.Buffers.Sync_Global_Active_From_State (S);
       if not Editor.Buffers.Global_Has_Bookmarks then
-         Report_Info (S, "No bookmarks to clear");
+         Report_Info (S, Localization.Text ("ui.no_bookmarks_to_clear"));
       else
          Editor.Buffers.Global_Clear_All_Bookmarks;
          Editor.Buffers.Load_Global_Active_Into_State (S);
-         Report_Info (S, "Bookmarks cleared");
+         Report_Info (S, Localization.Text ("ui.bookmarks_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Clear_All_Bookmarks;

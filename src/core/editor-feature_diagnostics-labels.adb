@@ -3,6 +3,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
 with Editor.Commands.Workflow_Messages;
+with Editor.Localization;
 
 package body Editor.Feature_Diagnostics.Labels is
 
@@ -11,10 +12,10 @@ package body Editor.Feature_Diagnostics.Labels is
    function Severity_Label (Severity : Diagnostic_Severity) return String is
    begin
       case Severity is
-         when Diagnostic_Info    => return "info";
+         when Diagnostic_Info    => return Localization.Text ("ui.info_2");
          when Diagnostic_Note    => return "note";
-         when Diagnostic_Warning => return "warning";
-         when Diagnostic_Error   => return "error";
+         when Diagnostic_Warning => return Localization.Text ("ui.warning_2");
+         when Diagnostic_Error   => return Localization.Text ("ui.error_2");
          when Diagnostic_Unknown => return "unknown";
       end case;
    end Severity_Label;
@@ -52,44 +53,44 @@ package body Editor.Feature_Diagnostics.Labels is
    function Producer_Label (Item : Diagnostic_Item) return String is
    begin
       if Is_Build_Produced_Item (Item) then
-         return "Build";
+         return Localization.Text ("ui.build");
       end if;
 
       case Item.Source_Kind is
-         when Editor_Diagnostic_Source   => return "Manual/Test Fixture";
-         when File_Diagnostic_Source     => return "File";
-         when Project_Diagnostic_Source  => return "Project";
-         when External_Diagnostic_Source => return "External Producer";
-         when Unknown_Diagnostic_Source  => return "Unknown";
+         when Editor_Diagnostic_Source   => return Localization.Text ("ui.manual_test_fixture");
+         when File_Diagnostic_Source     => return Localization.Text ("ui.file");
+         when Project_Diagnostic_Source  => return Localization.Text ("ui.project");
+         when External_Diagnostic_Source => return Localization.Text ("ui.external_producer");
+         when Unknown_Diagnostic_Source  => return Localization.Text ("ui.unknown");
       end case;
    end Producer_Label;
 
    function Target_Unavailable_Label (Item : Diagnostic_Item) return String is
    begin
       if Item.Id = No_Diagnostic then
-         return "Diagnostic target unavailable";
+         return Localization.Text ("ui.diagnostic_target_unavailable");
       elsif not Item.Has_Target
         and then Length (Item.Source_Label) = 0
         and then Item.Target_Buffer = No_Buffer
         and then Item.Target_Line = 0
       then
-         return "No source target";
+         return Localization.Text ("ui.no_source_target");
       elsif not Item.Has_Target
         and then Item.Target_Buffer /= No_Buffer
         and then Item.Target_Line = 0
       then
-         return "Target line unavailable";
+         return Localization.Text ("ui.target_line_unavailable");
       elsif not Item.Has_Target
         and then Item.Target_Buffer = No_Buffer
         and then Item.Target_Line > 0
       then
-         return "Target file missing";
+         return Localization.Text ("ui.target_file_missing");
       elsif not Item.Has_Target then
-         return "Target file missing or unavailable";
+         return Localization.Text ("ui.target_file_missing_or_unavailable");
       elsif Item.Target_Line = 0 then
-         return "Target line unavailable";
+         return Localization.Text ("ui.target_line_unavailable");
       elsif Item.Target_Buffer = No_Buffer then
-         return "Target file missing";
+         return Localization.Text ("ui.target_file_missing");
       elsif Item.Is_Stale then
          return Editor.Commands.Workflow_Messages.Reason_Target_Stale;
       else
@@ -103,7 +104,9 @@ package body Editor.Feature_Diagnostics.Labels is
       if Source'Length > 0 then
          return Source;
       elsif Item.Target_Buffer /= No_Buffer then
-         return "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer);
+         return Localization.Text
+                  ("ui.tpl.buffer_2", "target_buffer",
+                   Localization.Number (Item.Target_Buffer));
       else
          return "";
       end if;
@@ -122,7 +125,9 @@ package body Editor.Feature_Diagnostics.Labels is
       Target_Source : constant String :=
         (if Source'Length > 0 then Source
          elsif Item.Target_Buffer /= No_Buffer then
-            "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer)
+            Localization.Text
+              ("ui.tpl.buffer_2", "target_buffer",
+               Localization.Number (Item.Target_Buffer))
          else
             "");
    begin
@@ -136,7 +141,7 @@ package body Editor.Feature_Diagnostics.Labels is
         and then Item.Target_Buffer = No_Buffer
         and then Item.Target_Line = 0
       then
-         return "No source target";
+         return Localization.Text ("ui.no_source_target");
       elsif Source'Length = 0 and then Item.Target_Buffer /= No_Buffer then
          return "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer) &
            (if Position'Length > 0 then ":" & Position else "") &
@@ -151,7 +156,7 @@ package body Editor.Feature_Diagnostics.Labels is
    function Stale_Label (Item : Diagnostic_Item) return String is
    begin
       if Item.Is_Stale then
-         return "Stale diagnostic";
+         return Localization.Text ("ui.stale_diagnostic");
       else
          return "";
       end if;
@@ -161,20 +166,20 @@ package body Editor.Feature_Diagnostics.Labels is
       Target_Label : constant String := Target_Unavailable_Label (Item);
    begin
       if Item.Is_Stale then
-         return "stale";
+         return Localization.Text ("ui.stale_2");
       elsif Item.Has_Target
         and then Item.Target_Buffer /= No_Buffer
         and then Item.Target_Line > 0
       then
          return "openable";
-      elsif Target_Label = "No source target" then
-         return "no source";
-      elsif Target_Label = "Target line unavailable" then
-         return "missing line";
-      elsif Target_Label = "Target file missing" then
-         return "missing file";
+      elsif Localization.English_Of (Target_Label) = "No source target" then
+         return Localization.Text ("ui.no_source");
+      elsif Localization.English_Of (Target_Label) = "Target line unavailable" then
+         return Localization.Text ("ui.missing_line");
+      elsif Localization.English_Of (Target_Label) = "Target file missing" then
+         return Localization.Text ("ui.missing_file");
       else
-         return "unavailable";
+         return Localization.Text ("ui.unavailable_2");
       end if;
    end Row_State_Label;
 
@@ -195,7 +200,7 @@ package body Editor.Feature_Diagnostics.Labels is
         Source_Display_Label (Item) &
         " | producer: " & Producer_Label (Item) &
         (if Length (Item.Quick_Fix_Label) > 0
-         then " | action: " & To_String (Item.Quick_Fix_Label)
+         then " " & Localization.Text ("ui.tpl.action", "quick_fix_label", To_String (Item.Quick_Fix_Label))
          elsif Item.Has_Edit then " | action: Apply edit"
          else "") &
         (if Length (Item.Quick_Fix_Detail) > 0
@@ -212,12 +217,12 @@ package body Editor.Feature_Diagnostics.Labels is
         and then Item.Target_Buffer = No_Buffer
         and then Item.Target_Line = 0
       then
-         return "No source target";
+         return Localization.Text ("ui.no_source_target");
       elsif Source'Length = 0 and then Item.Target_Buffer /= No_Buffer then
          return "Buffer " & Editor.Image_Helpers.Trim_Image (Item.Target_Buffer) &
            (if Item.Has_Target then "" else " — " & Target_Unavailable_Label (Item));
       elsif Source'Length = 0 and then Item.Target_Line > 0 then
-         return "Target file missing";
+         return Localization.Text ("ui.target_file_missing");
       elsif not Item.Has_Target then
          return Source & " — " & Target_Unavailable_Label (Item);
       else
@@ -271,7 +276,7 @@ package body Editor.Feature_Diagnostics.Labels is
    function Normalize_Message (Message : String) return String is
    begin
       return Bounded_Text
-        (Message, Max_Diagnostic_Message_Text_Length, "Diagnostic");
+        (Message, Max_Diagnostic_Message_Text_Length, Localization.Text ("ui.diagnostic"));
    end Normalize_Message;
 
    function Normalize_Source_Label (Source_Label : String) return String is
@@ -319,21 +324,21 @@ package body Editor.Feature_Diagnostics.Labels is
    begin
       case Kind is
          when Projection.Diagnostic_Command_Navigate_To_Diagnostic =>
-            return "Navigate to diagnostic";
+            return Localization.Text ("ui.navigate_to_diagnostic");
          when Projection.Diagnostic_Command_Explain_Diagnostic =>
-            return "Explain diagnostic";
+            return Localization.Text ("ui.explain_diagnostic");
          when Projection.Diagnostic_Command_Review_Expression =>
-            return "Review expression";
+            return Localization.Text ("ui.review_expression");
          when Projection.Diagnostic_Command_Review_Overload_Ranking =>
-            return "Review overload ranking";
+            return Localization.Text ("ui.review_overload_ranking");
          when Projection.Diagnostic_Command_Review_Generic =>
-            return "Review generic";
+            return Localization.Text ("ui.review_generic");
          when Projection.Diagnostic_Command_Review_Cross_Unit =>
-            return "Review cross-unit context";
+            return Localization.Text ("ui.review_cross_unit_context");
          when Projection.Diagnostic_Command_Review_Representation =>
-            return "Review representation";
+            return Localization.Text ("ui.review_representation");
          when Projection.Diagnostic_Command_None =>
-            return "Diagnostic action";
+            return Localization.Text ("ui.diagnostic_action");
       end case;
    end Diagnostic_Action_Kind_Label;
 

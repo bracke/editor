@@ -10,6 +10,7 @@ with Editor.Feature_Diagnostics;
 with Editor.Feature_Panel;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Diagnostics_Suppressed_Commands is
 
@@ -25,11 +26,12 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
       case Id is
          when Command_Diagnostic_Suppress_Selected =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Selected_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -40,13 +42,14 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
             if Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count
               (S.Panel.Feature_Diagnostics) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No suppressed diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_suppressed_diagnostics"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a suppressed-diagnostics command");
+              (Localization.Text ("ui.command_is_not_a_suppressed_diagnostics_command"));
       end case;
    end Diagnostics_Suppressed_Command_Availability;
 
@@ -69,13 +72,9 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
             then
                Report_Info
                  (S,
-                  "Diagnostic suppressed. "
-                  & Ada.Strings.Fixed.Trim
-                      (Natural'Image
-                         (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count
-                            (S.Panel.Feature_Diagnostics)),
-                       Ada.Strings.Both)
-                  & " suppressed this session.");
+                  Localization.Text
+                    ("ui.tpl.diagnostic_suppressed_suppressed_this_session", "suppressed_diagnostic_count",
+                     Ada.Strings.Fixed.Trim (Natural'Image (Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count (S.Panel.Feature_Diagnostics)), Ada.Strings.Both)));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end if;
@@ -101,19 +100,18 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
                     (S.Panel.Feature_Diagnostics, Positive (Selected)));
             begin
                if Count = 0 then
-                  Report_Info (S, "No suppressed diagnostics.");
+                  Report_Info (S, Localization.Text ("ui.no_suppressed_diagnostics_sentence"));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.No_Op (Id);
                end if;
 
                Report_Info
                  (S,
-                  "Suppressed diagnostics: "
-                  & Ada.Strings.Fixed.Trim
-                      (Natural'Image (Count), Ada.Strings.Both)
-                  & (if Last'Length > 0 then "; latest: " & Last else "")
+                  Localization.Text
+                    ("ui.tpl.suppressed_diagnostics", "count", Localization.Number (Count))
+                  & (if Last'Length > 0 then Localization.Text ("ui.tpl.latest", "last", Last) else "")
                   & (if Selected_Text'Length > 0 then
-                       "; selected: " & Selected_Text
+                       Localization.Text ("ui.tpl.selected", "selected_text", Selected_Text)
                      else ""));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
@@ -123,12 +121,12 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
             if Editor.Feature_Diagnostics.Restore_Last_Suppressed_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               Report_Info (S, "Suppressed diagnostic restored.");
+               Report_Info (S, Localization.Text ("ui.suppressed_diagnostic_restored"));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end if;
 
-            Report_Info (S, "No suppressed diagnostics.");
+            Report_Info (S, Localization.Text ("ui.no_suppressed_diagnostics_sentence"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.No_Op (Id);
 
@@ -136,12 +134,12 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
             if Editor.Feature_Diagnostics.Restore_Selected_Suppressed_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               Report_Info (S, "Selected suppressed diagnostic restored.");
+               Report_Info (S, Localization.Text ("ui.selected_suppressed_diagnostic_restored"));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end if;
 
-            Report_Info (S, "No suppressed diagnostic selected.");
+            Report_Info (S, Localization.Text ("ui.no_suppressed_diagnostic_selected"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.No_Op (Id);
 
@@ -152,17 +150,16 @@ package body Editor.Executor.Diagnostics_Suppressed_Commands is
                    (S.Panel.Feature_Diagnostics);
             begin
                if Cleared = 0 then
-                  Report_Info (S, "No suppressed diagnostics.");
+                  Report_Info (S, Localization.Text ("ui.no_suppressed_diagnostics_sentence"));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.No_Op (Id);
                end if;
 
                Report_Info
                  (S,
-                  "Cleared "
-                  & Ada.Strings.Fixed.Trim
-                      (Natural'Image (Cleared), Ada.Strings.Both)
-                  & " suppressed diagnostics.");
+                  Localization.Text
+                    ("ui.tpl.cleared_suppressed_diagnostics", "cleared",
+                     Ada.Strings.Fixed.Trim (Natural'Image (Cleared), Ada.Strings.Both)));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end;

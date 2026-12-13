@@ -55,6 +55,7 @@ with Editor.Executor.Workspace_Commands;
 with Editor.Problems;
 with Editor.Invariants;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Command_Kind_Routing is
 
@@ -872,7 +873,7 @@ package body Editor.Executor.Command_Kind_Routing is
                when Open_File =>
                   if Length (Cmd.Path) = 0 then
                      Editor.Executor.Shared_Services.Report_Info
-                       (S, "Open File requires a path");
+                       (S, Localization.Text ("ui.open_file_requires_a_path"));
                   else
                      declare
                         Before_Location : constant
@@ -921,7 +922,7 @@ package body Editor.Executor.Command_Kind_Routing is
                when Open_Project =>
                   if Length (Cmd.Path) = 0 then
                      Editor.Executor.Shared_Services.Report_Info
-                       (S, "Open Project requires a path");
+                       (S, Localization.Text ("ui.open_project_requires_a_path"));
                   else
                      Editor.Executor.Project_Lifecycle_Commands
                        .Execute_Open_Project (S, To_String (Cmd.Path));
@@ -930,7 +931,7 @@ package body Editor.Executor.Command_Kind_Routing is
                when Switch_Project =>
                   if Length (Cmd.Path) = 0 then
                      Editor.Executor.Shared_Services.Report_Info
-                       (S, "Switch Project requires a target project");
+                       (S, Localization.Text ("ui.switch_project_requires_a_target_project"));
                   else
                      Editor.Executor.Project_Lifecycle_Commands
                        .Execute_Open_Project

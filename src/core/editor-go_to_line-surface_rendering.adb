@@ -9,6 +9,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.Widgets;
+with Editor.Localization;
 
 use type Editor.Overlay_Focus.Overlay_Target;
 
@@ -152,7 +153,7 @@ package body Editor.Go_To_Line.Surface_Rendering is
       end;
 
       Push_Text
-        (Text, Shown ("Go to Line"),
+        (Text, Shown (Localization.Text ("ui.go_to_line")),
          Text_X, Float (G_Y),
          Guikit.Draw.Text_Color);
       Field_Rectangles.Append

@@ -7,6 +7,7 @@ with Editor.Feature_Search_Results;
 with Editor.Outline;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Command_Routing is
 
@@ -21,7 +22,7 @@ package body Editor.Input_Bridge.Command_Routing is
       if Editor.Focus_Management.Pending_Confirmation_Owns_Focus (S)
         and then Editor.Focus_Management.Command_Is_Conflicting_While_Pending (Id)
       then
-         Report ("Command unavailable while confirmation is pending");
+         Report (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          Editor.Render_Cache.Invalidate_All;
          return True;
       end if;
@@ -36,7 +37,7 @@ package body Editor.Input_Bridge.Command_Routing is
    is
    begin
       if not Editor.Focus_Management.Command_May_Run_In_Current_Focus (S, Id) then
-         Report ("Command unavailable for current focus");
+         Report (Localization.Text ("ui.command_unavailable_for_current_focus"));
          Editor.Render_Cache.Invalidate_All;
          return True;
       end if;

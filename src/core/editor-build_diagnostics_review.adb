@@ -21,6 +21,7 @@ with Editor.Feature_Panel;
 
 
 with Editor.External_Producers.Build_Types;
+with Editor.Localization;
 package body Editor.Build_Diagnostics_Review is
 
    use type Editor.Commands.Descriptors.Command_Category;
@@ -57,11 +58,13 @@ package body Editor.Build_Diagnostics_Review is
    begin
       case Result.Outcome is
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_Succeeded =>
-            return "diagnostics ingested:" & Natural'Image (Count);
+            return Localization.Text
+                     ("ui.tpl.diagnostics_ingested", "count",
+                      Localization.Number (Count));
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_No_Input =>
             return "diagnostics not requested";
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_No_Diagnostics =>
-            return "no diagnostics";
+            return Localization.Text ("ui.no_diagnostics_2");
          when Editor.External_Producers.Diagnostic_Line_Parsing.Diagnostic_Line_Command_Malformed_Only =>
             return "diagnostics parse partial";
       end case;

@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Feature_Diagnostics.Display;
 with Editor.Feature_Diagnostics.Item_Queries;
 with Editor.Feature_Diagnostics.Labels;
+with Editor.Localization;
 
 package body Editor.Feature_Diagnostics.Item_Accessors is
 
@@ -289,7 +290,7 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
       if Action_Index > Item.Quick_Fix_Action_Count
         or else Action_Index > Max_Quick_Fix_Actions_Per_Diagnostic
       then
-         return "Apply quick fix";
+         return Localization.Text ("ui.apply_quick_fix");
       end if;
       declare
          Action : constant Diagnostic_Quick_Fix_Action :=
@@ -300,10 +301,11 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
          elsif Action.Primary_Action_Kind /=
            Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_None
          then
-            return "Apply quick fix: "
-              & Diagnostic_Action_Kind_Label (Action.Primary_Action_Kind);
+            return Localization.Text
+                     ("ui.tpl.apply_quick_fix", "diagnostic_action_kind_label",
+                      Diagnostic_Action_Kind_Label (Action.Primary_Action_Kind));
          else
-            return "Apply quick fix";
+            return Localization.Text ("ui.apply_quick_fix");
          end if;
       end;
    end Item_Quick_Fix_Action_Label_For_Display;
@@ -318,7 +320,7 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
       if Action_Index > Item.Quick_Fix_Action_Count
         or else Action_Index > Max_Quick_Fix_Actions_Per_Diagnostic
       then
-         return "Selected diagnostic has no quick fix";
+         return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
       end if;
       declare
          Action : constant Diagnostic_Quick_Fix_Action :=
@@ -327,25 +329,32 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
          if Length (Action.Detail) > 0 then
             return To_String (Action.Detail);
          elsif Action.Has_Edit then
-            return "Edit "
-              & Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_Start_Line), Ada.Strings.Both)
-              & ":"
-              & Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_Start_Column), Ada.Strings.Both)
-              & "-"
-              & Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_End_Line), Ada.Strings.Both)
-              & ":"
-              & Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_End_Column), Ada.Strings.Both)
-              & ", replacement "
-              & Ada.Strings.Fixed.Trim
-                (Natural'Image (Length (Action.Replacement_Text)), Ada.Strings.Both)
-              & " chars";
+            return Localization.Text
+                     ("ui.tpl.edit_replacement_chars",
+                      Arguments =>
+                        [Localization.Argument_Of
+                           ("edit_start_line",
+                            Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_Start_Line), Ada.Strings.Both)),
+                         Localization.Argument_Of
+                           ("edit_start_column",
+                            Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_Start_Column), Ada.Strings.Both)),
+                         Localization.Argument_Of
+                           ("edit_end_line",
+                            Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_End_Line), Ada.Strings.Both)),
+                         Localization.Argument_Of
+                           ("edit_end_column",
+                            Ada.Strings.Fixed.Trim (Natural'Image (Action.Edit_End_Column), Ada.Strings.Both)),
+                         Localization.Argument_Of
+                           ("replacement_text",
+                            Ada.Strings.Fixed.Trim (Natural'Image (Length (Action.Replacement_Text)), Ada.Strings.Both))]);
          elsif Action.Primary_Action_Kind /=
            Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_None
          then
-            return "Diagnostic action: "
-              & Diagnostic_Action_Kind_Label (Action.Primary_Action_Kind);
+            return Localization.Text
+                     ("ui.tpl.diagnostic_action_3", "diagnostic_action_kind_label",
+                      Diagnostic_Action_Kind_Label (Action.Primary_Action_Kind));
          else
-            return "Selected diagnostic has no quick fix";
+            return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
          end if;
       end;
    end Item_Quick_Fix_Action_Detail_For_Display;
@@ -473,13 +482,13 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
         Item_Quick_Fix_Action_Count (Diagnostics, Index);
    begin
       if Count = 0 then
-         return "Selected diagnostic has no quick fix";
+         return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
       elsif Action_Index = 0 or else Action_Index > Count then
-         return "Quick fix action unavailable";
+         return Localization.Text ("ui.quick_fix_action_unavailable");
       elsif not Quick_Fix_Action_Is_Intrinsically_Available
         (Diagnostics, Index, Action_Index)
       then
-         return "Quick fix action has no valid edit or command";
+         return Localization.Text ("ui.quick_fix_action_has_no_valid_edit_or_command");
       else
          return "";
       end if;
@@ -493,7 +502,7 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
       if Item_Quick_Fix_Action_Count (Diagnostics, Index) > 0 then
          return Item_Quick_Fix_Action_Label_For_Display (Diagnostics, Index, 1);
       end if;
-      return "Apply quick fix";
+      return Localization.Text ("ui.apply_quick_fix");
    end Item_Quick_Fix_Label_For_Display;
 
    function Item_Quick_Fix_Detail_For_Display
@@ -504,7 +513,7 @@ package body Editor.Feature_Diagnostics.Item_Accessors is
       if Item_Quick_Fix_Action_Count (Diagnostics, Index) > 0 then
          return Item_Quick_Fix_Action_Detail_For_Display (Diagnostics, Index, 1);
       end if;
-      return "Selected diagnostic has no quick fix";
+      return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
    end Item_Quick_Fix_Detail_For_Display;
 
 end Editor.Feature_Diagnostics.Item_Accessors;

@@ -28,6 +28,7 @@ use type Editor.Settings_Management.Setting_Update_Status;
 with Editor.Startup_Readiness;
 with Editor.State;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 
 package body Editor.Executor.Configuration_Commands is
 
@@ -54,7 +55,8 @@ package body Editor.Executor.Configuration_Commands is
 
          when Command_Startup_Show_Summary =>
             if not Editor.Startup_Readiness.Has_Recorded_Startup_Summary then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No startup summary available.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_startup_summary_available"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -65,7 +67,8 @@ package body Editor.Executor.Configuration_Commands is
          when Command_Configuration_Reset_All_Confirm
             | Command_Configuration_Reset_All_Cancel =>
             if not Editor.Configuration_Recovery.Has_Pending_Reset_All_Confirmation then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recovery actions available.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_recovery_actions_available"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -80,7 +83,7 @@ package body Editor.Executor.Configuration_Commands is
             | Command_Configuration_Save_Clean_Recent_Projects =>
             if Editor.Configuration_Recovery.Has_Pending_Reset_All_Confirmation then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -91,7 +94,8 @@ package body Editor.Executor.Configuration_Commands is
             then
                return Editor.Commands.Availability_Metadata.Available;
             end if;
-            return Editor.Commands.Availability_Metadata.Unavailable ("Shortcut capture is not active");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.shortcut_capture_is_not_active"));
 
          when Command_Save_Keybindings
             | Command_Reload_Keybindings =>
@@ -100,51 +104,58 @@ package body Editor.Executor.Configuration_Commands is
                 /= Editor.Keybinding_Management.Capture_Inactive
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Keybindings_Assign_Selected =>
             if not Editor.Keybinding_Management.Is_Visible then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Keybindings view is not open");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.keybindings_view_is_not_open"));
             elsif Editor.Keybinding_Management.Has_Pending_Reset then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             elsif Editor.Keybinding_Management.Current_Capture_State
               /= Editor.Keybinding_Management.Capture_Inactive
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Shortcut capture is active");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.shortcut_capture_is_active"));
             elsif Editor.Keybinding_Management.Selected_Command = Editor.Command_Ids.No_Command then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No command selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_command_selected"));
             elsif not Editor.Keybindings.Is_Normal_Assignable_Command
               (Editor.Keybinding_Management.Selected_Command)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Selected command is not bindable");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.selected_command_is_not_bindable"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Keybindings_Remove_Selected =>
             if not Editor.Keybinding_Management.Is_Visible then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Keybindings view is not open");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.keybindings_view_is_not_open"));
             elsif Editor.Keybinding_Management.Has_Pending_Reset
               or else Editor.Keybinding_Management.Current_Capture_State
                 /= Editor.Keybinding_Management.Capture_Inactive
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             elsif Editor.Keybinding_Management.Has_Selected_Chord then
                return Editor.Commands.Availability_Metadata.Available;
             elsif Editor.Keybinding_Management.Selected_Command = Editor.Command_Ids.No_Command
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No keybinding selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_keybinding_selected"));
             elsif not Editor.Keybindings.Is_Normal_Assignable_Command
               (Editor.Keybinding_Management.Selected_Command)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Selected command is not bindable");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.selected_command_is_not_bindable"));
             elsif Editor.Keybindings.Binding_Count_For_Command
               (Editor.Keybinding_Management.Selected_Command) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No user binding to remove");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_user_binding_to_remove"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -153,13 +164,13 @@ package body Editor.Executor.Configuration_Commands is
               /= Editor.Keybinding_Management.Capture_Inactive
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a configuration command");
+              (Localization.Text ("ui.command_is_not_a_configuration_command"));
       end case;
    end Configuration_Command_Availability;
 
@@ -196,7 +207,7 @@ package body Editor.Executor.Configuration_Commands is
    begin
       if Editor.Configuration_Recovery.Has_Pending_Reset_All_Confirmation then
          Report_Error
-           (S, "Command unavailable while confirmation is pending.");
+           (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence"));
          return True;
       end if;
       return False;
@@ -236,7 +247,7 @@ package body Editor.Executor.Configuration_Commands is
            (S, Editor.Startup_Readiness.Startup_Command_Message
              (Editor.Startup_Readiness.Current_Startup_Summary));
       else
-         Report_Info (S, "No startup summary available.");
+         Report_Info (S, Localization.Text ("ui.no_startup_summary_available"));
       end if;
    end Execute_Startup_Show_Summary;
 
@@ -277,9 +288,9 @@ package body Editor.Executor.Configuration_Commands is
    is
    begin
       if Editor.Configuration_Recovery.Assert_Configuration_Recovery_Coherent then
-         Report_Success (S, "Configuration audit clean");
+         Report_Success (S, Localization.Text ("ui.configuration_audit_clean"));
       else
-         Report_Warning (S, "Configuration audit found recovery issues");
+         Report_Warning (S, Localization.Text ("ui.configuration_audit_found_recovery_issues"));
       end if;
    end Execute_Configuration_Audit;
 
@@ -314,10 +325,10 @@ package body Editor.Executor.Configuration_Commands is
          Recovery_Status := Editor.Configuration_Recovery.Status_From_Keybindings
            (Editor.Keybinding_Config.Keybinding_Config_Not_Found);
          Recovery_Status.User_Action_Suggestion :=
-           To_Unbounded_String ("Keybindings reset to defaults.");
+           To_Unbounded_String (Localization.Text ("ui.keybindings_reset_to_defaults_sentence"));
          Editor.Configuration_Recovery.Append_Domain_Local_Status (Summary, Recovery_Status);
          Editor.Configuration_Recovery.Record_Recovery_Summary (Summary);
-         Report_Success (S, "Keybindings reset to defaults.");
+         Report_Success (S, Localization.Text ("ui.keybindings_reset_to_defaults_sentence"));
       else
          Report_Error (S, Editor.Keybinding_Management.Action_Status_Label (Action_Status));
       end if;
@@ -346,7 +357,7 @@ package body Editor.Executor.Configuration_Commands is
                when others =>
                   Status.Error_Count := Status.Error_Count + 1;
                   Status.User_Action_Suggestion :=
-                    To_Unbounded_String ("Workspace state clear failed.");
+                    To_Unbounded_String (Localization.Text ("ui.workspace_state_clear_failed"));
             end;
          end if;
       end if;
@@ -374,7 +385,7 @@ package body Editor.Executor.Configuration_Commands is
    begin
       Editor.Configuration_Recovery.Request_Reset_All_Confirmation;
       Report_Warning
-        (S, "Reset all configuration requested. Run configuration.reset-all.confirm to confirm or configuration.reset-all.cancel to cancel; project files and dirty buffers will not be changed.");
+        (S, Localization.Text ("ui.reset_all_configuration_requested_run_configuration_rese_sentence"));
    end Execute_Configuration_Reset_All;
 
    procedure Execute_Configuration_Reset_All_Confirm
@@ -386,7 +397,7 @@ package body Editor.Executor.Configuration_Commands is
       Row        : Editor.Configuration_Recovery.Domain_Recovery_Status;
    begin
       if not Editor.Configuration_Recovery.Has_Pending_Reset_All_Confirmation then
-         Report_Info (S, "No pending reset-all confirmation.");
+         Report_Info (S, Localization.Text ("ui.no_pending_reset_all_confirmation_sentence"));
          return;
       end if;
 
@@ -395,19 +406,20 @@ package body Editor.Executor.Configuration_Commands is
       Editor.State.Apply_Settings (S, S.Configuration.Settings);
       Row := Editor.Configuration_Recovery.Status_From_Settings
         (Editor.Settings.Settings_Not_Found);
-      Row.User_Action_Suggestion := To_Unbounded_String ("Settings reset to defaults.");
+      Row.User_Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.settings_reset_to_defaults_sentence"));
       Editor.Configuration_Recovery.Append (Summary, Row);
 
       Editor.Keybinding_Management.Reset_To_Defaults (Key_Status);
       if Key_Status = Editor.Keybinding_Management.Keybinding_Action_Ok then
          Row := Editor.Configuration_Recovery.Status_From_Keybindings
            (Editor.Keybinding_Config.Keybinding_Config_Not_Found);
-         Row.User_Action_Suggestion := To_Unbounded_String ("Keybindings reset to defaults.");
+         Row.User_Action_Suggestion := To_Unbounded_String (
+           Localization.Text ("ui.keybindings_reset_to_defaults_sentence"));
       else
          Row := Editor.Configuration_Recovery.Status_From_Keybindings
            (Editor.Keybinding_Config.Keybinding_Config_Write_Error);
          Row.User_Action_Suggestion := To_Unbounded_String
-           ("Keybindings reset failed during reset-all confirmation; keybinding runtime state was left unchanged.");
+           (Localization.Text ("ui.keybindings_reset_failed_during_reset_all_confirmation_keybi"));
       end if;
       Editor.Configuration_Recovery.Append (Summary, Row);
 
@@ -425,10 +437,10 @@ package body Editor.Executor.Configuration_Commands is
                      Row := Editor.Configuration_Recovery.Status_From_Workspace
                        (Editor.Workspace_Persistence.Workspace_Persistence_Write_Error);
                      Row.User_Action_Suggestion := To_Unbounded_String
-                       ("Workspace state clear failed during reset-all confirmation.");
+                       (Localization.Text ("ui.workspace_state_clear_failed_during_reset_all_confirmation"));
                      Editor.Configuration_Recovery.Append (Summary, Row);
                      Editor.Configuration_Recovery.Record_Recovery_Summary (Summary);
-                     Report_Error (S, "Reset all configuration partially failed while clearing workspace state.");
+                     Report_Error (S, Localization.Text ("ui.reset_all_configuration_partially_failed_while_clearing"));
                      return;
                end;
             end if;
@@ -437,20 +449,20 @@ package body Editor.Executor.Configuration_Commands is
 
       Row := Editor.Configuration_Recovery.Status_From_Workspace
         (Editor.Workspace_Persistence.Workspace_Persistence_Not_Found);
-      Row.User_Action_Suggestion := To_Unbounded_String ("Workspace cleared.");
+      Row.User_Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.workspace_cleared_sentence"));
       Editor.Configuration_Recovery.Append (Summary, Row);
 
       Editor.Recent_Projects.Clear (S.Project_Runtime.Recent_Projects);
       S.Project_Runtime.Recent_Project_Selected_Index := 0;
       Row := Editor.Configuration_Recovery.Status_From_Recent_Projects
         (Editor.Recent_Projects.Recent_Project_Not_Found);
-      Row.User_Action_Suggestion := To_Unbounded_String ("Recent Projects cleared.");
+      Row.User_Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.recent_projects_cleared"));
       Editor.Configuration_Recovery.Append (Summary, Row);
       Editor.Configuration_Recovery.Record_Recovery_Summary (Summary);
 
       if Key_Status = Editor.Keybinding_Management.Keybinding_Action_Ok then
          Report_Success
-           (S, "All configuration domains reset after explicit confirmation.");
+           (S, Localization.Text ("ui.all_configuration_domains_reset_after_explicit_confirmat_sentence"));
       else
          Report_Error (S, Editor.Keybinding_Management.Action_Status_Label (Key_Status));
       end if;
@@ -462,9 +474,9 @@ package body Editor.Executor.Configuration_Commands is
    begin
       if Editor.Configuration_Recovery.Has_Pending_Reset_All_Confirmation then
          Editor.Configuration_Recovery.Clear_Reset_All_Confirmation;
-         Report_Info (S, "Reset all configuration cancelled.");
+         Report_Info (S, Localization.Text ("ui.reset_all_configuration_cancelled"));
       else
-         Report_Info (S, "No pending reset-all confirmation.");
+         Report_Info (S, Localization.Text ("ui.no_pending_reset_all_confirmation_sentence"));
       end if;
    end Execute_Configuration_Reset_All_Cancel;
 
@@ -509,7 +521,7 @@ package body Editor.Executor.Configuration_Commands is
       end if;
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
       Snapshot := Editor.State.Build_Workspace_Snapshot (S);
@@ -544,7 +556,7 @@ package body Editor.Executor.Configuration_Commands is
       if Editor.Settings_Management.Has_Pending_Reset_All
         (Editor.Settings_Management.Current_Settings_Editor_State)
       then
-         Report_Error (S, "Command unavailable while confirmation is pending.");
+         Report_Error (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence"));
          return;
       end if;
 
@@ -573,7 +585,7 @@ package body Editor.Executor.Configuration_Commands is
       if Editor.Settings_Management.Has_Pending_Reset_All
         (Editor.Settings_Management.Current_Settings_Editor_State)
       then
-         Report_Error (S, "Command unavailable while confirmation is pending.");
+         Report_Error (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence"));
          return;
       end if;
 
@@ -594,11 +606,11 @@ package body Editor.Executor.Configuration_Commands is
          when Editor.Settings.Settings_Not_Found =>
             Editor.Settings.Set_Defaults (Loaded);
             Editor.State.Apply_Settings (S, Loaded);
-            Report_Info (S, "Settings file unavailable.");
+            Report_Info (S, Localization.Text ("ui.settings_file_unavailable_sentence"));
          when Editor.Settings.Settings_Invalid_Format =>
-            Report_Error (S, "Settings file is invalid.");
+            Report_Error (S, Localization.Text ("ui.settings_file_is_invalid_sentence"));
          when Editor.Settings.Settings_Unsupported_Version =>
-            Report_Error (S, "Settings version is unsupported.");
+            Report_Error (S, Localization.Text ("ui.settings_version_is_unsupported"));
          when others =>
             Report_Error
               (S, Editor.Settings_Management.Persistence_Summary_Message
@@ -619,7 +631,7 @@ package body Editor.Executor.Configuration_Commands is
          Editor.Settings_Management.Set_Current_Settings_Editor_State (UI);
          if Status = Editor.Settings_Management.Setting_Update_Ok then
             Editor.State.Apply_Settings (S, S.Configuration.Settings);
-            Report_Success (S, "Settings reset to defaults.");
+            Report_Success (S, Localization.Text ("ui.settings_reset_to_defaults_sentence"));
          else
             Report_Error
               (S, Editor.Settings_Management.Setting_Outcome_Message
@@ -629,7 +641,7 @@ package body Editor.Executor.Configuration_Commands is
          Editor.Settings_Management.Request_Reset_All_Settings (UI);
          Editor.Settings_Management.Set_Current_Settings_Editor_State (UI);
          Report_Warning
-           (S, "Reset all settings requested. Invoke reset settings again to confirm; keybindings, workspace, recent projects, and buffers will not be changed.");
+           (S, Localization.Text ("ui.reset_all_settings_requested_invoke_reset_settings_again"));
       end if;
    end Execute_Reset_Settings_To_Defaults;
 
@@ -646,12 +658,12 @@ package body Editor.Executor.Configuration_Commands is
           /= Editor.Keybinding_Management.Capture_Inactive
       then
          Report_Error
-           (S, "Command unavailable while confirmation is pending");
+           (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
       if Editor.Keybindings.Status (Validation) /= Editor.Keybindings.Valid_Keybindings then
-         Report_Error (S, "Save keybindings failed");
+         Report_Error (S, Localization.Text ("ui.save_keybindings_failed"));
          return;
       end if;
 
@@ -691,9 +703,9 @@ package body Editor.Executor.Configuration_Commands is
         Editor.Keybindings.Validate;
    begin
       if Editor.Keybindings.Status (Result) = Editor.Keybindings.Valid_Keybindings then
-         Report_Success (S, "Keybindings valid");
+         Report_Success (S, Localization.Text ("ui.keybindings_valid"));
       else
-         Report_Warning (S, "Keybindings have conflicts");
+         Report_Warning (S, Localization.Text ("ui.keybindings_have_conflicts"));
       end if;
    end Execute_Validate_Keybindings;
 
@@ -705,11 +717,11 @@ package body Editor.Executor.Configuration_Commands is
       case Id is
          when Command_Keybindings_Show =>
             Editor.Keybinding_Management.Show;
-            Report_Info (S, "Keybindings shown");
+            Report_Info (S, Localization.Text ("ui.keybindings_shown"));
 
          when Command_Keybindings_Focus =>
             Editor.Keybinding_Management.Focus;
-            Report_Info (S, "Keybindings focused");
+            Report_Info (S, Localization.Text ("ui.keybindings_focused"));
 
          when Command_Keybindings_Assign_Selected =>
             declare
@@ -717,7 +729,7 @@ package body Editor.Executor.Configuration_Commands is
             begin
                Editor.Keybinding_Management.Begin_Assign_Selected (Status);
                if Status = Editor.Keybinding_Management.Keybinding_Action_Ok then
-                  Report_Info (S, "Keybinding capture started");
+                  Report_Info (S, Localization.Text ("ui.keybinding_capture_started"));
                else
                   Report_Info
                     (S, Editor.Keybinding_Management.Action_Status_Label (Status));
@@ -730,7 +742,7 @@ package body Editor.Executor.Configuration_Commands is
             begin
                Editor.Keybinding_Management.Remove_Selected (Status);
                if Status = Editor.Keybinding_Management.Keybinding_Action_Ok then
-                  Report_Success (S, "Keybinding removed");
+                  Report_Success (S, Localization.Text ("ui.keybinding_removed"));
                else
                   Report_Info
                     (S, Editor.Keybinding_Management.Action_Status_Label (Status));
@@ -745,11 +757,11 @@ package body Editor.Executor.Configuration_Commands is
                  /= Editor.Keybinding_Management.Capture_Inactive
                then
                   Report_Info
-                    (S, "Command unavailable while confirmation is pending");
+                    (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                elsif Editor.Keybinding_Management.Has_Pending_Reset then
                   Editor.Keybinding_Management.Confirm_Reset_To_Defaults (Status);
                   if Status = Editor.Keybinding_Management.Keybinding_Action_Ok then
-                     Report_Success (S, "Keybindings reset to defaults");
+                     Report_Success (S, Localization.Text ("ui.keybindings_reset_to_defaults"));
                   else
                      Report_Info
                        (S, Editor.Keybinding_Management.Action_Status_Label (Status));
@@ -764,17 +776,17 @@ package body Editor.Executor.Configuration_Commands is
          when Command_Keybindings_Filter_Conflicts =>
             Editor.Keybinding_Management.Set_Filter
               (Editor.Keybinding_Management.Filter_Conflicts);
-            Report_Info (S, "Keybinding conflicts shown");
+            Report_Info (S, Localization.Text ("ui.keybinding_conflicts_shown"));
 
          when Command_Keybindings_Filter_Unbound =>
             Editor.Keybinding_Management.Set_Filter
               (Editor.Keybinding_Management.Filter_Unbound);
-            Report_Info (S, "Unbound commands shown");
+            Report_Info (S, Localization.Text ("ui.unbound_commands_shown"));
 
          when Command_Keybindings_Clear_Filter =>
             Editor.Keybinding_Management.Clear_Filter;
             Editor.Keybinding_Management.Clear_Query;
-            Report_Info (S, "Keybinding filter cleared");
+            Report_Info (S, Localization.Text ("ui.keybinding_filter_cleared"));
 
          when Command_Keybindings_Cancel_Capture =>
             declare

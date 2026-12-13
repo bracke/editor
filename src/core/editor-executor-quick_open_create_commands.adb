@@ -18,6 +18,7 @@ with Editor.Project;
 with Editor.Quick_Open;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Quick_Open_Create_Commands is
 
@@ -60,18 +61,18 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       Editor.Executor.Clear_Restore_Feedback_Current (S);
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project.Root_Path (S.Project_Runtime.Project)'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open.");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Overlay_Focus.Is_Active
         (S.Panel.Overlay_Focus, Editor.Overlay_Focus.Quick_Open_Overlay)
         or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Quick Open is not visible");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.quick_open_is_not_visible"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -79,11 +80,11 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       Target := Editor.Quick_Open.Create_Target_From_Query (S.Surface.Quick_Open);
       case Target.Status is
          when Editor.Quick_Open.Quick_Open_Create_Target_No_Query =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No Quick Open query");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_quick_open_query"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Quick_Open.Quick_Open_Create_Target_Invalid_Path =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "Invalid project file path");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.invalid_project_file_path"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Quick_Open.Quick_Open_Create_Target_Ok =>
@@ -100,15 +101,17 @@ package body Editor.Executor.Quick_Open_Create_Commands is
          when Editor.Project.Project_Create_Path_Ok =>
             null;
          when Editor.Project.Project_Create_Path_No_Project =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Invalid_Root =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No project open.");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open_sentence"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Ignored =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "Path is ignored by project rules: " & To_String (Rel_Path));
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                                 ("ui.tpl.path_is_ignored_by_project_rules", "rel_path",
+                                                                  To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Ignore_Read_Error =>
@@ -118,11 +121,15 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       end case;
 
       if Editor.Project.Has_Known_File (S.Project_Runtime.Project, To_String (Rel_Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Project file already exists: " & To_String (Rel_Path));
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                              ("ui.tpl.project_file_already_exists", "rel_path",
+                                                               To_String (Rel_Path)));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Ada.Directories.Exists (To_String (Abs_Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "File already exists: " & To_String (Rel_Path));
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                              ("ui.tpl.file_already_exists", "rel_path",
+                                                               To_String (Rel_Path)));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -145,7 +152,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       if not Ada.Directories.Exists (To_String (Parent_Abs))
         or else Ada.Directories.Kind (To_String (Parent_Abs)) /= Ada.Directories.Directory
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Parent directory does not exist: " & To_String (Parent_Rel));
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                              ("ui.tpl.parent_directory_does_not_exist", "parent_rel",
+                                                               To_String (Parent_Rel)));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -168,7 +177,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                      null;
                end;
             end if;
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not create " & To_String (Rel_Path) & ": permission denied");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                               ("ui.tpl.could_not_create_permission_denied", "rel_path",
+                                                                To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
          when others =>
@@ -180,7 +191,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                      null;
                end;
             end if;
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not create " & To_String (Rel_Path) & ": filesystem error");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                               ("ui.tpl.could_not_create_filesystem_error", "rel_path",
+                                                                To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
       end;
@@ -196,8 +209,15 @@ package body Editor.Executor.Quick_Open_Create_Commands is
 
       Open_Check := Editor.Files.Open_File (To_String (Abs_Path));
       if not Editor.Files.Is_Success (Open_Check) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Created " & To_String (Rel_Path)
-            & " but could not open it: " & Open_Failure_Text (Open_Check));
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                            ("ui.tpl.created_but_could_not_open_it",
+                                                             Arguments =>
+                                                               [Localization.Argument_Of
+                                                                  ("rel_path",
+                                                                   To_String (Rel_Path)),
+                                                                Localization.Argument_Of
+                                                                  ("open_failure_text",
+                                                                   Open_Failure_Text (Open_Check))]));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -223,7 +243,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
          Editor.Quick_Open.Close (S.Surface.Quick_Open);
       end if;
       Editor.Focus_Management.Restore_Focus_To_Editor (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Created " & To_String (Rel_Path));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.created", "rel_path",
+                                                            To_String (Rel_Path)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Create_From_Query;
 
@@ -295,10 +317,10 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                if Ada.Directories.Kind (Dir_Abs) /= Ada.Directories.Directory then
                   Failed := True;
                   Failure_Message := To_Unbounded_String
-                    ("Parent path is not a directory: " & Dir_Rel);
+                    (Localization.Text ("ui.tpl.parent_path_is_not_a_directory", "dir_rel", Dir_Rel));
                elsif not Directory_Remains_Under_Project then
                   Failed := True;
-                  Failure_Message := To_Unbounded_String ("Invalid project file path");
+                  Failure_Message := To_Unbounded_String (Localization.Text ("ui.invalid_project_file_path"));
                end if;
                return;
             end if;
@@ -308,17 +330,21 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                Created_Parent_Directory_Count := Created_Parent_Directory_Count + 1;
                if not Directory_Remains_Under_Project then
                   Failed := True;
-                  Failure_Message := To_Unbounded_String ("Invalid project file path");
+                  Failure_Message := To_Unbounded_String (Localization.Text ("ui.invalid_project_file_path"));
                end if;
             exception
                when Ada.IO_Exceptions.Use_Error =>
                   Failed := True;
                   Failure_Message := To_Unbounded_String
-                    ("Could not create parent directory " & Display & ": permission denied");
+                    (Localization.Text
+                       ("ui.tpl.could_not_create_parent_directory_permission_denie", "display",
+                        Display));
                when others =>
                   Failed := True;
                   Failure_Message := To_Unbounded_String
-                    ("Could not create parent directory " & Display & ": filesystem error");
+                    (Localization.Text
+                       ("ui.tpl.could_not_create_parent_directory_filesystem_error", "display",
+                        Display));
             end;
          end Check_Or_Create;
       begin
@@ -346,18 +372,18 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       Editor.Executor.Clear_Restore_Feedback_Current (S);
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project.Root_Path (S.Project_Runtime.Project)'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open.");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Overlay_Focus.Is_Active
         (S.Panel.Overlay_Focus, Editor.Overlay_Focus.Quick_Open_Overlay)
         or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Quick Open is not visible");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.quick_open_is_not_visible"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -365,11 +391,11 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       Target := Editor.Quick_Open.Create_Target_From_Query (S.Surface.Quick_Open);
       case Target.Status is
          when Editor.Quick_Open.Quick_Open_Create_Target_No_Query =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No Quick Open query");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_quick_open_query"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Quick_Open.Quick_Open_Create_Target_Invalid_Path =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "Invalid project file path");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.invalid_project_file_path"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Quick_Open.Quick_Open_Create_Target_Ok =>
@@ -386,15 +412,17 @@ package body Editor.Executor.Quick_Open_Create_Commands is
          when Editor.Project.Project_Create_Path_Ok =>
             null;
          when Editor.Project.Project_Create_Path_No_Project =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Invalid_Root =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "No project open.");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open_sentence"));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Ignored =>
-            Editor.Executor.Shared_Services.Report_Warning (S, "Path is ignored by project rules: " & To_String (Rel_Path));
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                                 ("ui.tpl.path_is_ignored_by_project_rules", "rel_path",
+                                                                  To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
          when Editor.Project.Project_Create_Path_Ignore_Read_Error =>
@@ -404,11 +432,15 @@ package body Editor.Executor.Quick_Open_Create_Commands is
       end case;
 
       if Editor.Project.Has_Known_File (S.Project_Runtime.Project, To_String (Rel_Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Project file already exists: " & To_String (Rel_Path));
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                              ("ui.tpl.project_file_already_exists", "rel_path",
+                                                               To_String (Rel_Path)));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Ada.Directories.Exists (To_String (Abs_Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "File already exists: " & To_String (Rel_Path));
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text
+                                                              ("ui.tpl.file_already_exists", "rel_path",
+                                                               To_String (Rel_Path)));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -444,7 +476,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                      null;
                end;
             end if;
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not create " & To_String (Rel_Path) & ": permission denied");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                               ("ui.tpl.could_not_create_permission_denied", "rel_path",
+                                                                To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
          when others =>
@@ -456,7 +490,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
                      null;
                end;
             end if;
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not create " & To_String (Rel_Path) & ": filesystem error");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                               ("ui.tpl.could_not_create_filesystem_error", "rel_path",
+                                                                To_String (Rel_Path)));
             Editor.Render_Cache.Invalidate_All;
             return;
       end;
@@ -472,8 +508,15 @@ package body Editor.Executor.Quick_Open_Create_Commands is
 
       Open_Check := Editor.Files.Open_File (To_String (Abs_Path));
       if not Editor.Files.Is_Success (Open_Check) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Created " & To_String (Rel_Path)
-            & " but could not open it: " & Open_Failure_Text (Open_Check));
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                            ("ui.tpl.created_but_could_not_open_it",
+                                                             Arguments =>
+                                                               [Localization.Argument_Of
+                                                                  ("rel_path",
+                                                                   To_String (Rel_Path)),
+                                                                Localization.Argument_Of
+                                                                  ("open_failure_text",
+                                                                   Open_Failure_Text (Open_Check))]));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -499,7 +542,9 @@ package body Editor.Executor.Quick_Open_Create_Commands is
          Editor.Quick_Open.Close (S.Surface.Quick_Open);
       end if;
       Editor.Focus_Management.Restore_Focus_To_Editor (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Created " & To_String (Rel_Path));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.created", "rel_path",
+                                                            To_String (Rel_Path)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Create_With_Parents_From_Query;
 

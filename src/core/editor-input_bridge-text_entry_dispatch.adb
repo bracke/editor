@@ -6,6 +6,7 @@ with Editor.Guided_Prompts;
 with Editor.Input_Bridge.Keybinding_Handlers;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Text_Entry_Dispatch is
 
@@ -31,7 +32,7 @@ package body Editor.Input_Bridge.Text_Entry_Dispatch is
                Accept_Guided_Prompt_Enter.all;
             elsif Cmd.Ch = ASCII.ESC then
                Editor.Guided_Prompts.Cancel (S.Workflow.Guided_Prompt);
-               Report_Info.all ("Prompt cancelled.");
+               Report_Info.all (Localization.Text ("ui.prompt_cancelled_sentence"));
             elsif Length (Cmd.Text) > 0 then
                Editor.Guided_Prompts.Insert_Text
                  (S.Workflow.Guided_Prompt, To_String (Cmd.Text));

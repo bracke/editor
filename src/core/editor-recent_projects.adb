@@ -7,6 +7,7 @@ with Ada.Text_IO;
 with Editor.Path_Helpers;
 with Editor.Text_Helpers;
 with Hostkit.Host;
+with Editor.Localization;
 
 package body Editor.Recent_Projects is
 
@@ -120,7 +121,9 @@ package body Editor.Recent_Projects is
       if Item.Last_Opened_Ms = 0 then
          return "last opened unknown";
       end if;
-      return "last opened " & Editor.Text_Helpers.Trim (Natural'Image (Item.Last_Opened_Ms));
+      return Localization.Text
+               ("ui.tpl.last_opened", "last_opened_ms",
+                Editor.Text_Helpers.Trim (Natural'Image (Item.Last_Opened_Ms)));
    end Last_Opened_Label;
 
    function Unavailable_Label

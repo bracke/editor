@@ -9,6 +9,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Keybindings;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 
@@ -446,7 +447,9 @@ package body Editor.Command_Route_Audit is
             Source  => Source,
             Kind    => Route_Carried_Command_Payload,
             Actual  => Command,
-            Message => Context & " contains a forbidden runtime buffer identity field");
+            Message => Localization.Text
+                         ("ui.tpl.contains_a_forbidden_runtime_buffer_identity_field", "context",
+                          Context));
       end if;
    end Reject_If_Buffer_Payload_Text;
 
@@ -581,20 +584,20 @@ package body Editor.Command_Route_Audit is
    begin
       Reject_If_Buffer_Payload_Text
         (Result, Route_From_Tab_Bar, Editor.Command_Ids.No_Command,
-         To_String (Row.Display_Label), "Buffer List display label");
+         To_String (Row.Display_Label), Localization.Text ("ui.buffer_list_display_label"));
       Reject_If_Buffer_Payload_Text
         (Result, Route_From_Tab_Bar, Editor.Command_Ids.No_Command,
-         To_String (Row.Path), "Buffer List path label");
+         To_String (Row.Path), Localization.Text ("ui.buffer_list_path_label"));
       Reject_If_Buffer_Payload_Text
         (Result, Route_From_Tab_Bar, Editor.Command_Ids.No_Command,
          To_String (Row.Project_Ownership_Label),
-         "Buffer List ownership label");
+         Localization.Text ("ui.buffer_list_ownership_label"));
       Reject_If_Buffer_Payload_Text
         (Result, Route_From_Tab_Bar, Editor.Command_Ids.No_Command,
-         To_String (Row.Group_Name), "Buffer List group label");
+         To_String (Row.Group_Name), Localization.Text ("ui.buffer_list_group_label"));
       Reject_If_Buffer_Payload_Text
         (Result, Route_From_Tab_Bar, Editor.Command_Ids.No_Command,
-         To_String (Row.Label_Text), "Buffer List custom label");
+         To_String (Row.Label_Text), Localization.Text ("ui.buffer_list_custom_label"));
    end Inspect_Buffer_Switcher_Row_No_Buffer_Payload;
 
    procedure Inspect_Buffer_Switcher_State_No_Buffer_Payload
@@ -689,7 +692,7 @@ package body Editor.Command_Route_Audit is
       Result.Last_Actual := Actual;
       Result.Last_Message := To_Unbounded_String (Message);
       if Length (Result.Failure_Log) = 0 then
-         Append (Result.Failure_Log, "Feature route audit failed:");
+         Append (Result.Failure_Log, Localization.Text ("ui.feature_route_audit_failed"));
       end if;
       Append (Result.Failure_Log, ASCII.LF & "  ");
       Append (Result.Failure_Log, Route_Source'Image (Source));

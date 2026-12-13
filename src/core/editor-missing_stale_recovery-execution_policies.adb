@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Execution_Policies is
 
@@ -134,25 +135,25 @@ package body Editor.Missing_Stale_Recovery.Execution_Policies is
    begin
       case Surface is
          when File_Tree_Surface =>
-            return "File Tree target is revalidated before use.";
+            return Localization.Text ("ui.file_tree_target_is_revalidated_before_use");
          when Quick_Open_Surface =>
-            return "Quick Open result is revalidated before use.";
+            return Localization.Text ("ui.quick_open_result_is_revalidated_before_use");
          when Project_Search_Surface =>
-            return "Search result is revalidated before use.";
+            return Localization.Text ("ui.search_result_is_revalidated_before_use");
          when Replace_Preview_Surface =>
-            return "Replace preview target is revalidated before use.";
+            return Localization.Text ("ui.replace_preview_target_is_revalidated_before_use");
          when Outline_Surface =>
-            return "Outline target is revalidated before use.";
+            return Localization.Text ("ui.outline_target_is_revalidated_before_use");
          when Diagnostics_Surface =>
-            return "Diagnostic target is revalidated before use.";
+            return Localization.Text ("ui.diagnostic_target_is_revalidated_before_use");
          when Build_Surface =>
-            return "Build candidate is revalidated before use.";
+            return Localization.Text ("ui.build_candidate_is_revalidated_before_use");
          when Workspace_Surface =>
-            return "Workspace target is revalidated before restore.";
+            return Localization.Text ("ui.workspace_target_is_revalidated_before_restore");
          when Recent_Project_Surface =>
-            return "Recent project target is revalidated before opening.";
+            return Localization.Text ("ui.recent_project_target_is_revalidated_before_opening");
          when Buffer_Surface =>
-            return "Buffer backing file is revalidated before use.";
+            return Localization.Text ("ui.buffer_backing_file_is_revalidated_before_use");
       end case;
    end Execution_Revalidation_Message;
 

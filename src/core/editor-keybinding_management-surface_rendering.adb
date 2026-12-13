@@ -6,6 +6,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.List_Panel;
 with Guikit.Segmented;
+with Editor.Localization;
 
 package body Editor.Keybinding_Management.Surface_Rendering is
 
@@ -78,7 +79,7 @@ package body Editor.Keybinding_Management.Surface_Rendering is
             Y => Natural (Float'Floor (Y)),
             Width => 0,
             Height => 0,
-            Text => To_Unbounded_String (Shown ("Keybindings")),
+            Text => To_Unbounded_String (Shown (Localization.Text ("ui.keybindings"))),
             Color => Guikit.Draw.Text_Color,
             others => <>));
 

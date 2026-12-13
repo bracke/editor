@@ -18,6 +18,7 @@ with Editor.State;
 
 
 with Editor.Commands.Audits;
+with Editor.Localization;
 
 
 package body Editor.Command_Surface is
@@ -358,33 +359,33 @@ package body Editor.Command_Surface is
    is
    begin
       if Review.Review_Passed then
-         return "Commands: command surface healthy";
+         return Localization.Text ("ui.commands_command_surface_healthy");
       elsif not Review.Stable_Ids_Unique then
-         return "Commands: duplicate command id detected";
+         return Localization.Text ("ui.commands_duplicate_command_id_detected");
       elsif not Review.Display_Names_Present then
-         return "Commands: command descriptor incomplete";
+         return Localization.Text ("ui.commands_command_descriptor_incomplete");
       elsif not Review.Categories_Valid then
-         return "Commands: invalid command category detected";
+         return Localization.Text ("ui.commands_invalid_command_category_detected");
       elsif not Review.Bindability_Consistent then
-         return "Commands: bindability mismatch detected";
+         return Localization.Text ("ui.commands_bindability_mismatch_detected");
       elsif not Review.Visibility_Consistent then
-         return "Commands: visibility mismatch detected";
+         return Localization.Text ("ui.commands_visibility_mismatch_detected");
       elsif not Review.Executor_Coverage_Complete then
-         return "Commands: command handling incomplete";
+         return Localization.Text ("ui.commands_command_handling_incomplete");
       elsif not Review.Availability_Reasons_Stable then
-         return "Commands: availability reason instability detected";
+         return Localization.Text ("ui.commands_availability_reason_instability_detected");
       elsif not Review.Palette_Projection_Consistent then
-         return "Commands: command discovery mismatch detected";
+         return Localization.Text ("ui.commands_command_discovery_mismatch_detected");
       elsif not Review.Discoverability_Metadata_Coherent then
-         return "Commands: command discovery details incomplete";
+         return Localization.Text ("ui.commands_command_discovery_details_incomplete");
       elsif not Review.Keybinding_Targets_Valid then
-         return "Commands: keybinding target invalid";
+         return Localization.Text ("ui.commands_keybinding_target_invalid");
       elsif not Review.Persistence_Clean then
-         return "Commands: command persistence boundary failed";
+         return Localization.Text ("ui.commands_command_persistence_boundary_failed");
       elsif not Review.Public_Build_Guardrail_Intact then
-         return "Commands: public build guardrail failed";
+         return Localization.Text ("ui.commands_public_build_guardrail_failed");
       else
-         return "Commands: command descriptor incomplete";
+         return Localization.Text ("ui.commands_command_descriptor_incomplete");
       end if;
    end Build_Command_Surface_Review_Feedback;
 

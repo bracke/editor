@@ -40,6 +40,7 @@ with Editor.Settings;
 with Editor.State;
 use type Editor.State_Buffer.File_Conflict_Kind;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.File_Save_Basic_Commands is
 
@@ -75,7 +76,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not save file";
+      return Localization.Text ("ui.could_not_save_file");
    end Save_Failure_Recovery_Message;
 
    function Read_Failure_Recovery_Message
@@ -84,7 +85,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not " & Operation & " buffer";
+      return Localization.Text ("ui.tpl.could_not_buffer", "operation", Operation);
    end Read_Failure_Recovery_Message;
 
    procedure Resolve_Active_Buffer_Save_Target
@@ -351,19 +352,20 @@ package body Editor.Executor.File_Save_Basic_Commands is
         or else (Editor.Executor.File_Lifecycle_Confirmation_Pending (S)
                  and then not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
       Resolve_Active_Buffer_Save_Target (S);
 
       if not Active_Buffer_Save_Target_Available (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not Validate_Active_Buffer_Save_Target (S) then
          S.Buffer_Lifecycle.File_Info.Last_Save_Failed := True;
          S.Buffer_Lifecycle.File_Info.Missing_Target_Surfaced := True;
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       end if;
 
@@ -383,15 +385,15 @@ package body Editor.Executor.File_Save_Basic_Commands is
               (S, Conflict_Kind,
                (case External_Status is
                   when Editor.Files.File_External_Status_Modified =>
-                     "File changed on disk; choose how to proceed.",
+                     Localization.Text ("ui.file_changed_on_disk_choose_how_to_proceed_sentence"),
                   when Editor.Files.File_External_Status_Missing =>
-                     "Backing file missing.",
+                     Localization.Text ("ui.backing_file_missing_sentence"),
                   when Editor.Files.File_External_Status_Unreadable =>
-                     "File is not readable.",
+                     Localization.Text ("ui.file_is_not_readable_sentence"),
                   when Editor.Files.File_External_Status_Replaced =>
-                     "Backing file was replaced; choose how to proceed.",
+                     Localization.Text ("ui.backing_file_was_replaced_choose_how_to_proceed"),
                   when others =>
-                     "File conflict detected; choose how to proceed."));
+                     Localization.Text ("ui.file_conflict_detected_choose_how_to_proceed_sentence")));
             return;
          end if;
       end;
@@ -400,14 +402,14 @@ package body Editor.Executor.File_Save_Basic_Commands is
          S.Buffer_Lifecycle.File_Info.Last_Save_Failed := True;
          S.Buffer_Lifecycle.File_Info.Unwritable_Target_Surfaced := True;
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Error (S, "File is not writable");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.file_is_not_writable"));
          return;
       end if;
 
       Apply_Format_On_Save_If_Enabled (S);
 
       if not S.Buffer_Lifecycle.File_Info.Dirty then
-         Editor.Executor.Shared_Services.Report_Info (S, "No changes to save");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_changes_to_save"));
          return;
       end if;
 
@@ -417,7 +419,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
          Mark_Active_Buffer_Saved (S, Result);
          Clear_Dirty_Close_Prompt (S);
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after save");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_save"));
          Editor.Executor.Project_Search_Result_Commands
            .Refresh_Project_Search_After_File_Lifecycle (S);
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
@@ -426,9 +428,11 @@ package body Editor.Executor.File_Save_Basic_Commands is
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
          if S.Buffer_Lifecycle.File_Info.Has_Path and then Editor.Executor.Visible_Restore_Message_In_History (S) then
-            Editor.Executor.Shared_Services.Report_Success_Append (S, "Saved " & To_String (S.Buffer_Lifecycle.File_Info.Display_Name));
+            Editor.Executor.Shared_Services.Report_Success_Append (S, Localization.Text
+                                                                        ("ui.tpl.saved", "display_name",
+                                                                         To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
          else
-            Editor.Executor.Shared_Services.Report_Success_Append (S, "Saved file");
+            Editor.Executor.Shared_Services.Report_Success_Append (S, Localization.Text ("ui.saved_file"));
          end if;
       else
          S.Buffer_Lifecycle.File_Info.Last_Save_Failed := True;
@@ -664,10 +668,10 @@ package body Editor.Executor.File_Save_Basic_Commands is
       --  canonical file read, text replacement after read success, baseline
       --  update after replacement, and retained buffer-local lifecycle policy.
       if not Resolve_Active_Buffer_Reload_Target (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not Validate_Active_Buffer_Associated_Path_For_Reload (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif Dirty_Buffer_Reload_Blocked (S) then
          Editor.Executor.Pending_Transition_Policy.Set_Pending_Dirty_Transition (S,
@@ -679,7 +683,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
               ((Dirty_Count       => 1,
                 Untitled_Count    => (if S.Buffer_Lifecycle.File_Info.Has_Path then 0 else 1),
                 File_Backed_Count => (if S.Buffer_Lifecycle.File_Info.Has_Path then 1 else 0)),
-               "Dirty buffer cannot be reloaded"));
+               Localization.Text ("ui.dirty_buffer_cannot_be_reloaded")));
          return;
       end if;
 
@@ -709,14 +713,14 @@ package body Editor.Executor.File_Save_Basic_Commands is
          Update_Saved_Baseline_After_Reload
            (S, Reload_Path, Reload_Display);
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after reload");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_reload"));
          Editor.Executor.Project_Search_Result_Commands
            .Refresh_Project_Search_After_File_Lifecycle (S);
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
             Editor.Executor.Recompute_Quick_Open (S);
          end if;
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Buffer reloaded");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_reloaded"));
       end;
    end Execute_Reload_Active_Buffer;
 
@@ -772,13 +776,13 @@ package body Editor.Executor.File_Save_Basic_Commands is
       --  read success, baseline update only after replacement, and retained
       --  buffer-local destructive text-replacement lifecycle policy.
       if not Resolve_Active_Buffer_Revert_Target (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not Validate_Active_Buffer_Associated_Path_For_Revert (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif not Dirty_Buffer_Revert_Eligible (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No changes to revert");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_changes_to_revert"));
          return;
       else
          Editor.Executor.Pending_Transition_Policy.Set_Pending_Dirty_Transition (S,
@@ -792,14 +796,14 @@ package body Editor.Executor.File_Save_Basic_Commands is
                 File_Backed_Count => (if S.Buffer_Lifecycle.File_Info.Has_Path then 1 else 0)),
                (if Active_File_External_Status (S) =
                      Editor.Files.File_External_Status_Modified
-                then "Revert changes to disk version? Disk version has changed since file was opened."
+                then Localization.Text ("ui.revert_changes_to_disk_version_disk_version_has_changed_sinc")
                 elsif Active_File_External_Status (S) =
                      Editor.Files.File_External_Status_Missing
-                then "Revert changes to disk version? Backing file is missing."
+                then Localization.Text ("ui.revert_changes_to_disk_version_backing_file_is_missing")
                 elsif Active_File_External_Status (S) =
                      Editor.Files.File_External_Status_Replaced
-                then "Revert changes to disk version? Backing file was replaced."
-                else "Revert changes to disk version?")));
+                then Localization.Text ("ui.revert_changes_to_disk_version_backing_file_was_replaced")
+                else Localization.Text ("ui.revert_changes_to_disk_version"))));
          return;
       end if;
    end Execute_Revert_Active_Buffer;
@@ -894,7 +898,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
             Capture_Active_File_Token (S);
             Clear_File_Conflict_Prompt (S);
             File_Lifecycle_Invalidate_Derived_State
-              (S, "Derived state is stale after save");
+              (S, Localization.Text ("ui.derived_state_is_stale_after_save"));
             Editor.State.Reset_Dirty_Line_Baseline (S);
             Editor.Buffers.Sync_Global_Active_From_State (S);
             return True;
@@ -914,7 +918,8 @@ package body Editor.Executor.File_Save_Basic_Commands is
       end Save_Current_File_Backed_Buffer;
    begin
       if Editor.Executor.File_Lifecycle_Confirmation_Pending (S) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
@@ -997,7 +1002,7 @@ package body Editor.Executor.File_Save_Basic_Commands is
          --  candidate state cannot remain apparently current after any saved
          --  file-backed buffer changed on disk.
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after save all");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_save_all"));
          Editor.Executor.Project_Search_Result_Commands
            .Refresh_Project_Search_After_File_Lifecycle (S);
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
@@ -1019,48 +1024,51 @@ package body Editor.Executor.File_Save_Basic_Commands is
          end Append;
       begin
          if Saved > 0 then
-            Append ("Saved " & Count_Text (Saved, "file", "files"));
+            Append (Localization.Counted ("ui.tpl.saved_file", "ui.tpl.saved_files", Saved));
          end if;
 
          if Failed > 0 then
-            Append (Count_Text (Failed, "file failed", "files failed"));
+            Append (Localization.Counted
+              ("ui.tpl.n_file_failed",
+               "ui.tpl.n_files_failed",
+               Failed));
             if Missing_Failed > 0 then
                Append
-                 (Count_Text
-                    (Missing_Failed,
-                     "missing or invalid backing path",
-                     "missing or invalid backing paths"));
+                 (Localization.Counted
+              ("ui.tpl.n_missing_or_invalid_backing_path",
+               "ui.tpl.n_missing_or_invalid_backing_paths",
+               Missing_Failed));
             end if;
             if Unwritable_Failed > 0 then
                Append
-                 (Count_Text
-                    (Unwritable_Failed,
-                     "unwritable backing file",
-                     "unwritable backing files"));
+                 (Localization.Counted
+              ("ui.tpl.n_unwritable_backing_file",
+               "ui.tpl.n_unwritable_backing_files",
+               Unwritable_Failed));
             end if;
             if Other_Failed > 0 then
                Append
-                 (Count_Text
-                    (Other_Failed,
-                     "other save failure",
-                     "other save failures"));
+                 (Localization.Counted
+              ("ui.tpl.n_other_save_failure",
+               "ui.tpl.n_other_save_failures",
+               Other_Failed));
             end if;
          end if;
 
          if Conflicted > 0 then
             Append
-              (Count_Text
-                 (Conflicted,
-                  "conflict needs attention",
-                  "conflicts need attention"));
+              (Localization.Counted
+              ("ui.tpl.n_conflict_needs_attention",
+               "ui.tpl.n_conflicts_need_attention",
+               Conflicted));
          end if;
 
          if Untitled > 0 then
             Append
-              (Count_Text
-                 (Untitled,
-                  "untitled buffer still has unsaved changes",
-                  "untitled buffers still have unsaved changes"));
+              (Localization.Counted
+              ("ui.tpl.n_untitled_buffer_still_has_unsaved_changes",
+               "ui.tpl.n_untitled_buffers_still_have_unsaved_changes",
+               Untitled));
          end if;
 
          if Length (Message) = 0 then

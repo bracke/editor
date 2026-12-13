@@ -11,6 +11,7 @@ with Editor.Project;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.Terminal_Tasks;
+with Editor.Localization;
 
 package body Editor.Executor.Terminal_Commands is
 
@@ -27,7 +28,7 @@ package body Editor.Executor.Terminal_Commands is
          when Editor.Command_Ids.Command_Run_Project
             | Editor.Command_Ids.Command_Run_Tests =>
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project is open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_is_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -46,23 +47,24 @@ package body Editor.Executor.Terminal_Commands is
               (S.Build.Terminal_Tasks)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No terminal task selected");
+                 (Localization.Text ("ui.no_terminal_task_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Terminal_Rerun_Last_Task =>
             if not Editor.Terminal_Tasks.Can_Rerun_Last (S.Build.Terminal_Tasks) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No terminal task has run");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_terminal_task_has_run"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Terminal_Cancel_Task =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No cancellable terminal task is running");
+              (Localization.Text ("ui.no_cancellable_terminal_task_is_running_2"));
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a terminal command");
+              (Localization.Text ("ui.command_is_not_a_terminal_command"));
       end case;
    end Terminal_Command_Availability;
 
@@ -86,21 +88,21 @@ package body Editor.Executor.Terminal_Commands is
    begin
       case Status is
          when Editor.External_Producers.Build_Types.Process_Run_Succeeded =>
-            return "Terminal task succeeded.";
+            return Localization.Text ("ui.terminal_task_succeeded");
          when Editor.External_Producers.Build_Types.Process_Run_Failed
             | Editor.External_Producers.Build_Types.Process_Run_Execution_Error
             | Editor.External_Producers.Build_Types.Process_Run_Output_Truncated =>
-            return "Terminal task failed.";
+            return Localization.Text ("ui.terminal_task_failed");
          when Editor.External_Producers.Build_Types.Process_Run_Not_Available =>
-            return "Terminal task is not available.";
+            return Localization.Text ("ui.terminal_task_is_not_available");
          when Editor.External_Producers.Build_Types.Process_Run_Rejected =>
-            return "Terminal task rejected.";
+            return Localization.Text ("ui.terminal_task_rejected");
          when Editor.External_Producers.Build_Types.Process_Run_Timed_Out =>
-            return "Terminal task timed out.";
+            return Localization.Text ("ui.terminal_task_timed_out");
          when Editor.External_Producers.Build_Types.Process_Run_Cancelled =>
-            return "Terminal task cancelled.";
+            return Localization.Text ("ui.terminal_task_cancelled");
          when Editor.External_Producers.Build_Types.Process_Run_Cancellation_Unsupported =>
-            return "Terminal task cancellation is not supported.";
+            return Localization.Text ("ui.terminal_task_cancellation_is_not_supported");
       end case;
    end Terminal_Process_Status_Message;
 
@@ -150,7 +152,7 @@ package body Editor.Executor.Terminal_Commands is
         Editor.Terminal_Tasks.Select_First_Profile
           (S.Build.Terminal_Tasks, Profile);
       if not Selected then
-         Report_Info (S, "Project task unavailable.");
+         Report_Info (S, Localization.Text ("ui.project_task_unavailable"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.Unavailable (Id);
       end if;
@@ -176,49 +178,49 @@ package body Editor.Executor.Terminal_Commands is
       case Id is
          when Editor.Command_Ids.Command_Terminal_Toggle =>
             Editor.Terminal_Tasks.Toggle (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal toggled.");
+            Report_Info (S, Localization.Text ("ui.terminal_toggled"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Show =>
             Editor.Terminal_Tasks.Show (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal shown.");
+            Report_Info (S, Localization.Text ("ui.terminal_shown"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Hide =>
             Editor.Terminal_Tasks.Hide (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal hidden.");
+            Report_Info (S, Localization.Text ("ui.terminal_hidden"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Focus =>
             Editor.Terminal_Tasks.Focus (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal focused.");
+            Report_Info (S, Localization.Text ("ui.terminal_focused"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Clear =>
             Editor.Terminal_Tasks.Clear (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal tasks cleared.");
+            Report_Info (S, Localization.Text ("ui.terminal_tasks_cleared"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Clear_Output =>
             Editor.Terminal_Tasks.Clear_Output (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal output cleared.");
+            Report_Info (S, Localization.Text ("ui.terminal_output_cleared_sentence"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Select_Next_Task =>
             Editor.Terminal_Tasks.Select_Next (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal task selection changed.");
+            Report_Info (S, Localization.Text ("ui.terminal_task_selection_changed"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Terminal_Select_Previous_Task =>
             Editor.Terminal_Tasks.Select_Previous (S.Build.Terminal_Tasks);
-            Report_Info (S, "Terminal task selection changed.");
+            Report_Info (S, Localization.Text ("ui.terminal_task_selection_changed"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
@@ -253,7 +255,7 @@ package body Editor.Executor.Terminal_Commands is
             end;
 
          when Editor.Command_Ids.Command_Terminal_Cancel_Task =>
-            Report_Info (S, "No cancellable terminal task is running.");
+            Report_Info (S, Localization.Text ("ui.no_cancellable_terminal_task_is_running"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Unavailable (Id);
 

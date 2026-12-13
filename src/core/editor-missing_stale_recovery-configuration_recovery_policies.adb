@@ -1,5 +1,6 @@
 with Editor.Missing_Stale_Recovery.Target_Messages;
 with Editor.Missing_Stale_Recovery.Recovery_Policies;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Configuration_Recovery_Policies is
 
@@ -41,19 +42,19 @@ package body Editor.Missing_Stale_Recovery.Configuration_Recovery_Policies is
    begin
       case Command is
          when Recovery_Recent_Projects_Remove_Missing =>
-            return "No unavailable recent projects.";
+            return Localization.Text ("ui.no_unavailable_recent_projects_sentence");
          when Recovery_Project_Search_Clear_Results =>
-            return "No search results to clear.";
+            return Localization.Text ("ui.no_search_results_to_clear");
          when Recovery_Project_Search_Replace_Clear_Preview =>
-            return "No replace preview to clear.";
+            return Localization.Text ("ui.no_replace_preview_to_clear");
          when Recovery_Diagnostics_Clear =>
-            return "No diagnostics to clear.";
+            return Localization.Text ("ui.no_diagnostics_to_clear");
          when Recovery_Build_Refresh_Candidates =>
-            return "No stale build candidates selected.";
+            return Localization.Text ("ui.no_stale_build_candidates_selected");
          when Recovery_Quick_Open_Clear_Query =>
-            return "No Quick Open query to clear.";
+            return Localization.Text ("ui.no_quick_open_query_to_clear_sentence");
          when others =>
-            return "No recovery action required.";
+            return Localization.Text ("ui.no_recovery_action_required");
       end case;
    end Recovery_Command_No_Op_Message;
 

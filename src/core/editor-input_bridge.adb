@@ -111,6 +111,7 @@ with Editor.Input_Field;
 with Editor.Theme;
 with Editor.Focus_Management;
 with Editor.Guided_Prompts;
+with Editor.Localization;
 
 use type Editor.Problems.Problems_Severity_Filter;
 use type Editor.Build_UI_Panel_Layout.Build_UI_Panel_Zone;
@@ -386,20 +387,20 @@ use type Editor.Guided_Prompts.Prompt_Kind;
       --  prompt cancellation.
       case Prompt.Kind is
          when Editor.Guided_Prompts.File_Tree_Create_File_Prompt =>
-            return "Create file cancelled.";
+            return Localization.Text ("ui.create_file_cancelled_sentence");
          when Editor.Guided_Prompts.File_Tree_Create_Directory_Prompt =>
-            return "Create directory cancelled.";
+            return Localization.Text ("ui.create_directory_cancelled_sentence");
          when Editor.Guided_Prompts.File_Tree_Rename_Prompt =>
-            return "Rename cancelled.";
+            return Localization.Text ("ui.rename_cancelled_sentence");
          when Editor.Guided_Prompts.Confirmation_Prompt =>
             if Prompt.Owning_Command =
               Editor.Command_Ids.Command_File_Tree_Delete_Selected
             then
-               return "Delete cancelled.";
+               return Localization.Text ("ui.delete_cancelled_sentence");
             end if;
-            return "Prompt cancelled.";
+            return Localization.Text ("ui.prompt_cancelled_sentence");
          when others =>
-            return "Prompt cancelled.";
+            return Localization.Text ("ui.prompt_cancelled_sentence");
       end case;
    end Guided_Prompt_Cancel_Message;
 
@@ -535,7 +536,7 @@ use type Editor.Guided_Prompts.Prompt_Kind;
         and then Editor.Guided_Prompts.Apply_File_Picker_Selection
           (The_Editor.State.Workflow.Guided_Prompt)
       then
-         Report_Info ("Directory selected.");
+         Report_Info (Localization.Text ("ui.directory_selected"));
          Editor.Render_Cache.Invalidate_All;
       else
          Confirm_Guided_Prompt;
@@ -578,9 +579,9 @@ use type Editor.Guided_Prompts.Prompt_Kind;
             --  through to editor/file/project mutations while prompt input is
             --  active.
             if Editor.Guided_Prompts.Is_Confirmation (The_Editor.State.Workflow.Guided_Prompt) then
-               Report_Info ("Command unavailable while confirmation is pending");
+               Report_Info (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             else
-               Report_Info ("Another prompt is active");
+               Report_Info (Localization.Text ("ui.another_prompt_is_active"));
             end if;
             Editor.Render_Cache.Invalidate_All;
             return;
@@ -708,15 +709,15 @@ use type Editor.Guided_Prompts.Prompt_Kind;
             null;
 
          when Editor.Command_Ids.Command_Open_File =>
-            Report_Info ("Open File requires a path");
+            Report_Info (Localization.Text ("ui.open_file_requires_a_path"));
             Editor.Render_Cache.Invalidate_All;
 
          when Editor.Command_Ids.Command_Open_Project =>
-            Report_Info ("Open Project requires a path");
+            Report_Info (Localization.Text ("ui.open_project_requires_a_path"));
             Editor.Render_Cache.Invalidate_All;
 
          when Editor.Command_Ids.Command_Switch_Project =>
-            Report_Info ("Switch Project requires a target project");
+            Report_Info (Localization.Text ("ui.switch_project_requires_a_target_project"));
             Editor.Render_Cache.Invalidate_All;
 
          when Editor.Command_Ids.Command_Close_Project

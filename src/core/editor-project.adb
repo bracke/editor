@@ -6,6 +6,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Strings.Unbounded.Text_IO;
 with Ada.Text_IO;
 with Editor.Path_Helpers;
+with Editor.Localization;
 
 package body Editor.Project is
    use type Ada.Directories.File_Kind;
@@ -161,7 +162,7 @@ package body Editor.Project is
 
       case Result.Status is
          when Project_Open_Ok =>
-            return "ok";
+            return Localization.Text ("ui.ok");
          when Project_Open_Invalid_Path =>
             return "invalid path";
          when Project_Open_Not_Found =>
@@ -754,7 +755,7 @@ package body Editor.Project is
       Result := (others => <>);
       if not Has_Project (State) then
          Result.Status := Project_File_Refresh_No_Project;
-         Result.Failure_Reason := To_Unbounded_String ("no project");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.no_project_2"));
          return;
       elsif Root'Length = 0 then
          Result.Status := Project_File_Refresh_Invalid_Root;
@@ -834,7 +835,7 @@ package body Editor.Project is
    begin
       if not Has_Project (State) then
          Result.Status := Project_Create_Path_No_Project;
-         Result.Failure_Reason := To_Unbounded_String ("no project");
+         Result.Failure_Reason := To_Unbounded_String (Localization.Text ("ui.no_project_2"));
          return Result;
       elsif Root'Length = 0
         or else not Ada.Directories.Exists (Root)

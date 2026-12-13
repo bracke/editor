@@ -3,6 +3,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Editor.Buffers;
+with Editor.Localization;
 
 package body Editor.Search_Results is
 
@@ -35,6 +36,9 @@ package body Editor.Search_Results is
       end case;
    end Replace_Status_Suffix;
 
+   function On_Off (Value : Boolean) return String is
+     (Localization.Text (if Value then "ui.on_lower" else "ui.off_lower"));
+
    function Format_Options
      (Search : Editor.Project_Search.Project_Search_State) return String
    is
@@ -44,23 +48,26 @@ package body Editor.Search_Results is
          Include_Filter : constant String := Editor.Project_Search.Include_Path_Filter (Search);
          Exclude_Filter : constant String := Editor.Project_Search.Exclude_Path_Filter (Search);
          Text : Unbounded_String := To_Unbounded_String
-           ("Scope: " & (if Scope'Length = 0 then "all" else Scope)
-            & " | Kind: "
-            & Editor.Project_Search.File_Kind_Filter_Image
-              (Editor.Project_Search.File_Kind_Filter (Search))
-            & " | Case: "
-            & (if Editor.Project_Search.Case_Sensitive (Search)
-               then "sensitive" else "insensitive")
-            & " | Whole word: "
-            & (if Editor.Project_Search.Whole_Word (Search) then "on" else "off")
-            & " | Regex: "
-            & (if Editor.Project_Search.Regex_Enabled (Search) then "on" else "off"));
+           (Localization.Text
+              ("ui.tpl.search_options",
+               Arguments =>
+                 [Localization.Argument_Of
+                    ("scope",
+                     (if Scope'Length = 0 then Localization.Text ("ui.all_lower") else Scope)),
+                  Localization.Argument_Of
+                    ("kind",
+                     Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (Search))),
+                  Localization.Argument_Of
+                    ("case",
+                     Localization.Text (if Editor.Project_Search.Case_Sensitive (Search) then "ui.sensitive" else "ui.insensitive")),
+                  Localization.Argument_Of ("whole_word", On_Off (Editor.Project_Search.Whole_Word (Search))),
+                  Localization.Argument_Of ("regex", On_Off (Editor.Project_Search.Regex_Enabled (Search)))]));
       begin
          if Include_Filter'Length > 0 then
-            Append (Text, " | Include: " & Include_Filter);
+            Append (Text, " " & Localization.Text ("ui.tpl.include", "include_filter", Include_Filter));
          end if;
          if Exclude_Filter'Length > 0 then
-            Append (Text, " | Exclude: " & Exclude_Filter);
+            Append (Text, " " & Localization.Text ("ui.tpl.exclude", "exclude_filter", Exclude_Filter));
          end if;
          return To_String (Text);
       end;
@@ -98,43 +105,59 @@ package body Editor.Search_Results is
    begin
       case Editor.Project_Search.Status (Search) is
          when Editor.Project_Search.Project_Search_No_Project =>
-            return "Search Project - No project open";
+            return Localization.Text ("ui.search_project_no_project_open");
          when Editor.Project_Search.Project_Search_No_Files =>
-            return "Search Project - No project files";
+            return Localization.Text ("ui.search_project_no_project_files");
          when Editor.Project_Search.Project_Search_Empty_Query =>
-            return "Search Project - Query is empty";
+            return Localization.Text ("ui.search_project_query_is_empty");
          when Editor.Project_Search.Project_Search_Read_Error =>
-            return "Search Project: """ & Query & """ - File read error" & Suffix;
+            return Localization.Text
+                     ("ui.tpl.search_project_file_read_error",
+                      Arguments =>
+                        [Localization.Argument_Of ("query", Query),
+                         Localization.Argument_Of ("suffix", Suffix)]);
          when Editor.Project_Search.Project_Search_Invalid_Regex =>
             declare
                Error : constant String := Editor.Project_Search.Regex_Error (Search);
             begin
-               return "Search Project: """ & Query & """ - Invalid regex"
-                 & (if Error'Length > 0 then ": " & Error else "")
-                 & " - " & Format_Options (Search) & Suffix;
+               return Localization.Text
+                 ((if Error'Length > 0 then "ui.tpl.search_project_invalid_regex_error"
+                   else "ui.tpl.search_project_invalid_regex"),
+                  Arguments => [Localization.Argument_Of ("query", Query),
+                                Localization.Argument_Of ("error", Error),
+                                Localization.Argument_Of ("options", Format_Options (Search)),
+                                Localization.Argument_Of ("suffix", Suffix)]);
             end;
          when Editor.Project_Search.Project_Search_Cancelled =>
-            return "Search Project: """ & Query & """ - Cancelled";
+            return Localization.Text ("ui.tpl.search_project_cancelled", "query", Query);
          when Editor.Project_Search.Project_Search_Idle =>
-            return "Search Project - " & Format_Options (Search);
+            return Localization.Text ("ui.tpl.search_project", "format_options", Format_Options (Search));
          when Editor.Project_Search.Project_Search_Ok =>
             if Query'Length = 0 then
-               return "Search Project - " & Format_Options (Search);
+               return Localization.Text ("ui.tpl.search_project", "format_options", Format_Options (Search));
             elsif Editor.Project_Search.Eligible_File_Count (Search) = 0 then
-               return "Search Project: """ & Query & """ - No project files match search scope";
+               return Localization.Text ("ui.tpl.search_project_no_project_files_match_search_scope", "query", Query);
             elsif Results = 0 then
                Text := To_Unbounded_String
-                 ("Search Project: """ & Query & """ - 0 matches; searched "
-                  & Trim_Natural (Searched) & " files");
+                 (Localization.Text
+                    ("ui.tpl.search_project_0_matches_searched_files",
+                     Arguments =>
+                       [Localization.Argument_Of ("query", Query),
+                        Localization.Argument_Of ("searched", Localization.Number (Searched))]));
             else
                Text := To_Unbounded_String
-                 ("Search Project: """ & Query & """ - "
-                  & Trim_Natural (Results) & " matches in "
-                  & Trim_Natural (Groups) & " files; searched "
-                  & Trim_Natural (Searched) & " files");
+                 (Localization.Text
+                    ("ui.tpl.search_project_matches_in_files_searched_files",
+                     Arguments =>
+                       [Localization.Argument_Of ("query", Query),
+                        Localization.Argument_Of ("results", Localization.Number (Results)),
+                        Localization.Argument_Of ("groups", Localization.Number (Groups)),
+                        Localization.Argument_Of ("searched", Localization.Number (Searched))]));
             end if;
             if Skipped > 0 then
-               Append (Text, "; skipped " & Trim_Natural (Skipped));
+               Append (Text, Localization.Text
+                               ("ui.tpl.skipped", "skipped",
+                                Localization.Number (Skipped)));
                if Editor.Project_Search.Read_Error_Count (Search) > 0 then
                   Append (Text, " unreadable="
                     & Trim_Natural (Editor.Project_Search.Read_Error_Count (Search)));
@@ -162,14 +185,16 @@ package body Editor.Search_Results is
             Append (Text, " - " & Format_Options (Search) & Suffix);
             if Editor.Project_Search.Replace_Preview_Count (Search) > 0 then
                Append
-                 (Text, " | Replace preview: "
-                  & Trim_Natural
-                      (Editor.Project_Search.Included_Replacement_Count (Search))
-                  & " included in "
-                  & Trim_Natural
-                      (Editor.Project_Search.Included_Replacement_File_Count (Search))
-                  & " files"
-                  & Replace_Status_Suffix (Search));
+                 (Text, " " & Localization.Text
+                                ("ui.tpl.replace_preview_included_in_files",
+                                 Arguments =>
+                                   [Localization.Argument_Of
+                                      ("included_replacement_count",
+                                       Localization.Number (Editor.Project_Search.Included_Replacement_Count (Search))),
+                                    Localization.Argument_Of
+                                      ("included_replacement_file_coun",
+                                       Localization.Number (Editor.Project_Search.Included_Replacement_File_Count (Search))),
+                                    Localization.Argument_Of ("replace_status_suffix", Replace_Status_Suffix (Search))]));
             end if;
             return To_String (Text);
       end case;
@@ -185,25 +210,38 @@ package body Editor.Search_Results is
    begin
       case Editor.Project_Search.Status (Search) is
          when Editor.Project_Search.Project_Search_No_Project =>
-            return "Open a project to search files.";
+            return Localization.Text ("ui.open_a_project_to_search_files");
          when Editor.Project_Search.Project_Search_No_Files =>
-            return "No project files are available for Project Search.";
+            return Localization.Text ("ui.no_project_files_are_available_for_project_search");
          when Editor.Project_Search.Project_Search_Empty_Query =>
-            return "Enter a search query to search project files - " & Format_Options (Search);
+            return Localization.Text
+                     ("ui.tpl.enter_a_search_query_to_search_project_files", "format_options",
+                      Format_Options (Search));
          when Editor.Project_Search.Project_Search_Read_Error =>
-            return "Project Search could not read every file for """ & Effective_Query
-              & """ - " & Format_Options (Search);
+            return Localization.Text
+                     ("ui.tpl.project_search_could_not_read_every_file_for",
+                      Arguments =>
+                        [Localization.Argument_Of ("effective_query", Effective_Query),
+                         Localization.Argument_Of ("format_options", Format_Options (Search))]);
          when Editor.Project_Search.Project_Search_Invalid_Regex =>
-            return "Fix the regex for """ & Effective_Query
-              & """ - " & Format_Options (Search);
+            return Localization.Text
+                     ("ui.tpl.fix_the_regex_for",
+                      Arguments =>
+                        [Localization.Argument_Of ("effective_query", Effective_Query),
+                         Localization.Argument_Of ("format_options", Format_Options (Search))]);
          when Editor.Project_Search.Project_Search_Cancelled =>
-            return "Project Search was cancelled for """ & Effective_Query
-              & """ - " & Format_Options (Search);
+            return Localization.Text
+                     ("ui.tpl.project_search_was_cancelled_for",
+                      Arguments =>
+                        [Localization.Argument_Of ("effective_query", Effective_Query),
+                         Localization.Argument_Of ("format_options", Format_Options (Search))]);
          when Editor.Project_Search.Project_Search_Idle =>
-            return "Run Project Search - " & Format_Options (Search);
+            return Localization.Text ("ui.tpl.run_project_search", "format_options", Format_Options (Search));
          when Editor.Project_Search.Project_Search_Ok =>
             if Effective_Query'Length = 0 then
-               return "Enter a search query to search project files - " & Format_Options (Search);
+               return Localization.Text
+                        ("ui.tpl.enter_a_search_query_to_search_project_files", "format_options",
+                         Format_Options (Search));
             elsif Editor.Project_Search.Eligible_File_Count (Search) = 0 then
                return "No project files match the current search scope for """
                  & Effective_Query & """ - " & Format_Options (Search)

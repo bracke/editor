@@ -22,6 +22,7 @@ with Editor.Executor.File_Save_Basic_Commands;
 with Editor.Executor.Pending_Transition_Policy;
 with Editor.Executor.Shared_Services;
 with Editor.State;
+with Editor.Localization;
 use type Editor.State_Buffer.Dirty_Close_Scope;
 
 package body Editor.Executor.Buffer_Close_Prompt_Commands is
@@ -112,9 +113,9 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
    begin
       if not All_Buffers then
          if Summary.Untitled_Count > 0 then
-            return "Discard unsaved scratch buffer?";
+            return Localization.Text ("ui.discard_unsaved_scratch_buffer");
          else
-            return "Unsaved changes require confirmation.";
+            return Localization.Text ("ui.unsaved_changes_require_confirmation_sentence");
          end if;
       end if;
 
@@ -144,7 +145,7 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
             end Add;
          begin
             Add (Summary.File_Backed_Count, "file-backed");
-            Add (Summary.Untitled_Count, "scratch");
+            Add (Summary.Untitled_Count, Localization.Text ("ui.scratch_2"));
             Append (Message, To_String (Categories));
          end;
          Append (Message, ")");
@@ -452,11 +453,11 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
    is
    begin
       if not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active then
-         Editor.Executor.Shared_Services.Report_Info (S, "No close confirmation pending");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_close_confirmation_pending"));
          return;
       end if;
       Clear_Dirty_Close_Prompt (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "Close cancelled");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.close_cancelled"));
    end Execute_Cancel_Close;
 
    procedure Force_Close_Buffer_For_Group_Lifecycle
@@ -513,7 +514,9 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
       else
          S.Buffer_Lifecycle.Active_Buffer_Token := 0;
       end if;
-      Editor.Executor.Shared_Services.Report_Info (S, "Closed " & Natural_Text (Closed_Total) & " buffers");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                        ("ui.tpl.closed_buffers", "closed_total",
+                                                         Localization.Number (Closed_Total)));
    end Execute_Close_All_Buffers_Confirmed;
 
    procedure Execute_Close_Other_Buffers_Confirmed
@@ -555,7 +558,9 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
          Editor.Buffers.Global_Set_Active_Buffer (Active);
          Editor.Buffers.Load_Global_Active_Into_State (S);
       end if;
-      Editor.Executor.Shared_Services.Report_Info (S, "Closed " & Natural_Text (Closed_Total) & " other buffers");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                        ("ui.tpl.closed_other_buffers", "closed_total",
+                                                         Localization.Number (Closed_Total)));
    end Execute_Close_Other_Buffers_Confirmed;
 
    procedure Execute_Confirm_Close_Discard
@@ -568,7 +573,7 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
       Was_Selected : Boolean := False;
    begin
       if not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active then
-         Editor.Executor.Shared_Services.Report_Info (S, "No close confirmation pending");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_close_confirmation_pending"));
          return;
       end if;
 
@@ -585,7 +590,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
            or else not Dirty_Close_Current_Dirty_Set_Was_Reviewed (S)
          then
             Clear_Dirty_Close_Prompt (S);
-            Editor.Executor.Shared_Services.Report_Warning (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+            Editor.Executor.Shared_Services.Report_Warning (S,
+                                                            Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             return;
          end if;
       end if;
@@ -640,14 +646,14 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
 
       if Kept_Total = 0 then
          if Was_All then
-            Editor.Executor.Shared_Services.Report_Info (S, "All buffers closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.all_buffers_closed"));
          elsif Closed_Total = 1 then
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffer closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_closed"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No buffers closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffers_closed"));
          end if;
       else
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not close buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_close_buffer"));
       end if;
    end Execute_Confirm_Close_Discard;
 
@@ -662,7 +668,7 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
       Closed          : Boolean := False;
    begin
       if not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active then
-         Editor.Executor.Shared_Services.Report_Info (S, "No close confirmation pending");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_close_confirmation_pending"));
          return;
       end if;
 
@@ -680,7 +686,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
            or else not Dirty_Close_Current_Dirty_Set_Was_Reviewed (S)
          then
             Clear_Dirty_Close_Prompt (S);
-            Editor.Executor.Shared_Services.Report_Warning (S, Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
+            Editor.Executor.Shared_Services.Report_Warning (S,
+                                                            Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
             return;
          end if;
       end if;
@@ -726,7 +733,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
                               S.Buffer_Lifecycle.File_Conflict_Close_After_Overwrite_Selected := False;
                               S.Buffer_Lifecycle.File_Conflict_Close_After_Overwrite_All_Buffers := True;
                               Clear_Dirty_Close_Prompt (S);
-                              Editor.Executor.Shared_Services.Report_Warning (S, "File conflict requires resolution");
+                              Editor.Executor.Shared_Services.Report_Warning (S,
+                                Localization.Text ("ui.file_conflict_requires_resolution"));
                               return;
                            end if;
                         end if;
@@ -755,7 +763,7 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
          begin
             if not Editor.Buffers.Global_Contains (Target) then
                Clear_Dirty_Close_Prompt (S);
-               Editor.Executor.Shared_Services.Report_Info (S, "No buffers closed");
+               Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffers_closed"));
                return;
             elsif not Editor.Buffers.Global_Summary_For (Target).Is_Dirty then
                Close_Buffer_By_Discard (S, Target, Closed);
@@ -766,7 +774,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
                end if;
             elsif not Editor.Buffers.Global_Summary_For (Target).Has_Path then
                S.Buffer_Lifecycle.Dirty_Close_Prompt_Save_Failure_Count := 1;
-               Editor.Executor.Shared_Services.Report_Error (S, "Save As required before saving this buffer");
+               Editor.Executor.Shared_Services.Report_Error (S,
+                 Localization.Text ("ui.save_as_required_before_saving_this_buffer"));
                return;
             else
                Editor.Buffers.Global_Set_Active_Buffer (Target);
@@ -823,7 +832,8 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
                         S.Buffer_Lifecycle.File_Conflict_Close_After_Overwrite_All_Buffers := Resume_All;
                      end;
                   end if;
-                  Editor.Executor.Shared_Services.Report_Warning (S, "File conflict requires resolution");
+                  Editor.Executor.Shared_Services.Report_Warning (S,
+                    Localization.Text ("ui.file_conflict_requires_resolution"));
                   return;
                end if;
                if Editor.Buffers.Global_Contains (Target)
@@ -861,11 +871,11 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
 
       if Failed = 0 then
          if Was_All then
-            Editor.Executor.Shared_Services.Report_Info (S, "All buffers closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.all_buffers_closed"));
          elsif Closed_Count = 1 then
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffer closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_closed"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No buffers closed");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffers_closed"));
          end if;
       else
          if Was_All then
@@ -882,10 +892,11 @@ package body Editor.Executor.Buffer_Close_Prompt_Commands is
                   Clear_Dirty_Close_Prompt (S);
                end if;
             end;
-            Editor.Executor.Shared_Services.Report_Error (S, "Save failed; some buffers remain open");
+            Editor.Executor.Shared_Services.Report_Error (S,
+              Localization.Text ("ui.save_failed_some_buffers_remain_open"));
          else
             S.Buffer_Lifecycle.Dirty_Close_Prompt_Save_Failure_Count := Failed;
-            Editor.Executor.Shared_Services.Report_Error (S, "Save failed; buffer remains open");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.save_failed_buffer_remains_open"));
          end if;
       end if;
    end Execute_Confirm_Close_Save;

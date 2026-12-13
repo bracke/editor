@@ -38,6 +38,7 @@ with Editor.Gutter_Markers;
 with Editor.Buffers.Audits;
 with Editor.Buffers.Path_And_Labeling;
 with Editor.Buffers.Registry_Metadata;
+with Editor.Localization;
 
 package body Editor.Buffers is
 
@@ -163,8 +164,10 @@ package body Editor.Buffers is
       loop
          declare
             Name : constant String :=
-              (if Candidate = 1 then "Untitled"
-               else "Untitled" & Natural'Image (Candidate));
+              (if Candidate = 1 then Localization.Text ("ui.untitled")
+               else Localization.Text
+                      ("ui.tpl.untitled_2", "candidate",
+                       Localization.Number (Candidate)));
          begin
             if not Name_In_Use (Registry, Name) then
                return Name;
@@ -440,7 +443,7 @@ package body Editor.Buffers is
       if I = Natural'Last or else Registry.Items (I).State = null then
          return (Has_Path => False,
                  Path => Null_Unbounded_String,
-                 Display_Name => To_Unbounded_String ("Untitled"),
+                 Display_Name => To_Unbounded_String (Localization.Text ("ui.untitled")),
                  Dirty => False,
                  Baseline_Valid => False,
                  Saved_Generation => 0,
@@ -1277,7 +1280,7 @@ package body Editor.Buffers is
       if Global_Registry.Items.Is_Empty then
          return (Has_Path => False,
                  Path => Null_Unbounded_String,
-                 Display_Name => To_Unbounded_String ("Untitled"),
+                 Display_Name => To_Unbounded_String (Localization.Text ("ui.untitled")),
                  Dirty => False,
                  Baseline_Valid => False,
                  Saved_Generation => 0,

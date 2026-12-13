@@ -10,6 +10,7 @@ with Editor.Project_Search;
 with Editor.Search_Results;
 with Guikit.Draw;
 with Guikit.List_Panel;
+with Editor.Localization;
 
 package body Editor.Search_Results.Surface_Rendering is
 
@@ -76,7 +77,7 @@ package body Editor.Search_Results.Surface_Rendering is
            Natural'Min (Editor.Search_Results.Row_Count (Snapshot), Max_Rows);
          Config_Panel : constant Guikit.List_Panel.List_Panel_Configuration :=
            (Title               => Null_Unbounded_String,
-            Empty_State         => To_Unbounded_String (Shown ("No search results")),
+            Empty_State         => To_Unbounded_String (Shown (Localization.Text ("ui.no_search_results"))),
             Line_Height         => Cell_H,
             Text_Padding        => Cell_W,
             Show_Alternate_Rows => False);

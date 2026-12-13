@@ -1,4 +1,5 @@
 with Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks; use Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks;
+with Editor.Localization;
 
 package body Editor.Projection_Surface_File_Lifecycle_Audit.Adapters is
 
@@ -70,8 +71,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Adapters is
             end case;
          when Quick_Open_Surface =>
             case Index is
-               when 1 => return "Quick Open query text";
-               when 2 => return "Quick Open selection state";
+               when 1 => return Localization.Text ("ui.quick_open_query_text");
+               when 2 => return Localization.Text ("ui.quick_open_selection_state");
                when 3 => return "retained Quick Open scope/filter configuration";
                when 4 => return "open-buffer collection under retained policy";
                when 5 => return "buffer identity and association for open-buffer candidates";
@@ -81,8 +82,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Adapters is
             end case;
          when Project_Search_Surface =>
             case Index is
-               when 1 => return "Project Search query text";
-               when 2 => return "Project Search selection state";
+               when 1 => return Localization.Text ("ui.project_search_query_text");
+               when 2 => return Localization.Text ("ui.project_search_selection_state");
                when 3 => return "retained Project Search scope/filter configuration";
                when 4 => return "retained project/searchable-file source";
                when 5 => return "retained search result rows";

@@ -1,6 +1,7 @@
 with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Editor.Commands.Workflow_Messages;
+with Editor.Localization;
 
 package body Editor.Dogfood_Workflow is
 
@@ -33,15 +34,15 @@ package body Editor.Dogfood_Workflow is
    function Surface_Label (Surface : Dogfood_Surface) return String is
    begin
       case Surface is
-         when Dogfood_Surface_File_Tree => return "File Tree";
-         when Dogfood_Surface_Quick_Open => return "Quick Open";
-         when Dogfood_Surface_Project_Search => return "Project Search";
-         when Dogfood_Surface_Outline => return "Outline";
-         when Dogfood_Surface_Diagnostics => return "Diagnostics";
-         when Dogfood_Surface_Build => return "Build";
-         when Dogfood_Surface_Editing => return "Editor";
-         when Dogfood_Surface_Command_Palette => return "Command Palette";
-         when Dogfood_Surface_Persistence => return "Workspace";
+         when Dogfood_Surface_File_Tree => return Localization.Text ("ui.file_tree");
+         when Dogfood_Surface_Quick_Open => return Localization.Text ("ui.quick_open");
+         when Dogfood_Surface_Project_Search => return Localization.Text ("ui.project_search");
+         when Dogfood_Surface_Outline => return Localization.Text ("ui.outline");
+         when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.diagnostics");
+         when Dogfood_Surface_Build => return Localization.Text ("ui.build");
+         when Dogfood_Surface_Editing => return Localization.Text ("ui.editor");
+         when Dogfood_Surface_Command_Palette => return Localization.Text ("ui.command_palette");
+         when Dogfood_Surface_Persistence => return Localization.Text ("ui.workspace");
       end case;
    end Surface_Label;
 
@@ -52,41 +53,47 @@ package body Editor.Dogfood_Workflow is
    begin
       case State is
          when Dogfood_State_Ready =>
-            return Surface_Label (Surface) & " ready.";
+            return Localization.Text ("ui.tpl.ready", "surface_label", Surface_Label (Surface));
          when Dogfood_State_No_Project =>
-            return Surface_Label (Surface) & ": No project open.";
+            return Localization.Text ("ui.tpl.no_project_open", "surface_label", Surface_Label (Surface));
          when Dogfood_State_No_Selection =>
-            return Surface_Label (Surface) & ": No file selected.";
+            return Localization.Text ("ui.tpl.no_file_selected", "surface_label", Surface_Label (Surface));
          when Dogfood_State_Empty =>
             case Surface is
-               when Dogfood_Surface_File_Tree => return "No files found.";
-               when Dogfood_Surface_Quick_Open => return "No Quick Open matches.";
-               when Dogfood_Surface_Project_Search => return "No search results.";
-               when Dogfood_Surface_Outline => return "No outline items found.";
-               when Dogfood_Surface_Diagnostics => return "No diagnostics.";
-               when Dogfood_Surface_Build => return "No build candidates.";
-               when Dogfood_Surface_Command_Palette => return "No command matches.";
-               when others => return Surface_Label (Surface) & " has no results.";
+               when Dogfood_Surface_File_Tree => return Localization.Text ("ui.no_files_found");
+               when Dogfood_Surface_Quick_Open => return Localization.Text ("ui.no_quick_open_matches");
+               when Dogfood_Surface_Project_Search => return Localization.Text ("ui.no_search_results_sentence");
+               when Dogfood_Surface_Outline => return Localization.Text ("ui.no_outline_items_found");
+               when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.no_diagnostics_sentence");
+               when Dogfood_Surface_Build => return Localization.Text ("ui.no_build_candidates_sentence");
+               when Dogfood_Surface_Command_Palette => return Localization.Text ("ui.no_command_matches");
+               when others => return Localization.Text
+                                       ("ui.tpl.has_no_results", "surface_label",
+                                        Surface_Label (Surface));
             end case;
          when Dogfood_State_Stale =>
-            return Surface_Label (Surface) & " may be stale; refresh before activating.";
+            return Localization.Text
+                     ("ui.tpl.may_be_stale_refresh_before_activating", "surface_label",
+                      Surface_Label (Surface));
          when Dogfood_State_Target_Unavailable =>
-            return Surface_Label (Surface) & ": Target no longer exists.";
+            return Localization.Text ("ui.tpl.target_no_longer_exists", "surface_label", Surface_Label (Surface));
          when Dogfood_State_Consent_Missing =>
-            return "Build run unavailable: review the request and acknowledge consent first.";
+            return Localization.Text ("ui.build_run_unavailable_review_the_request_and_acknowledge_sentence");
          when Dogfood_State_Succeeded =>
             case Surface is
-               when Dogfood_Surface_File_Tree => return "Opened file.";
-               when Dogfood_Surface_Quick_Open => return "Opened Quick Open result.";
-               when Dogfood_Surface_Project_Search => return "Opened search result.";
-               when Dogfood_Surface_Outline => return "Opened outline target.";
-               when Dogfood_Surface_Diagnostics => return "Diagnostic opened.";
-               when Dogfood_Surface_Editing => return "Saved file.";
-               when Dogfood_Surface_Persistence => return "Workspace loaded.";
-               when others => return Surface_Label (Surface) & " completed.";
+               when Dogfood_Surface_File_Tree => return Localization.Text ("ui.opened_file");
+               when Dogfood_Surface_Quick_Open => return Localization.Text ("ui.opened_quick_open_result");
+               when Dogfood_Surface_Project_Search => return Localization.Text ("ui.opened_search_result");
+               when Dogfood_Surface_Outline => return Localization.Text ("ui.opened_outline_target");
+               when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.diagnostic_opened");
+               when Dogfood_Surface_Editing => return Localization.Text ("ui.saved_file_sentence");
+               when Dogfood_Surface_Persistence => return Localization.Text ("ui.workspace_loaded");
+               when others => return Localization.Text ("ui.tpl.completed", "surface_label", Surface_Label (Surface));
             end case;
          when Dogfood_State_Failed =>
-            return Surface_Label (Surface) & " failed; review the reason and try again.";
+            return Localization.Text
+                     ("ui.tpl.failed_review_the_reason_and_try_again", "surface_label",
+                      Surface_Label (Surface));
       end case;
    end Dogfood_Status_Label;
 
@@ -97,15 +104,18 @@ package body Editor.Dogfood_Workflow is
    begin
       case State is
          when Dogfood_State_No_Project =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Dogfood_State_No_Selection =>
             case Surface is
-               when Dogfood_Surface_File_Tree => return "No File Tree node selected.";
-               when Dogfood_Surface_Quick_Open => return "No Quick Open match selected.";
-               when Dogfood_Surface_Project_Search => return "No search result selected.";
-               when Dogfood_Surface_Outline => return "No outline item selected.";
-               when Dogfood_Surface_Diagnostics => return "No diagnostic selected.";
-               when others => return Surface_Label (Surface) & ": No file selected.";
+               when Dogfood_Surface_File_Tree => return Localization.Text ("ui.no_file_tree_node_selected_sentence");
+               when Dogfood_Surface_Quick_Open => return Localization.Text ("ui.no_quick_open_match_selected_sentence");
+               when Dogfood_Surface_Project_Search => return
+                 Localization.Text ("ui.no_search_result_selected_sentence");
+               when Dogfood_Surface_Outline => return Localization.Text ("ui.no_outline_item_selected_sentence");
+               when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.no_diagnostic_selected_sentence");
+               when others => return Localization.Text
+                                       ("ui.tpl.no_file_selected", "surface_label",
+                                        Surface_Label (Surface));
             end case;
          when Dogfood_State_Empty =>
             return Dogfood_Status_Label (Surface, State);
@@ -114,20 +124,20 @@ package body Editor.Dogfood_Workflow is
                when Dogfood_Surface_Project_Search =>
                   return Editor.Commands.Workflow_Messages.Reason_Project_Search_Result_Stale;
                when Dogfood_Surface_Outline =>
-                  return "Outline may be stale; refresh Outline before navigating.";
+                  return Localization.Text ("ui.outline_may_be_stale_refresh_outline_before_navigating");
                when Dogfood_Surface_Build =>
-                  return "Build request changed; review and acknowledge consent again.";
+                  return Localization.Text ("ui.build_request_changed_review_and_acknowledge_consent_again");
                when others =>
                   return Dogfood_Status_Label (Surface, State);
             end case;
          when Dogfood_State_Target_Unavailable =>
             case Surface is
                when Dogfood_Surface_Diagnostics =>
-                  return "Target no longer exists.";
+                  return Localization.Text ("ui.target_no_longer_exists_sentence");
                when Dogfood_Surface_Project_Search =>
-                  return "Target no longer exists.";
+                  return Localization.Text ("ui.target_no_longer_exists_sentence");
                when Dogfood_Surface_Outline =>
-                  return "Target no longer exists.";
+                  return Localization.Text ("ui.target_no_longer_exists_sentence");
                when others =>
                   return Dogfood_Status_Label (Surface, State);
             end case;
@@ -216,25 +226,25 @@ package body Editor.Dogfood_Workflow is
    begin
       case Surface is
          when Startup_Project =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Startup_Active_Buffer =>
-            return "No active buffer.";
+            return Localization.Text ("ui.no_active_buffer_sentence");
          when Startup_File_Tree =>
-            return "File Tree: No project open.";
+            return Localization.Text ("ui.file_tree_no_project_open_sentence");
          when Startup_Quick_Open =>
-            return "Quick Open: No project open.";
+            return Localization.Text ("ui.quick_open_no_project_open_sentence");
          when Startup_Project_Search =>
-            return "Search: No project open.";
+            return Localization.Text ("ui.search_no_project_open_sentence");
          when Startup_Diagnostics =>
-            return "No diagnostics.";
+            return Localization.Text ("ui.no_diagnostics_sentence");
          when Startup_Outline =>
-            return "Outline: No active buffer.";
+            return Localization.Text ("ui.outline_no_active_buffer_sentence");
          when Startup_Build =>
-            return "Build: No project open.";
+            return Localization.Text ("ui.build_no_project_open_sentence");
          when Startup_Command_Palette =>
-            return "Command Palette available.";
+            return Localization.Text ("ui.command_palette_available");
          when Startup_Recent_Projects =>
-            return "Recent projects loaded when available.";
+            return Localization.Text ("ui.recent_projects_loaded_when_available");
       end case;
    end Startup_State_Label;
 
@@ -245,24 +255,25 @@ package body Editor.Dogfood_Workflow is
    begin
       case State is
          when Dogfood_State_No_Project =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Dogfood_State_No_Selection =>
             case Surface is
-               when Dogfood_Surface_File_Tree => return "No file selected.";
-               when Dogfood_Surface_Quick_Open => return "No Quick Open match selected.";
-               when Dogfood_Surface_Project_Search => return "No search result selected.";
-               when Dogfood_Surface_Outline => return "No outline items found.";
-               when Dogfood_Surface_Diagnostics => return "No diagnostics.";
-               when others => return "No item selected.";
+               when Dogfood_Surface_File_Tree => return Localization.Text ("ui.no_file_selected_sentence");
+               when Dogfood_Surface_Quick_Open => return Localization.Text ("ui.no_quick_open_match_selected_sentence");
+               when Dogfood_Surface_Project_Search => return
+                 Localization.Text ("ui.no_search_result_selected_sentence");
+               when Dogfood_Surface_Outline => return Localization.Text ("ui.no_outline_items_found");
+               when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.no_diagnostics_sentence");
+               when others => return Localization.Text ("ui.no_item_selected_sentence");
             end case;
          when Dogfood_State_Consent_Missing =>
-            return "Consent required.";
+            return Localization.Text ("ui.consent_required_sentence");
          when Dogfood_State_Empty =>
             case Surface is
-               when Dogfood_Surface_Project_Search => return "No search query.";
-               when Dogfood_Surface_Build => return "No build request ready.";
-               when Dogfood_Surface_Diagnostics => return "No diagnostics.";
-               when Dogfood_Surface_Outline => return "No outline items found.";
+               when Dogfood_Surface_Project_Search => return Localization.Text ("ui.no_search_query_sentence");
+               when Dogfood_Surface_Build => return Localization.Text ("ui.no_build_request_ready_sentence");
+               when Dogfood_Surface_Diagnostics => return Localization.Text ("ui.no_diagnostics_sentence");
+               when Dogfood_Surface_Outline => return Localization.Text ("ui.no_outline_items_found");
                when others => return Dogfood_Status_Label (Surface, State);
             end case;
          when others =>
@@ -275,14 +286,14 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case State is
-         when Workspace_Loaded => return "Workspace loaded.";
-         when Workspace_Saved => return "Workspace saved.";
+         when Workspace_Loaded => return Localization.Text ("ui.workspace_loaded");
+         when Workspace_Saved => return Localization.Text ("ui.workspace_saved");
          when Workspace_No_Project_To_Restore =>
-            return "Workspace contains no project to restore.";
+            return Localization.Text ("ui.workspace_contains_no_project_to_restore");
          when Workspace_Some_Files_Not_Reopened =>
-            return "Some files could not be reopened.";
+            return Localization.Text ("ui.some_files_could_not_be_reopened");
          when Workspace_Unsupported_Fields_Ignored =>
-            return "Unsupported workspace fields ignored.";
+            return Localization.Text ("ui.unsupported_workspace_fields_ignored");
       end case;
    end Workspace_Reload_User_Message;
 
@@ -350,8 +361,8 @@ package body Editor.Dogfood_Workflow is
         and then Missing (Recent_Project_Text, "Search_Result")
         and then Missing (Recent_Project_Text, "Quick_Open")
         and then Missing (Recent_Project_Text, "File_Tree_Node")
-        and then Missing (Recent_Project_Text, "Outline")
-        and then Missing (Recent_Project_Text, "Diagnostic");
+        and then Missing (Recent_Project_Text, Localization.Text ("ui.outline"))
+        and then Missing (Recent_Project_Text, Localization.Text ("ui.diagnostic"));
    end Assert_Recent_Project_Does_Not_Restore_Transient_State;
 
    function Assert_Workspace_Reload_Minimal
@@ -364,7 +375,7 @@ package body Editor.Dogfood_Workflow is
         and then Missing (Workspace_Text, "Consent")
         and then Missing (Workspace_Text, "Latest_Build")
         and then Missing (Workspace_Text, "Build_Output")
-        and then Missing (Workspace_Text, "Outline")
+        and then Missing (Workspace_Text, Localization.Text ("ui.outline"))
         and then Missing (Workspace_Text, "Search_Result")
         and then Missing (Workspace_Text, "Project_Search_Result")
         and then Missing (Workspace_Text, "Quick_Open")
@@ -451,13 +462,13 @@ package body Editor.Dogfood_Workflow is
    begin
       case State is
          when Recent_Project_Opened =>
-            return "Recent project opened.";
+            return Localization.Text ("ui.recent_project_opened");
          when Recent_Project_Unavailable =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Recent_Project_Path_Missing =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Recent_Project_Open_Failed =>
-            return "Could not open recent project.";
+            return Localization.Text ("ui.could_not_open_recent_project_sentence");
       end case;
    end Recent_Project_Open_Result_Label;
 
@@ -474,13 +485,13 @@ package body Editor.Dogfood_Workflow is
    begin
       case State is
          when Project_Dirty_Guard_Allows =>
-            return "Project transition ready.";
+            return Localization.Text ("ui.project_transition_ready");
          when Project_Dirty_Guard_Blocked_Switch =>
-            return "Project switch blocked: save or discard unsaved project files first.";
+            return Localization.Text ("ui.project_switch_blocked_save_or_discard_unsaved_project_files");
          when Project_Dirty_Guard_Blocked_Close =>
-            return "Project close blocked: save or discard unsaved project files first.";
+            return Localization.Text ("ui.project_close_blocked_save_or_discard_unsaved_project_files");
          when Project_Dirty_Guard_Cancelled =>
-            return "Project transition cancelled; project and buffers unchanged.";
+            return Localization.Text ("ui.project_transition_cancelled_project_and_buffers_unchanged");
       end case;
    end Project_Switch_Dirty_Guard_Label;
 
@@ -490,17 +501,17 @@ package body Editor.Dogfood_Workflow is
    begin
       case Surface is
          when Stale_Target_File_Tree =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Stale_Target_Quick_Open =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Stale_Target_Project_Search =>
-            return "Search result is stale.";
+            return Localization.Text ("ui.search_result_is_stale");
          when Stale_Target_Outline =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Stale_Target_Diagnostics =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Stale_Target_Build =>
-            return "Build unavailable: no project open.";
+            return Localization.Text ("ui.build_unavailable_no_project_open_sentence");
       end case;
    end Stale_Target_Activation_Label;
 
@@ -630,31 +641,31 @@ package body Editor.Dogfood_Workflow is
    begin
       case Condition is
          when Workflow_No_Project_Open =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Workflow_No_Active_Buffer =>
-            return "No active buffer.";
+            return Localization.Text ("ui.no_active_buffer_sentence");
          when Workflow_No_Buffer_Selected =>
-            return "No buffer selected.";
+            return Localization.Text ("ui.no_buffer_selected_sentence");
          when Workflow_No_File_Selected =>
-            return "No file selected.";
+            return Localization.Text ("ui.no_file_selected_sentence");
          when Workflow_Target_Stale =>
             return Editor.Commands.Workflow_Messages.Reason_Target_Stale;
          when Workflow_Target_No_Longer_Exists =>
-            return "Target no longer exists.";
+            return Localization.Text ("ui.target_no_longer_exists_sentence");
          when Workflow_Backing_File_No_Longer_Exists =>
-            return "Backing file missing.";
+            return Localization.Text ("ui.backing_file_missing_sentence");
          when Workflow_Unsaved_Changes_Require_Confirmation =>
-            return "Unsaved changes require confirmation.";
+            return Localization.Text ("ui.unsaved_changes_require_confirmation_sentence");
          when Workflow_Confirmation_Pending =>
-            return "Command unavailable while confirmation is pending.";
+            return Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence");
          when Workflow_No_Search_Query =>
-            return "No search query.";
+            return Localization.Text ("ui.no_search_query_sentence");
          when Workflow_No_Search_Results =>
-            return "No search results.";
+            return Localization.Text ("ui.no_search_results_sentence");
          when Workflow_No_Build_Request =>
-            return "No build request ready.";
+            return Localization.Text ("ui.no_build_request_ready_sentence");
          when Workflow_No_Diagnostics =>
-            return "No diagnostics.";
+            return Localization.Text ("ui.no_diagnostics_sentence");
       end case;
    end Integrated_Workflow_Message;
 
@@ -685,15 +696,15 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case Result is
-         when Focus_Result_Editor => return "Editor";
-         when Focus_Result_File_Tree => return "File Tree";
-         when Focus_Result_Search_Results => return "Project Search Results";
-         when Focus_Result_Outline => return "Outline";
-         when Focus_Result_Diagnostics => return "Diagnostics";
-         when Focus_Result_Build_Output => return "Build Output";
-         when Focus_Result_Empty_State => return "Empty editor state";
-         when Focus_Result_Originating_Surface => return "Originating surface";
-         when Focus_Result_Correction_Surface => return "Correction surface";
+         when Focus_Result_Editor => return Localization.Text ("ui.editor");
+         when Focus_Result_File_Tree => return Localization.Text ("ui.file_tree");
+         when Focus_Result_Search_Results => return Localization.Text ("ui.project_search_results");
+         when Focus_Result_Outline => return Localization.Text ("ui.outline");
+         when Focus_Result_Diagnostics => return Localization.Text ("ui.diagnostics");
+         when Focus_Result_Build_Output => return Localization.Text ("ui.build_output");
+         when Focus_Result_Empty_State => return Localization.Text ("ui.empty_editor_state");
+         when Focus_Result_Originating_Surface => return Localization.Text ("ui.originating_surface");
+         when Focus_Result_Correction_Surface => return Localization.Text ("ui.correction_surface");
       end case;
    end Integrated_Focus_Result_Label;
 
@@ -780,7 +791,7 @@ package body Editor.Dogfood_Workflow is
    begin
       case Disposition is
          when Workflow_Surface_Unchanged => return "unchanged";
-         when Workflow_Surface_Refresh_Required => return "refresh required";
+         when Workflow_Surface_Refresh_Required => return Localization.Text ("ui.refresh_required");
          when Workflow_Surface_Marked_Stale => return "marked stale";
          when Workflow_Surface_Cleared => return "cleared";
          when Workflow_Surface_Recomputed_By_Explicit_Command =>
@@ -927,29 +938,29 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case Step is
-         when Product_Empty_Editor_State => return "Show Command Help";
-         when Product_Open_Project => return "Open Project";
-         when Product_Open_File_From_File_Tree => return "Open Selected File";
-         when Product_Open_File_From_Quick_Open => return "Quick Open";
-         when Product_Edit_Buffer => return "Edit Buffer";
-         when Product_Save_Buffer => return "Save File";
-         when Product_Reload_Buffer => return "Reload File";
-         when Product_Revert_Buffer => return "Revert File";
-         when Product_Create_File => return "Create File";
-         when Product_Create_Directory => return "Create Directory";
-         when Product_Rename_File_Or_Directory => return "Rename File or Directory";
-         when Product_Delete_File_Or_Directory => return "Delete File or Directory";
-         when Product_Search_Project => return "Search Project";
-         when Product_Navigate_Search_Result => return "Open Selected Project Search Result";
-         when Product_View_Outline => return "Show Outline";
-         when Product_Run_Build => return "Run Build";
-         when Product_Inspect_Build_Output => return "Show Build Output";
-         when Product_Inspect_Diagnostics => return "Show Diagnostics";
-         when Product_Switch_Buffers => return "Next Buffer";
-         when Product_Close_Active_Buffer => return "Close Buffer";
-         when Product_Close_Project => return "Close Project";
-         when Product_Switch_Project => return "Switch Project";
-         when Product_Restore_Workspace => return "Restore Workspace";
+         when Product_Empty_Editor_State => return Localization.Text ("ui.show_command_help");
+         when Product_Open_Project => return Localization.Text ("ui.open_project");
+         when Product_Open_File_From_File_Tree => return Localization.Text ("ui.open_selected_file");
+         when Product_Open_File_From_Quick_Open => return Localization.Text ("ui.quick_open");
+         when Product_Edit_Buffer => return Localization.Text ("ui.edit_buffer");
+         when Product_Save_Buffer => return Localization.Text ("ui.save_file");
+         when Product_Reload_Buffer => return Localization.Text ("ui.reload_file");
+         when Product_Revert_Buffer => return Localization.Text ("ui.revert_file");
+         when Product_Create_File => return Localization.Text ("ui.create_file");
+         when Product_Create_Directory => return Localization.Text ("ui.create_directory");
+         when Product_Rename_File_Or_Directory => return Localization.Text ("ui.rename_file_or_directory");
+         when Product_Delete_File_Or_Directory => return Localization.Text ("ui.delete_file_or_directory");
+         when Product_Search_Project => return Localization.Text ("ui.search_project");
+         when Product_Navigate_Search_Result => return Localization.Text ("ui.open_selected_project_search_result");
+         when Product_View_Outline => return Localization.Text ("ui.show_outline");
+         when Product_Run_Build => return Localization.Text ("ui.run_build_2");
+         when Product_Inspect_Build_Output => return Localization.Text ("ui.show_build_output");
+         when Product_Inspect_Diagnostics => return Localization.Text ("ui.show_diagnostics");
+         when Product_Switch_Buffers => return Localization.Text ("ui.next_buffer");
+         when Product_Close_Active_Buffer => return Localization.Text ("ui.close_buffer");
+         when Product_Close_Project => return Localization.Text ("ui.close_project");
+         when Product_Switch_Project => return Localization.Text ("ui.switch_project");
+         when Product_Restore_Workspace => return Localization.Text ("ui.restore_workspace");
          when Product_Quit_Safely => return "Quit";
       end case;
    end Product_Workflow_Label;
@@ -959,29 +970,30 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case Step is
-         when Product_Empty_Editor_State => return "Command Palette available.";
-         when Product_Open_Project => return "Project opened.";
-         when Product_Open_File_From_File_Tree | Product_Open_File_From_Quick_Open => return "File opened.";
-         when Product_Edit_Buffer => return "Buffer edited.";
-         when Product_Save_Buffer => return "File saved.";
-         when Product_Reload_Buffer => return "File reloaded.";
-         when Product_Revert_Buffer => return "File reverted.";
-         when Product_Create_File => return "File created.";
-         when Product_Create_Directory => return "Directory created.";
-         when Product_Rename_File_Or_Directory => return "File or directory renamed.";
-         when Product_Delete_File_Or_Directory => return "File or directory deleted.";
-         when Product_Search_Project => return "Search complete.";
-         when Product_Navigate_Search_Result => return "Opened search result.";
-         when Product_View_Outline => return "Outline shown.";
-         when Product_Run_Build => return "Build started.";
-         when Product_Inspect_Build_Output => return "Build Output shown.";
-         when Product_Inspect_Diagnostics => return "Diagnostics shown.";
-         when Product_Switch_Buffers => return "Buffer switched.";
-         when Product_Close_Active_Buffer => return "Buffer closed.";
-         when Product_Close_Project => return "Project closed.";
-         when Product_Switch_Project => return "Project opened.";
-         when Product_Restore_Workspace => return "Workspace restored.";
-         when Product_Quit_Safely => return "Ready to quit.";
+         when Product_Empty_Editor_State => return Localization.Text ("ui.command_palette_available");
+         when Product_Open_Project => return Localization.Text ("ui.project_opened");
+         when Product_Open_File_From_File_Tree | Product_Open_File_From_Quick_Open => return
+           Localization.Text ("ui.file_opened");
+         when Product_Edit_Buffer => return Localization.Text ("ui.buffer_edited");
+         when Product_Save_Buffer => return Localization.Text ("ui.file_saved");
+         when Product_Reload_Buffer => return Localization.Text ("ui.file_reloaded");
+         when Product_Revert_Buffer => return Localization.Text ("ui.file_reverted");
+         when Product_Create_File => return Localization.Text ("ui.file_created");
+         when Product_Create_Directory => return Localization.Text ("ui.directory_created");
+         when Product_Rename_File_Or_Directory => return Localization.Text ("ui.file_or_directory_renamed");
+         when Product_Delete_File_Or_Directory => return Localization.Text ("ui.file_or_directory_deleted");
+         when Product_Search_Project => return Localization.Text ("ui.search_complete");
+         when Product_Navigate_Search_Result => return Localization.Text ("ui.opened_search_result");
+         when Product_View_Outline => return Localization.Text ("ui.outline_shown_sentence");
+         when Product_Run_Build => return Localization.Text ("ui.build_started");
+         when Product_Inspect_Build_Output => return Localization.Text ("ui.build_output_shown");
+         when Product_Inspect_Diagnostics => return Localization.Text ("ui.diagnostics_shown_sentence");
+         when Product_Switch_Buffers => return Localization.Text ("ui.buffer_switched_sentence");
+         when Product_Close_Active_Buffer => return Localization.Text ("ui.buffer_closed_sentence");
+         when Product_Close_Project => return Localization.Text ("ui.project_closed_sentence");
+         when Product_Switch_Project => return Localization.Text ("ui.project_opened");
+         when Product_Restore_Workspace => return Localization.Text ("ui.workspace_restored_sentence");
+         when Product_Quit_Safely => return Localization.Text ("ui.ready_to_quit");
       end case;
    end Product_Workflow_Success_Message;
 
@@ -990,29 +1002,33 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case Step is
-         when Product_Empty_Editor_State => return "No command selected.";
-         when Product_Open_Project => return "Project open cancelled.";
-         when Product_Switch_Project => return "Project switch cancelled.";
-         when Product_Open_File_From_File_Tree | Product_Open_File_From_Quick_Open => return "File could not be opened.";
-         when Product_Edit_Buffer => return "No active buffer.";
-         when Product_Save_Buffer => return "File could not be saved.";
-         when Product_Reload_Buffer => return "File could not be reloaded.";
-         when Product_Revert_Buffer => return "Revert cancelled.";
-         when Product_Create_File => return "File could not be created.";
-         when Product_Create_Directory => return "Directory could not be created.";
-         when Product_Rename_File_Or_Directory => return "File or directory could not be renamed.";
-         when Product_Delete_File_Or_Directory => return "Delete cancelled.";
-         when Product_Search_Project => return "No project open.";
-         when Product_Navigate_Search_Result => return "No search result selected.";
-         when Product_View_Outline => return "Outline unavailable.";
-         when Product_Run_Build => return "Build command is not configured.";
-         when Product_Inspect_Build_Output => return "No build output captured.";
-         when Product_Inspect_Diagnostics => return "No diagnostics.";
-         when Product_Switch_Buffers => return "No other buffer.";
-         when Product_Close_Active_Buffer => return "Cannot close buffer while dirty changes need review.";
-         when Product_Close_Project => return "Cannot close project while dirty buffers need review.";
-         when Product_Restore_Workspace => return "Workspace could not be restored.";
-         when Product_Quit_Safely => return "Dirty buffers need review before quitting.";
+         when Product_Empty_Editor_State => return Localization.Text ("ui.no_command_selected_sentence");
+         when Product_Open_Project => return Localization.Text ("ui.project_open_cancelled_sentence");
+         when Product_Switch_Project => return Localization.Text ("ui.project_switch_cancelled");
+         when Product_Open_File_From_File_Tree | Product_Open_File_From_Quick_Open => return
+           Localization.Text ("ui.file_could_not_be_opened");
+         when Product_Edit_Buffer => return Localization.Text ("ui.no_active_buffer_sentence");
+         when Product_Save_Buffer => return Localization.Text ("ui.file_could_not_be_saved");
+         when Product_Reload_Buffer => return Localization.Text ("ui.file_could_not_be_reloaded");
+         when Product_Revert_Buffer => return Localization.Text ("ui.revert_cancelled_sentence");
+         when Product_Create_File => return Localization.Text ("ui.file_could_not_be_created");
+         when Product_Create_Directory => return Localization.Text ("ui.directory_could_not_be_created");
+         when Product_Rename_File_Or_Directory => return
+           Localization.Text ("ui.file_or_directory_could_not_be_renamed");
+         when Product_Delete_File_Or_Directory => return Localization.Text ("ui.delete_cancelled_sentence");
+         when Product_Search_Project => return Localization.Text ("ui.no_project_open_sentence");
+         when Product_Navigate_Search_Result => return Localization.Text ("ui.no_search_result_selected_sentence");
+         when Product_View_Outline => return Localization.Text ("ui.outline_unavailable_2");
+         when Product_Run_Build => return Localization.Text ("ui.build_command_is_not_configured");
+         when Product_Inspect_Build_Output => return Localization.Text ("ui.no_build_output_captured_sentence");
+         when Product_Inspect_Diagnostics => return Localization.Text ("ui.no_diagnostics_sentence");
+         when Product_Switch_Buffers => return Localization.Text ("ui.no_other_buffer");
+         when Product_Close_Active_Buffer => return
+           Localization.Text ("ui.cannot_close_buffer_while_dirty_changes_need_review");
+         when Product_Close_Project => return
+           Localization.Text ("ui.cannot_close_project_while_dirty_buffers_need_review");
+         when Product_Restore_Workspace => return Localization.Text ("ui.workspace_could_not_be_restored_sentence");
+         when Product_Quit_Safely => return Localization.Text ("ui.dirty_buffers_need_review_before_quitting");
       end case;
    end Product_Workflow_Failure_Message;
 
@@ -1077,18 +1093,18 @@ package body Editor.Dogfood_Workflow is
    is
    begin
       case Step is
-         when Product_Open_Project => return "Open Project";
-         when Product_Create_File => return "Create File";
-         when Product_Create_Directory => return "Create Directory";
-         when Product_Rename_File_Or_Directory => return "Rename File or Directory";
-         when Product_Delete_File_Or_Directory => return "Delete File or Directory";
-         when Product_Save_Buffer => return "Save File As";
-         when Product_Reload_Buffer | Product_Revert_Buffer => return "Reload or Revert File";
-         when Product_Close_Active_Buffer => return "Dirty Close Review";
-         when Product_Close_Project => return "Dirty Close Review";
-         when Product_Switch_Project => return "Project Switch Dirty Review";
-         when Product_Quit_Safely => return "Quit Dirty Review";
-         when Product_Run_Build => return "Build Configuration Missing";
+         when Product_Open_Project => return Localization.Text ("ui.open_project");
+         when Product_Create_File => return Localization.Text ("ui.create_file");
+         when Product_Create_Directory => return Localization.Text ("ui.create_directory");
+         when Product_Rename_File_Or_Directory => return Localization.Text ("ui.rename_file_or_directory");
+         when Product_Delete_File_Or_Directory => return Localization.Text ("ui.delete_file_or_directory");
+         when Product_Save_Buffer => return Localization.Text ("ui.save_file_as");
+         when Product_Reload_Buffer | Product_Revert_Buffer => return Localization.Text ("ui.reload_or_revert_file");
+         when Product_Close_Active_Buffer => return Localization.Text ("ui.dirty_close_review");
+         when Product_Close_Project => return Localization.Text ("ui.dirty_close_review");
+         when Product_Switch_Project => return Localization.Text ("ui.project_switch_dirty_review");
+         when Product_Quit_Safely => return Localization.Text ("ui.quit_dirty_review");
+         when Product_Run_Build => return Localization.Text ("ui.build_configuration_missing");
          when others => return "no prompt";
       end case;
    end Product_Workflow_Prompt_Title;
@@ -1101,21 +1117,21 @@ package body Editor.Dogfood_Workflow is
          when Product_Reload_Buffer | Product_Revert_Buffer
             | Product_Close_Active_Buffer | Product_Close_Project
             | Product_Quit_Safely =>
-            return "Dirty buffer preserved.";
+            return Localization.Text ("ui.dirty_buffer_preserved");
          when Product_Switch_Project =>
-            return "Project switch cancelled.";
+            return Localization.Text ("ui.project_switch_cancelled");
          when Product_Delete_File_Or_Directory =>
-            return "Delete cancelled.";
+            return Localization.Text ("ui.delete_cancelled_sentence");
          when Product_Open_Project =>
-            return "Project open cancelled.";
+            return Localization.Text ("ui.project_open_cancelled_sentence");
          when Product_Create_File =>
-            return "Create file cancelled.";
+            return Localization.Text ("ui.create_file_cancelled_sentence");
          when Product_Create_Directory =>
-            return "Create directory cancelled.";
+            return Localization.Text ("ui.create_directory_cancelled_sentence");
          when Product_Rename_File_Or_Directory =>
-            return "Rename cancelled.";
+            return Localization.Text ("ui.rename_cancelled_sentence");
          when Product_Save_Buffer | Product_Run_Build =>
-            return "Operation cancelled.";
+            return Localization.Text ("ui.operation_cancelled");
          when others =>
             return "no prompt";
       end case;
@@ -1446,7 +1462,7 @@ package body Editor.Dogfood_Workflow is
         and then Missing_Case_Insensitive (Product_Text, "scaffold")
         and then Missing_Case_Insensitive (Product_Text, "placeholder")
         and then Missing_Case_Insensitive (Product_Text, "synthetic")
-        and then Missing_Case_Insensitive (Product_Text, "Build UI")
+        and then Missing_Case_Insensitive (Product_Text, Localization.Text ("ui.build_ui"))
         and then Missing_Case_Insensitive (Product_Text, "active-buffer");
    end Assert_Product_Surface_Coherent;
 
@@ -1459,7 +1475,7 @@ package body Editor.Dogfood_Workflow is
         and then Missing (Workspace_Text, "Build_Candidates")
         and then Missing (Workspace_Text, "Consent")
         and then Missing (Workspace_Text, "Latest_Build")
-        and then Missing (Workspace_Text, "Outline")
+        and then Missing (Workspace_Text, Localization.Text ("ui.outline"))
         and then Missing (Workspace_Text, "Quick_Open")
         and then Missing (Workspace_Text, "Project_Search")
         and then Missing (Workspace_Text, "diagnostic");

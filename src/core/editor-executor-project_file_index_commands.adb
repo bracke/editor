@@ -20,6 +20,7 @@ with Editor.Project_Search;
 with Editor.Quick_Open;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Project_File_Index_Commands is
 
@@ -33,7 +34,7 @@ package body Editor.Executor.Project_File_Index_Commands is
       if Count = 1 then
          return "1 file";
       else
-         return Natural_Image_Trimmed (Count) & " files";
+         return Localization.Text ("ui.tpl.files", "count", Localization.Number (Count));
       end if;
    end File_Count_Text;
 
@@ -41,31 +42,38 @@ package body Editor.Executor.Project_File_Index_Commands is
      (Result : Editor.Project.Project_File_Refresh_Result) return String
    is
       Text : Unbounded_String := To_Unbounded_String
-        ("Project files refreshed: " & File_Count_Text (Result.Total_Count));
+        (Localization.Text ("ui.tpl.project_files_refreshed", "file_count_text", File_Count_Text (Result.Total_Count)));
    begin
       if Result.Added_Count > 0 then
-         Append (Text, "; added " & Natural_Image_Trimmed (Result.Added_Count));
+         Append (Text, Localization.Text
+                         ("ui.tpl.added", "added_count",
+                          Localization.Number (Result.Added_Count)));
       end if;
       if Result.Removed_Count > 0 then
-         Append (Text, "; removed " & Natural_Image_Trimmed (Result.Removed_Count));
+         Append (Text, Localization.Text
+                         ("ui.tpl.removed_2", "removed_count",
+                          Localization.Number (Result.Removed_Count)));
       end if;
       if Result.Ignored_Path_Count > 0 then
          Append
            (Text,
-            "; excluded " & Natural_Image_Trimmed (Result.Ignored_Path_Count)
-            & (if Result.Ignored_Path_Count = 1 then " ignored path" else " ignored paths"));
+            Localization.Text
+              ((if Result.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path" else "ui.tpl.excluded_ignored_paths"),
+               "count", Localization.Number (Result.Ignored_Path_Count)));
       end if;
       if Result.Invalid_Ignore_Pattern_Count > 0 then
          Append
            (Text,
-            "; ignored " & Natural_Image_Trimmed (Result.Invalid_Ignore_Pattern_Count)
-            & (if Result.Invalid_Ignore_Pattern_Count = 1 then " invalid pattern" else " invalid patterns"));
+            Localization.Text
+              ((if Result.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.ignored_invalid_pattern" else "ui.tpl.ignored_invalid_patterns"),
+               "count", Localization.Number (Result.Invalid_Ignore_Pattern_Count)));
       end if;
       if Result.Skipped_Directory_Count > 0 then
          Append
            (Text,
-            "; skipped " & Natural_Image_Trimmed (Result.Skipped_Directory_Count)
-            & (if Result.Skipped_Directory_Count = 1 then " directory" else " directories"));
+            Localization.Text
+              ((if Result.Skipped_Directory_Count = 1 then "ui.tpl.skipped_directory" else "ui.tpl.skipped_directories"),
+               "count", Localization.Number (Result.Skipped_Directory_Count)));
       end if;
       return To_String (Text);
    end Format_Project_File_Refresh_Message;
@@ -76,46 +84,58 @@ package body Editor.Executor.Project_File_Index_Commands is
       Count : constant Natural := Editor.Project.Known_File_Count (S.Project_Runtime.Project);
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         return "No project open";
+         return Localization.Text ("ui.no_project_open");
       elsif Count = 0 then
-         return "No project open.";
+         return Localization.Text ("ui.no_project_open_sentence");
       elsif Editor.Project.Has_Last_Refresh_Summary (S.Project_Runtime.Project) then
          declare
             Summary : constant Editor.Project.Project_File_Refresh_Result :=
               Editor.Project.Last_Refresh_Summary (S.Project_Runtime.Project);
             Text : Unbounded_String := To_Unbounded_String
-              ("Project files: " & Natural_Image_Trimmed (Count) & " known files");
+              (Localization.Text
+                 ("ui.tpl.project_files_known_files", "count",
+                  Localization.Number (Count)));
          begin
             if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then
-               Append (Text, "; last refresh");
+               Append (Text, Localization.Text ("ui.last_refresh_fragment"));
                if Summary.Added_Count > 0 then
-                  Append (Text, " added " & Natural_Image_Trimmed (Summary.Added_Count));
+                  Append (Text, " " & Localization.Text
+                                  ("ui.tpl.added_2", "added_count",
+                                   Localization.Number (Summary.Added_Count)));
                end if;
                if Summary.Removed_Count > 0 then
                   if Summary.Added_Count > 0 then
                      Append (Text, ",");
                   end if;
-                  Append (Text, " removed " & Natural_Image_Trimmed (Summary.Removed_Count));
+                  Append (Text, " " & Localization.Text
+                                  ("ui.tpl.removed_3", "removed_count",
+                                   Localization.Number (Summary.Removed_Count)));
                end if;
             end if;
             if Summary.Ignored_Path_Count > 0 then
                Append
                  (Text,
-                  (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";" else "; last refresh")
-                  & " excluded " & Natural_Image_Trimmed (Summary.Ignored_Path_Count)
-                  & (if Summary.Ignored_Path_Count = 1 then " ignored path" else " ignored paths"));
+                  (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";"
+                   else Localization.Text ("ui.last_refresh_fragment"))
+                  & " " & Localization.Text
+                    ((if Summary.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path_short"
+                      else "ui.tpl.excluded_ignored_paths_short"),
+                     "count", Localization.Number (Summary.Ignored_Path_Count)));
             end if;
             if Summary.Invalid_Ignore_Pattern_Count > 0 then
                Append
                  (Text,
-                  "; last refresh ignored "
-                  & Natural_Image_Trimmed (Summary.Invalid_Ignore_Pattern_Count)
-                  & (if Summary.Invalid_Ignore_Pattern_Count = 1 then " invalid pattern" else " invalid patterns"));
+                  Localization.Text
+                    ((if Summary.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.last_refresh_ignored_invalid_pattern"
+                      else "ui.tpl.last_refresh_ignored_invalid_patterns"),
+                     "count", Localization.Number (Summary.Invalid_Ignore_Pattern_Count)));
             end if;
             return To_String (Text);
          end;
       else
-         return "Project files: " & Natural_Image_Trimmed (Count) & " known files";
+         return Localization.Text
+                  ("ui.tpl.project_files_known_files", "count",
+                   Localization.Number (Count));
       end if;
    end Format_Project_File_Summary_Message;
 
@@ -125,17 +145,17 @@ package body Editor.Executor.Project_File_Index_Commands is
    begin
       case Result.Status is
          when Editor.File_Tree.File_Tree_Scan_Ok =>
-            return "ok";
+            return Localization.Text ("ui.ok");
          when Editor.File_Tree.File_Tree_No_Project =>
-            return "No project open";
+            return Localization.Text ("ui.no_project_open");
          when Editor.File_Tree.File_Tree_Invalid_Root
             | Editor.File_Tree.File_Tree_Root_Not_Found
             | Editor.File_Tree.File_Tree_Root_Not_Directory =>
-            return "Project root unavailable";
+            return Localization.Text ("ui.project_root_unavailable");
          when Editor.File_Tree.File_Tree_Permission_Denied =>
-            return "Permission denied";
+            return Localization.Text ("ui.permission_denied");
          when Editor.File_Tree.File_Tree_Read_Error =>
-            return "File Tree unavailable";
+            return Localization.Text ("ui.file_tree_unavailable");
       end case;
    end File_Tree_Refresh_Failure_Message;
 
@@ -159,10 +179,10 @@ package body Editor.Executor.Project_File_Index_Commands is
            (S, Format_Project_File_Refresh_Message (Result));
       else
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Could not refresh project files: "
-            & (if Length (Result.Failure_Reason) > 0
-               then To_String (Result.Failure_Reason)
-               else "filesystem error"));
+           (S, Localization.Text
+              ("ui.tpl.could_not_refresh_project_files", "reason",
+               (if Length (Result.Failure_Reason) > 0 then To_String (Result.Failure_Reason)
+                else Localization.Text ("ui.filesystem_error"))));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Refresh_Project_Files;
@@ -193,25 +213,26 @@ package body Editor.Executor.Project_File_Index_Commands is
       end if;
 
       if Editor.Buffers.Global_Active_Buffer = Editor.Buffers.No_Buffer then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif not S.Buffer_Lifecycle.File_Info.Has_Path or else Length (S.Buffer_Lifecycle.File_Info.Path) = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Active buffer has no file path");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.active_buffer_has_no_file_path"));
          return;
       elsif not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
 
       Path := S.Buffer_Lifecycle.File_Info.Path;
       if not Ada.Directories.Exists (To_String (Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Active file no longer exists");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.active_file_no_longer_exists"));
          return;
       elsif not Editor.Project.Is_Under_Project (S.Project_Runtime.Project, To_String (Path)) then
-         Editor.Executor.Shared_Services.Report_Info (S, "Active file is outside the current project");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.active_file_is_outside_the_current_project"));
          return;
       elsif Editor.File_Tree.Is_Empty (S.Surface.File_Tree) then
-         Editor.Executor.Shared_Services.Report_Info (S, "File Tree unavailable");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_tree_unavailable"));
          return;
       end if;
 
@@ -222,7 +243,7 @@ package body Editor.Executor.Project_File_Index_Commands is
          Node := Editor.File_Tree.Find_By_Path (S.Surface.File_Tree, Relative_Path, Found);
       end;
       if not Found or else Node = Editor.File_Tree.No_File_Tree_Node then
-         Editor.Executor.Shared_Services.Report_Info (S, "File Tree refresh required");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_tree_refresh_required"));
          return;
       end if;
 
@@ -240,9 +261,9 @@ package body Editor.Executor.Project_File_Index_Commands is
            (S.Surface.File_Tree_View, S.Surface.File_Tree, Editor.File_Tree.Visible_Row_Count (S.Surface.File_Tree));
          Editor.Focus_Management.Set_Focus_Owner
            (S, Editor.Focus_Management.Focus_File_Tree);
-         Editor.Executor.Shared_Services.Report_Success (S, "Active file revealed in File Tree");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.active_file_revealed_in_file_tree"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "File Tree row unavailable");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_tree_row_unavailable"));
       end if;
    end Execute_Reveal_Active_File_In_Tree;
 
@@ -339,16 +360,18 @@ package body Editor.Executor.Project_File_Index_Commands is
          if Ada.Strings.Fixed.Index
            (To_String (Result.Error_Text), "limit reached") /= 0
          then
-            Editor.Executor.Shared_Services.Report_Warning (S, "File Tree refresh limit reached");
+            Editor.Executor.Shared_Services.Report_Warning (S,
+              Localization.Text ("ui.file_tree_refresh_limit_reached"));
          elsif Selection_Disappeared then
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "File tree refreshed; selected path no longer exists");
+              (S, Localization.Text ("ui.file_tree_refreshed_selected_path_no_longer_exists"));
          elsif Length (Result.Error_Text) > 0 then
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "File tree refreshed with warnings: " &
-                    To_String (Result.Error_Text));
+              (S, Localization.Text
+                    ("ui.tpl.file_tree_refreshed_with_warnings", "error_text",
+                     To_String (Result.Error_Text)));
          else
-            Editor.Executor.Shared_Services.Report_Success (S, "File tree refreshed");
+            Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_refreshed"));
          end if;
       else
          Editor.File_Tree.Clear (S.Surface.File_Tree);
@@ -375,22 +398,26 @@ package body Editor.Executor.Project_File_Index_Commands is
          if Ada.Strings.Fixed.Index
            (To_String (Result.Error_Text), "limit reached") /= 0
          then
-            Editor.Executor.Shared_Services.Report_Warning (S, "File Tree refresh limit reached");
+            Editor.Executor.Shared_Services.Report_Warning (S,
+              Localization.Text ("ui.file_tree_refresh_limit_reached"));
          elsif Selection_Disappeared then
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "File tree refreshed; selected path no longer exists");
+              (S, Localization.Text ("ui.file_tree_refreshed_selected_path_no_longer_exists"));
          elsif Length (Result.Error_Text) > 0 then
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "File tree refreshed with warnings: " &
-                    To_String (Result.Error_Text));
+              (S, Localization.Text
+                    ("ui.tpl.file_tree_refreshed_with_warnings", "error_text",
+                     To_String (Result.Error_Text)));
          else
-            Editor.Executor.Shared_Services.Report_Success (S, "File tree refreshed");
+            Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_refreshed"));
          end if;
       elsif Result.Status = Editor.File_Tree.File_Tree_No_Project then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
       else
          Editor.Executor.Shared_Services.Report_Error
-           (S, "File tree refresh failed: " & File_Tree_Refresh_Failure_Message (Result));
+           (S, Localization.Text
+                 ("ui.tpl.file_tree_refresh_failed", "file_tree_refresh_failure_mess",
+                  File_Tree_Refresh_Failure_Message (Result)));
       end if;
    end Execute_Refresh_File_Tree;
 

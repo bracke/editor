@@ -15,6 +15,7 @@ with Editor.External_Producers.Execution_Policy;
 with Editor.External_Producers.Build_Requests;
 with Editor.External_Producers.Diagnostic_Line_Parsing;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Build_Command.Execution is
 
@@ -68,14 +69,14 @@ package body Editor.Build_Command.Execution is
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
             Command_Message   => To_Unbounded_String
-              ("Build unavailable: async build worker pool is stopping."));
+              (Localization.Text ("ui.build_unavailable_async_build_worker_pool_is_stopping")));
       elsif State.Build.Public_Job_Active then
          return
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
             Command_Message   => To_Unbounded_String
-              ("Build unavailable: another build job is active."));
+              (Localization.Text ("ui.build_unavailable_another_build_job_is_active")));
       end if;
 
       declare
@@ -102,7 +103,7 @@ package body Editor.Build_Command.Execution is
                  (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
                Diagnostic_Result => Empty_Diagnostics,
                Command_Message   => To_Unbounded_String
-                 ("Build unavailable: async build slot pool exhausted."));
+                 (Localization.Text ("ui.build_unavailable_async_build_slot_pool_exhausted")));
          end if;
 
          State.Build.Public_Async_Job_Queued := True;
@@ -127,7 +128,7 @@ package body Editor.Build_Command.Execution is
               (Editor.External_Producers.Build_Types.Build_Run_Succeeded,
                Output_Partial => True),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("Build started."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.build_started")));
       end;
    end Start_Public_Build_Run_Asynchronously;
 
@@ -152,7 +153,7 @@ package body Editor.Build_Command.Execution is
            (Build_Result      => Editor.External_Producers.Build_Requests.Build_Build_Run_Result
               (Editor.External_Producers.Build_Types.Build_Run_Not_Available),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("No queued build job."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.no_queued_build_job")));
          return False;
       end if;
 
@@ -179,7 +180,7 @@ package body Editor.Build_Command.Execution is
               (Editor.External_Producers.Build_Types.Build_Run_Succeeded,
                Output_Partial => True),
             Diagnostic_Result => Empty_Diagnostics,
-            Command_Message   => To_Unbounded_String ("Build still running."));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.build_still_running")));
          return False;
       end if;
 

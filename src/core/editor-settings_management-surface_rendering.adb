@@ -6,6 +6,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Layout;
 with Guikit.Settings_Panel;
+with Editor.Localization;
 use type Guikit.Settings_Panel.Field_Kind;
 
 package body Editor.Settings_Management.Surface_Rendering is
@@ -135,7 +136,7 @@ package body Editor.Settings_Management.Surface_Rendering is
       Guikit.Settings_Panel.Set_Configuration
         (Panel,
          (Line_Height    => Cell_H,
-          Title          => To_Unbounded_String (Shown ("Settings")),
+          Title          => To_Unbounded_String (Shown (Localization.Text ("ui.settings"))),
           Status         => To_Unbounded_String (Shown_Parts (Status_Text (Snapshot), " — ")),
           Status_Is_Error => Snapshot.Invalid_Count > 0,
           Switch_Tooltip  => Null_Unbounded_String,

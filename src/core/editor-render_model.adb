@@ -50,6 +50,7 @@ use type Editor.Syntax_Overlays.Overlay_Kind;
 use type Editor.Syntax.Syntax_Kind;
 with Editor.Ada_Language_Model;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 use type Editor.Buffers.Buffer_Id;
 
@@ -96,7 +97,7 @@ package body Editor.Render_Model is
             end Add;
          begin
             Add (File_Backed_Count, "file-backed");
-            Add (Untitled_Count, "scratch");
+            Add (Untitled_Count, Localization.Text ("ui.scratch_2"));
             Append (Message, To_String (Categories));
          end;
          Append (Message, ")");
@@ -755,7 +756,7 @@ package body Editor.Render_Model is
       elsif Length (S.Buffer_Lifecycle.File_Info.Display_Name) > 0 then
          O.File_Name := S.Buffer_Lifecycle.File_Info.Display_Name;
       else
-         O.File_Name := To_Unbounded_String ("Untitled");
+         O.File_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
       end if;
       declare
          Id : constant Editor.Buffers.Buffer_Id := Editor.Buffers.Global_Active_Buffer;
@@ -763,7 +764,9 @@ package body Editor.Render_Model is
          if Id /= Editor.Buffers.No_Buffer
            and then Editor.Buffers.Global_Has_Buffer_Label (Id)
          then
-            Append (O.File_Name, " [label: " & Editor.Buffers.Global_Buffer_Label (Id) & "]");
+            Append (O.File_Name, " " & Localization.Text
+                                   ("ui.tpl.label_4", "global_buffer_label",
+                                    Editor.Buffers.Global_Buffer_Label (Id)));
          end if;
          if Id /= Editor.Buffers.No_Buffer
            and then Editor.Buffers.Global_Has_Buffer_Note (Id)
@@ -864,11 +867,11 @@ package body Editor.Render_Model is
          if not O.Find_Visible then
             O.Find_Status_Text := Null_Unbounded_String;
          elsif Length (O.Find_Query) = 0 then
-            O.Find_Status_Text := To_Unbounded_String ("No query");
+            O.Find_Status_Text := To_Unbounded_String (Localization.Text ("ui.no_query"));
          elsif O.Find_Matches_Stale or else not O.Find_Matches_For_Active_Buffer then
-            O.Find_Status_Text := To_Unbounded_String ("Stale");
+            O.Find_Status_Text := To_Unbounded_String (Localization.Text ("ui.stale"));
          elsif O.Find_Match_Count = 0 then
-            O.Find_Status_Text := To_Unbounded_String ("No matches");
+            O.Find_Status_Text := To_Unbounded_String (Localization.Text ("ui.no_matches"));
          elsif O.Find_Selected_Match_Ordinal > 0 then
             O.Find_Status_Text := To_Unbounded_String
               (Ada.Strings.Fixed.Trim
@@ -886,7 +889,7 @@ package body Editor.Render_Model is
            (if Active_Find_Renderable
                and then Length (S.Search.Active_Find_Query) > 0
                and then Natural (S.Search.Active_Find_Matches.Length) = 0
-            then To_Unbounded_String ("No matches")
+            then To_Unbounded_String (Localization.Text ("ui.no_matches"))
             else Null_Unbounded_String);
       end;
       declare
@@ -1014,13 +1017,13 @@ package body Editor.Render_Model is
       if S.Buffer_Lifecycle.Dirty_Close_Prompt_Active then
          O.Dirty_Close_Message := To_Unbounded_String
            ((if S.Buffer_Lifecycle.Dirty_Close_Prompt_Save_Failure_Count > 0 then
-                "Save failed; buffer remains open"
+                Localization.Text ("ui.save_failed_buffer_remains_open")
              elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Conflicted_Count > 0 then
-                "File conflict requires resolution before save-and-close"
+                Localization.Text ("ui.file_conflict_requires_resolution_before_save_and_close")
              elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Unwritable_Count > 0 then
-                "Unwritable file blocks save-and-close"
+                Localization.Text ("ui.unwritable_file_blocks_save_and_close")
              elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Missing_Count > 0 then
-                "Missing backing file blocks save-and-close"
+                Localization.Text ("ui.missing_backing_file_blocks_save_and_close")
              elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_All_Buffers then
                 --  render should expose the
                 --  same reviewed dirty-set summary as the Executor outcome
@@ -1031,9 +1034,9 @@ package body Editor.Render_Model is
                    S.Buffer_Lifecycle.Dirty_Close_Prompt_File_Backed_Count,
                    S.Buffer_Lifecycle.Dirty_Close_Prompt_Untitled_Count)
              elsif S.Buffer_Lifecycle.Dirty_Close_Prompt_Untitled_Count > 0 then
-                "Discard unsaved scratch buffer?"
+                Localization.Text ("ui.discard_unsaved_scratch_buffer")
              else
-                "Unsaved changes require save, discard, or cancel"));
+                Localization.Text ("ui.unsaved_changes_require_save_discard_or_cancel")));
       else
          O.Dirty_Close_Message := Null_Unbounded_String;
       end if;

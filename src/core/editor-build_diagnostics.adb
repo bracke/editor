@@ -6,6 +6,7 @@ with Editor.External_Producers.Diagnostics;
 with Editor.Feature_Diagnostics;
 
 with Editor.External_Producers.Build_Types;
+with Editor.Localization;
 package body Editor.Build_Diagnostics is
 
    use type Build_Diagnostics_Ingestion_Policy;
@@ -72,13 +73,13 @@ package body Editor.Build_Diagnostics is
    begin
       case Request.Tool is
          when Editor.External_Producers.Build_Types.GPRbuild_Tool =>
-            return "Build / gprbuild";
+            return Localization.Text ("ui.build_gprbuild");
          when Editor.External_Producers.Build_Types.Alire_Build_Tool =>
-            return "Build / alr";
+            return Localization.Text ("ui.build_alr");
          when Editor.External_Producers.Build_Types.Custom_Build_Tool =>
-            return "Build / custom-build";
+            return Localization.Text ("ui.build_custom_build");
          when Editor.External_Producers.Build_Types.No_Build_Tool =>
-            return "Build";
+            return Localization.Text ("ui.build");
       end case;
    end Build_Diagnostic_Source_Display_Label;
 

@@ -16,6 +16,7 @@ with Editor.Feature_Diagnostics;
 with Editor.Feature_Panel;
 with Editor.Focus_Management;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Build_UI_Actions is
 
@@ -307,22 +308,24 @@ package body Editor.Build_UI_Actions is
       Snapshot.Run_Available := Editor.Commands.Availability_Metadata.Is_Available (Availability);
       Snapshot.Run_Command_Available := Snapshot.Run_Available;
       if Snapshot.Request_Valid then
-         Snapshot.Request_Status_Label := To_Unbounded_String ("Build request valid");
+         Snapshot.Request_Status_Label := To_Unbounded_String (Localization.Text ("ui.build_request_valid"));
       else
          Snapshot.Request_Status_Label := To_Unbounded_String
-           ("Build request invalid: "
-            & To_String (Snapshot.Request_Preview.Availability_Label));
+           (Localization.Text
+              ("ui.tpl.build_request_invalid", "reason",
+               To_String (Snapshot.Request_Preview.Availability_Label)));
       end if;
       if Snapshot.Run_Available then
-         Snapshot.Run_Availability_Label := To_Unbounded_String ("Build request ready");
+         Snapshot.Run_Availability_Label := To_Unbounded_String (Localization.Text ("ui.build_request_ready"));
          Snapshot.Run_Command_Status_Label :=
-           To_Unbounded_String ("Run command available");
+           To_Unbounded_String (Localization.Text ("ui.run_command_available"));
       else
          Snapshot.Run_Availability_Label := To_Unbounded_String
            (Editor.Commands.Availability_Metadata.Unavailable_Reason (Availability));
          Snapshot.Run_Command_Status_Label := To_Unbounded_String
-           ("Run command unavailable: "
-            & Editor.Commands.Availability_Metadata.Unavailable_Reason (Availability));
+           (Localization.Text
+              ("ui.tpl.run_command_unavailable", "reason",
+               Editor.Commands.Availability_Metadata.Unavailable_Reason (Availability)));
       end if;
       Snapshot.Request_Preview.Availability_Label :=
         Snapshot.Run_Availability_Label;
@@ -407,14 +410,14 @@ package body Editor.Build_UI_Actions is
          is
             Availability : constant Editor.Commands.Availability_Metadata.Command_Availability :=
               (if Selected_Source = 0
-               then Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected")
+               then Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostic_selected"))
                else Editor.Executor.Diagnostic_Quick_Fix_Action_Availability
                  (S, Selected_Source, Action_Index));
          begin
             if Selected_Source = 0 then
-               return "No diagnostic selected";
+               return Localization.Text ("ui.no_diagnostic_selected");
             elsif not Selected_Has_Quick_Fix then
-               return "Selected diagnostic has no quick fix";
+               return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
             elsif not Editor.Commands.Availability_Metadata.Is_Available (Availability) then
                return Editor.Commands.Availability_Metadata.Unavailable_Reason (Availability);
             else
@@ -440,9 +443,9 @@ package body Editor.Build_UI_Actions is
 
          Snapshot.Diagnostics_View.Suppressed_Count_Label :=
            To_Unbounded_String
-             ("Suppressed: "
-              & Ada.Strings.Fixed.Trim
-                  (Natural'Image (Suppressed_Count), Ada.Strings.Both));
+             (Localization.Text
+                ("ui.tpl.suppressed_count", "count",
+                 Ada.Strings.Fixed.Trim (Natural'Image (Suppressed_Count), Ada.Strings.Both)));
          Snapshot.Diagnostics_View.Show_Suppressed_Available :=
            Editor.Commands.Availability_Metadata.Is_Available (Show_Suppressed_Availability);
          Snapshot.Diagnostics_View.Show_Suppressed_Unavailable_Reason :=
@@ -472,70 +475,71 @@ package body Editor.Build_UI_Actions is
                    (S.Panel.Feature_Diagnostics, Positive (Selected_Source)));
          else
             Snapshot.Diagnostics_View.Quick_Fix_Label :=
-              To_Unbounded_String ("Apply quick fix");
+              To_Unbounded_String (Localization.Text ("ui.apply_quick_fix"));
             Snapshot.Diagnostics_View.Quick_Fix_Detail :=
               (if Selected_Source = 0 then
-                 To_Unbounded_String ("No diagnostic selected")
+                 To_Unbounded_String (Localization.Text ("ui.no_diagnostic_selected"))
                else
-                 To_Unbounded_String ("Selected diagnostic has no quick fix"));
+                 To_Unbounded_String (Localization.Text ("ui.selected_diagnostic_has_no_quick_fix")));
          end if;
          Snapshot.Diagnostics_View.Quick_Fix_Unavailable_Reason :=
            (if Snapshot.Diagnostics_View.Quick_Fix_Available then
               Null_Unbounded_String
             elsif Selected_Source = 0 then
-              To_Unbounded_String ("No diagnostic selected")
+              To_Unbounded_String (Localization.Text ("ui.no_diagnostic_selected"))
             elsif not Selected_Has_Quick_Fix then
-              To_Unbounded_String ("Selected diagnostic has no quick fix")
+              To_Unbounded_String (Localization.Text ("ui.selected_diagnostic_has_no_quick_fix"))
             else To_Unbounded_String
               (Editor.Commands.Availability_Metadata.Unavailable_Reason (Quick_Fix_Availability)));
 
          Snapshot.Diagnostics_View.Action_Summary_Label :=
            To_Unbounded_String
              ((if Snapshot.Diagnostics_View.Reveal_Available then
-                  "Actions: reveal, open source, suppress, restore, clear, quick fix"
+                  Localization.Text ("ui.actions_reveal_open_source_suppress_restore_clear_quick")
                else
-                  "Actions unavailable until diagnostics are produced"));
+                  Localization.Text ("ui.actions_unavailable_until_diagnostics_are_produced")));
 
          Append_Action_Row
-           ("Reveal diagnostics",
+           (Localization.Text ("ui.reveal_diagnostics"),
             Editor.Command_Ids.Command_Diagnostics_Show,
             Snapshot.Diagnostics_View.Reveal_Available,
-            "No build diagnostics to reveal");
+            Localization.Text ("ui.no_build_diagnostics_to_reveal"));
          Append_Action_Row
-           ("Open diagnostic source",
+           (Localization.Text ("ui.open_diagnostic_source"),
             Editor.Command_Ids.Command_Diagnostic_Open_Source,
             Snapshot.Diagnostics_View.Open_Source_Available,
             To_String (Snapshot.Diagnostics_View.Open_Source_Unavailable_Reason));
          Append_Action_Row
-           ("Suppress diagnostic",
+           (Localization.Text ("ui.suppress_diagnostic"),
             Editor.Command_Ids.Command_Diagnostic_Suppress_Selected,
             Snapshot.Diagnostics_View.Suppress_Available,
             To_String (Snapshot.Diagnostics_View.Suppress_Unavailable_Reason));
          Append_Action_Row
-           ("Show suppressed diagnostics",
+           (Localization.Text ("ui.show_suppressed_diagnostics"),
             Editor.Command_Ids.Command_Diagnostic_Show_Suppressed,
             Snapshot.Diagnostics_View.Show_Suppressed_Available,
             To_String
               (Snapshot.Diagnostics_View.Show_Suppressed_Unavailable_Reason));
          Append_Action_Row
-           ("Restore suppressed diagnostic",
+           (Localization.Text ("ui.restore_suppressed_diagnostic"),
             Editor.Command_Ids.Command_Diagnostic_Restore_Last_Suppressed,
             Snapshot.Diagnostics_View.Restore_Suppressed_Available,
             To_String
               (Snapshot.Diagnostics_View.Restore_Suppressed_Unavailable_Reason));
          Append_Action_Row
            ((if Selected_Suppressed_Text'Length > 0 then
-                "Restore selected suppressed: " & Selected_Suppressed_Text
+                Localization.Text
+                  ("ui.tpl.restore_selected_suppressed", "selected_suppressed_text",
+                   Selected_Suppressed_Text)
              else
-                "Restore selected suppressed diagnostic"),
+                Localization.Text ("ui.restore_selected_suppressed_diagnostic")),
             Editor.Command_Ids.Command_Diagnostic_Restore_Selected_Suppressed,
             Editor.Commands.Availability_Metadata.Is_Available (Restore_Selected_Availability),
             Editor.Commands.Availability_Metadata.Unavailable_Reason (Restore_Selected_Availability));
          Append_Action_Row
-           ("Clear suppressed diagnostics ("
-            & Ada.Strings.Fixed.Trim
-                (Natural'Image (Suppressed_Count), Ada.Strings.Both)
-            & ")",
+           (Localization.Text
+              ("ui.tpl.clear_suppressed_diagnostics", "suppressed_count",
+               Ada.Strings.Fixed.Trim (Natural'Image (Suppressed_Count), Ada.Strings.Both)),
             Editor.Command_Ids.Command_Diagnostic_Clear_Suppressed,
             Editor.Commands.Availability_Metadata.Is_Available (Clear_Suppressed_Availability),
             Editor.Commands.Availability_Metadata.Unavailable_Reason (Clear_Suppressed_Availability));

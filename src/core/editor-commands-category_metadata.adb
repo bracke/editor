@@ -7,6 +7,7 @@ with Editor.Commands.Descriptors; use Editor.Commands.Descriptors;
 with Editor.Commands.Editing_Ids;
 with Editor.Commands.Navigation_Ids;
 with Editor.Commands.Stable_Names;
+with Editor.Localization;
 
 package body Editor.Commands.Category_Metadata is
 
@@ -27,37 +28,37 @@ package body Editor.Commands.Category_Metadata is
    begin
       case Category is
          when File_Category =>
-            return "File";
+            return Localization.Text ("ui.file");
          when Project_Category =>
-            return "Project";
+            return Localization.Text ("ui.project");
          when Edit_Category =>
-            return "Edit";
+            return Localization.Text ("ui.edit");
          when Selection_Category =>
-            return "Selection";
+            return Localization.Text ("ui.selection");
          when Navigation_Category =>
-            return "Navigation";
+            return Localization.Text ("ui.navigation");
          when Search_Category =>
-            return "Search";
+            return Localization.Text ("ui.search");
          when Panel_Category =>
-            return "Panels";
+            return Localization.Text ("ui.panels");
          when View_Category =>
-            return "View";
+            return Localization.Text ("ui.view");
          when Diagnostics_Category =>
-            return "Diagnostics";
+            return Localization.Text ("ui.diagnostics");
          when Bookmarks_Category =>
-            return "Bookmarks";
+            return Localization.Text ("ui.bookmarks");
          when Overlay_Category =>
-            return "Overlays";
+            return Localization.Text ("ui.overlays");
          when Message_Category =>
-            return "Messages";
+            return Localization.Text ("ui.messages");
          when Theme_Category =>
-            return "Theme";
+            return Localization.Text ("ui.theme");
          when Settings_Category =>
-            return "Settings";
+            return Localization.Text ("ui.settings");
          when Workspace_Category =>
-            return "Workspace";
+            return Localization.Text ("ui.workspace");
          when Internal_Category =>
-            return "Internal";
+            return Localization.Text ("ui.internal");
       end case;
    end Category_Label;
 
@@ -67,29 +68,29 @@ package body Editor.Commands.Category_Metadata is
       Stable : constant String := Stable_Names.Stable_Command_Name (Id);
    begin
       if Ada.Strings.Fixed.Index (Stable, "build.") = Stable'First then
-         return "Build";
+         return Localization.Text ("ui.build");
       elsif Ada.Strings.Fixed.Index (Stable, "recent-projects.") = Stable'First then
-         return "Recent Projects";
+         return Localization.Text ("ui.recent_projects");
       elsif Ada.Strings.Fixed.Index (Stable, "file-tree.") = Stable'First then
-         return "File Tree";
+         return Localization.Text ("ui.file_tree");
       elsif Ada.Strings.Fixed.Index (Stable, "outline.") = Stable'First then
-         return "Outline";
+         return Localization.Text ("ui.outline");
       elsif Ada.Strings.Fixed.Index (Stable, "semantic.") = Stable'First
         or else Ada.Strings.Fixed.Index (Stable, "language.index.") = Stable'First
       then
-         return "Language";
+         return Localization.Text ("ui.language");
       elsif Ada.Strings.Fixed.Index (Stable, "buffer-switcher.") = Stable'First
         or else Stable = "switch-buffer"
       then
-         return "Buffers";
+         return Localization.Text ("ui.buffers");
       elsif Ada.Strings.Fixed.Index (Stable, "keybindings.") = Stable'First
         or else Ada.Strings.Fixed.Index (Stable, "keybinding.") = Stable'First
       then
-         return "Keybindings";
+         return Localization.Text ("ui.keybindings");
       elsif Ada.Strings.Fixed.Index (Stable, "command-palette.") = Stable'First
         or else Stable = "open-command-palette"
       then
-         return "Command Palette";
+         return Localization.Text ("ui.command_palette");
       else
          return Category_Label (Descriptor (Id).Category);
       end if;
@@ -151,39 +152,39 @@ package body Editor.Commands.Category_Metadata is
       if Stable'Length = 0 then
          return "";
       elsif Ada.Strings.Fixed.Index (Stable, "file-tree.") = Stable'First then
-         return "File Tree";
+         return Localization.Text ("ui.file_tree");
       elsif Ada.Strings.Fixed.Index (Stable, "diagnostics.") = Stable'First
         or else Ada.Strings.Fixed.Index (Stable, "problems.") = Stable'First
       then
-         return "Diagnostics";
+         return Localization.Text ("ui.diagnostics");
       elsif Ada.Strings.Fixed.Index (Stable, "build.") = Stable'First then
-         return "Build";
+         return Localization.Text ("ui.build");
       elsif Ada.Strings.Fixed.Index (Stable, "project-search.") = Stable'First
         or else Ada.Strings.Fixed.Index (Stable, "search-results.") = Stable'First
       then
-         return "Project Search";
+         return Localization.Text ("ui.project_search");
       elsif Ada.Strings.Fixed.Index (Stable, "outline.") = Stable'First then
-         return "Outline";
+         return Localization.Text ("ui.outline");
       elsif Ada.Strings.Fixed.Index (Stable, "semantic.") = Stable'First
         or else Ada.Strings.Fixed.Index (Stable, "language.index.") = Stable'First
       then
-         return "Language";
+         return Localization.Text ("ui.language");
       elsif Ada.Strings.Fixed.Index (Stable, "quick-open.") = Stable'First then
-         return "Quick Open";
+         return Localization.Text ("ui.quick_open");
       elsif Ada.Strings.Fixed.Index (Stable, "recent-projects.") = Stable'First then
-         return "Recent Projects";
+         return Localization.Text ("ui.recent_projects");
       elsif Ada.Strings.Fixed.Index (Stable, "buffer-switcher.") = Stable'First
         or else Stable = "switch-buffer"
       then
-         return "Buffers";
+         return Localization.Text ("ui.buffers");
       elsif Ada.Strings.Fixed.Index (Stable, "command-palette.") = Stable'First
         or else Stable = "open-command-palette"
       then
-         return "Command Palette";
+         return Localization.Text ("ui.command_palette");
       elsif Ada.Strings.Fixed.Index (Stable, "keybindings.") = Stable'First
         or else Stable = "keybinding.validate"
       then
-         return "Keybindings";
+         return Localization.Text ("ui.keybindings");
       else
          return "";
       end if;
@@ -209,13 +210,13 @@ package body Editor.Commands.Category_Metadata is
          Add ("project/file safety protection retained");
       end if;
       if Editor.Commands.Classification.Is_Configuration_Command (Id) then
-         Add ("configuration safety check retained");
+         Add (Localization.Text ("ui.configuration_safety_check_retained"));
       end if;
       if not Editor.Commands.Classification.Is_Bindable_Command (Id) then
-         Add ("not keybindable");
+         Add (Localization.Text ("ui.not_keybindable"));
       end if;
       if Length (Result) = 0 then
-         Add ("no special safety check");
+         Add (Localization.Text ("ui.no_special_safety_check"));
       end if;
       return To_String (Result);
    end Guard_Label;

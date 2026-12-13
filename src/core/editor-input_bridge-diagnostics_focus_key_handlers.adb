@@ -6,6 +6,7 @@ with Editor.Feature_Diagnostics;
 with Editor.Layout;
 with Editor.Render_Cache;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Diagnostics_Focus_Key_Handlers is
 
@@ -66,9 +67,9 @@ package body Editor.Input_Bridge.Diagnostics_Focus_Key_Handlers is
             if Editor.Feature_Diagnostics.Restore_Selected_Suppressed_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               Report_Info ("Selected suppressed diagnostic restored.");
+               Report_Info (Localization.Text ("ui.selected_suppressed_diagnostic_restored"));
             else
-               Report_Info ("No suppressed diagnostic selected.");
+               Report_Info (Localization.Text ("ui.no_suppressed_diagnostic_selected"));
             end if;
          when Editor.Keybindings.Key_Delete =>
             declare
@@ -77,9 +78,9 @@ package body Editor.Input_Bridge.Diagnostics_Focus_Key_Handlers is
                    (S.Panel.Feature_Diagnostics);
             begin
                if Cleared = 0 then
-                  Report_Info ("No suppressed diagnostics.");
+                  Report_Info (Localization.Text ("ui.no_suppressed_diagnostics_sentence"));
                else
-                  Report_Info ("Suppressed diagnostics cleared.");
+                  Report_Info (Localization.Text ("ui.suppressed_diagnostics_cleared"));
                end if;
             end;
          when others =>

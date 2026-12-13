@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Validation_Audit is
 
@@ -98,7 +99,7 @@ package body Editor.Missing_Stale_Recovery.Validation_Audit is
         and then Validate_File_Tree_Mutation_Target
           (File_Tree_Activate_Node, "", "").State = Target_Missing
         and then Validate_File_Tree_Mutation_Target
-          (File_Tree_Create_File, "missing/new.adb", "", "missing").State =
+          (File_Tree_Create_File, "missing/new.adb", "", Localization.Text ("ui.missing")).State =
             Target_Parent_Directory_Missing;
    end Assert_File_Tree_Mutations_Preflight_At_Execution;
 

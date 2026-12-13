@@ -63,6 +63,7 @@ with Editor.View;
 with Editor.Build_UI;
 with Editor.Executor.Buffer_Close_Prompt_Commands;
 with Editor.Executor.Buffer_Close_Commands;
+with Editor.Localization;
 
 package body Editor.Executor.File_Save_Commands is
 
@@ -87,7 +88,7 @@ package body Editor.Executor.File_Save_Commands is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not save file";
+      return Localization.Text ("ui.could_not_save_file");
    end Save_Failure_Recovery_Message;
 
    function Read_Failure_Recovery_Message
@@ -96,7 +97,7 @@ package body Editor.Executor.File_Save_Commands is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not " & Operation & " buffer";
+      return Localization.Text ("ui.tpl.could_not_buffer", "operation", Operation);
    end Read_Failure_Recovery_Message;
 
    procedure Resolve_Active_Buffer_Save_Target
@@ -777,7 +778,7 @@ package body Editor.Executor.File_Save_Commands is
                 (To_String (Target.Path)))
          then
             Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-            Editor.Executor.Shared_Services.Report_Info (S, "No workspace state");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_workspace_state"));
          else
             Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
             --  completeness: stale dirty reload/revert prompts are
@@ -787,11 +788,14 @@ package body Editor.Executor.File_Save_Commands is
             --  text was preserved.
             case Target.Kind is
                when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
-                  Editor.Executor.Shared_Services.Report_Warning (S, "Reload confirmation is no longer valid");
+                  Editor.Executor.Shared_Services.Report_Warning (S,
+                    Localization.Text ("ui.reload_confirmation_is_no_longer_valid"));
                when Editor.Pending_Transitions.Pending_Revert_Active_Buffer =>
-                  Editor.Executor.Shared_Services.Report_Warning (S, "Revert confirmation is no longer valid");
+                  Editor.Executor.Shared_Services.Report_Warning (S,
+                    Localization.Text ("ui.revert_confirmation_is_no_longer_valid"));
                when others =>
-                  Editor.Executor.Shared_Services.Report_Warning (S, Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
+                  Editor.Executor.Shared_Services.Report_Warning (S,
+                                                                  Editor.Dirty_Guards.Pending_Transition_No_Longer_Valid_Message);
             end case;
          end if;
          return;
@@ -802,7 +806,8 @@ package body Editor.Executor.File_Save_Commands is
             Editor.Executor.Buffer_Close_Prompt_Commands.Execute_Close_All_Buffers_Confirmed (S);
             return;
          when Editor.Pending_Transitions.Pending_Close_Other_Buffers =>
-            Editor.Executor.Buffer_Close_Prompt_Commands.Execute_Close_Other_Buffers_Confirmed (S, Editor.Buffers.Buffer_Id (Target.Buffer_Id));
+            Editor.Executor.Buffer_Close_Prompt_Commands.Execute_Close_Other_Buffers_Confirmed (S,
+                                                                                                Editor.Buffers.Buffer_Id (Target.Buffer_Id));
             return;
          when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
             if Editor.Buffers.Global_Contains
@@ -845,10 +850,10 @@ package body Editor.Executor.File_Save_Commands is
                   Apply_Reload_Buffer_Local_Lifecycle (S);
                   Update_Saved_Baseline_After_Reload (S, Reload_Path, Reload_Display);
                   File_Lifecycle_Invalidate_Derived_State
-                    (S, "Derived state is stale after reload");
+                    (S, Localization.Text ("ui.derived_state_is_stale_after_reload"));
                   Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
                   Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-                  Editor.Executor.Shared_Services.Report_Success (S, "Buffer reloaded");
+                  Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_reloaded"));
                end;
             end if;
             return;
@@ -893,10 +898,10 @@ package body Editor.Executor.File_Save_Commands is
                   Apply_Revert_Buffer_Local_Lifecycle (S);
                   Update_Saved_Baseline_After_Revert (S, Revert_Path, Revert_Display);
                   File_Lifecycle_Invalidate_Derived_State
-                    (S, "Derived state is stale after revert");
+                    (S, Localization.Text ("ui.derived_state_is_stale_after_revert"));
                   Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
                   Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
-                  Editor.Executor.Shared_Services.Report_Success (S, "Buffer reverted");
+                  Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_reverted"));
                end;
             end if;
             return;
@@ -1085,19 +1090,19 @@ package body Editor.Executor.File_Save_Commands is
          Message : constant String :=
            (case Target.Kind is
               when Editor.Pending_Transitions.Pending_Switch_Project =>
-                 "Switch project cancelled",
+                 Localization.Text ("ui.switch_project_cancelled"),
               when Editor.Pending_Transitions.Pending_Close_Project
                  | Editor.Pending_Transitions.Pending_Clear_Project =>
-                 "Close project cancelled",
+                 Localization.Text ("ui.close_project_cancelled"),
               when Editor.Pending_Transitions.Pending_Clear_Workspace_State =>
-                 "Clear workspace cancelled",
+                 Localization.Text ("ui.clear_workspace_cancelled"),
               when Editor.Pending_Transitions.Pending_Open_Project
                  | Editor.Pending_Transitions.Pending_Open_Recent_Project =>
-                 "Project open cancelled",
+                 Localization.Text ("ui.project_open_cancelled"),
               when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
-                 "Reload cancelled",
+                 Localization.Text ("ui.reload_cancelled"),
               when Editor.Pending_Transitions.Pending_Revert_Active_Buffer =>
-                 "Revert cancelled",
+                 Localization.Text ("ui.revert_cancelled"),
               when others =>
                  Editor.Dirty_Guards.Pending_Transition_Canceled_Message);
       begin

@@ -16,6 +16,7 @@ use type Editor.File_Tree.File_Tree_Node_Kind;
 with Editor.Focus_Management;
 with Editor.Project;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Delete_Commands is
 
@@ -33,26 +34,26 @@ package body Editor.Executor.File_Tree_Delete_Commands is
       Active_Buffer_Was_Deleted : Boolean := False;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No File Tree node selected");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       elsif Summary.Parent = Editor.File_Tree.No_File_Tree_Node then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Cannot delete project root");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.cannot_delete_project_root"));
          return;
       elsif not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif not Ada.Directories.Exists (To_String (Summary.Absolute_Path)) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Target no longer exists.");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.target_no_longer_exists_sentence"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Source_Project_Bounded (S, Summary)
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Source_Matches_Filesystem (Summary)
@@ -66,19 +67,19 @@ package body Editor.Executor.File_Tree_Delete_Commands is
          --  Delete remains confirmation-first at the filesystem mutation
          --  boundary; unconfirmed routes must not reveal impact-specific
          --  outcomes or mutate state.
-         Editor.Executor.Shared_Services.Report_Info (S, "Delete cancelled.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.delete_cancelled_sentence"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Open_Buffer_Blocks_File_Tree_Mutation
           (S, To_String (Summary.Absolute_Path), For_Delete => True)
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "Dirty buffer preserved.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.dirty_buffer_preserved"));
          return;
       elsif Summary.Kind = Editor.File_Tree.Directory_Node
         and then not Editor.Executor.File_Tree_Mutation_Commands
           .Directory_Is_Empty (To_String (Summary.Absolute_Path))
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Directory is not empty");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.directory_is_not_empty"));
          return;
       end if;
 
@@ -139,22 +140,22 @@ package body Editor.Executor.File_Tree_Delete_Commands is
                  (S, To_String (Parent_After_Delete));
             end if;
             Editor.Executor.Shared_Services.Report_Success
-              (S, Editor.Executor.File_Tree_Mutation_Commands
-                    .File_Tree_Outcome_Kind_Label (Summary.Kind)
-                  & " deleted.");
+              (S, Localization.Text
+                    ("ui.tpl.deleted", "file_tree_outcome_kind_label",
+                     Editor.Executor.File_Tree_Mutation_Commands .File_Tree_Outcome_Kind_Label (Summary.Kind)));
          else
             Editor.Executor.Shared_Services.Report_Warning
-              (S, Editor.Executor.File_Tree_Mutation_Commands
-                    .File_Tree_Outcome_Kind_Label (Summary.Kind)
-                  & " deleted; refresh failed.");
+              (S, Localization.Text
+                    ("ui.tpl.deleted_refresh_failed", "file_tree_outcome_kind_label",
+                     Editor.Executor.File_Tree_Mutation_Commands .File_Tree_Outcome_Kind_Label (Summary.Kind)));
          end if;
       exception
          when Ada.Directories.Name_Error =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Target no longer exists.");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_no_longer_exists_sentence"));
          when Ada.Directories.Use_Error =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Permission denied");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.permission_denied"));
          when others =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not delete File Tree item");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_delete_file_tree_item"));
       end;
    end Execute_File_Tree_Delete_Selected;
 

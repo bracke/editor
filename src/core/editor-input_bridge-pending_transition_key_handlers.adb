@@ -3,6 +3,7 @@ with Editor.Cursor;
 with Editor.Focus_Management;
 with Editor.Render_Cache;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Pending_Transition_Key_Handlers is
 
@@ -50,7 +51,7 @@ package body Editor.Input_Bridge.Pending_Transition_Key_Handlers is
             if Editor.Focus_Management.Command_Allowed_While_Pending (Id) then
                Execute (Id, Chord.Modifiers.Shift);
             else
-               Report_Info ("Command unavailable while confirmation is pending");
+               Report_Info (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                Editor.Render_Cache.Invalidate_All;
             end if;
       end case;

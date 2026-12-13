@@ -25,6 +25,7 @@ with Editor.Render_Cache;
 with Editor.Settings;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.File_Save_As_Commands is
 
@@ -209,19 +210,20 @@ package body Editor.Executor.File_Save_As_Commands is
         or else (Editor.Executor.File_Lifecycle_Confirmation_Pending (S)
                  and then not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
       Resolve_Active_Buffer_Save_As_Source (S);
 
       if not Active_Buffer_Save_Target_Available (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif Path'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Error (S, "No target path for Save As");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.no_target_path_for_save_as"));
          return;
       elsif not Validate_Save_As_Target_Path (Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid Save As target");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_save_as_target"));
          return;
       end if;
 
@@ -239,7 +241,7 @@ package body Editor.Executor.File_Save_As_Commands is
          Mark_Active_Buffer_Saved_As (S, Result);
          Clear_Dirty_Close_Prompt (S);
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after save as");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_save_as"));
          if Editor.Project.Has_Project (S.Project_Runtime.Project)
            and then Editor.Project.Is_Under_Project (S.Project_Runtime.Project, Path)
          then
@@ -258,7 +260,7 @@ package body Editor.Executor.File_Save_As_Commands is
          end if;
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Saved file as");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.saved_file_as"));
       else
          S.Buffer_Lifecycle.File_Info := Previous_File;
          S.Buffer_Lifecycle.File_Info.Dirty := Previous_Dirty;
@@ -281,15 +283,15 @@ package body Editor.Executor.File_Save_As_Commands is
              (Result.Status = Editor.Files.File_Save_Invalid_Path
               and then not Parent_Missing)
          then
-            Editor.Executor.Shared_Services.Report_Error (S, "Invalid Save As target");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_save_as_target"));
          elsif Result.Status = Editor.Files.File_Save_Parent_Unavailable
            or else Parent_Missing
          then
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not save file as");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_save_file_as"));
          elsif Result.Status = Editor.Files.File_Save_Permission_Denied then
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not save file as");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_save_file_as"));
          else
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not save file as");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_save_file_as"));
          end if;
       end if;
    end Execute_Save_As;

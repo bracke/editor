@@ -189,6 +189,7 @@ with Ada.Text_IO;
 with Ada.IO_Exceptions;
 
 with Editor.Executor;
+with Editor.Localization;
 use Editor.Executor;
 use type Editor.Messages.Message_Severity;
 
@@ -399,7 +400,7 @@ package body Editor.Executor.Command_Result_Commands is
                 (Id = Editor.Command_Ids.Command_Confirm_Close_Save
                  or else Id = Editor.Command_Ids.Command_Confirm_Close_Discard)
               and then
-                (Reason = "Selected buffer is no longer open"
+                (Localization.English_Of (Reason) = "Selected buffer is no longer open"
                  or else Reason = Editor.Commands.Workflow_Messages.Reason_Close_Review_Stale);
          begin
             if not Allow_Stale_Close_Cleanup then
@@ -418,20 +419,22 @@ package body Editor.Executor.Command_Result_Commands is
                          (Reason));
                end if;
                if Id = Editor.Command_Ids.Command_Diagnostics_Filter_Build
-                 and then Reason = "No build diagnostics"
+                 and then Localization.English_Of (Reason) = "No build diagnostics"
                then
-                  Editor.Executor.Shared_Services.Report_Info (S, Editor.Feature_Diagnostics.Message_No_Build_Diagnostics);
+                  Editor.Executor.Shared_Services.Report_Info (S,
+                                                               Editor.Feature_Diagnostics.Message_No_Build_Diagnostics);
                elsif (Id = Editor.Command_Ids.Command_Diagnostics_Select_Next
                       or else Id = Editor.Command_Ids.Command_Diagnostics_Select_Previous)
-                 and then Reason = "No visible diagnostics"
+                 and then Localization.English_Of (Reason) = "No visible diagnostics"
                then
-                  Editor.Executor.Shared_Services.Report_Info (S, Editor.Feature_Diagnostics.Message_No_Visible_Diagnostic);
+                  Editor.Executor.Shared_Services.Report_Info (S,
+                                                               Editor.Feature_Diagnostics.Message_No_Visible_Diagnostic);
                elsif Id = Editor.Command_Ids.Command_Focus_Outline
-                 and then Reason =
+                 and then Localization.English_Of (Reason) =
                    Editor.Outline.Reason_Feature_Panel_Already_Focused
                then
                   Editor.Executor.Shared_Services.Report_Info (S, Editor.Outline.Message_Outline_Focused);
-               elsif Reason =
+               elsif Localization.English_Of (Reason) =
                  "Command unavailable while confirmation is pending."
                then
                   Editor.Executor.Shared_Services.Report_Warning (S, Reason);

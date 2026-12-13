@@ -6,6 +6,7 @@ with Editor.Buffers.Path_And_Labeling;
 with Editor.Buffers.Registry_Tagging;
 with Editor.Project;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Buffers.Registry_Metadata is
 
@@ -130,7 +131,11 @@ package body Editor.Buffers.Registry_Metadata is
                end if;
             end;
          else
-            return Name & " — buffer " & Buffer_Id'Image (Id);
+            return Localization.Text
+                     ("ui.tpl.buffer",
+                      Arguments =>
+                        [Localization.Argument_Of ("name", Name),
+                         Localization.Argument_Of ("id", Buffer_Id'Image (Id))]);
          end if;
       end;
    end Display_Label;
@@ -151,37 +156,39 @@ package body Editor.Buffers.Registry_Metadata is
          Decorated : Unbounded_String := To_Unbounded_String (Base);
       begin
          if Registry.Items (I).Has_Label then
-            Append (Decorated, " [label: " & To_String (Registry.Items (I).Label) & "]");
+            Append (Decorated, " " & Localization.Text ("ui.tpl.label_2", "items",
+                                                        To_String (Registry.Items (I).Label)));
          end if;
          if Registry.Items (I).Pinned then
             Append (Decorated, " [Pinned]");
          end if;
          if Registry.Items (I).Has_Group then
-            Append (Decorated, " [group: " & To_String (Registry.Items (I).Group) & "]");
+            Append (Decorated, " " & Localization.Text ("ui.tpl.group_2", "items",
+                                                        To_String (Registry.Items (I).Group)));
          end if;
          if Registry.Items (I).Has_Note then
             Append (Decorated, " — " & To_String (Registry.Items (I).Note));
          end if;
 
          if File.Missing_Target_Surfaced then
-            return To_String (Decorated) & " — missing target";
+            return Localization.Text ("ui.tpl.missing_target", "decorated", To_String (Decorated));
          elsif File.External_Change_Surfaced and then File.Dirty then
-            return To_String (Decorated) & " — conflict pending";
+            return Localization.Text ("ui.tpl.conflict_pending", "decorated", To_String (Decorated));
          elsif File.External_Change_Surfaced then
-            return To_String (Decorated) & " — external change";
+            return Localization.Text ("ui.tpl.external_change", "decorated", To_String (Decorated));
          elsif File.Unreadable_Target_Surfaced
            or else File.Last_Reload_Failed
            or else File.Last_Revert_Failed
          then
-            return To_String (Decorated) & " — unreadable target";
+            return Localization.Text ("ui.tpl.unreadable_target", "decorated", To_String (Decorated));
          elsif File.Unwritable_Target_Surfaced then
-            return To_String (Decorated) & " — unwritable target";
+            return Localization.Text ("ui.tpl.unwritable_target", "decorated", To_String (Decorated));
          elsif File.Dirty and then File.Last_Save_Failed and then File.Has_Path then
-            return To_String (Decorated) & " — retry save";
+            return Localization.Text ("ui.tpl.retry_save", "decorated", To_String (Decorated));
          elsif File.Blocked_Close_Surfaced then
-            return To_String (Decorated) & " — close blocked";
+            return Localization.Text ("ui.tpl.close_blocked", "decorated", To_String (Decorated));
          elsif not File.Has_Path then
-            return To_String (Decorated) & " — untitled";
+            return Localization.Text ("ui.tpl.untitled", "decorated", To_String (Decorated));
          else
             return To_String (Decorated);
          end if;
@@ -312,7 +319,7 @@ package body Editor.Buffers.Registry_Metadata is
          else
             Result.File_Path := Null_Unbounded_String;
             Result.Has_Scratch_Label := True;
-            Result.Scratch_Label := To_Unbounded_String ("No backing file");
+            Result.Scratch_Label := To_Unbounded_String (Localization.Text ("ui.no_backing_file"));
          end if;
          Result.Has_Project_Relative_Path := In_Project;
          if In_Project then

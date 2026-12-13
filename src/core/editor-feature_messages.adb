@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
 with Editor.Contextual_Help;
 with Ada.Strings.Fixed;
+with Editor.Localization;
 
 package body Editor.Feature_Messages is
 
@@ -62,9 +63,9 @@ package body Editor.Feature_Messages is
    is
    begin
       case Severity is
-         when Info_Message    => return "info";
-         when Warning_Message => return "warning";
-         when Error_Message   => return "error";
+         when Info_Message    => return Localization.Text ("ui.info_2");
+         when Warning_Message => return Localization.Text ("ui.warning_2");
+         when Error_Message   => return Localization.Text ("ui.error_2");
       end case;
    end Severity_Label;
 
@@ -505,7 +506,7 @@ package body Editor.Feature_Messages is
    begin
       if Row = 0
         or else Editor.Feature_Panel.Row_Count (Panel) = 0
-        or else Editor.Feature_Panel.Row_Label (Panel, 1) /= "Messages"
+        or else Localization.English_Of (Editor.Feature_Panel.Row_Label (Panel, 1)) /= "Messages"
         or else not Editor.Feature_Panel.Projection_Row_Index_Is_Valid (Panel, Row)
         or else not Editor.Feature_Panel.Row_Is_Selectable (Panel, Positive (Row))
       then
@@ -759,19 +760,19 @@ package body Editor.Feature_Messages is
       Result : Unbounded_String := Null_Unbounded_String;
    begin
       if Errors > 0 then
-         Append (Result, Plural (Errors, "error", "errors"));
+         Append (Result, Plural (Errors, Localization.Text ("ui.error_2"), "errors"));
       end if;
       if Warnings > 0 then
          if Length (Result) > 0 then
             Append (Result, ", ");
          end if;
-         Append (Result, Plural (Warnings, "warning", "warnings"));
+         Append (Result, Plural (Warnings, Localization.Text ("ui.warning_2"), "warnings"));
       end if;
       if Info > 0 then
          if Length (Result) > 0 then
             Append (Result, ", ");
          end if;
-         Append (Result, Plural (Info, "info", "info"));
+         Append (Result, Plural (Info, Localization.Text ("ui.info_2"), Localization.Text ("ui.info_2")));
       end if;
       return To_String (Result);
    end Severity_Summary;
@@ -786,16 +787,18 @@ package body Editor.Feature_Messages is
       Visible_Count : constant Natural := Visible_Row_Count (Messages);
    begin
       if Count = 0 then
-         return "No messages";
+         return Localization.Text ("ui.no_messages");
       end if;
 
       if Filter_Is_Active (Messages) then
          if Visible_Count = 0 then
-            return "Messages: no matching messages";
+            return Localization.Text ("ui.messages_no_matching_messages");
          else
-            return "Messages: "
-              & Editor.Image_Helpers.Trim_Image (Visible_Count) & " of "
-              & Editor.Image_Helpers.Trim_Image (Count) & " messages";
+            return Localization.Text
+                     ("ui.tpl.messages_of_messages",
+                      Arguments =>
+                        [Localization.Argument_Of ("visible_count", Localization.Number (Visible_Count)),
+                         Localization.Argument_Of ("count", Localization.Number (Count))]);
          end if;
       end if;
 
@@ -803,7 +806,7 @@ package body Editor.Feature_Messages is
       if Errors = 0 and then Warnings = 0 and then Info = Count then
          return "Messages: " & Plural (Count, "message", "messages");
       else
-         return "Messages: " & Severity_Summary (Errors, Warnings, Info);
+         return Localization.Text ("ui.tpl.messages", "severity_summary", Severity_Summary (Errors, Warnings, Info));
       end if;
    end Build_Messages_Header_Text;
 
@@ -845,7 +848,7 @@ package body Editor.Feature_Messages is
       Editor.Feature_Panel.Append_Row
         (Panel      => Panel,
          Kind       => Editor.Feature_Panel.Feature_Row_Header,
-         Label      => "Messages",
+         Label      => Localization.Text ("ui.messages"),
          Detail     => Build_Messages_Header_Text (Messages),
          Selectable => False);
 
@@ -853,7 +856,7 @@ package body Editor.Feature_Messages is
          Editor.Feature_Panel.Append_Row
            (Panel         => Panel,
             Kind          => Editor.Feature_Panel.Feature_Row_Empty_State,
-            Label         => "No messages",
+            Label         => Localization.Text ("ui.no_messages"),
             Detail        => Editor.Contextual_Help.Empty_Messages_Detail,
             Selectable    => False,
             Activatable   => False,
@@ -863,8 +866,8 @@ package body Editor.Feature_Messages is
          Editor.Feature_Panel.Append_Row
            (Panel         => Panel,
             Kind          => Editor.Feature_Panel.Feature_Row_Empty_State,
-            Label         => "No matching messages",
-            Detail        => "Clear the filter to show messages.",
+            Label         => Localization.Text ("ui.no_matching_messages"),
+            Detail        => Localization.Text ("ui.clear_the_filter_to_show_messages"),
             Selectable    => False,
             Activatable   => False,
             Has_Target    => False,
@@ -972,7 +975,7 @@ package body Editor.Feature_Messages is
 
       Source_Index := Editor.Feature_Panel.Row_Source_Index (Panel, Positive (Row));
       if Editor.Feature_Panel.Row_Count (Panel) = 0
-        or else Editor.Feature_Panel.Row_Label (Panel, 1) /= "Messages"
+        or else Localization.English_Of (Editor.Feature_Panel.Row_Label (Panel, 1)) /= "Messages"
       then
          return 0;
       end if;
@@ -1061,92 +1064,92 @@ package body Editor.Feature_Messages is
 
    function Message_Messages_Shown return String is
    begin
-      return "Messages shown";
+      return Localization.Text ("ui.messages_shown");
    end Message_Messages_Shown;
 
    function Message_Messages_Cleared return String is
    begin
-      return "Messages cleared";
+      return Localization.Text ("ui.messages_cleared");
    end Message_Messages_Cleared;
 
    function Message_No_Messages return String is
    begin
-      return "No messages";
+      return Localization.Text ("ui.no_messages");
    end Message_No_Messages;
 
    function Message_No_Selected_Message return String is
    begin
-      return "No message selected";
+      return Localization.Text ("ui.no_message_selected");
    end Message_No_Selected_Message;
 
    function Message_No_Visible_Message return String is
    begin
-      return "Messages: no visible message";
+      return Localization.Text ("ui.messages_no_visible_message");
    end Message_No_Visible_Message;
 
    function Message_No_Target return String is
    begin
-      return "Messages: no target";
+      return Localization.Text ("ui.messages_no_target");
    end Message_No_Target;
 
    function Message_Target_Unavailable return String is
    begin
-      return "Messages: target unavailable";
+      return Localization.Text ("ui.messages_target_unavailable");
    end Message_Target_Unavailable;
 
    function Message_Filter_Cleared return String is
    begin
-      return "Messages: filter cleared";
+      return Localization.Text ("ui.messages_filter_cleared");
    end Message_Filter_Cleared;
 
    function Message_All_Severities_Shown return String is
    begin
-      return "Messages: all severities shown";
+      return Localization.Text ("ui.messages_all_severities_shown");
    end Message_All_Severities_Shown;
 
    function Message_Info_Hidden return String is
    begin
-      return "Messages: info hidden";
+      return Localization.Text ("ui.messages_info_hidden");
    end Message_Info_Hidden;
 
    function Message_Info_Shown return String is
    begin
-      return "Messages: info shown";
+      return Localization.Text ("ui.messages_info_shown");
    end Message_Info_Shown;
 
    function Message_Warnings_Hidden return String is
    begin
-      return "Messages: warnings hidden";
+      return Localization.Text ("ui.messages_warnings_hidden");
    end Message_Warnings_Hidden;
 
    function Message_Warnings_Shown return String is
    begin
-      return "Messages: warnings shown";
+      return Localization.Text ("ui.messages_warnings_shown");
    end Message_Warnings_Shown;
 
    function Message_Errors_Hidden return String is
    begin
-      return "Messages: errors hidden";
+      return Localization.Text ("ui.messages_errors_hidden");
    end Message_Errors_Hidden;
 
    function Message_Errors_Shown return String is
    begin
-      return "Messages: errors shown";
+      return Localization.Text ("ui.messages_errors_shown");
    end Message_Errors_Shown;
 
    function Message_Message_Cleared return String is
    begin
-      return "Messages: selected message cleared";
+      return Localization.Text ("ui.messages_selected_message_cleared");
    end Message_Message_Cleared;
 
    function Message_Message_Copied return String is
    begin
-      return "Messages: copied selected message";
+      return Localization.Text ("ui.messages_copied_selected_message");
    end Message_Message_Copied;
 
    function Reason_No_Message_Rows return String is
    begin
-      return "No messages";
+      return Localization.Text ("ui.no_messages");
    end Reason_No_Message_Rows;
 
 end Editor.Feature_Messages;

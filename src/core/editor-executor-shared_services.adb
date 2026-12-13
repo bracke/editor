@@ -9,6 +9,7 @@ with Editor.State;
 with Editor.View;
 
 with Editor.Commands.Reference_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Executor.Shared_Services is
@@ -96,9 +97,11 @@ package body Editor.Executor.Shared_Services is
    begin
       for I in 1 .. Count loop
          declare
+            --  The message's English, whatever language it is shown in.
             Text : constant String :=
-              Editor.Messages.Text
-                (Editor.Messages.Visible_Message (S.Panel.Messages, I, Now, Config));
+              Localization.English_Of
+                (Editor.Messages.Text
+                   (Editor.Messages.Visible_Message (S.Panel.Messages, I, Now, Config)));
          begin
             if Text = "Workspace restored."
               or else Ada.Strings.Fixed.Index

@@ -15,6 +15,7 @@ with Editor.Focus_Management;
 with Editor.Messages;
 with Editor.Panel_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Feature_Panel_Commands is
 
@@ -68,7 +69,7 @@ package body Editor.Executor.Feature_Panel_Commands is
               (Editor.Feature_Panel.Active_Feature (S.Panel.Feature_Panel))
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Feature panel: no active feature");
+                 (Localization.Text ("ui.feature_panel_no_active_feature"));
             elsif not Editor.Feature_Panel.Has_Selectable_Row (S.Panel.Feature_Panel)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
@@ -96,7 +97,7 @@ package body Editor.Executor.Feature_Panel_Commands is
               (Editor.Feature_Panel.Active_Feature (S.Panel.Feature_Panel))
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Feature panel: no active feature");
+                 (Localization.Text ("ui.feature_panel_no_active_feature"));
             elsif not Editor.Feature_Panel.Has_Selection (S.Panel.Feature_Panel) then
                return Editor.Commands.Availability_Metadata.Unavailable
                  (Editor.Feature_Panel.Reason_No_Feature_Panel_Row_Selected);
@@ -121,7 +122,7 @@ package body Editor.Executor.Feature_Panel_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a feature-panel command");
+              (Localization.Text ("ui.not_a_feature_panel_command"));
       end case;
    end Feature_Panel_Command_Availability;
 
@@ -208,7 +209,7 @@ package body Editor.Executor.Feature_Panel_Commands is
             elsif not Editor.Feature_Panel_Controller.Dispatch_Active_Feature_Clear
               (S)
             then
-               Report_Info (S, "Feature panel: no active feature");
+               Report_Info (S, Localization.Text ("ui.feature_panel_no_active_feature"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.No_Op (Id);
             end if;

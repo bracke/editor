@@ -19,6 +19,7 @@ with Editor.Render_Cache;
 with Editor.Search_Results;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Search_Results_Commands is
 
@@ -80,7 +81,7 @@ package body Editor.Executor.Search_Results_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a search-results command");
+              (Localization.Text ("ui.command_is_not_a_search_results_command"));
       end case;
    end Search_Results_Command_Availability;
 
@@ -124,7 +125,7 @@ package body Editor.Executor.Search_Results_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "Navigation target unavailable.");
+      Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
    end Report_Target_Unavailable;
 
    function Search_Results_Visible_Row_Count return Natural
@@ -171,7 +172,7 @@ package body Editor.Executor.Search_Results_Commands is
          Editor.Focus_Management.Set_Focus_Owner
            (S, Editor.Focus_Management.Focus_Project_Search_Results);
       else
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       end if;
       Editor.Panels.Set_Current (S.Panel.Panels);
       Editor.Render_Cache.Invalidate_All;
@@ -182,7 +183,7 @@ package body Editor.Executor.Search_Results_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          Editor.Project_Search.Move_Selected_Result
            (S.Surface.Project_Search, Editor.Project_Search.Previous_Result, False);
@@ -198,7 +199,7 @@ package body Editor.Executor.Search_Results_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          Editor.Project_Search.Move_Selected_Result
            (S.Surface.Project_Search, Editor.Project_Search.Next_Result, False);
@@ -215,7 +216,7 @@ package body Editor.Executor.Search_Results_Commands is
       Steps : constant Natural := Search_Results_Visible_Row_Count;
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          for I in 1 .. Steps loop
             Editor.Project_Search.Move_Selected_Result
@@ -234,7 +235,7 @@ package body Editor.Executor.Search_Results_Commands is
       Steps : constant Natural := Search_Results_Visible_Row_Count;
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          for I in 1 .. Steps loop
             Editor.Project_Search.Move_Selected_Result

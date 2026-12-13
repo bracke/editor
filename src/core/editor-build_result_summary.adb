@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
+with Editor.Localization;
 
 package body Editor.Build_Result_Summary is
 
@@ -184,7 +185,7 @@ package body Editor.Build_Result_Summary is
          Tool_Kind => Build_Result_No_Tool,
          Request_Mode => Build_Result_Request_None,
          Working_Context_Label => "",
-         Runner_Status_Label => "not available",
+         Runner_Status_Label => Localization.Text ("ui.not_available"),
          Primary_Message => Message,
          Diagnostics_Ingestion_Status => Diagnostics_Ingestion_Not_Requested);
    end Summary_From_Unavailable_Message;
@@ -192,16 +193,17 @@ package body Editor.Build_Result_Summary is
    function Status_Label (Summary : Latest_Build_Result_Summary) return String is
    begin
       if not Summary.Has_Result then
-         return "No build result yet.";
+         return Localization.Text ("ui.no_build_result_yet");
       end if;
       case Summary.Kind is
-         when Build_Result_Summary_None => return "No build result yet.";
-         when Build_Result_Summary_Succeeded => return "Build succeeded";
-         when Build_Result_Summary_Failed => return "Build failed";
-         when Build_Result_Summary_Unavailable => return "Build unavailable: check the Build panel run availability reason.";
-         when Build_Result_Summary_Timed_Out => return "Build timed out";
-         when Build_Result_Summary_Cancelled => return "Build cancelled";
-         when Build_Result_Summary_Output_Truncated => return "Build output truncated";
+         when Build_Result_Summary_None => return Localization.Text ("ui.no_build_result_yet");
+         when Build_Result_Summary_Succeeded => return Localization.Text ("ui.build_succeeded_2");
+         when Build_Result_Summary_Failed => return Localization.Text ("ui.build_failed_2");
+         when Build_Result_Summary_Unavailable => return
+           Localization.Text ("ui.build_unavailable_check_the_build_panel_run_availability_rea");
+         when Build_Result_Summary_Timed_Out => return Localization.Text ("ui.build_timed_out");
+         when Build_Result_Summary_Cancelled => return Localization.Text ("ui.build_cancelled");
+         when Build_Result_Summary_Output_Truncated => return Localization.Text ("ui.build_output_truncated");
       end case;
    end Status_Label;
 
@@ -218,7 +220,7 @@ package body Editor.Build_Result_Summary is
    function Command_Label (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Length (Summary.Invocation_Label) = 0 then
-         return "command unavailable";
+         return Localization.Text ("ui.command_unavailable_2");
       end if;
       return To_String (Summary.Invocation_Label);
    end Command_Label;
@@ -229,7 +231,7 @@ package body Editor.Build_Result_Summary is
    begin
       case Summary.Request_Mode is
          when Build_Result_Request_None => return "no request";
-         when Build_Result_Request_Manual => return "manual request";
+         when Build_Result_Request_Manual => return Localization.Text ("ui.manual_request");
          when Build_Result_Request_Candidate_Derived =>
             return "candidate-derived request";
          when Build_Result_Request_Test_Or_Internal =>
@@ -241,9 +243,9 @@ package body Editor.Build_Result_Summary is
    begin
       if Summary.Has_Duration then
          if Summary.Duration_Milliseconds < 1_000 then
-            return "duration "
-              & Editor.Image_Helpers.Trim_Image (Summary.Duration_Milliseconds)
-              & " ms";
+            return Localization.Text
+                     ("ui.tpl.duration_ms", "duration_milliseconds",
+                      Localization.Number (Summary.Duration_Milliseconds));
          else
             declare
                Tenths : constant Natural :=
@@ -278,7 +280,7 @@ package body Editor.Build_Result_Summary is
    function Timeout_Label (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Summary.Timed_Out then
-         return "timed out";
+         return Localization.Text ("ui.timed_out");
       end if;
       return "not timed out";
    end Timeout_Label;
@@ -287,7 +289,7 @@ package body Editor.Build_Result_Summary is
      (Summary : Latest_Build_Result_Summary) return String is
    begin
       if Summary.Cancelled then
-         return "cancelled";
+         return Localization.Text ("ui.cancelled");
       elsif Summary.Cancellation_Unsupported then
          return "cancellation unsupported";
       end if;
@@ -318,7 +320,7 @@ package body Editor.Build_Result_Summary is
         and then not Summary.Stdout_Truncated
         and then not Summary.Stderr_Truncated
       then
-         return "Partial output captured";
+         return Localization.Text ("ui.partial_output_captured");
       end if;
       return "output complete within captured bounds";
    end Partial_Output_Label;
@@ -328,37 +330,51 @@ package body Editor.Build_Result_Summary is
    begin
       case Summary.Diagnostics_Ingestion_Status is
          when Diagnostics_Ingestion_Not_Requested =>
-            return "Diagnostics not requested.";
+            return Localization.Text ("ui.diagnostics_not_requested_sentence");
          when Diagnostics_Ingestion_Disabled =>
-            return "Diagnostics ingestion disabled.";
+            return Localization.Text ("ui.diagnostics_ingestion_disabled_sentence");
          when Diagnostics_Ingestion_Succeeded =>
             if Summary.Has_Diagnostics_Count then
                if Summary.Diagnostics_Count_If_Available = 0 then
-                  return "No diagnostics.";
+                  return Localization.Text ("ui.no_diagnostics_sentence");
                else
                   if Summary.Has_Diagnostics_Severity_Counts then
-                     return "Diagnostics produced:" & Natural'Image
-                       (Summary.Diagnostics_Count_If_Available)
-                       & " (errors" & Natural'Image (Summary.Diagnostics_Error_Count)
-                       & ", warnings" & Natural'Image (Summary.Diagnostics_Warning_Count)
-                       & ", info" & Natural'Image (Summary.Diagnostics_Info_Count)
-                       & ", notes" & Natural'Image (Summary.Diagnostics_Note_Count)
-                       & ", unknown" & Natural'Image (Summary.Diagnostics_Unknown_Count)
-                       & ")";
+                     return Localization.Text
+                              ("ui.tpl.diagnostics_produced_errors_warnings_info_notes_un",
+                               Arguments =>
+                                 [Localization.Argument_Of
+                                    ("diagnostics_count_if_available",
+                                     Localization.Number (Summary.Diagnostics_Count_If_Available)),
+                                  Localization.Argument_Of
+                                    ("diagnostics_error_count",
+                                     Localization.Number (Summary.Diagnostics_Error_Count)),
+                                  Localization.Argument_Of
+                                    ("diagnostics_warning_count",
+                                     Localization.Number (Summary.Diagnostics_Warning_Count)),
+                                  Localization.Argument_Of
+                                    ("diagnostics_info_count",
+                                     Localization.Number (Summary.Diagnostics_Info_Count)),
+                                  Localization.Argument_Of
+                                    ("diagnostics_note_count",
+                                     Localization.Number (Summary.Diagnostics_Note_Count)),
+                                  Localization.Argument_Of
+                                    ("diagnostics_unknown_count",
+                                     Localization.Number (Summary.Diagnostics_Unknown_Count))]);
                   else
-                     return "Diagnostics produced:" & Natural'Image
-                       (Summary.Diagnostics_Count_If_Available);
+                     return Localization.Text
+                              ("ui.tpl.diagnostics_produced", "diagnostics_count_if_available",
+                               Localization.Number (Summary.Diagnostics_Count_If_Available));
                   end if;
                end if;
             else
-               return "Diagnostics produced";
+               return Localization.Text ("ui.diagnostics_produced");
             end if;
          when Diagnostics_Ingestion_No_Diagnostics =>
-            return "No diagnostics.";
+            return Localization.Text ("ui.no_diagnostics_sentence");
          when Diagnostics_Ingestion_Parse_Partial =>
-            return "Diagnostics parsed partially; review output for details.";
+            return Localization.Text ("ui.diagnostics_parsed_partially_review_output_for_details");
          when Diagnostics_Ingestion_Failed =>
-            return "Diagnostics ingestion failed; review output for details.";
+            return Localization.Text ("ui.diagnostics_ingestion_failed_review_output_for_details");
       end case;
    end Diagnostics_Label;
 
@@ -367,7 +383,9 @@ package body Editor.Build_Result_Summary is
    is
    begin
       if Summary.Has_Diagnostics_Severity_Counts then
-         return "errors" & Natural'Image (Summary.Diagnostics_Error_Count);
+         return Localization.Text
+                  ("ui.tpl.errors", "diagnostics_error_count",
+                   Localization.Number (Summary.Diagnostics_Error_Count));
       elsif Summary.Has_Diagnostics_Count
         and then Summary.Diagnostics_Count_If_Available = 0
       then
@@ -381,7 +399,9 @@ package body Editor.Build_Result_Summary is
    is
    begin
       if Summary.Has_Diagnostics_Severity_Counts then
-         return "warnings" & Natural'Image (Summary.Diagnostics_Warning_Count);
+         return Localization.Text
+                  ("ui.tpl.warnings", "diagnostics_warning_count",
+                   Localization.Number (Summary.Diagnostics_Warning_Count));
       elsif Summary.Has_Diagnostics_Count
         and then Summary.Diagnostics_Count_If_Available = 0
       then
@@ -406,7 +426,7 @@ package body Editor.Build_Result_Summary is
       end Append_Part;
    begin
       if not Summary.Has_Result then
-         return "No build result yet.";
+         return Localization.Text ("ui.no_build_result_yet");
       end if;
 
       Append_Part (Status_Label (Summary));
@@ -416,8 +436,9 @@ package body Editor.Build_Result_Summary is
 
       if Summary.Has_Exit_Code then
          Append_Part
-           ("exit " & Ada.Strings.Fixed.Trim
-              (Integer'Image (Summary.Exit_Code_If_Available), Ada.Strings.Both));
+           (Localization.Text
+              ("ui.tpl.exit", "exit_code_if_available",
+               Ada.Strings.Fixed.Trim (Integer'Image (Summary.Exit_Code_If_Available), Ada.Strings.Both)));
       end if;
 
       if Summary.Has_Duration then
@@ -426,9 +447,9 @@ package body Editor.Build_Result_Summary is
 
       if Summary.Has_Diagnostics_Count then
          Append_Part
-           ("diagnostics "
-            & Editor.Image_Helpers.Trim_Image
-                (Summary.Diagnostics_Count_If_Available));
+           (Localization.Text
+              ("ui.tpl.diagnostics", "diagnostics_count_if_available",
+               Localization.Number (Summary.Diagnostics_Count_If_Available)));
       end if;
 
       if Summary.Stdout_Truncated or else Summary.Stderr_Truncated then
@@ -436,9 +457,9 @@ package body Editor.Build_Result_Summary is
       end if;
 
       if Summary.Timed_Out then
-         Append_Part ("timed out");
+         Append_Part (Localization.Text ("ui.timed_out"));
       elsif Summary.Cancelled then
-         Append_Part ("cancelled");
+         Append_Part (Localization.Text ("ui.cancelled"));
       end if;
 
       return To_String (Result);

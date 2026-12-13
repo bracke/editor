@@ -5,6 +5,7 @@ with Editor.Buffer_Switcher;
 with Editor.Navigation_History;
 with Editor.Project_Search;
 with Editor.Quick_Open;
+with Editor.Localization;
 
 package body Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks is
 
@@ -25,15 +26,15 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks is
    begin
       case Surface is
          when Open_Buffer_Switcher_Surface =>
-            return "Open Buffer Switcher";
+            return Localization.Text ("ui.open_buffer_switcher");
          when Quick_Open_Surface =>
-            return "Quick Open";
+            return Localization.Text ("ui.quick_open");
          when Project_Search_Surface =>
-            return "Project Search";
+            return Localization.Text ("ui.project_search");
          when Bookmarks_Surface =>
-            return "Bookmarks";
+            return Localization.Text ("ui.bookmarks");
          when Navigation_History_Surface =>
-            return "Navigation History";
+            return Localization.Text ("ui.navigation_history");
       end case;
    end Surface_Name;
 
@@ -206,7 +207,7 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks is
          Add_Failure (Result, S, "file lifecycle commands no longer route through Executor");
       end if;
       if not Contract.Command_Invocation_Surface_Canonical then
-         Add_Failure (Result, S, "Command Palette/keybinding invocation is not descriptor/canonical-command based");
+         Add_Failure (Result, S, Localization.Text ("ui.command_palette_keybinding_invocation_is_not_descriptor_cano"));
       end if;
       if not Contract.Persistence_Domains_Separated then
          Add_Failure (Result, S, "settings/workspace/recent/keybinding persistence domains are not separated");

@@ -42,6 +42,7 @@ with Editor.Quick_Open_Markers;
 with Editor.Rectangle_Selection;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Command_Surface_Commands is
 
@@ -76,17 +77,20 @@ package body Editor.Executor.Command_Surface_Commands is
 
          when Command_Goto_Line_Prefill_Current =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif S.Caret.Carets.Length = 0
               or else Editor.State.Line_Count (S) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No current caret location");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_current_caret_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Open_Quick_Open =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -94,7 +98,8 @@ package body Editor.Executor.Command_Surface_Commands is
             if not Has_Project
               and then not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -125,7 +130,7 @@ package body Editor.Executor.Command_Surface_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -133,14 +138,14 @@ package body Editor.Executor.Command_Surface_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Ada.Strings.Fixed.Trim
               (Editor.Go_To_Line.Text (S.Surface.Go_To_Line),
                Ada.Strings.Both)'Length = 0
               and then not Editor.Go_To_Line.Has_Error (S.Surface.Go_To_Line)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No go-to-line query to clear");
+                 (Localization.Text ("ui.no_go_to_line_query_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -149,13 +154,13 @@ package body Editor.Executor.Command_Surface_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a command-surface command");
+              (Localization.Text ("ui.command_is_not_a_command_surface_command"));
       end case;
    end Command_Surface_Command_Availability;
 
@@ -200,12 +205,12 @@ package body Editor.Executor.Command_Surface_Commands is
    is
    begin
       if not Editor.Command_Palette.Is_Open then
-         Editor.Executor.Shared_Services.Report_Info (S, "Command Palette closed.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.command_palette_closed_sentence"));
          return;
       end if;
 
       Editor.Command_Palette.Toggle_Show_Help_Row;
-      Editor.Executor.Shared_Services.Report_Info (S, "Command help display toggled");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.command_help_display_toggled"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Palette_Show_Command_Help;
 
@@ -246,7 +251,8 @@ package body Editor.Executor.Command_Surface_Commands is
       case Id is
          when Command_Palette_Show_Command_Help =>
             if not Editor.Command_Palette.Is_Open then
-               Editor.Executor.Shared_Services.Report_Info (S, "Command Palette closed.");
+               Editor.Executor.Shared_Services.Report_Info (S,
+                 Localization.Text ("ui.command_palette_closed_sentence"));
                return Editor.Command_Execution.Unavailable (Id);
             end if;
             Execute_Palette_Show_Command_Help (S);
@@ -259,12 +265,12 @@ package body Editor.Executor.Command_Surface_Commands is
                return Editor.Command_Execution.Cancelled (Id);
             elsif S.Buffer_Lifecycle.File_Conflict_Prompt_Active then
                Editor.Executor.File_Save_Commands.Clear_File_Conflict_Prompt (S);
-               Editor.Executor.Shared_Services.Report_Info (S, "File conflict cancelled");
+               Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_conflict_cancelled"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Cancelled (Id);
             elsif Editor.Guided_Prompts.Is_Active (S.Workflow.Guided_Prompt) then
                Editor.Guided_Prompts.Cancel (S.Workflow.Guided_Prompt);
-               Editor.Executor.Shared_Services.Report_Info (S, "Prompt cancelled.");
+               Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.prompt_cancelled_sentence"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Cancelled (Id);
             elsif Editor.Overlay_Focus.Has_Active_Overlay (S.Panel.Overlay_Focus) then

@@ -34,6 +34,7 @@ with Editor.Executor.Selection_Commands;
 with Editor.Executor.Semantic_Commands;
 with Editor.Executor.Terminal_Commands;
 with Editor.Executor.Workspace_Commands;
+with Editor.Localization;
 
 package body Editor.Executor.Command_Kind_Availability_Commands is
 
@@ -79,13 +80,14 @@ package body Editor.Executor.Command_Kind_Availability_Commands is
             when Command_Restore_Workspace_State =>
                return Editor.Commands.Availability_Metadata.Available;
             when No_Command =>
-               return Editor.Commands.Availability_Metadata.Unavailable ("No command");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_command"));
             when others =>
                if Editor.Guided_Prompts.Is_Confirmation (S.Workflow.Guided_Prompt) then
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("Command unavailable while confirmation is pending");
+                    (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                else
-                  return Editor.Commands.Availability_Metadata.Unavailable ("Another prompt is active");
+                  return Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.another_prompt_is_active"));
                end if;
          end case;
       end if;
@@ -98,7 +100,7 @@ package body Editor.Executor.Command_Kind_Availability_Commands is
 
       case Id is
          when No_Command =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("No command selected");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_command_selected"));
 
          when Command_Save_File .. Command_Move_Buffer_File
             | Command_Confirm_Close_Save .. Command_Cancel_Close
@@ -114,7 +116,8 @@ package body Editor.Executor.Command_Kind_Availability_Commands is
          when Command_Toggle_Bookmark
             =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 

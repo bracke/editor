@@ -9,6 +9,7 @@ with Ada.Text_IO;
 with Editor.Image_Helpers;
 with Editor.Theme;
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Settings_Management is
@@ -283,10 +284,10 @@ package body Editor.Settings_Management is
    function Category_Label (Category : Setting_Category) return String is
    begin
       case Category is
-         when Appearance_Setting => return "Appearance";
-         when Editor_Setting => return "Editor";
-         when View_Setting => return "View";
-         when Command_Palette_Setting => return "Command Palette";
+         when Appearance_Setting => return Localization.Text ("ui.appearance");
+         when Editor_Setting => return Localization.Text ("ui.editor");
+         when View_Setting => return Localization.Text ("ui.view");
+         when Command_Palette_Setting => return Localization.Text ("ui.command_palette");
       end case;
    end Category_Label;
 
@@ -369,7 +370,7 @@ package body Editor.Settings_Management is
          Editable           => True,
          Toggleable         => Desc.Kind = Setting_Boolean,
          Modified           => Val /= To_String (Desc.Default),
-         Valid              => Msg = "Setting is valid.",
+         Valid              => Localization.English_Of (Msg) = "Setting is valid.",
          Selected           => False);
    end Row_At;
 
@@ -415,15 +416,18 @@ package body Editor.Settings_Management is
    function Update_Status_Label (Status : Setting_Update_Status) return String is
    begin
       case Status is
-         when Setting_Update_Ok => return "Setting updated.";
-         when Setting_Update_Unknown => return "Unknown setting.";
-         when Setting_Update_Not_Toggleable => return "Selected setting is not toggleable.";
-         when Setting_Update_Invalid_Value => return "Invalid setting value.";
-         when Setting_Update_Already_Default => return "Selected setting is already default.";
-         when Setting_Update_No_Selection => return "No setting selected.";
-         when Setting_Update_Confirmation_Required => return "Confirm reset all settings.";
-         when Setting_Update_Confirmation_Cancelled => return "Settings reset cancelled.";
-         when Setting_Update_Blocked_By_Confirmation => return "Command unavailable while confirmation is pending.";
+         when Setting_Update_Ok => return Localization.Text ("ui.setting_updated");
+         when Setting_Update_Unknown => return Localization.Text ("ui.unknown_setting_sentence");
+         when Setting_Update_Not_Toggleable => return
+           Localization.Text ("ui.selected_setting_is_not_toggleable_sentence");
+         when Setting_Update_Invalid_Value => return Localization.Text ("ui.invalid_setting_value_sentence");
+         when Setting_Update_Already_Default => return
+           Localization.Text ("ui.selected_setting_is_already_default_sentence");
+         when Setting_Update_No_Selection => return Localization.Text ("ui.no_setting_selected_sentence");
+         when Setting_Update_Confirmation_Required => return Localization.Text ("ui.confirm_reset_all_settings_2");
+         when Setting_Update_Confirmation_Cancelled => return Localization.Text ("ui.settings_reset_cancelled");
+         when Setting_Update_Blocked_By_Confirmation => return
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence");
       end case;
    end Update_Status_Label;
 
@@ -436,10 +440,10 @@ package body Editor.Settings_Management is
    begin
       case Status is
          when Setting_Update_Ok =>
-            if Label = "Unknown setting" then
-               return "Setting updated.";
+            if Localization.English_Of (Label) = "Unknown setting" then
+               return Localization.Text ("ui.setting_updated");
             else
-               return Label & " setting updated.";
+               return Localization.Text ("ui.tpl.setting_updated", "label", Label);
             end if;
          when others =>
             return Update_Status_Label (Status);
@@ -914,12 +918,16 @@ package body Editor.Settings_Management is
       Summary   : Settings_Persistence_Summary) return String
    is
       Op : constant String := Lower (Trimmed (Operation));
-      Prefix : constant String := (if Op = "save" or else Op = "saved" then "Settings saved" else "Settings loaded");
+      Prefix : constant String := (if Op = "save" or else Op = "saved" then Localization.Text ("ui.settings_saved") else
+        Localization.Text ("ui.settings_loaded"));
       Detail : constant String :=
-        Editor.Image_Helpers.Trim_Image (Summary.Unknown_Field_Count) & " unsupported, "
-        & Editor.Image_Helpers.Trim_Image (Summary.Invalid_Value_Count) & " invalid, "
-        & Editor.Image_Helpers.Trim_Image (Summary.Forbidden_Field_Count) & " forbidden-domain, "
-        & Editor.Image_Helpers.Trim_Image (Summary.Malformed_Line_Count) & " malformed";
+        Localization.Text
+          ("ui.tpl.unsupported_invalid_forbidden_domain_malformed",
+           Arguments =>
+             [Localization.Argument_Of ("unknown_field_count", Localization.Number (Summary.Unknown_Field_Count)),
+              Localization.Argument_Of ("invalid_value_count", Localization.Number (Summary.Invalid_Value_Count)),
+              Localization.Argument_Of ("forbidden_field_count", Localization.Number (Summary.Forbidden_Field_Count)),
+              Localization.Argument_Of ("malformed_line_count", Localization.Number (Summary.Malformed_Line_Count))]);
    begin
       case Summary.Status is
          when Editor.Settings.Settings_Ok =>
@@ -933,15 +941,15 @@ package body Editor.Settings_Management is
                return Prefix & "; " & Detail & ".";
             end if;
          when Editor.Settings.Settings_Not_Found =>
-            return "Settings file unavailable.";
+            return Localization.Text ("ui.settings_file_unavailable_sentence");
          when Editor.Settings.Settings_Write_Error =>
-            return "Settings file could not be written.";
+            return Localization.Text ("ui.settings_file_could_not_be_written");
          when Editor.Settings.Settings_Read_Error =>
-            return "Settings file could not be read.";
+            return Localization.Text ("ui.settings_file_could_not_be_read");
          when Editor.Settings.Settings_Invalid_Format =>
-            return "Settings file has an invalid format.";
+            return Localization.Text ("ui.settings_file_has_an_invalid_format_sentence");
          when Editor.Settings.Settings_Unsupported_Version =>
-            return "Settings file version is not supported.";
+            return Localization.Text ("ui.settings_file_version_is_not_supported");
          when Editor.Settings.Settings_Partial_Load =>
             return Prefix & "; " & Detail & ".";
       end case;
@@ -1035,26 +1043,36 @@ package body Editor.Settings_Management is
         and then Result.Forbidden_Domain_Count = 0
         and then Result.Malformed_Line_Count = 0
       then
-         return "Settings audit ok: "
-           & Editor.Image_Helpers.Trim_Image (Result.Supported_Field_Count)
-           & " supported fields.";
+         return Localization.Text
+                  ("ui.tpl.settings_audit_ok_supported_fields", "supported_field_count",
+                   Localization.Number (Result.Supported_Field_Count));
       else
-         return "Settings audit: "
-           & Editor.Image_Helpers.Trim_Image (Result.Unknown_Field_Count) & " unknown, "
-           & Editor.Image_Helpers.Trim_Image (Result.Invalid_Value_Count) & " invalid, "
-           & Editor.Image_Helpers.Trim_Image (Result.Forbidden_Domain_Count) & " forbidden-domain, "
-           & Editor.Image_Helpers.Trim_Image (Result.Malformed_Line_Count) & " malformed.";
+         return Localization.Text
+                  ("ui.tpl.settings_audit_unknown_invalid_forbidden_domain_ma",
+                   Arguments =>
+                     [Localization.Argument_Of
+                        ("unknown_field_count",
+                         Localization.Number (Result.Unknown_Field_Count)),
+                      Localization.Argument_Of
+                        ("invalid_value_count",
+                         Localization.Number (Result.Invalid_Value_Count)),
+                      Localization.Argument_Of
+                        ("forbidden_domain_count",
+                         Localization.Number (Result.Forbidden_Domain_Count)),
+                      Localization.Argument_Of
+                        ("malformed_line_count",
+                         Localization.Number (Result.Malformed_Line_Count))]);
       end if;
    end File_Audit_Summary;
 
    function Domain_Audit_Summary (Result : Domain_Separation_Audit) return String is
    begin
       if Result.Forbidden_Field_Count = 0 then
-         return "Settings domain separation ok.";
+         return Localization.Text ("ui.settings_domain_separation_ok");
       else
-         return "Settings domain separation warning: "
-           & Editor.Image_Helpers.Trim_Image (Result.Forbidden_Field_Count)
-           & " forbidden field groups.";
+         return Localization.Text
+                  ("ui.tpl.settings_domain_separation_warning_forbidden_field", "forbidden_field_count",
+                   Localization.Number (Result.Forbidden_Field_Count));
       end if;
    end Domain_Audit_Summary;
 
@@ -1072,13 +1090,13 @@ package body Editor.Settings_Management is
       Result.Pending_Reset_All := UI.Pending_Reset_All;
       if UI.Pending_Reset_All then
          Result.Confirmation_Message := To_Unbounded_String
-           ("Confirm reset all settings to defaults. Keybindings, workspace, recent projects, and buffers will not be changed.");
+           (Localization.Text ("ui.confirm_reset_all_settings_to_defaults_keybindings_works"));
       end if;
       Result.Row_Count := Setting_Count;
       Result.Audit_Summary := To_Unbounded_String
-        ("Settings surface: "
-         & Editor.Image_Helpers.Trim_Image (Setting_Count)
-         & " supported global preferences.");
+        (Localization.Text
+           ("ui.tpl.settings_surface_supported_global_preferences", "setting_count",
+            Localization.Number (Setting_Count)));
       Audit_Domain_Separation_Text
         ("theme=" & Editor.Settings.Theme_Id (Settings) & ASCII.LF &
          "line-numbers=" & Editor.Settings.Line_Number_Mode_Name (Settings) & ASCII.LF &
@@ -1157,7 +1175,7 @@ package body Editor.Settings_Management is
       if Availability.Available then
          return "Available.";
       elsif To_String (Availability.Reason)'Length = 0 then
-         return "Command unavailable.";
+         return Localization.Text ("ui.command_unavailable_sentence");
       else
          return To_String (Availability.Reason);
       end if;
@@ -1178,7 +1196,7 @@ package body Editor.Settings_Management is
          return
            (Available => False,
             Reason    => To_Unbounded_String
-              ("Command unavailable while confirmation is pending."));
+              (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence")));
       end if;
 
       case Action is
@@ -1191,28 +1209,33 @@ package body Editor.Settings_Management is
 
          when Settings_Action_Toggle_Selected =>
             if Key'Length = 0 then
-               return (Available => False, Reason => To_Unbounded_String ("No setting selected."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_setting_selected_sentence")));
             end if;
             declare
                Row : constant Setting_Row := Row_At (Settings, UI.Selected_Index);
             begin
                if not Row.Editable then
-                  return (Available => False, Reason => To_Unbounded_String ("Selected setting is not editable."));
+                  return (Available => False, Reason => To_Unbounded_String (
+                    Localization.Text ("ui.selected_setting_is_not_editable_sentence")));
                elsif not Row.Toggleable then
-                  return (Available => False, Reason => To_Unbounded_String ("Selected setting is not toggleable."));
+                  return (Available => False, Reason => To_Unbounded_String (
+                    Localization.Text ("ui.selected_setting_is_not_toggleable_sentence")));
                end if;
             end;
             return Result;
 
          when Settings_Action_Cycle_Selected =>
             if Key'Length = 0 then
-               return (Available => False, Reason => To_Unbounded_String ("No setting selected."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_setting_selected_sentence")));
             end if;
             return Result;
 
          when Settings_Action_Set_Selected_Value =>
             if Key'Length = 0 then
-               return (Available => False, Reason => To_Unbounded_String ("No setting selected."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_setting_selected_sentence")));
             end if;
             Scratch := Settings;
             Set_Setting_Value (Scratch, Key, Value, Status);
@@ -1223,15 +1246,18 @@ package body Editor.Settings_Management is
 
          when Settings_Action_Reset_Selected =>
             if Key'Length = 0 then
-               return (Available => False, Reason => To_Unbounded_String ("No setting selected."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_setting_selected_sentence")));
             end if;
             declare
                Row : constant Setting_Row := Row_At (Settings, UI.Selected_Index);
             begin
                if not Row.Editable then
-                  return (Available => False, Reason => To_Unbounded_String ("Selected setting is not editable."));
+                  return (Available => False, Reason => To_Unbounded_String (
+                    Localization.Text ("ui.selected_setting_is_not_editable_sentence")));
                elsif not Row.Modified then
-                  return (Available => False, Reason => To_Unbounded_String ("Selected setting is already default."));
+                  return (Available => False, Reason => To_Unbounded_String (
+                    Localization.Text ("ui.selected_setting_is_already_default_sentence")));
                end if;
             end;
             return Result;
@@ -1241,20 +1267,23 @@ package body Editor.Settings_Management is
                Snapshot : constant Settings_Surface_Snapshot := Build_Surface_Snapshot (Settings, UI);
             begin
                if Snapshot.Modified_Count = 0 then
-                  return (Available => False, Reason => To_Unbounded_String ("Selected setting is already default."));
+                  return (Available => False, Reason => To_Unbounded_String (
+                    Localization.Text ("ui.selected_setting_is_already_default_sentence")));
                end if;
             end;
             return Result;
 
          when Settings_Action_Confirm_Reset_All =>
             if not UI.Pending_Reset_All then
-               return (Available => False, Reason => To_Unbounded_String ("No pending settings reset confirmation."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_pending_settings_reset_confirmation")));
             end if;
             return Result;
 
          when Settings_Action_Cancel_Reset_All =>
             if not UI.Pending_Reset_All then
-               return (Available => False, Reason => To_Unbounded_String ("No pending settings reset confirmation."));
+               return (Available => False, Reason => To_Unbounded_String (
+                 Localization.Text ("ui.no_pending_settings_reset_confirmation")));
             end if;
             return Result;
       end case;
@@ -1499,74 +1528,74 @@ package body Editor.Settings_Management is
       --  and operate only on the transient selected settings row.
       Append (Catalog_Row
         (Editor.Commands.Name_Metadata.Stable_Command_Name (Editor.Command_Ids.Command_Save_Settings),
-         "Save Settings",
-         "Saves supported global preferences only.",
+         Localization.Text ("ui.save_settings"),
+         Localization.Text ("ui.saves_supported_global_preferences_only"),
          Settings_Action_Save,
          True, False, False, False, False));
       Append (Catalog_Row
         (Editor.Commands.Name_Metadata.Stable_Command_Name (Editor.Command_Ids.Command_Reload_Settings),
-         "Load Settings",
-         "Loads supported global preferences with validation.",
+         Localization.Text ("ui.load_settings"),
+         Localization.Text ("ui.loads_supported_global_preferences_with_validation"),
          Settings_Action_Load,
          True, False, False, False, False));
       Append (Catalog_Row
         (Editor.Commands.Name_Metadata.Stable_Command_Name (Editor.Command_Ids.Command_Reset_Settings_To_Defaults),
-         "Reset All Settings",
-         "Requests confirmation before resetting global preferences to defaults.",
+         Localization.Text ("ui.reset_all_settings"),
+         Localization.Text ("ui.requests_confirmation_before_resetting_global_preference"),
          Settings_Action_Reset_All,
          True, False, False, False, True));
       Append (Catalog_Row
         ("settings.show",
-         "Show Settings",
-         "Shows the transient settings list surface.",
+         Localization.Text ("ui.show_settings"),
+         Localization.Text ("ui.shows_the_transient_settings_list_surface"),
          Settings_Action_Show,
          False, True, False, False, False));
       Append (Catalog_Row
         ("settings.focus",
-         "Focus Settings",
-         "Focuses the transient settings list surface.",
+         Localization.Text ("ui.focus_settings"),
+         Localization.Text ("ui.focuses_the_transient_settings_list_surface"),
          Settings_Action_Focus,
          False, True, False, False, False));
       Append (Catalog_Row
         ("settings.toggle-selected",
-         "Toggle Selected Setting",
-         "Requires a selected boolean setting.",
+         Localization.Text ("ui.toggle_selected_setting"),
+         Localization.Text ("ui.requires_a_selected_boolean_setting"),
          Settings_Action_Toggle_Selected,
          False, True, True, False, False));
       Append (Catalog_Row
         ("settings.cycle-selected",
-         "Cycle Selected Setting",
-         "Requires a selected enum setting.",
+         Localization.Text ("ui.cycle_selected_setting"),
+         Localization.Text ("ui.requires_a_selected_enum_setting"),
          Settings_Action_Cycle_Selected,
          False, True, True, False, False));
       Append (Catalog_Row
         ("settings.set-selected-value",
-         "Set Selected Setting Value",
-         "Accepts only a typed value supplied by the settings surface, never by keybinding payload.",
+         Localization.Text ("ui.set_selected_setting_value"),
+         Localization.Text ("ui.accepts_only_a_typed_value_supplied_by_the_settings_surf"),
          Settings_Action_Set_Selected_Value,
          False, True, True, True, False));
       Append (Catalog_Row
         ("settings.reset-selected",
-         "Reset Selected Setting",
-         "Requires a selected setting modified from its default.",
+         Localization.Text ("ui.reset_selected_setting"),
+         Localization.Text ("ui.requires_a_selected_setting_modified_from_its_default"),
          Settings_Action_Reset_Selected,
          False, True, True, False, False));
       Append (Catalog_Row
         ("settings.reset-all.confirm",
-         "Confirm Reset All Settings",
-         "Confirms a pending transient settings reset-all request.",
+         Localization.Text ("ui.confirm_reset_all_settings"),
+         Localization.Text ("ui.confirms_a_pending_transient_settings_reset_all_request"),
          Settings_Action_Confirm_Reset_All,
          False, True, False, False, True));
       Append (Catalog_Row
         ("settings.reset-all.cancel",
-         "Cancel Reset All Settings",
-         "Cancels a pending transient settings reset-all request.",
+         Localization.Text ("ui.cancel_reset_all_settings"),
+         Localization.Text ("ui.cancels_a_pending_transient_settings_reset_all_request"),
          Settings_Action_Cancel_Reset_All,
          False, True, False, False, True));
       Append (Catalog_Row
         ("configuration.review",
-         "Review Configuration",
-         "Shows the bounded transient configuration review surface.",
+         Localization.Text ("ui.review_configuration"),
+         Localization.Text ("ui.shows_the_bounded_transient_configuration_review_surface"),
          Settings_Action_Show_Audit,
          False, True, False, False, False));
 
@@ -1905,14 +1934,26 @@ package body Editor.Settings_Management is
         and then Result.Payload_Capable_Count = 0
         and then Result.Hidden_Command_Count = 0
       then
-         return "Settings command surface ok: save/load/reset commands are visible, described, configuration-classified, and payload-free.";
+         return Localization.Text ("ui.settings_command_surface_ok_save_load_reset_commands_are");
       else
-         return "Settings command surface warning: "
-           & Editor.Image_Helpers.Trim_Image (Result.Missing_Descriptor_Count) & " descriptor, "
-           & Editor.Image_Helpers.Trim_Image (Result.Wrong_Category_Count) & " category, "
-           & Editor.Image_Helpers.Trim_Image (Result.Non_Configuration_Count) & " configuration, "
-           & Editor.Image_Helpers.Trim_Image (Result.Payload_Capable_Count) & " payload, "
-           & Editor.Image_Helpers.Trim_Image (Result.Hidden_Command_Count) & " visibility.";
+         return Localization.Text
+                  ("ui.tpl.settings_command_surface_warning_descriptor_catego",
+                   Arguments =>
+                     [Localization.Argument_Of
+                        ("missing_descriptor_count",
+                         Localization.Number (Result.Missing_Descriptor_Count)),
+                      Localization.Argument_Of
+                        ("wrong_category_count",
+                         Localization.Number (Result.Wrong_Category_Count)),
+                      Localization.Argument_Of
+                        ("non_configuration_count",
+                         Localization.Number (Result.Non_Configuration_Count)),
+                      Localization.Argument_Of
+                        ("payload_capable_count",
+                         Localization.Number (Result.Payload_Capable_Count)),
+                      Localization.Argument_Of
+                        ("hidden_command_count",
+                         Localization.Number (Result.Hidden_Command_Count))]);
       end if;
    end Command_Surface_Audit_Summary;
 
@@ -1969,25 +2010,29 @@ package body Editor.Settings_Management is
            or else Command_Audit.Hidden_Command_Count /= 0);
 
       Append_Audit_Row
-        (Result, "settings-keybindings", "Settings persistence contains no keybinding maps or command payloads.",
+        (Result, "settings-keybindings",
+          Localization.Text ("ui.settings_persistence_contains_no_keybinding_maps_or_comm"),
          Domain_Audit.Settings_Contains_Keybindings);
       Append_Audit_Row
-        (Result, "settings-workspace", "Settings persistence contains no workspace session state.",
+        (Result, "settings-workspace",
+          Localization.Text ("ui.settings_persistence_contains_no_workspace_session_state"),
          Domain_Audit.Settings_Contains_Workspace);
       Append_Audit_Row
-        (Result, "settings-recent-projects", "Settings persistence contains no recent project entries.",
+        (Result, "settings-recent-projects",
+          Localization.Text ("ui.settings_persistence_contains_no_recent_project_entries"),
          Domain_Audit.Settings_Contains_Recent);
       Append_Audit_Row
-        (Result, "settings-runtime", "Settings persistence contains no transient UI, audit, focus, pending-confirmation, or result state.",
+        (Result, "settings-runtime", Localization.Text ("ui.settings_persistence_contains_no_transient_ui_audit_focu"),
          Domain_Audit.Settings_Contains_Runtime);
 
       if Result.Warning_Count = 0 then
          Result.Summary := To_Unbounded_String
-           ("Configuration audit ok: settings, keybindings, workspace, recent projects, commands, and transient state are separated.");
+           (Localization.Text ("ui.configuration_audit_ok_settings_keybindings_workspace_re"));
       else
          Result.Summary := To_Unbounded_String
-           ("Configuration audit warnings: " & Editor.Image_Helpers.Trim_Image (Result.Warning_Count)
-            & " warning rows across settings configuration domains.");
+           (Localization.Text
+              ("ui.tpl.configuration_audit_warnings_warning_rows_across_s", "warning_count",
+               Localization.Number (Result.Warning_Count)));
       end if;
       return Result;
    end Build_Configuration_Audit_Surface;

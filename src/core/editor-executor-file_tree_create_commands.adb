@@ -13,6 +13,7 @@ with Editor.File_Tree;
 use type Editor.File_Tree.File_Tree_Node_Kind;
 with Editor.Project;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Create_Commands is
 
@@ -30,22 +31,22 @@ package body Editor.Executor.File_Tree_Create_Commands is
       File       : Ada.Text_IO.File_Type;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif Input'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Error (S, "Enter a name.");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.enter_a_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Contains_Control_File_Tree_Input_Character (Input)
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid file name");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_file_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Is_Windows_Drive_Qualified_File_Tree_Input (Input)
         and then not Editor.Executor.File_Tree_Mutation_Commands
           .Is_Windows_Drive_Absolute_File_Tree_Input (Input)
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid file name");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_file_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Input_Is_Absolute (Input)
@@ -64,7 +65,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
         or else Editor.Executor.File_Tree_Mutation_Commands
           .Contains_Empty_Relative_Path_Segment (Input)
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid file name");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_file_name"));
          return;
       end if;
 
@@ -92,7 +93,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
               .File_Tree_Source_Project_Bounded (S, Selected_Summary)
             then
                Editor.Executor.Shared_Services.Report_Error
-                 (S, "Target path is outside the project");
+                 (S, Localization.Text ("ui.target_path_is_outside_the_project"));
                return;
             end if;
          end if;
@@ -103,26 +104,26 @@ package body Editor.Executor.File_Tree_Create_Commands is
           .File_Tree_Input_Has_Explicit_Directory (Input)
       then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "No target directory selected");
+           (S, Localization.Text ("ui.no_target_directory_selected"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .Project_Bounded_File_Tree_Target (S, Input, Base, Target)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Target path is outside the project");
+           (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Ada.Directories.Exists (To_String (Target)) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_already_exists"));
          return;
       elsif Editor.Buffers.Global_Has_File_Under_Path (To_String (Target)) then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Open buffer already represents target path");
+           (S, Localization.Text ("ui.open_buffer_already_represents_target_path"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Parent_Directory_Available (S, To_String (Target))
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Parent directory unavailable");
+           (S, Localization.Text ("ui.parent_directory_unavailable"));
          return;
       end if;
 
@@ -137,16 +138,16 @@ package body Editor.Executor.File_Tree_Create_Commands is
          then
             Editor.Executor.File_Tree_Mutation_Commands.Select_File_Tree_Path
               (S, To_String (Target));
-            Editor.Executor.Shared_Services.Report_Success (S, "File created.");
+            Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_created"));
          else
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "File created; refresh failed.");
+              (S, Localization.Text ("ui.file_created_refresh_failed_sentence"));
          end if;
       exception
          when Ada.Directories.Name_Error | Ada.IO_Exceptions.Name_Error =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Invalid file name");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_file_name"));
          when Ada.IO_Exceptions.Use_Error =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Permission denied");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.permission_denied"));
          when others =>
             begin
                if Ada.Text_IO.Is_Open (File) then
@@ -156,7 +157,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
                when others => null;
             end;
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Could not create file");
+              (S, Localization.Text ("ui.could_not_create_file"));
       end;
    end Execute_File_Tree_Create_File;
 
@@ -173,16 +174,16 @@ package body Editor.Executor.File_Tree_Create_Commands is
       Target     : Unbounded_String := Null_Unbounded_String;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif Input'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Error (S, "Enter a name.");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.enter_a_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Contains_Control_File_Tree_Input_Character (Input)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Invalid directory name");
+           (S, Localization.Text ("ui.invalid_directory_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Is_Windows_Drive_Qualified_File_Tree_Input (Input)
@@ -190,7 +191,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
           .Is_Windows_Drive_Absolute_File_Tree_Input (Input)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Invalid directory name");
+           (S, Localization.Text ("ui.invalid_directory_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Input_Is_Absolute (Input)
@@ -210,7 +211,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
           .Contains_Empty_Relative_Path_Segment (Input)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Invalid directory name");
+           (S, Localization.Text ("ui.invalid_directory_name"));
          return;
       end if;
 
@@ -238,7 +239,7 @@ package body Editor.Executor.File_Tree_Create_Commands is
               .File_Tree_Source_Project_Bounded (S, Selected_Summary)
             then
                Editor.Executor.Shared_Services.Report_Error
-                 (S, "Target path is outside the project");
+                 (S, Localization.Text ("ui.target_path_is_outside_the_project"));
                return;
             end if;
          end if;
@@ -249,26 +250,26 @@ package body Editor.Executor.File_Tree_Create_Commands is
           .File_Tree_Input_Has_Explicit_Directory (Input)
       then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "No target directory selected");
+           (S, Localization.Text ("ui.no_target_directory_selected"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .Project_Bounded_File_Tree_Target (S, Input, Base, Target)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Target path is outside the project");
+           (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Ada.Directories.Exists (To_String (Target)) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_already_exists"));
          return;
       elsif Editor.Buffers.Global_Has_File_Under_Path (To_String (Target)) then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Open buffer already represents target path");
+           (S, Localization.Text ("ui.open_buffer_already_represents_target_path"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Parent_Directory_Available (S, To_String (Target))
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Parent directory unavailable");
+           (S, Localization.Text ("ui.parent_directory_unavailable"));
          return;
       end if;
 
@@ -283,20 +284,20 @@ package body Editor.Executor.File_Tree_Create_Commands is
             Editor.Executor.File_Tree_Mutation_Commands.Select_File_Tree_Path
               (S, To_String (Target));
             Editor.Executor.Shared_Services.Report_Success
-              (S, "Directory created.");
+              (S, Localization.Text ("ui.directory_created"));
          else
             Editor.Executor.Shared_Services.Report_Warning
-              (S, "Directory created; refresh failed.");
+              (S, Localization.Text ("ui.directory_created_refresh_failed_sentence"));
          end if;
       exception
          when Ada.Directories.Name_Error =>
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Invalid directory name");
+              (S, Localization.Text ("ui.invalid_directory_name"));
          when Ada.Directories.Use_Error =>
-            Editor.Executor.Shared_Services.Report_Error (S, "Permission denied");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.permission_denied"));
          when others =>
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Could not create directory");
+              (S, Localization.Text ("ui.could_not_create_directory"));
       end;
    end Execute_File_Tree_Create_Directory;
 

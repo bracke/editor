@@ -10,6 +10,7 @@ with Editor.Pending_Transitions;
 with Editor.Overlay_Focus;
 
 with Editor.Commands.Audits;
+with Editor.Localization;
 
 
 package body Editor.Core_Editing_Workflow is
@@ -35,7 +36,7 @@ package body Editor.Core_Editing_Workflow is
    begin
       if S.Buffer_Lifecycle.File_Info.Dirty then
          if S.Buffer_Lifecycle.File_Info.Last_Save_Failed then
-            return "Dirty - save failed";
+            return Localization.Text ("ui.dirty_save_failed");
          else
             return "Dirty";
          end if;
@@ -43,9 +44,9 @@ package body Editor.Core_Editing_Workflow is
          --  A clean buffer can still surface a past lifecycle failure until the
          --  retained lifecycle cleanup path clears it.  Do not treat this as a
          --  dirty buffer and do not clear the flag here.
-         return "Clean - previous save failed";
+         return Localization.Text ("ui.clean_previous_save_failed");
       else
-         return "Clean";
+         return Localization.Text ("ui.clean");
       end if;
    end Buffer_Dirty_Label;
 
@@ -53,9 +54,9 @@ package body Editor.Core_Editing_Workflow is
      (S : Editor.State.State_Type) return String is
    begin
       if Has_File_Path (S) then
-         return "File-backed";
+         return Localization.Text ("ui.file_backed");
       else
-         return "Unbacked buffer";
+         return Localization.Text ("ui.unbacked_buffer");
       end if;
    end Buffer_File_State_Label;
 
@@ -340,7 +341,7 @@ package body Editor.Core_Editing_Workflow is
    begin
       case Id is
          when Editor.Command_Ids.No_Command =>
-            return "No command selected";
+            return Localization.Text ("ui.no_command_selected");
 
          when Editor.Command_Ids.Command_Open_File
             | Editor.Command_Ids.Command_New_Buffer
@@ -356,24 +357,24 @@ package body Editor.Core_Editing_Workflow is
             | Editor.Command_Ids.Command_Copy_Buffer_File
             | Editor.Command_Ids.Command_Move_Buffer_File =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             elsif not Has_File_Path (S) then
-               return "No file path for active buffer";
+               return Localization.Text ("ui.no_file_path_for_active_buffer");
             elsif Id = Editor.Command_Ids.Command_Reload_Active_Buffer
               and then S.Buffer_Lifecycle.File_Info.Dirty
             then
-               return "Dirty buffer cannot be reloaded";
+               return Localization.Text ("ui.dirty_buffer_cannot_be_reloaded");
             elsif Id = Editor.Command_Ids.Command_Revert_Active_Buffer
               and then not S.Buffer_Lifecycle.File_Info.Dirty
             then
-               return "No changes to revert";
+               return Localization.Text ("ui.no_changes_to_revert");
             else
                return "";
             end if;
 
          when Editor.Command_Ids.Command_Save_File_As =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             else
                return "";
             end if;
@@ -381,7 +382,7 @@ package body Editor.Core_Editing_Workflow is
          when Editor.Command_Ids.Command_Close_Active_Buffer
             | Editor.Command_Ids.Command_Close_Other_Buffers =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             else
                --  dirty close commands are available at the
                --  command-surface level.  Execution opens an explicit
@@ -393,7 +394,7 @@ package body Editor.Core_Editing_Workflow is
 
          when Editor.Command_Ids.Command_Close_All_Clean_Buffers =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             else
                return "";
             end if;
@@ -404,7 +405,7 @@ package body Editor.Core_Editing_Workflow is
             | Editor.Command_Ids.Command_Next_Recent_Buffer
             | Editor.Command_Ids.Command_Switch_Buffer =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             else
                return "";
             end if;
@@ -412,9 +413,9 @@ package body Editor.Core_Editing_Workflow is
          when Editor.Command_Ids.Command_Copy
             | Editor.Command_Ids.Command_Cut =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             elsif not Has_Selection then
-               return "No selection";
+               return Localization.Text ("ui.no_selection");
             else
                return "";
             end if;
@@ -422,11 +423,11 @@ package body Editor.Core_Editing_Workflow is
          when Editor.Command_Ids.Command_Selection_Clear
             | Editor.Command_Ids.Command_Selection_Delete =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             elsif S.Caret.Carets.Length = 0 then
-               return "No caret location";
+               return Localization.Text ("ui.no_caret_location");
             elsif not Has_Selection then
-               return "No selection";
+               return Localization.Text ("ui.no_selection");
             else
                return "";
             end if;
@@ -493,9 +494,9 @@ package body Editor.Core_Editing_Workflow is
             | Editor.Command_Ids.Command_Trim_Trailing_Whitespace
             | Editor.Command_Ids.Command_Paste =>
             if not Has_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             elsif S.Caret.Carets.Length = 0 then
-               return "No caret location";
+               return Localization.Text ("ui.no_caret_location");
             else
                return "";
             end if;

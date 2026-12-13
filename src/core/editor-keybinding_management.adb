@@ -9,6 +9,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Keybinding_Config;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Keybinding_Management is
@@ -93,22 +94,22 @@ package body Editor.Keybinding_Management is
    is
    begin
       case Category is
-         when Editor.Commands.Descriptors.File_Category        => return "File";
-         when Editor.Commands.Descriptors.Edit_Category        => return "Edit";
-         when Editor.Commands.Descriptors.Selection_Category   => return "Selection";
-         when Editor.Commands.Descriptors.Navigation_Category  => return "Navigation";
-         when Editor.Commands.Descriptors.Search_Category      => return "Search";
-         when Editor.Commands.Descriptors.Project_Category     => return "Project";
-         when Editor.Commands.Descriptors.Panel_Category       => return "Panel";
-         when Editor.Commands.Descriptors.View_Category        => return "View";
-         when Editor.Commands.Descriptors.Diagnostics_Category => return "Diagnostics";
-         when Editor.Commands.Descriptors.Bookmarks_Category   => return "Bookmarks";
-         when Editor.Commands.Descriptors.Overlay_Category     => return "Overlay";
-         when Editor.Commands.Descriptors.Message_Category     => return "Message";
-         when Editor.Commands.Descriptors.Theme_Category       => return "Theme";
-         when Editor.Commands.Descriptors.Settings_Category    => return "Settings";
-         when Editor.Commands.Descriptors.Workspace_Category   => return "Workspace";
-         when Editor.Commands.Descriptors.Internal_Category    => return "Internal";
+         when Editor.Commands.Descriptors.File_Category        => return Localization.Text ("ui.file");
+         when Editor.Commands.Descriptors.Edit_Category        => return Localization.Text ("ui.edit");
+         when Editor.Commands.Descriptors.Selection_Category   => return Localization.Text ("ui.selection");
+         when Editor.Commands.Descriptors.Navigation_Category  => return Localization.Text ("ui.navigation");
+         when Editor.Commands.Descriptors.Search_Category      => return Localization.Text ("ui.search");
+         when Editor.Commands.Descriptors.Project_Category     => return Localization.Text ("ui.project");
+         when Editor.Commands.Descriptors.Panel_Category       => return Localization.Text ("ui.panel");
+         when Editor.Commands.Descriptors.View_Category        => return Localization.Text ("ui.view");
+         when Editor.Commands.Descriptors.Diagnostics_Category => return Localization.Text ("ui.diagnostics");
+         when Editor.Commands.Descriptors.Bookmarks_Category   => return Localization.Text ("ui.bookmarks");
+         when Editor.Commands.Descriptors.Overlay_Category     => return Localization.Text ("ui.overlay");
+         when Editor.Commands.Descriptors.Message_Category     => return Localization.Text ("ui.message");
+         when Editor.Commands.Descriptors.Theme_Category       => return Localization.Text ("ui.theme");
+         when Editor.Commands.Descriptors.Settings_Category    => return Localization.Text ("ui.settings");
+         when Editor.Commands.Descriptors.Workspace_Category   => return Localization.Text ("ui.workspace");
+         when Editor.Commands.Descriptors.Internal_Category    => return Localization.Text ("ui.internal");
       end case;
    end Category_Label;
 
@@ -220,14 +221,14 @@ package body Editor.Keybinding_Management is
       R.Selected := Command = State.Selected;
       if Has_Active and then Has_Default then
          if R.Conflicting then
-            R.Source_Label := To_Unbounded_String ("user override");
+            R.Source_Label := To_Unbounded_String (Localization.Text ("ui.user_override"));
          else
             R.Source_Label := To_Unbounded_String ("default");
          end if;
       elsif Has_Active then
          R.Source_Label := To_Unbounded_String ("user");
       elsif Has_Default then
-         R.Source_Label := To_Unbounded_String ("default unbound");
+         R.Source_Label := To_Unbounded_String (Localization.Text ("ui.default_unbound"));
       else
          R.Source_Label := To_Unbounded_String ("unbound");
       end if;
@@ -529,7 +530,7 @@ package body Editor.Keybinding_Management is
       if Count = 0 then
          State.Selected := Editor.Command_Ids.No_Command;
          State.Has_Selected_Chord := False;
-         Set_Message ("No matching commands.");
+         Set_Message (Localization.Text ("ui.no_matching_commands_sentence"));
          return;
       end if;
 
@@ -564,7 +565,7 @@ package body Editor.Keybinding_Management is
 
       State.Selected := Rows.Element (Target - 1).Command;
       State.Has_Selected_Chord := False;
-      Set_Message ("Keybinding row selected.");
+      Set_Message (Localization.Text ("ui.keybinding_row_selected"));
    end Select_Row_By_Delta;
 
    procedure Select_Next_Row is
@@ -642,7 +643,7 @@ package body Editor.Keybinding_Management is
       State.Selected_Chord := Chord;
       State.Has_Selected_Chord := True;
       Status := Keybinding_Action_Ok;
-      Set_Message ("Keybinding selected.");
+      Set_Message (Localization.Text ("ui.keybinding_selected"));
    end Select_Chord;
 
    procedure Clear_Chord_Selection is
@@ -680,7 +681,7 @@ package body Editor.Keybinding_Management is
       end Append_Count;
    begin
       if Ignored = 0 then
-         return "No ignored keybinding load entries.";
+         return Localization.Text ("ui.no_ignored_keybinding_load_entries");
       end if;
 
       Append_Count (Editor.Keybinding_Config.Unknown_Command, "unknown commands:");
@@ -689,10 +690,15 @@ package body Editor.Keybinding_Management is
       Append_Count (Editor.Keybinding_Config.Unsupported_Payload, "payloads:");
       Append_Count (Editor.Keybinding_Config.Duplicate_Chord, "duplicate chords:");
       if Length (Details) = 0 then
-         return "Ignored" & Natural'Image (Ignored) & " keybinding entries.";
+         return Localization.Text
+                  ("ui.tpl.ignored_keybinding_entries", "ignored",
+                   Localization.Number (Ignored));
       end if;
-      return "Ignored" & Natural'Image (Ignored) & " keybinding entries ("
-        & To_String (Details) & ").";
+      return Localization.Text
+               ("ui.tpl.ignored_keybinding_entries_2",
+                Arguments =>
+                  [Localization.Argument_Of ("ignored", Localization.Number (Ignored)),
+                   Localization.Argument_Of ("details", To_String (Details))]);
    end Last_Load_Diagnostics_Label;
 
    function Summary return Keybinding_List_Summary is
@@ -836,7 +842,7 @@ package body Editor.Keybinding_Management is
          State.Pending_Target := State.Selected;
          State.Pending_Existing := Editor.Command_Ids.No_Command;
          Status := Keybinding_Action_Ok;
-         Set_Message ("Keybinding capture started.");
+         Set_Message (Localization.Text ("ui.keybinding_capture_started_sentence"));
       end if;
    end Begin_Assign_Selected;
 
@@ -901,7 +907,7 @@ package body Editor.Keybinding_Management is
             State.Pending_Existing := Editor.Command_Ids.No_Command;
             State.Has_Selected_Chord := False;
             Status := Keybinding_Action_Ok;
-            Set_Message ("Keybinding assigned.");
+            Set_Message (Localization.Text ("ui.keybinding_assigned"));
          when Editor.Keybindings.Keybinding_Change_Invalid_Target =>
             Status := Keybinding_Action_No_Command_Selected;
             Set_Message (Action_Status_Label (Status));
@@ -962,7 +968,7 @@ package body Editor.Keybinding_Management is
             State.Pending_Target := Editor.Command_Ids.No_Command;
             State.Pending_Existing := Editor.Command_Ids.No_Command;
             State.Has_Selected_Chord := False;
-            Set_Message ("Keybinding assigned.");
+            Set_Message (Localization.Text ("ui.keybinding_assigned"));
             Status := Keybinding_Action_Ok;
          when Editor.Keybindings.Keybinding_Change_Invalid_Target =>
             Status := Keybinding_Action_No_Command_Selected;
@@ -1019,7 +1025,7 @@ package body Editor.Keybinding_Management is
          State.Capture := Capture_Inactive;
          State.Has_Pending := False;
          Status := Keybinding_Action_Ok;
-         Set_Message ("Keybinding removed.");
+         Set_Message (Localization.Text ("ui.keybinding_removed_sentence"));
       elsif State.Selected = Editor.Command_Ids.No_Command
         or else not Selected_Command_Is_Visible
       then
@@ -1038,7 +1044,7 @@ package body Editor.Keybinding_Management is
          State.Pending_Target := Editor.Command_Ids.No_Command;
          State.Pending_Existing := Editor.Command_Ids.No_Command;
          Status := Keybinding_Action_Ok;
-         Set_Message ("Keybinding removed.");
+         Set_Message (Localization.Text ("ui.keybinding_removed_sentence"));
       end if;
    end Remove_Selected;
 
@@ -1089,7 +1095,7 @@ package body Editor.Keybinding_Management is
       State.Pending_Existing := Editor.Command_Ids.No_Command;
       State.Has_Selected_Chord := False;
       Status := Keybinding_Action_Ok;
-      Set_Message ("Keybindings reset to defaults.");
+      Set_Message (Localization.Text ("ui.keybindings_reset_to_defaults_sentence"));
    end Reset_To_Defaults;
 
    procedure Save (Path : String; Status : out Keybinding_Action_Status) is
@@ -1105,7 +1111,7 @@ package body Editor.Keybinding_Management is
       Editor.Keybinding_Config.Save_To_File (Config, Path, Save_Status);
       if Save_Status = Editor.Keybinding_Config.Keybinding_Config_Ok then
          Status := Keybinding_Action_Ok;
-         Set_Message ("Keybindings saved.");
+         Set_Message (Localization.Text ("ui.keybindings_saved"));
       else
          Status := Keybinding_Action_IO_Failed;
          Set_Message (Action_Status_Label (Status));
@@ -1128,10 +1134,11 @@ package body Editor.Keybinding_Management is
          Editor.Keybinding_Config.Apply_To_Runtime (Config);
          Status := Keybinding_Action_Ok;
          if Load_Status = Editor.Keybinding_Config.Keybinding_Config_Partial_Load then
-            Set_Message ("Keybindings loaded with ignored invalid entries. "
-                         & Last_Load_Diagnostics_Label);
+            Set_Message (Localization.Text
+                           ("ui.tpl.keybindings_loaded_with_ignored_invalid_entries", "last_load_diagnostics_label",
+                            Last_Load_Diagnostics_Label));
          else
-            Set_Message ("Keybindings loaded.");
+            Set_Message (Localization.Text ("ui.keybindings_loaded"));
          end if;
       else
          Status := Keybinding_Action_IO_Failed;
@@ -1143,25 +1150,25 @@ package body Editor.Keybinding_Management is
    begin
       case Status is
          when Keybinding_Action_Ok =>
-            return "Keybinding operation completed.";
+            return Localization.Text ("ui.keybinding_operation_completed");
          when Keybinding_Action_No_Command_Selected =>
-            return "No command selected.";
+            return Localization.Text ("ui.no_command_selected_sentence");
          when Keybinding_Action_Command_Not_Bindable =>
-            return "Command is not bindable.";
+            return Localization.Text ("ui.command_is_not_bindable_sentence");
          when Keybinding_Action_Invalid_Shortcut =>
-            return "Invalid shortcut.";
+            return Localization.Text ("ui.invalid_shortcut_sentence");
          when Keybinding_Action_Shortcut_Already_Assigned =>
-            return "Shortcut is already assigned.";
+            return Localization.Text ("ui.shortcut_is_already_assigned_sentence");
          when Keybinding_Action_No_Keybinding_Selected =>
-            return "No keybinding selected.";
+            return Localization.Text ("ui.no_keybinding_selected_sentence");
          when Keybinding_Action_Reset_Confirmation_Pending =>
-            return "Reset keybindings requires confirmation.";
+            return Localization.Text ("ui.reset_keybindings_requires_confirmation");
          when Keybinding_Action_Confirmation_Pending =>
-            return "Command unavailable while confirmation is pending.";
+            return Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence");
          when Keybinding_Action_Cancelled =>
-            return "Keybinding assignment cancelled.";
+            return Localization.Text ("ui.keybinding_assignment_cancelled_sentence");
          when Keybinding_Action_IO_Failed =>
-            return "Keybinding operation failed.";
+            return Localization.Text ("ui.keybinding_operation_failed");
       end case;
    end Action_Status_Label;
 
@@ -1207,7 +1214,7 @@ package body Editor.Keybinding_Management is
       Status : Keybinding_Action_Status;
       Found  : Boolean := False;
       Parsed : constant Editor.Keybindings.Key_Chord :=
-        Editor.Keybindings.Parse_Chord ("Shift+Ctrl+P", Found);
+        Editor.Keybindings.Parse_Chord (Localization.Text ("ui.shift_ctrl_p"), Found);
       Actual : Editor.Command_Ids.Command_Id := Editor.Command_Ids.No_Command;
       Resolved : Editor.Keybindings.Binding_Result;
       Validation : constant Editor.Keybindings.Keybinding_Validation_Result :=

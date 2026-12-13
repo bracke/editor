@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Commands.Workflow_Messages;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 
@@ -38,74 +39,116 @@ package body Editor.Commands.Reference_Metadata is
       case Id is
          when Command_Save_File =>
             return
-              (Summary => To_Unbounded_String ("Saves the active buffer to its current associated file path."),
-               Availability_Summary => To_Unbounded_String ("Requires an active associated buffer that can be saved."),
-               Mutation_Summary => To_Unbounded_String ("Updates the active buffer save baseline and dirty state only after a successful write."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Writes active buffer text to the current associated file path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves open-buffer identity, text content, selection, clipboard, find state, and visible feature panels."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not choose a new target path or save every buffer."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.saves_the_active_buffer_to_its_current_associated_file_path")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_associated_buffer_that_can_be_saved")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.updates_the_active_buffer_save_baseline_and_dirty_state_only")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.writes_active_buffer_text_to_the_current_associated_file_pat")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_open_buffer_identity_text_content_selection_clipbo")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_choose_a_new_target_path_or_save_every_buffer")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Writes_Buffer_Text_To_Associated_File);
          when Command_Save_File_As =>
             return
-              (Summary => To_Unbounded_String ("Saves the active buffer to an explicit target path and associates the buffer with that path after success."),
-               Availability_Summary => To_Unbounded_String ("Requires an active buffer and an explicit non-empty target path."),
-               Mutation_Summary => To_Unbounded_String ("Updates the active buffer association, save baseline, and dirty state only after a successful explicit-target write."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Writes active buffer text to an explicit target path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves text and current editor UI state while changing association after successful write."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not rename or move the existing backing file, infer a target path, or prompt from hidden details."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.saves_the_active_buffer_to_an_explicit_target_path_and_assoc")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_buffer_and_an_explicit_non_empty_target_p")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.updates_the_active_buffer_association_save_baseline_and_dirt")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.writes_active_buffer_text_to_an_explicit_target_path")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_text_and_current_editor_ui_state_while_changing_as")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_rename_or_move_the_existing_backing_file_infer_a_ta")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Writes_Buffer_Text_To_Explicit_Target_And_Associates);
          when Command_Close_Active_Buffer =>
             return
-              (Summary => To_Unbounded_String ("Closes the active buffer only when it is safe under the retained dirty-buffer policy."),
-               Availability_Summary => To_Unbounded_String ("Requires an active buffer that may be closed under the dirty-buffer review policy."),
-               Mutation_Summary => To_Unbounded_String ("Removes the active buffer from the open-buffer set and may create a safe reopen candidate."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Performs no filesystem operation."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves unrelated buffers and project/configuration domains; closes only the selected safe buffer."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not delete the associated file, force-close dirty buffers, or persist closed-buffer history."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.closes_the_active_buffer_only_when_it_is_safe_under_the_reta")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_buffer_that_may_be_closed_under_the_dirty")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.removes_the_active_buffer_from_the_open_buffer_set_and_may_c")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.performs_no_filesystem_operation")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_unrelated_buffers_and_project_configuration_domain")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_delete_the_associated_file_force_close_dirty_buffer")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Closes_Active_Buffer);
          when Command_Confirm_Close_Save
             | Command_Confirm_Close_Discard
             | Command_Cancel_Close =>
             return
-              (Summary => To_Unbounded_String ("Resolves the dirty-buffer close review through an explicit user action."),
-               Availability_Summary => To_Unbounded_String ("Requires an active dirty close prompt."),
-               Mutation_Summary => To_Unbounded_String ("Save and discard confirmations recheck the selected buffer before closing; cancel clears only the prompt."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Save confirmation may write dirty file-backed buffers; discard and cancel write nothing."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves dirty text on cancel, stale targets, conflicts, and save failures."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not remember close requests, store dirty text, delete files, or show generated buffer names in commands or keybindings."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.resolves_the_dirty_buffer_close_review_through_an_explicit_u")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_dirty_close_prompt")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.save_and_discard_confirmations_recheck_the_selected_buffer_b")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.save_confirmation_may_write_dirty_file_backed_buffers_discar")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_dirty_text_on_cancel_stale_targets_conflicts_and_s")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_remember_close_requests_store_dirty_text_delete_fil")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Closes_Active_Buffer);
          when Command_Reopen_Closed_Buffer =>
             return
-              (Summary => To_Unbounded_String ("Reopens the latest safe closed-buffer file reference through canonical file-open behavior."),
-               Availability_Summary => To_Unbounded_String ("Requires a safe transient reopen candidate for a recently closed file."),
-               Mutation_Summary => To_Unbounded_String ("Uses the safe reopen candidate through normal open behavior and creates or activates the reopened buffer."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Reads the reopen candidate through canonical file-open behavior."),
-               State_Preservation_Summary => To_Unbounded_String ("Uses normal open behavior and does not restore command-reference or operation-history state."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not restore unsaved closed-buffer memory, watch files, repair missing files, or remember reopen history."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.reopens_the_latest_safe_closed_buffer_file_reference_through")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_a_safe_transient_reopen_candidate_for_a_recently_cl")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.uses_the_safe_reopen_candidate_through_normal_open_behavior")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.reads_the_reopen_candidate_through_canonical_file_open_behav")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.uses_normal_open_behavior_and_does_not_restore_command_refer")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_restore_unsaved_closed_buffer_memory_watch_files_re")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Reopens_Safe_File_Reference);
          when Command_Reload_Active_Buffer =>
             return
-              (Summary => To_Unbounded_String ("Reloads the active clean associated buffer from disk without discarding dirty text."),
-               Availability_Summary => To_Unbounded_String ("Requires an active clean associated buffer; dirty buffers are blocked before disk reread."),
-               Mutation_Summary => To_Unbounded_String ("Replaces active clean buffer text and saved baseline from the associated file after a successful read."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Reads the current associated file path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves unrelated buffers and current UI state; blocked dirty reload preserves dirty text."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not discard dirty text; use revert for explicit discard."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.reloads_the_active_clean_associated_buffer_from_disk_without")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_clean_associated_buffer_dirty_buffers_are")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.replaces_active_clean_buffer_text_and_saved_baseline_from_th")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.reads_the_current_associated_file_path")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_unrelated_buffers_and_current_ui_state_blocked_dir")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_discard_dirty_text_use_revert_for_explicit_discard")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Rereads_Associated_File);
          when Command_Revert_Active_Buffer =>
             return
-              (Summary => To_Unbounded_String ("Explicitly discards unsaved changes in the active dirty associated buffer and rereads from disk."),
-               Availability_Summary => To_Unbounded_String ("Requires an active dirty associated buffer and an explicit revert command invocation."),
-               Mutation_Summary => To_Unbounded_String ("Replaces dirty active buffer text with disk contents and clears dirty state after a successful read."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Reads the current associated file path after explicit discard intent."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves unrelated buffers and current UI state while intentionally replacing dirty active text."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not autosave, create recovery snapshots, or affect unrelated buffers."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.explicitly_discards_unsaved_changes_in_the_active_dirty_asso")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_dirty_associated_buffer_and_an_explicit_r")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.replaces_dirty_active_buffer_text_with_disk_contents_and_cle")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.reads_the_current_associated_file_path_after_explicit_discar")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_unrelated_buffers_and_current_ui_state_while_inten")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_autosave_create_recovery_snapshots_or_affect_unrela")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Discards_Unsaved_Changes_And_Rereads);
          when Command_File_Conflict_Keep_Buffer
@@ -113,52 +156,82 @@ package body Editor.Commands.Reference_Metadata is
             | Command_File_Conflict_Overwrite_Disk
             | Command_File_Conflict_Cancel =>
             return
-              (Summary => To_Unbounded_String ("Resolves the active file-conflict prompt through an explicit user action."),
-               Availability_Summary => To_Unbounded_String ("Requires an active file conflict prompt."),
-               Mutation_Summary => To_Unbounded_String ("Changes files only after the current prompt is confirmed; cancel and keep write nothing."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("May read or write only for explicit reload/overwrite conflict actions."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves dirty buffer text on cancel, keep, stale prompt, and filesystem failure."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not store paths, generated buffer names, conflict details, or text in keybindings or Command Palette."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.resolves_the_active_file_conflict_prompt_through_an_explicit")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_file_conflict_prompt")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.changes_files_only_after_the_current_prompt_is_confirmed_can")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.may_read_or_write_only_for_explicit_reload_overwrite_conflic")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_dirty_buffer_text_on_cancel_keep_stale_prompt_and")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_store_paths_generated_buffer_names_conflict_details")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Rereads_Associated_File);
          when Command_Rename_Buffer_File =>
             return
-              (Summary => To_Unbounded_String ("Renames the active clean associated backing file to an explicit target path and updates association after filesystem success."),
-               Availability_Summary => To_Unbounded_String ("Requires an active clean associated buffer and a valid explicit target path that does not already exist."),
-               Mutation_Summary => To_Unbounded_String ("Updates active buffer association only after filesystem rename success; preserves text, saved baseline, and dirty state."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Renames the current associated backing file to the explicit target path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves active text, saved baseline, dirty state, open-buffer identity, and unrelated buffers."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not write buffer text, overwrite targets, rename dirty buffers, open the target separately, or rename project files."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.renames_the_active_clean_associated_backing_file_to_an_expli")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_clean_associated_buffer_and_a_valid_expli")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.updates_active_buffer_association_only_after_filesystem_rena")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.renames_the_current_associated_backing_file_to_the_explicit")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_active_text_saved_baseline_dirty_state_open_buffer")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_write_buffer_text_overwrite_targets_rename_dirty_bu")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Renames_Associated_File);
          when Command_Delete_Buffer_File =>
             return
-              (Summary => To_Unbounded_String ("Deletes the active clean associated backing file, preserves text in memory, and clears association after filesystem success."),
-               Availability_Summary => To_Unbounded_String ("Requires an active clean associated buffer; dirty associated files cannot be deleted by this command."),
-               Mutation_Summary => To_Unbounded_String ("Clears active buffer association only after filesystem delete success; preserves text and leaves the buffer open under the no-associated-file policy."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Deletes the current associated backing file."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves active text and open-buffer identity; the no-associated-file policy marks retained text dirty."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not delete dirty buffers, close the buffer, move files to trash, or create recovery records."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.deletes_the_active_clean_associated_backing_file_preserves_t")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_clean_associated_buffer_dirty_associated")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.clears_active_buffer_association_only_after_filesystem_delet")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.deletes_the_current_associated_backing_file")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_active_text_and_open_buffer_identity_the_no_associ")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_delete_dirty_buffers_close_the_buffer_move_files_to")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Deletes_Associated_File);
          when Command_Copy_Buffer_File =>
             return
-              (Summary => To_Unbounded_String ("Copies the active clean associated backing file to an explicit target path without changing association."),
-               Availability_Summary => To_Unbounded_String ("Requires an active clean associated buffer and a valid explicit target path that does not already exist."),
-               Mutation_Summary => To_Unbounded_String ("Does not mutate association; Preserves active buffer association, text, saved baseline, dirty state, and open-buffer collection on success."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Copies the current associated backing file to the explicit target path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves active association, text, saved baseline, dirty state, open-buffer identity, and unrelated buffers."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not overwrite targets, copy dirty buffers, adopt the target, or open the copied file."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.copies_the_active_clean_associated_backing_file_to_an_explic")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_clean_associated_buffer_and_a_valid_expli")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_mutate_association_preserves_active_buffer_associat")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.copies_the_current_associated_backing_file_to_the_explicit_t")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_active_association_text_saved_baseline_dirty_state")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_overwrite_targets_copy_dirty_buffers_adopt_the_targ")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Copies_Associated_File);
          when Command_Move_Buffer_File =>
             return
-              (Summary => To_Unbounded_String ("Moves the active clean associated backing file to an explicit target path and updates association after filesystem success."),
-               Availability_Summary => To_Unbounded_String ("Requires an active clean associated buffer and a valid explicit target path that does not already exist."),
-               Mutation_Summary => To_Unbounded_String ("Updates active buffer association only after filesystem move success; preserves text, saved baseline, and dirty state."),
-               Filesystem_Effect_Summary => To_Unbounded_String ("Moves the current associated backing file to the explicit target path."),
-               State_Preservation_Summary => To_Unbounded_String ("Preserves active text, saved baseline, dirty state, open-buffer identity, and unrelated buffers."),
-               Non_Goal_Summary => To_Unbounded_String ("Does not write buffer text, overwrite targets, move dirty buffers, open the moved file separately, or copy-then-delete as a public command."),
+              (Summary => To_Unbounded_String (
+                Localization.Text ("ui.moves_the_active_clean_associated_backing_file_to_an_explici")),
+               Availability_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.requires_an_active_clean_associated_buffer_and_a_valid_expli")),
+               Mutation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.updates_active_buffer_association_only_after_filesystem_move")),
+               Filesystem_Effect_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.moves_the_current_associated_backing_file_to_the_explicit_ta")),
+               State_Preservation_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.preserves_active_text_saved_baseline_dirty_state_open_buffer")),
+               Non_Goal_Summary => To_Unbounded_String (
+                 Localization.Text ("ui.does_not_write_buffer_text_overwrite_targets_move_dirty_buff")),
                Family => File_Lifecycle_Family,
                Effect_Classification => Moves_Associated_File);
          when others =>
@@ -282,13 +355,13 @@ package body Editor.Commands.Reference_Metadata is
    begin
       case Id is
          when Command_Save_File_As =>
-            return Metadata ("Save As target");
+            return Metadata (Localization.Text ("ui.save_as_target"));
          when Command_Rename_Buffer_File =>
-            return Metadata ("Rename target");
+            return Metadata (Localization.Text ("ui.rename_target"));
          when Command_Copy_Buffer_File =>
-            return Metadata ("Copy target");
+            return Metadata (Localization.Text ("ui.copy_target"));
          when Command_Move_Buffer_File =>
-            return Metadata ("Move target");
+            return Metadata (Localization.Text ("ui.move_target"));
          when others =>
             return Empty_Target_Prompt_Metadata;
       end case;
@@ -346,7 +419,7 @@ package body Editor.Commands.Reference_Metadata is
    begin
       case Family is
          when File_Lifecycle_Family =>
-            return "File Operations";
+            return Localization.Text ("ui.file_operations");
          when No_Command_Family =>
             return "";
       end case;
@@ -470,19 +543,31 @@ package body Editor.Commands.Reference_Metadata is
 
       Expected : constant array (Positive range 1 .. 14) of Expected_Metadata :=
         ((Command_Save_File, To_Unbounded_String ("file.save"), False, False, Null_Unbounded_String),
-         (Command_Save_File_As, To_Unbounded_String ("file.save-as"), True, True, To_Unbounded_String ("Save As target")),
+         (Command_Save_File_As, To_Unbounded_String ("file.save-as"), True, True, To_Unbounded_String (
+           Localization.Text ("ui.save_as_target"))),
          (Command_Close_Active_Buffer, To_Unbounded_String ("file.close-buffer"), False, False, Null_Unbounded_String),
-         (Command_Reopen_Closed_Buffer, To_Unbounded_String ("file.reopen-closed-buffer"), False, False, Null_Unbounded_String),
-         (Command_Reload_Active_Buffer, To_Unbounded_String ("file.reload-buffer"), False, False, Null_Unbounded_String),
-         (Command_Revert_Active_Buffer, To_Unbounded_String ("file.revert-buffer"), False, False, Null_Unbounded_String),
-         (Command_File_Conflict_Keep_Buffer, To_Unbounded_String ("file-conflict.keep-buffer"), False, False, Null_Unbounded_String),
-         (Command_File_Conflict_Reload_From_Disk, To_Unbounded_String ("file-conflict.reload-from-disk"), False, False, Null_Unbounded_String),
-         (Command_File_Conflict_Overwrite_Disk, To_Unbounded_String ("file-conflict.overwrite-disk"), False, False, Null_Unbounded_String),
-         (Command_File_Conflict_Cancel, To_Unbounded_String ("file-conflict.cancel"), False, False, Null_Unbounded_String),
-         (Command_Rename_Buffer_File, To_Unbounded_String ("file.rename-buffer-file"), True, True, To_Unbounded_String ("Rename target")),
-         (Command_Delete_Buffer_File, To_Unbounded_String ("file.delete-buffer-file"), False, False, Null_Unbounded_String),
-         (Command_Copy_Buffer_File, To_Unbounded_String ("file.copy-buffer-file"), True, True, To_Unbounded_String ("Copy target")),
-         (Command_Move_Buffer_File, To_Unbounded_String ("file.move-buffer-file"), True, True, To_Unbounded_String ("Move target")));
+         (Command_Reopen_Closed_Buffer, To_Unbounded_String ("file.reopen-closed-buffer"), False, False,
+          Null_Unbounded_String),
+         (Command_Reload_Active_Buffer, To_Unbounded_String ("file.reload-buffer"), False, False,
+          Null_Unbounded_String),
+         (Command_Revert_Active_Buffer, To_Unbounded_String ("file.revert-buffer"), False, False,
+          Null_Unbounded_String),
+         (Command_File_Conflict_Keep_Buffer, To_Unbounded_String ("file-conflict.keep-buffer"), False, False,
+          Null_Unbounded_String),
+         (Command_File_Conflict_Reload_From_Disk, To_Unbounded_String ("file-conflict.reload-from-disk"), False, False,
+          Null_Unbounded_String),
+         (Command_File_Conflict_Overwrite_Disk, To_Unbounded_String ("file-conflict.overwrite-disk"), False, False,
+          Null_Unbounded_String),
+         (Command_File_Conflict_Cancel, To_Unbounded_String ("file-conflict.cancel"), False, False,
+          Null_Unbounded_String),
+         (Command_Rename_Buffer_File, To_Unbounded_String ("file.rename-buffer-file"), True, True, To_Unbounded_String (
+           Localization.Text ("ui.rename_target"))),
+         (Command_Delete_Buffer_File, To_Unbounded_String ("file.delete-buffer-file"), False, False,
+          Null_Unbounded_String),
+         (Command_Copy_Buffer_File, To_Unbounded_String ("file.copy-buffer-file"), True, True, To_Unbounded_String (
+           Localization.Text ("ui.copy_target"))),
+         (Command_Move_Buffer_File, To_Unbounded_String ("file.move-buffer-file"), True, True, To_Unbounded_String (
+           Localization.Text ("ui.move_target"))));
 
       Prompt_Capable_Count : Natural := 0;
       Required_Count       : Natural := 0;

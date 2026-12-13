@@ -4,6 +4,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Project_Search.Replace_Preview;
 with Editor.Project_Search.Utilities;
+with Editor.Localization;
 
 package body Editor.Project_Search.Query_Controls is
 
@@ -86,11 +87,11 @@ package body Editor.Project_Search.Query_Controls is
    is
    begin
       case Kind is
-         when Project_Search_Kind_All => return "all";
-         when Project_Search_Kind_Ada => return "Ada";
-         when Project_Search_Kind_Tests => return "Tests";
-         when Project_Search_Kind_Docs => return "Docs";
-         when Project_Search_Kind_Other => return "Other";
+         when Project_Search_Kind_All => return Localization.Text ("ui.all_lower");
+         when Project_Search_Kind_Ada => return Localization.Text ("ui.ada");
+         when Project_Search_Kind_Tests => return Localization.Text ("ui.tests");
+         when Project_Search_Kind_Docs => return Localization.Text ("ui.docs");
+         when Project_Search_Kind_Other => return Localization.Text ("ui.other");
       end case;
    end File_Kind_Filter_Image;
 

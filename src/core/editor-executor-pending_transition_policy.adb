@@ -13,6 +13,7 @@ with Editor.Project;
 with Editor.Recent_Projects;
 with Editor.State;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 
 package body Editor.Executor.Pending_Transition_Policy is
 
@@ -100,7 +101,8 @@ package body Editor.Executor.Pending_Transition_Policy is
       --  the pending operation first.
 
       if Editor.Pending_Transitions.Has_Pending (S.Workflow.Pending_Transitions) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 

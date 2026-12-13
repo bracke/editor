@@ -12,6 +12,7 @@ with Editor.Executor.Buffer_Switcher_Shared;
 with Editor.Messages;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Preview_Commands is
 
@@ -45,16 +46,18 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
       Row   : Editor.Buffer_Switcher.Rows.Buffer_Switcher_Row;
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       end if;
 
       Row := Selected_Row (S, Found);
       if not Found then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
       elsif Row.Id = Editor.Buffers.No_Buffer then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected row is not a buffer");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_row_is_not_a_buffer"));
       elsif not Editor.Buffers.Global_Contains (Row.Id) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected buffer is no longer open");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_buffer_is_no_longer_open"));
       end if;
 
       return Editor.Commands.Availability_Metadata.Available;
@@ -64,7 +67,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Editor.Executor.Shared_Services.Report_Info (S, "No selected buffer");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_selected_buffer"));
    end Report_No_Selected_Switcher_Buffer;
 
    function Visible_Preview_Availability
@@ -75,11 +78,11 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
    is
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       elsif Require_Open
         and then not Editor.Buffer_Switcher.Has_Preview (S.Surface.Buffer_Switcher)
       then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Switcher preview is hidden");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.switcher_preview_is_hidden"));
       elsif Require_Row then
          declare
             Found : Boolean := False;
@@ -87,7 +90,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
               Selected_Row (S, Found);
          begin
             if not Found or else Row.Id = Editor.Buffers.No_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
             end if;
          end;
       end if;
@@ -118,7 +121,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a buffer switcher preview command");
+              (Localization.Text ("ui.not_a_buffer_switcher_preview_command"));
       end case;
    end Buffer_Switcher_Preview_Command_Availability;
 
@@ -150,7 +153,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
         (S.Surface.Buffer_Switcher, Row.Id,
          Editor.Executor.Buffer_Switcher_Shared.Primary_Cursor_Line_Of_Buffer
            (Row.Id));
-      Editor.Executor.Shared_Services.Report_Info (S, "Switcher preview shown");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.switcher_preview_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Preview_Show;
 
@@ -159,7 +162,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
    is
    begin
       Editor.Buffer_Switcher.Hide_Preview (S.Surface.Buffer_Switcher);
-      Editor.Executor.Shared_Services.Report_Info (S, "Switcher preview hidden");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.switcher_preview_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Preview_Hide;
 
@@ -198,7 +201,7 @@ package body Editor.Executor.Buffer_Switcher_Preview_Commands is
         (S.Surface.Buffer_Switcher, Row.Id,
          Editor.Executor.Buffer_Switcher_Shared.Primary_Cursor_Line_Of_Buffer
            (Row.Id));
-      Editor.Executor.Shared_Services.Report_Info (S, "Preview at cursor");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.preview_at_cursor"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Preview_Center_Cursor;
 

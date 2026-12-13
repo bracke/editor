@@ -9,6 +9,7 @@ with Editor.External_Producers;
 with Editor.External_Producers.Build_Types;
 with Editor.Path_Helpers;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Build_Candidates is
 
@@ -189,14 +190,16 @@ package body Editor.Build_Candidates is
       return
         (Candidate_Id => To_Unbounded_String (Candidate_Id_For_Alire (Project_Root)),
          Candidate_Kind => Build_Candidate_Alire_Project,
-         Display_Label => To_Unbounded_String ("Alire project: " & Base_Name (Project_Root)),
+         Display_Label => To_Unbounded_String (Localization.Text
+                                                 ("ui.tpl.alire_project", "base_name",
+                                                  Base_Name (Project_Root))),
          Tool_Kind => Editor.External_Producers.Build_Types.Alire_Build_Tool,
          Structured_Arguments => Args,
          Working_Context => Context,
          Source_Path_If_Represented => To_Unbounded_String (Project_Root & "/alire.toml"),
          Discovery_Source => Build_Candidate_Source_Alire_Toml,
          Validation_Status => Build_Candidate_Valid,
-         Validation_Message => To_Unbounded_String ("Alire build candidate"));
+         Validation_Message => To_Unbounded_String (Localization.Text ("ui.alire_build_candidate")));
    end Alire_Candidate;
 
    function Gprbuild_Candidate
@@ -213,14 +216,16 @@ package body Editor.Build_Candidates is
       return
         (Candidate_Id => To_Unbounded_String (Candidate_Id_For_Gpr (Project_Root, Project_Relative_Gpr_Path)),
          Candidate_Kind => Build_Candidate_Gpr_Project,
-         Display_Label => To_Unbounded_String ("GPR: " & Project_Relative_Gpr_Path),
+         Display_Label => To_Unbounded_String (Localization.Text
+                                                 ("ui.tpl.gpr", "project_relative_gpr_path",
+                                                  Project_Relative_Gpr_Path)),
          Tool_Kind => Editor.External_Producers.Build_Types.GPRbuild_Tool,
          Structured_Arguments => Args,
          Working_Context => Context,
          Source_Path_If_Represented => To_Unbounded_String (Project_Root & "/" & Project_Relative_Gpr_Path),
          Discovery_Source => Build_Candidate_Source_Gpr_File,
          Validation_Status => Build_Candidate_Valid,
-         Validation_Message => To_Unbounded_String ("GPRbuild candidate"));
+         Validation_Message => To_Unbounded_String (Localization.Text ("ui.gprbuild_candidate")));
    end Gprbuild_Candidate;
 
    function Manual_Request_Candidate return Build_Candidate_Record is
@@ -228,7 +233,7 @@ package body Editor.Build_Candidates is
       return
         (Candidate_Id => To_Unbounded_String ("manual"),
          Candidate_Kind => Build_Candidate_Manual_Request,
-         Display_Label => To_Unbounded_String ("Manual build request"),
+         Display_Label => To_Unbounded_String (Localization.Text ("ui.manual_build_request")),
          Tool_Kind => Editor.External_Producers.Build_Types.No_Build_Tool,
          Structured_Arguments => Editor.External_Producers.Build_Types.Process_Argument_Vectors.Empty_Vector,
          Working_Context => Editor.Build_Working_Context.None,
@@ -236,7 +241,7 @@ package body Editor.Build_Candidates is
          Discovery_Source => Build_Candidate_Source_Manual_UI,
          Validation_Status => Build_Candidate_Rejected_Unstructured,
          Validation_Message => To_Unbounded_String
-           ("Manual request candidates are disabled; select a discovered Build candidate."));
+           (Localization.Text ("ui.manual_request_candidates_are_disabled_select_a_discovered_b")));
    end Manual_Request_Candidate;
 
    function Build_Candidate_Source_Kind_Label
@@ -244,10 +249,10 @@ package body Editor.Build_Candidates is
    is
    begin
       case Source is
-         when Build_Candidate_Source_None => return "Unavailable";
+         when Build_Candidate_Source_None => return Localization.Text ("ui.unavailable");
          when Build_Candidate_Source_Alire_Toml => return "Alire";
-         when Build_Candidate_Source_Gpr_File => return "GPR project files";
-         when Build_Candidate_Source_Manual_UI => return "Manual request";
+         when Build_Candidate_Source_Gpr_File => return Localization.Text ("ui.gpr_project_files");
+         when Build_Candidate_Source_Manual_UI => return Localization.Text ("ui.manual_request_2");
       end case;
    end Build_Candidate_Source_Kind_Label;
 
@@ -283,11 +288,15 @@ package body Editor.Build_Candidates is
       else
          case Status is
             when Build_Candidate_Valid => return "";
-            when Build_Candidate_Unavailable => return "candidate path missing or unavailable";
-            when Build_Candidate_Rejected_Unstructured => return "candidate request could not be formed";
-            when Build_Candidate_Rejected_Unsafe_Source => return "candidate path outside project root";
-            when Build_Candidate_Rejected_Shell_Text => return "candidate request is not structured argv";
-            when Build_Candidate_Rejected_Persisted_State => return "candidate must be refreshed";
+            when Build_Candidate_Unavailable => return Localization.Text ("ui.candidate_path_missing_or_unavailable");
+            when Build_Candidate_Rejected_Unstructured => return
+              Localization.Text ("ui.candidate_request_could_not_be_formed");
+            when Build_Candidate_Rejected_Unsafe_Source => return
+              Localization.Text ("ui.candidate_path_outside_project_root");
+            when Build_Candidate_Rejected_Shell_Text => return
+              Localization.Text ("ui.candidate_request_is_not_structured_argv");
+            when Build_Candidate_Rejected_Persisted_State => return
+              Localization.Text ("ui.candidate_must_be_refreshed");
          end case;
       end if;
    end Build_Candidate_Disabled_Reason;

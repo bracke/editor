@@ -20,6 +20,7 @@ with Editor.Focus_Management;
 with Editor.Panel_Focus;
 with Editor.Panels;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Service_Commands is
 
@@ -32,15 +33,15 @@ package body Editor.Executor.Semantic_Service_Commands is
    begin
       case Status is
          when Editor.Ada_Language_Service.Service_Success =>
-            return "success";
+            return Localization.Text ("ui.success");
          when Editor.Ada_Language_Service.Service_Unavailable =>
-            return "unavailable";
+            return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
             return "ambiguous";
          when Editor.Ada_Language_Service.Service_Overflow =>
             return "overflow";
          when Editor.Ada_Language_Service.Service_Stale =>
-            return "stale";
+            return Localization.Text ("ui.stale_2");
       end case;
    end Service_Status_Image;
 
@@ -274,7 +275,7 @@ package body Editor.Executor.Semantic_Service_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported semantic service command.");
+              (Localization.Text ("ui.unsupported_semantic_service_command"));
       end case;
    end Semantic_Service_Command_Availability;
 
@@ -305,8 +306,8 @@ package body Editor.Executor.Semantic_Service_Commands is
                if Result.Status = Editor.Ada_Language_Service.Service_Success then
                   Editor.Feature_Search_Results.Begin_External_Result_Set
                     (S.Panel.Feature_Search_Results,
-                     Query        => "references: " & Name,
-                     Source_Label => "Ada semantic references");
+                     Query        => Localization.Text ("ui.tpl.references", "name", Name),
+                     Source_Label => Localization.Text ("ui.ada_semantic_references"));
 
                   for Target of Result.Targets loop
                      declare
@@ -314,12 +315,17 @@ package body Editor.Executor.Semantic_Service_Commands is
                         Line   : constant Natural := Target.Target.Line;
                         Column : constant Natural := Target.Target.Column;
                         Label  : constant String :=
-                          Name & " at " & Path & ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Line), Ada.Strings.Both) &
-                          ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Column), Ada.Strings.Both);
+                          Localization.Text
+                            ("ui.tpl.at",
+                             Arguments =>
+                               [Localization.Argument_Of ("name", Name),
+                                Localization.Argument_Of ("path", Path),
+                                Localization.Argument_Of
+                                  ("line",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Line), Ada.Strings.Both)),
+                                Localization.Argument_Of
+                                  ("column",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Column), Ada.Strings.Both))]);
                      begin
                         Editor.Feature_Search_Results.Add_Search_Result
                           (S.Panel.Feature_Search_Results,
@@ -372,8 +378,8 @@ package body Editor.Executor.Semantic_Service_Commands is
                if Result.Status = Editor.Ada_Language_Service.Service_Success then
                   Editor.Feature_Search_Results.Begin_External_Result_Set
                     (S.Panel.Feature_Search_Results,
-                     Query        => "symbols: " & Name,
-                     Source_Label => "Ada workspace symbols");
+                     Query        => Localization.Text ("ui.tpl.symbols", "name", Name),
+                     Source_Label => Localization.Text ("ui.ada_workspace_symbols"));
 
                   for Target of Result.Targets loop
                      declare
@@ -382,12 +388,17 @@ package body Editor.Executor.Semantic_Service_Commands is
                         Column : constant Natural := Target.Target.Column;
                         Symbol_Name : constant String := To_String (Target.Name);
                         Label  : constant String :=
-                          Symbol_Name & " at " & Path & ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Line), Ada.Strings.Both) &
-                          ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Column), Ada.Strings.Both);
+                          Localization.Text
+                            ("ui.tpl.at_2",
+                             Arguments =>
+                               [Localization.Argument_Of ("symbol_name", Symbol_Name),
+                                Localization.Argument_Of ("path", Path),
+                                Localization.Argument_Of
+                                  ("line",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Line), Ada.Strings.Both)),
+                                Localization.Argument_Of
+                                  ("column",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Column), Ada.Strings.Both))]);
                      begin
                         Editor.Feature_Search_Results.Add_Search_Result
                           (S.Panel.Feature_Search_Results,
@@ -446,14 +457,15 @@ package body Editor.Executor.Semantic_Service_Commands is
                      Column : constant Natural := Result.Target.Column;
                      Detail : constant String := To_String (Result.Detail);
                      Label  : constant String :=
-                       "hover " & To_String (Result.Label) &
-                       (if Detail'Length > 0 then " - " & Detail else "") &
-                       " at " & Path & ":" &
-                       Ada.Strings.Fixed.Trim
-                         (Natural'Image (Line), Ada.Strings.Both) &
-                       ":" &
-                       Ada.Strings.Fixed.Trim
-                         (Natural'Image (Column), Ada.Strings.Both);
+                       Localization.Text
+                         ("ui.tpl.hover_at",
+                          Arguments =>
+                            [Localization.Argument_Of
+                               ("symbol",
+                                To_String (Result.Label) & (if Detail'Length > 0 then " - " & Detail else "")),
+                             Localization.Argument_Of ("path", Path),
+                             Localization.Argument_Of ("line", Localization.Number (Line)),
+                             Localization.Argument_Of ("column", Localization.Number (Column))]);
                   begin
                      Editor.State.Row_Col_For_Index
                        (S, Safe_Caret, Anchor_Row, Anchor_Col);
@@ -469,8 +481,8 @@ package body Editor.Executor.Semantic_Service_Commands is
                         Items => (others => (others => <>)));
                      Editor.Feature_Search_Results.Begin_External_Result_Set
                        (S.Panel.Feature_Search_Results,
-                        Query        => "hover: " & Name,
-                        Source_Label => "Ada semantic hover");
+                        Query        => Localization.Text ("ui.tpl.hover", "name", Name),
+                        Source_Label => Localization.Text ("ui.ada_semantic_hover"));
                      Editor.Feature_Search_Results.Add_Search_Result
                        (S.Panel.Feature_Search_Results,
                         Label         => Label,
@@ -523,7 +535,7 @@ package body Editor.Executor.Semantic_Service_Commands is
                      Popup.Kind := Editor.State_Semantic.Semantic_Completion_Popup;
                      Popup.Anchor_Row := Anchor_Row;
                      Popup.Anchor_Column := Anchor_Col;
-                     Popup.Title := To_Unbounded_String ("Completions for " & Name);
+                     Popup.Title := To_Unbounded_String (Localization.Text ("ui.tpl.completions_for", "name", Name));
                      Popup.Selected_Item :=
                        (if Result.Items.Length > 0 then 1 else 0);
                      for Item of Result.Items loop
@@ -539,8 +551,8 @@ package body Editor.Executor.Semantic_Service_Commands is
 
                   Editor.Feature_Search_Results.Begin_External_Result_Set
                     (S.Panel.Feature_Search_Results,
-                     Query        => "completions: " & Name,
-                     Source_Label => "Ada semantic completions");
+                     Query        => Localization.Text ("ui.tpl.completions", "name", Name),
+                     Source_Label => Localization.Text ("ui.ada_semantic_completions"));
 
                   for Item of Result.Items loop
                      declare
@@ -550,14 +562,15 @@ package body Editor.Executor.Semantic_Service_Commands is
                         Item_Label : constant String := To_String (Item.Label);
                         Detail : constant String := To_String (Item.Detail);
                         Label  : constant String :=
-                          Item_Label &
-                          (if Detail'Length > 0 then " - " & Detail else "") &
-                          " at " & Path & ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Line), Ada.Strings.Both) &
-                          ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Column), Ada.Strings.Both);
+                          Localization.Text
+                            ("ui.tpl.symbol_at",
+                             Arguments =>
+                               [Localization.Argument_Of
+                                  ("symbol",
+                                   Item_Label & (if Detail'Length > 0 then " - " & Detail else "")),
+                                Localization.Argument_Of ("path", Path),
+                                Localization.Argument_Of ("line", Localization.Number (Line)),
+                                Localization.Argument_Of ("column", Localization.Number (Column))]);
                      begin
                         Editor.Feature_Search_Results.Add_Search_Result
                           (S.Panel.Feature_Search_Results,

@@ -10,6 +10,7 @@ with Editor.Feature_Panel;
 with Editor.Feature_Panel_Audit;
 with Editor.Feature_Search_Results;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Search_Results_Audit is
 
@@ -307,37 +308,37 @@ package body Editor.Search_Results_Audit is
    is
    begin
       if Review.Review_Passed then
-         return "Search: contract healthy";
+         return Localization.Text ("ui.search_contract_healthy");
       elsif not Review.Active_Buffer_Only then
-         return "Search: active-buffer scope failed";
+         return Localization.Text ("ui.search_active_buffer_scope_failed");
       elsif not Review.Search_Command_Owned then
-         return "Search: command ownership failed";
+         return Localization.Text ("ui.search_command_ownership_failed");
       elsif not Review.Matching_Deterministic then
-         return "Search: matching nondeterministic";
+         return Localization.Text ("ui.search_matching_nondeterministic");
       elsif not Review.Query_Input_Non_Mutating then
-         return "Search: query input mutated buffer";
+         return Localization.Text ("ui.search_query_input_mutated_buffer");
       elsif not Review.Results_Transient then
-         return "Search: result persistence leak detected";
+         return Localization.Text ("ui.search_result_persistence_leak_detected");
       elsif not Review.Projection_Side_Effect_Free then
-         return "Search: projection mutation detected";
+         return Localization.Text ("ui.search_projection_mutation_detected");
       elsif not Review.Selection_Stable then
-         return "Search: selection stability failed";
+         return Localization.Text ("ui.search_selection_stability_failed");
       elsif not Review.Targets_Validated then
-         return "Search: target validation failed";
+         return Localization.Text ("ui.search_target_validation_failed");
       elsif not Review.Query_History_Bounded then
-         return "Search: query history boundary failed";
+         return Localization.Text ("ui.search_query_history_boundary_failed");
       elsif not Review.Lifecycle_Reset_Stable then
-         return "Search: lifecycle reset unstable";
+         return Localization.Text ("ui.search_lifecycle_reset_unstable");
       elsif not Review.Persistence_Clean then
-         return "Search: persistence boundary failed";
+         return Localization.Text ("ui.search_persistence_boundary_failed");
       elsif not Review.Feature_Panel_Intact then
-         return "Search: Feature Panel contract failed";
+         return Localization.Text ("ui.search_feature_panel_contract_failed");
       elsif not Review.Command_Surface_Intact then
-         return "Search: command surface review failed";
+         return Localization.Text ("ui.search_command_surface_review_failed");
       elsif not Review.Public_Build_Guardrail_Intact then
-         return "Search: public build guardrail failed";
+         return Localization.Text ("ui.search_public_build_guardrail_failed");
       else
-         return "Search: contract review failed";
+         return Localization.Text ("ui.search_contract_review_failed");
       end if;
    end Build_Search_Results_Contract_Review_Feedback;
 

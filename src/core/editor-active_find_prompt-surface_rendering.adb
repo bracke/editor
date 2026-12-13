@@ -8,6 +8,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.Widgets;
+with Editor.Localization;
 
 use type Editor.Overlay_Focus.Overlay_Target;
 
@@ -96,18 +97,20 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       elsif Length (Snap.Find_Status_Text) > 0 then
          return To_String (Snap.Find_Status_Text);
       elsif Length (Snap.Find_Query) = 0 then
-         return "No query";
+         return Localization.Text ("ui.no_query");
       elsif not Active_Renderable then
-         return "Stale";
+         return Localization.Text ("ui.stale");
       elsif Active_Count = 0 then
-         return "No matches";
+         return Localization.Text ("ui.no_matches");
       elsif Snap.Find_Selected_Match_Ordinal > 0 then
          return Image_Of (Snap.Find_Selected_Match_Ordinal)
            & "/" & Image_Of (Active_Count);
       elsif Active_Count = 1 then
          return "1 match";
       else
-         return Image_Of (Active_Count) & " matches";
+         return Localization.Text
+                  ("ui.tpl.find_count_matches", "count",
+                   Localization.Number (Active_Count));
       end if;
    end Match_Text;
 
@@ -144,9 +147,11 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Match_Text_Value : constant String := Shown (Match_Text (Snapshot));
       Case_Text  : constant String :=
         (if Snapshot.Find_Visible then
-           Shown (if Snapshot.Find_Case_Sensitive then "Case: sensitive" else "Case: insensitive")
+           Shown (if Snapshot.Find_Case_Sensitive then Localization.Text ("ui.case_sensitive") else
+             Localization.Text ("ui.case_insensitive"))
            & "     "
-           & Shown (if Snapshot.Find_Whole_Word then "Whole word: on" else "Whole word: off")
+           & Shown (if Snapshot.Find_Whole_Word then Localization.Text ("ui.whole_word_on") else
+             Localization.Text ("ui.whole_word_off"))
          else "");
       Active_Renderable : constant Boolean :=
         Snapshot.Find_Visible
@@ -212,7 +217,8 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Push_Text (Text, "X", Float (G.X + 2 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, "<", Float (G.X + 7 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, ">", Float (G.X + 11 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
-      Push_Text (Text, Head (Shown ("Find"), 8), Float (G.X + 15 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
+      Push_Text (Text, Head (Shown (
+        Localization.Text ("ui.find")), 8), Float (G.X + 15 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -249,7 +255,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
 
       if Snapshot.Replace_Visible then
          Push_Text
-           (Text, Head (Shown ("Replace"), 8), Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
+           (Text, Head (Shown (Localization.Text ("ui.replace")), 8), Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
             Guikit.Draw.Text_Color);
          declare
             Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;

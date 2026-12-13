@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Guikit.Draw;
+with Editor.Localization;
 
 package body Editor.Keybinding_Management.Surface_Projection is
 
@@ -58,7 +59,7 @@ package body Editor.Keybinding_Management.Surface_Projection is
       if Surface.Has_Pending_Reset then
          return To_Unbounded_String
            (Truncate_To_Columns
-              ("Reset pending: run reset again to confirm, cancel to abort.",
+              (Localization.Text ("ui.reset_pending_run_reset_again_to_confirm_cancel_to_abort"),
                Text_Columns));
       elsif Surface.Last_Load_Ignored_Count > 0 then
          return To_Unbounded_String
@@ -67,7 +68,7 @@ package body Editor.Keybinding_Management.Surface_Projection is
                Text_Columns));
       elsif Surface.Row_Count = 0 then
          return To_Unbounded_String
-           (Truncate_To_Columns ("No matching keybindings", Text_Columns));
+           (Truncate_To_Columns (Localization.Text ("ui.no_matching_keybindings"), Text_Columns));
       else
          return Null_Unbounded_String;
       end if;
@@ -88,7 +89,7 @@ package body Editor.Keybinding_Management.Surface_Projection is
       if Row.Has_Active_Chord then
          return To_String (Row.Active_Chords);
       elsif Row.Has_Default_Chord then
-         return "default " & To_String (Row.Default_Chord);
+         return Localization.Text ("ui.tpl.default", "default_chord", To_String (Row.Default_Chord));
       elsif Row.Bindable then
          return "unbound";
       else

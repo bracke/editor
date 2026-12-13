@@ -11,6 +11,7 @@ with Editor.Recent_Projects;
 use type Editor.Recent_Projects.Recent_Project_Status;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Project_Lifecycle_Recent_Commands is
 
@@ -34,7 +35,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
          Editor.Recent_Projects.Recent_Projects_File_Path,
          Status);
       if Status /= Editor.Recent_Projects.Recent_Project_Ok then
-         Report_Warning (S, "Save recent projects failed");
+         Report_Warning (S, Localization.Text ("ui.save_recent_projects_failed"));
       end if;
    end Save_Recent_Projects_Best_Effort;
 
@@ -98,7 +99,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Item : Editor.Recent_Projects.Recent_Project_Entry;
    begin
       if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-         Report_Info (S, "No recent projects");
+         Report_Info (S, Localization.Text ("ui.no_recent_projects"));
          return;
       end if;
 
@@ -120,7 +121,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Total : constant Natural := Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects);
    begin
       if Total = 0 then
-         Report_Info (S, "No recent projects");
+         Report_Info (S, Localization.Text ("ui.no_recent_projects"));
          S.Project_Runtime.Recent_Project_Selected_Index := 0;
          return;
       end if;
@@ -132,7 +133,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       else
          S.Project_Runtime.Recent_Project_Selected_Index := S.Project_Runtime.Recent_Project_Selected_Index + 1;
       end if;
-      Report_Selected_Recent_Project (S, "Selected recent project");
+      Report_Selected_Recent_Project (S, Localization.Text ("ui.selected_recent_project"));
    end Execute_Select_Next_Recent_Project;
 
    procedure Execute_Select_Previous_Recent_Project
@@ -141,7 +142,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Total : constant Natural := Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects);
    begin
       if Total = 0 then
-         Report_Info (S, "No recent projects");
+         Report_Info (S, Localization.Text ("ui.no_recent_projects"));
          S.Project_Runtime.Recent_Project_Selected_Index := 0;
          return;
       end if;
@@ -153,7 +154,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       else
          S.Project_Runtime.Recent_Project_Selected_Index := S.Project_Runtime.Recent_Project_Selected_Index - 1;
       end if;
-      Report_Selected_Recent_Project (S, "Selected recent project");
+      Report_Selected_Recent_Project (S, Localization.Text ("ui.selected_recent_project"));
    end Execute_Select_Previous_Recent_Project;
 
    procedure Execute_Show_Recent_Projects
@@ -164,7 +165,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Selected : Natural := 0;
    begin
       if Total = 0 then
-         Report_Info (S, "No recent projects");
+         Report_Info (S, Localization.Text ("ui.no_recent_projects"));
          return;
       end if;
 
@@ -175,8 +176,9 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Selected := Selected_Recent_Project_Index (S);
       Append
         (Summary,
-         "Recent projects: "
-         & Ada.Strings.Fixed.Trim (Natural'Image (Total), Ada.Strings.Both));
+         Localization.Text
+           ("ui.tpl.recent_projects", "total",
+            Ada.Strings.Fixed.Trim (Natural'Image (Total), Ada.Strings.Both)));
       if Editor.Recent_Projects.Available_Count (S.Project_Runtime.Recent_Projects) = 0 then
          Append (Summary, "; No available recent projects");
          if Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects) > 0 then
@@ -185,11 +187,9 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       elsif Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects) > 0 then
          Append
            (Summary,
-            "; unavailable: "
-            & Ada.Strings.Fixed.Trim
-              (Natural'Image
-                 (Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects)),
-               Ada.Strings.Both));
+            Localization.Text
+              ("ui.tpl.unavailable_3", "unavailable_count",
+               Ada.Strings.Fixed.Trim (Natural'Image (Editor.Recent_Projects.Unavailable_Count (S.Project_Runtime.Recent_Projects)), Ada.Strings.Both)));
       end if;
       for Index in 1 .. Total loop
          declare
@@ -218,9 +218,9 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
          Editor.Recent_Projects.Recent_Projects_File_Path,
          Status);
       if Status /= Editor.Recent_Projects.Recent_Project_Ok then
-         Report_Warning (S, "Save recent projects failed");
+         Report_Warning (S, Localization.Text ("ui.save_recent_projects_failed"));
       end if;
-      Report_Info (S, "Cleared recent projects");
+      Report_Info (S, Localization.Text ("ui.cleared_recent_projects"));
    end Execute_Clear_Recent_Projects;
 
    procedure Execute_Remove_Selected_Recent_Project
@@ -228,7 +228,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
    is
    begin
       if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-         Report_Info (S, "No recent project selected");
+         Report_Info (S, Localization.Text ("ui.no_recent_project_selected"));
          return;
       end if;
 
@@ -237,7 +237,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
         (S.Project_Runtime.Recent_Projects, Selected_Recent_Project_Index (S));
       Ensure_Recent_Project_Selection (S);
       Save_Recent_Projects_Best_Effort (S);
-      Report_Info (S, "Removed recent project");
+      Report_Info (S, Localization.Text ("ui.removed_recent_project"));
    end Execute_Remove_Selected_Recent_Project;
 
    procedure Execute_Remove_Missing_Recent_Projects
@@ -247,7 +247,7 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
    begin
       Removed := Editor.Recent_Projects.Remove_Missing (S.Project_Runtime.Recent_Projects);
       if Removed = 0 then
-         Report_Info (S, "No unavailable recent projects");
+         Report_Info (S, Localization.Text ("ui.no_unavailable_recent_projects"));
          return;
       end if;
 
@@ -255,9 +255,8 @@ package body Editor.Executor.Project_Lifecycle_Recent_Commands is
       Save_Recent_Projects_Best_Effort (S);
       Report_Info
         (S,
-         "Removed " & Ada.Strings.Fixed.Trim (Natural'Image (Removed), Ada.Strings.Both)
-         & (if Removed = 1 then " unavailable recent project"
-            else " unavailable recent projects"));
+         Localization.Counted
+           ("ui.tpl.removed_unavailable_recent_project", "ui.tpl.removed_unavailable_recent_projects", Removed));
    end Execute_Remove_Missing_Recent_Projects;
 
    function Execute_Project_Lifecycle_Recent_Result_Command

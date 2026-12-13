@@ -11,6 +11,7 @@ with Editor.View;
 with Editor.Input_Bridge.Build_UI_Projection;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Build_UI_Key_Handlers is
 
@@ -124,7 +125,7 @@ package body Editor.Input_Bridge.Build_UI_Key_Handlers is
             if Reason'Length > 0 then
                Report_Info (Reason);
             else
-               Report_Info ("Command unavailable");
+               Report_Info (Localization.Text ("ui.command_unavailable"));
             end if;
             return;
          end if;

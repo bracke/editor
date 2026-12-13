@@ -10,6 +10,7 @@ with Editor.Image_Helpers;
 with Editor.Path_Helpers;
 with Editor.Quick_Open_Text_Helpers;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Quick_Open is
    use type Editor.File_Tree.File_Tree_Scan_Status;
@@ -456,11 +457,11 @@ package body Editor.Quick_Open is
      (Filter : Quick_Open_File_Kind_Filter) return String is
    begin
       case Filter is
-         when All_Files  => return "All";
-         when Ada_Files  => return "Ada";
-         when Test_Files => return "Tests";
-         when Doc_Files  => return "Docs";
-         when Other_Files => return "Other";
+         when All_Files  => return Localization.Text ("ui.all");
+         when Ada_Files  => return Localization.Text ("ui.ada");
+         when Test_Files => return Localization.Text ("ui.tests");
+         when Doc_Files  => return Localization.Text ("ui.docs");
+         when Other_Files => return Localization.Text ("ui.other");
       end case;
    end File_Kind_Filter_Name;
 
@@ -1203,11 +1204,12 @@ package body Editor.Quick_Open is
       Query : constant String := Trim_Query (Query_Text (State));
    begin
       if State.Kind_Filter = All_Files and then Length (State.Scope) = 0 then
-         return "No Quick Open matches.";
+         return Localization.Text ("ui.no_quick_open_matches");
       end if;
 
       return "No Quick Open matches for """ & Query & """"
-        & (if Length (State.Scope) > 0 then " in " & To_String (State.Scope) else "")
+        & (if Length (State.Scope) > 0 then " " & Localization.Text ("ui.tpl.in", "scope",
+                                                                     To_String (State.Scope)) else "")
         & " (" & File_Kind_Filter_Name (State.Kind_Filter)
         & "). Clear scope/filter or adjust the query.";
    end No_Matches_Message;
@@ -1228,17 +1230,21 @@ package body Editor.Quick_Open is
       Snapshot.Has_Project := State.Project_Available;
       Snapshot.Has_Query := Trim_Query (Query_Text (State))'Length > 0;
       Snapshot.Header_Text := To_Unbounded_String
-        ("Kind: " & File_Kind_Filter_Name (State.Kind_Filter)
-         & (if Length (State.Scope) > 0 then " | Scope: " & To_String (State.Scope) else "")
-         & " | Priority: "
-         & (if State.Priority = Open_Recent then "Open/Recent" else "Path")
-         & (if State.Results_Stale then " | Results stale."
-            elsif not State.Project_Available then " | No project open."
-            elsif State.Known_Total = 0 then " | No project files."
-            else " | Results: "
-              & Editor.Image_Helpers.Trim_Image (State.Filtered_Total)
-              & " of "
-              & Editor.Image_Helpers.Trim_Image (State.Known_Total)));
+        (Localization.Text ("ui.tpl.kind", "kind", File_Kind_Filter_Name (State.Kind_Filter))
+         & (if Length (State.Scope) > 0 then
+           " " & Localization.Text ("ui.tpl.scope", "scope", To_String (State.Scope)) else "")
+         & " | "
+         & Localization.Text
+             ("ui.tpl.priority", "priority",
+              (if State.Priority = Open_Recent then Localization.Text ("ui.open_recent") else Localization.Text ("ui.path")))
+         & (if State.Results_Stale then " | " & Localization.Text ("ui.results_stale_sentence")
+            elsif not State.Project_Available then " | " & Localization.Text ("ui.no_project_open_sentence")
+            elsif State.Known_Total = 0 then " | " & Localization.Text ("ui.no_project_files_sentence")
+            else " " & Localization.Text
+                         ("ui.tpl.results_of",
+                          Arguments =>
+                            [Localization.Argument_Of ("filtered_total", Localization.Number (State.Filtered_Total)),
+                             Localization.Argument_Of ("known_total", Localization.Number (State.Known_Total))])));
       Snapshot.Selected_Index := State.Selected_Index;
 
       if not State.Opened then
@@ -1246,13 +1252,13 @@ package body Editor.Quick_Open is
          return Snapshot;
       elsif Natural (State.Results.Length) = 0 then
          if State.Results_Stale then
-            Snapshot.Empty_Message := To_Unbounded_String ("Quick Open results are stale.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.quick_open_results_are_stale"));
          elsif not State.Project_Available then
-            Snapshot.Empty_Message := To_Unbounded_String ("No project open.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_open_sentence"));
          elsif State.Known_Total = 0 then
-            Snapshot.Empty_Message := To_Unbounded_String ("No project files.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_project_files_sentence"));
          elsif not Snapshot.Has_Query then
-            Snapshot.Empty_Message := To_Unbounded_String ("Type to open file.");
+            Snapshot.Empty_Message := To_Unbounded_String (Localization.Text ("ui.type_to_open_file"));
          else
             Snapshot.Empty_Message := To_Unbounded_String (No_Matches_Message (State));
          end if;

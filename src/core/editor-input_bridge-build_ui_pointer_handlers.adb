@@ -14,6 +14,7 @@ with Editor.View;
 with Editor.Input_Bridge.Build_UI_Projection;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Build_UI_Pointer_Handlers is
 
@@ -74,7 +75,7 @@ package body Editor.Input_Bridge.Build_UI_Pointer_Handlers is
                if Reason'Length > 0 then
                   Report.all (Reason);
                else
-                  Report.all ("Command unavailable");
+                  Report.all (Localization.Text ("ui.command_unavailable"));
                end if;
             else
                Id := Editor.Commands.Name_Metadata.Command_Id_From_Stable_Name

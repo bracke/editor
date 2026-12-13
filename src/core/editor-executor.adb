@@ -121,6 +121,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
 with Ada.Strings;
 with Ada.Directories;
+with Editor.Localization;
 use type Ada.Directories.File_Kind;
 
 package body Editor.Executor is
@@ -251,11 +252,11 @@ package body Editor.Executor is
       Line_Count : constant Natural := Feature_Target_Line_Count (S, Target_Buffer);
    begin
       if Mapped = 0 then
-         return "Selected diagnostic is no longer available.";
+         return Localization.Text ("ui.selected_diagnostic_is_no_longer_available");
       elsif not Editor.Feature_Diagnostics.Item_Has_Target
         (S.Panel.Feature_Diagnostics, Positive (Mapped))
       then
-         return "Selected diagnostic has no source target.";
+         return Localization.Text ("ui.selected_diagnostic_has_no_source_target_sentence");
       elsif Target_Buffer = 0
         or else not Feature_Target_Buffer_Exists (S, Target_Buffer)
       then
@@ -281,7 +282,7 @@ package body Editor.Executor is
             return Editor.Commands.Workflow_Messages.Reason_Diagnostic_Target_Column_Outside_Line & ".";
          end if;
       else
-         return "Navigation target unavailable.";
+         return Localization.Text ("ui.navigation_target_unavailable_sentence");
       end if;
    end Diagnostic_Target_Failure_Label;
    function Diagnostic_Availability_Reason
@@ -1005,9 +1006,9 @@ package body Editor.Executor is
 
       case Result.Status is
          when Editor.File_Tree.File_Tree_Scan_Ok =>
-            return "ok";
+            return Localization.Text ("ui.ok");
          when Editor.File_Tree.File_Tree_No_Project =>
-            return "no project";
+            return Localization.Text ("ui.no_project_2");
          when Editor.File_Tree.File_Tree_Invalid_Root =>
             return "invalid root";
          when Editor.File_Tree.File_Tree_Root_Not_Found =>
@@ -1032,17 +1033,17 @@ package body Editor.Executor is
       --  command contract.
       case Result.Status is
          when Editor.File_Tree.File_Tree_Scan_Ok =>
-            return "ok";
+            return Localization.Text ("ui.ok");
          when Editor.File_Tree.File_Tree_No_Project =>
-            return "No project open";
+            return Localization.Text ("ui.no_project_open");
          when Editor.File_Tree.File_Tree_Invalid_Root
             | Editor.File_Tree.File_Tree_Root_Not_Found
             | Editor.File_Tree.File_Tree_Root_Not_Directory =>
-            return "Project root unavailable";
+            return Localization.Text ("ui.project_root_unavailable");
          when Editor.File_Tree.File_Tree_Permission_Denied =>
-            return "Permission denied";
+            return Localization.Text ("ui.permission_denied");
          when Editor.File_Tree.File_Tree_Read_Error =>
-            return "File Tree unavailable";
+            return Localization.Text ("ui.file_tree_unavailable");
       end case;
    end File_Tree_Refresh_Failure_Message;
    function Selected_Single_Line_Text
@@ -1122,38 +1123,45 @@ package body Editor.Executor is
       if Count = 1 then
          return "1 file";
       else
-         return Natural_Image_Trimmed (Count) & " files";
+         return Localization.Text ("ui.tpl.files", "count", Localization.Number (Count));
       end if;
    end File_Count_Text;
    function Format_Project_File_Refresh_Message
      (Result : Editor.Project.Project_File_Refresh_Result) return String
    is
       Text : Unbounded_String := To_Unbounded_String
-        ("Project files refreshed: " & File_Count_Text (Result.Total_Count));
+        (Localization.Text ("ui.tpl.project_files_refreshed", "file_count_text", File_Count_Text (Result.Total_Count)));
    begin
       if Result.Added_Count > 0 then
-         Append (Text, "; added " & Natural_Image_Trimmed (Result.Added_Count));
+         Append (Text, Localization.Text
+                         ("ui.tpl.added", "added_count",
+                          Localization.Number (Result.Added_Count)));
       end if;
       if Result.Removed_Count > 0 then
-         Append (Text, "; removed " & Natural_Image_Trimmed (Result.Removed_Count));
+         Append (Text, Localization.Text
+                         ("ui.tpl.removed_2", "removed_count",
+                          Localization.Number (Result.Removed_Count)));
       end if;
       if Result.Ignored_Path_Count > 0 then
          Append
            (Text,
-            "; excluded " & Natural_Image_Trimmed (Result.Ignored_Path_Count)
-            & (if Result.Ignored_Path_Count = 1 then " ignored path" else " ignored paths"));
+            Localization.Text
+              ((if Result.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path" else "ui.tpl.excluded_ignored_paths"),
+               "count", Localization.Number (Result.Ignored_Path_Count)));
       end if;
       if Result.Invalid_Ignore_Pattern_Count > 0 then
          Append
            (Text,
-            "; ignored " & Natural_Image_Trimmed (Result.Invalid_Ignore_Pattern_Count)
-            & (if Result.Invalid_Ignore_Pattern_Count = 1 then " invalid pattern" else " invalid patterns"));
+            Localization.Text
+              ((if Result.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.ignored_invalid_pattern" else "ui.tpl.ignored_invalid_patterns"),
+               "count", Localization.Number (Result.Invalid_Ignore_Pattern_Count)));
       end if;
       if Result.Skipped_Directory_Count > 0 then
          Append
            (Text,
-            "; skipped " & Natural_Image_Trimmed (Result.Skipped_Directory_Count)
-            & (if Result.Skipped_Directory_Count = 1 then " directory" else " directories"));
+            Localization.Text
+              ((if Result.Skipped_Directory_Count = 1 then "ui.tpl.skipped_directory" else "ui.tpl.skipped_directories"),
+               "count", Localization.Number (Result.Skipped_Directory_Count)));
       end if;
       return To_String (Text);
    end Format_Project_File_Refresh_Message;
@@ -1163,46 +1171,58 @@ package body Editor.Executor is
       Count : constant Natural := Editor.Project.Known_File_Count (S.Project_Runtime.Project);
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         return "No project open";
+         return Localization.Text ("ui.no_project_open");
       elsif Count = 0 then
-         return "No project open.";
+         return Localization.Text ("ui.no_project_open_sentence");
       elsif Editor.Project.Has_Last_Refresh_Summary (S.Project_Runtime.Project) then
          declare
             Summary : constant Editor.Project.Project_File_Refresh_Result :=
               Editor.Project.Last_Refresh_Summary (S.Project_Runtime.Project);
             Text : Unbounded_String := To_Unbounded_String
-              ("Project files: " & Natural_Image_Trimmed (Count) & " known files");
+              (Localization.Text
+                 ("ui.tpl.project_files_known_files", "count",
+                  Localization.Number (Count)));
          begin
             if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then
-               Append (Text, "; last refresh");
+               Append (Text, Localization.Text ("ui.last_refresh_fragment"));
                if Summary.Added_Count > 0 then
-                  Append (Text, " added " & Natural_Image_Trimmed (Summary.Added_Count));
+                  Append (Text, " " & Localization.Text
+                                  ("ui.tpl.added_2", "added_count",
+                                   Localization.Number (Summary.Added_Count)));
                end if;
                if Summary.Removed_Count > 0 then
                   if Summary.Added_Count > 0 then
                      Append (Text, ",");
                   end if;
-                  Append (Text, " removed " & Natural_Image_Trimmed (Summary.Removed_Count));
+                  Append (Text, " " & Localization.Text
+                                  ("ui.tpl.removed_3", "removed_count",
+                                   Localization.Number (Summary.Removed_Count)));
                end if;
             end if;
             if Summary.Ignored_Path_Count > 0 then
                Append
                  (Text,
-                  (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";" else "; last refresh")
-                  & " excluded " & Natural_Image_Trimmed (Summary.Ignored_Path_Count)
-                  & (if Summary.Ignored_Path_Count = 1 then " ignored path" else " ignored paths"));
+                  (if Summary.Added_Count > 0 or else Summary.Removed_Count > 0 then ";"
+                   else Localization.Text ("ui.last_refresh_fragment"))
+                  & " " & Localization.Text
+                    ((if Summary.Ignored_Path_Count = 1 then "ui.tpl.excluded_ignored_path_short"
+                      else "ui.tpl.excluded_ignored_paths_short"),
+                     "count", Localization.Number (Summary.Ignored_Path_Count)));
             end if;
             if Summary.Invalid_Ignore_Pattern_Count > 0 then
                Append
                  (Text,
-                  "; last refresh ignored "
-                  & Natural_Image_Trimmed (Summary.Invalid_Ignore_Pattern_Count)
-                  & (if Summary.Invalid_Ignore_Pattern_Count = 1 then " invalid pattern" else " invalid patterns"));
+                  Localization.Text
+                    ((if Summary.Invalid_Ignore_Pattern_Count = 1 then "ui.tpl.last_refresh_ignored_invalid_pattern"
+                      else "ui.tpl.last_refresh_ignored_invalid_patterns"),
+                     "count", Localization.Number (Summary.Invalid_Ignore_Pattern_Count)));
             end if;
             return To_String (Text);
          end;
       else
-         return "Project files: " & Natural_Image_Trimmed (Count) & " known files";
+         return Localization.Text
+                  ("ui.tpl.project_files_known_files", "count",
+                   Localization.Number (Count));
       end if;
    end Format_Project_File_Summary_Message;
    procedure Apply_Project_Open_Workspace_Policy
@@ -1255,7 +1275,7 @@ package body Editor.Executor is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not save file";
+      return Localization.Text ("ui.could_not_save_file");
    end Save_Failure_Recovery_Message;
    function Read_Failure_Recovery_Message
      (Result    : Editor.Files.File_Open_Result;
@@ -1263,7 +1283,7 @@ package body Editor.Executor is
    is
       pragma Unreferenced (Result);
    begin
-      return "Could not " & Operation & " buffer";
+      return Localization.Text ("ui.tpl.could_not_buffer", "operation", Operation);
    end Read_Failure_Recovery_Message;
    function Trimmed_Command_Text (Text : String) return String is
    begin
@@ -1287,7 +1307,8 @@ package body Editor.Executor is
       Fallback_Index : Natural)
    is
    begin
-      Editor.Executor.Buffer_Switcher_Shared.Recompute_Buffer_Switcher_After_Selected_Action (S, Preferred_Id, Fallback_Index);
+      Editor.Executor.Buffer_Switcher_Shared.Recompute_Buffer_Switcher_After_Selected_Action (S, Preferred_Id,
+                                                                                              Fallback_Index);
    end Recompute_Buffer_Switcher_After_Selected_Action;
    function Marked_Open_Count (S : Editor.State.State_Type) return Natural
    is

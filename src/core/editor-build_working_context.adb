@@ -1,5 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Build_Working_Context is
 
@@ -241,21 +242,28 @@ package body Editor.Build_Working_Context is
    is
    begin
       case Status is
-         when Build_Working_Context_Valid => return "Build working context ready";
-         when Build_Working_Context_Rejected_None => return "Build working context required";
-         when Build_Working_Context_Rejected_Unavailable => return "No canonical project/workspace context";
+         when Build_Working_Context_Valid => return Localization.Text ("ui.build_working_context_ready");
+         when Build_Working_Context_Rejected_None => return Localization.Text ("ui.build_working_context_required");
+         when Build_Working_Context_Rejected_Unavailable => return
+           Localization.Text ("ui.no_canonical_project_workspace_context");
          when Build_Working_Context_Rejected_Missing_Canonical_Source =>
-            return "Build working context lacks canonical source";
-         when Build_Working_Context_Rejected_Unsafe_Source => return "Build working context source rejected";
-         when Build_Working_Context_Rejected_Raw_Text => return "Raw build working directory text rejected";
-         when Build_Working_Context_Rejected_Shell_Derived => return "Shell-derived build working context rejected";
+            return Localization.Text ("ui.build_working_context_lacks_canonical_source");
+         when Build_Working_Context_Rejected_Unsafe_Source => return
+           Localization.Text ("ui.build_working_context_source_rejected");
+         when Build_Working_Context_Rejected_Raw_Text => return
+           Localization.Text ("ui.raw_build_working_directory_text_rejected");
+         when Build_Working_Context_Rejected_Shell_Derived => return
+           Localization.Text ("ui.shell_derived_build_working_context_rejected");
          when Build_Working_Context_Rejected_Implicit_Derived =>
-            return "Implicit-derived build working context rejected";
+            return Localization.Text ("ui.implicit_derived_build_working_context_rejected");
          when Build_Working_Context_Rejected_Filesystem_Discovered =>
-            return "Filesystem-discovered build working context rejected";
-         when Build_Working_Context_Rejected_Persisted => return "Persisted build working context rejected";
-         when Build_Working_Context_Rejected_Invalid_Label => return "Build working context label invalid";
-         when Build_Working_Context_Rejected_Invalid_Path => return "Build working context canonical path required";
+            return Localization.Text ("ui.filesystem_discovered_build_working_context_rejected");
+         when Build_Working_Context_Rejected_Persisted => return
+           Localization.Text ("ui.persisted_build_working_context_rejected");
+         when Build_Working_Context_Rejected_Invalid_Label => return
+           Localization.Text ("ui.build_working_context_label_invalid");
+         when Build_Working_Context_Rejected_Invalid_Path => return
+           Localization.Text ("ui.build_working_context_canonical_path_required");
       end case;
    end Build_Working_Context_Message;
 

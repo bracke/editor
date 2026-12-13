@@ -10,6 +10,7 @@ with Editor.Project;
 with Editor.Recent_Buffers;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Shared is
 
@@ -89,7 +90,7 @@ package body Editor.Executor.Buffer_Switcher_Shared is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Editor.Executor.Shared_Services.Report_Info (S, "No selected buffer");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_selected_buffer"));
    end Report_No_Selected_Switcher_Buffer;
 
    function Marked_Open_Count (S : Editor.State.State_Type) return Natural is

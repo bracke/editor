@@ -2,6 +2,7 @@ with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Status_Bar.Text_Format;
+with Editor.Localization;
 
 package body Editor.Status_Bar.Audits is
 
@@ -72,29 +73,31 @@ package body Editor.Status_Bar.Audits is
       Text : constant String := To_String (Severity);
    begin
       if Text = "success" or else Text = "ok" then
-         return "success";
+         return Localization.Text ("ui.success");
       elsif Text = "unavailable" or else Text = "warn"
         or else Text = "warning"
       then
-         return "unavailable";
+         return Localization.Text ("ui.unavailable_2");
       elsif Text = "failed" or else Text = "failure" or else Text = "error" then
-         return "failed";
+         return Localization.Text ("ui.failed");
       elsif Text = "cancelled" or else Text = "canceled" then
-         return "cancelled";
+         return Localization.Text ("ui.cancelled");
       elsif Text = "pending" then
-         return "pending";
+         return Localization.Text ("ui.pending");
       else
-         return "info";
+         return Localization.Text ("ui.info_2");
       end if;
    end Outcome_Class_From_Severity;
 
    function Is_Priority_Feedback
      (Severity : Unbounded_String) return Boolean
    is
-      Class_Text : constant String := Outcome_Class_From_Severity (Severity);
+      --  The severity token itself: the class Outcome_Class_From_Severity
+      --  shows is in the user's words.
+      Text : constant String := To_String (Severity);
    begin
-      return Class_Text = "failed"
-        or else Class_Text = "unavailable";
+      return Text = "unavailable" or else Text = "warn" or else Text = "warning"
+        or else Text = "failed" or else Text = "failure" or else Text = "error";
    end Is_Priority_Feedback;
 
    function Field_Or_Fallback
@@ -226,7 +229,7 @@ package body Editor.Status_Bar.Audits is
                     or else (Length (Snapshot.File_Name) > 0
                              and then Contains (Left, Segment_Text (Snapshot.File_Name)))
                   else Contains (Left, "No active buffer."))
-        and then Contains (Right, Field_Or_Fallback (Snapshot.Focus_Label, "Editor"))
+        and then Contains (Right, Field_Or_Fallback (Snapshot.Focus_Label, Localization.Text ("ui.editor")))
         and then (Length (Snapshot.Pending_Confirmation_Label) = 0
                   or else Contains
                     (Right, Segment_Text (Snapshot.Pending_Confirmation_Label)))

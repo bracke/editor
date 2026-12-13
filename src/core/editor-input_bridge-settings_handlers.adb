@@ -2,6 +2,7 @@ with Editor.Cursor;
 with Editor.Render_Cache;
 with Editor.Settings_Management;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Settings_Handlers is
 
@@ -37,11 +38,11 @@ package body Editor.Input_Bridge.Settings_Handlers is
          when Editor.Keybindings.Key_Down =>
             Editor.Settings_Management.Select_Next_Setting (UI);
             Editor.Settings_Management.Set_Current_Settings_Editor_State (UI);
-            Report ("Settings selection changed.");
+            Report (Localization.Text ("ui.settings_selection_changed"));
          when Editor.Keybindings.Key_Up =>
             Editor.Settings_Management.Select_Previous_Setting (UI);
             Editor.Settings_Management.Set_Current_Settings_Editor_State (UI);
-            Report ("Settings selection changed.");
+            Report (Localization.Text ("ui.settings_selection_changed"));
          when Editor.Keybindings.Key_Enter =>
             if Editor.Settings_Management.Has_Pending_Reset_All (UI) then
                Editor.Settings_Management.Confirm_Reset_All_Settings
@@ -65,7 +66,7 @@ package body Editor.Input_Bridge.Settings_Handlers is
                Report (Editor.Settings_Management.Update_Status_Label (Status));
             else
                Editor.Settings_Management.Hide_Settings (UI);
-               Report ("Settings hidden.");
+               Report (Localization.Text ("ui.settings_hidden"));
             end if;
             Editor.Settings_Management.Set_Current_Settings_Editor_State (UI);
          when others =>

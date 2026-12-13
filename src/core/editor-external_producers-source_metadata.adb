@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.External_Producers.Diagnostics;
+with Editor.Localization;
 use Editor.External_Producers.Diagnostics;
 
 package body Editor.External_Producers.Source_Metadata is
@@ -34,9 +35,9 @@ package body Editor.External_Producers.Source_Metadata is
    begin
       case Kind is
          when Build_Diagnostics_Producer =>
-            return "Build diagnostics";
+            return Localization.Text ("ui.build_diagnostics");
          when Compiler_Diagnostics_Producer =>
-            return "Compiler diagnostics";
+            return Localization.Text ("ui.compiler_diagnostics");
          when No_External_Producer =>
             return "";
       end case;

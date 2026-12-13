@@ -15,6 +15,7 @@ with Editor.Buffer_Switcher.Preview;
 with Editor.Buffer_Switcher.Dirty_Prune_Operations;
 with Editor.Buffer_Switcher.Review_Operations;
 with Editor.Buffer_Switcher.Row_Operations;
+with Editor.Localization;
 
 package body Editor.Buffer_Switcher is
    subtype Pending_Marked_Action_Kind is
@@ -303,22 +304,26 @@ package body Editor.Buffer_Switcher is
          Has_Path      => Summary.Has_Path,
          Path          => Summary.Path,
          Project_Ownership => (if Summary.Has_Path then Buffer_Project_Unknown else Buffer_Project_Scratch),
-         Project_Ownership_Label => To_Unbounded_String ((if Summary.Has_Path then "project unknown" else "scratch")),
-         Lifecycle_Status_Label => To_Unbounded_String ((if Summary.Is_Dirty then "Modified" else (if Summary.Has_Path then "Clean" else "Scratch"))),
-         Workspace_Persistability_Label => To_Unbounded_String ((if Summary.Has_Path then "Workspace file reference" else "Runtime-only buffer")),
+         Project_Ownership_Label => To_Unbounded_String ((if Summary.Has_Path then
+           Localization.Text ("ui.project_unknown") else Localization.Text ("ui.scratch_2"))),
+         Lifecycle_Status_Label => To_Unbounded_String ((if Summary.Is_Dirty then
+           Localization.Text ("ui.modified") else (if Summary.Has_Path then Localization.Text ("ui.clean") else
+           Localization.Text ("ui.scratch")))),
+         Workspace_Persistability_Label => To_Unbounded_String ((if Summary.Has_Path then
+           Localization.Text ("ui.workspace_file_reference") else Localization.Text ("ui.runtime_only_buffer"))),
          Close_Eligibility_Label => To_Unbounded_String
-           ((if Summary.Blocked_Close_Surfaced then "Blocked by pending confirmation"
-             elsif not Summary.Is_Dirty then "Closable clean"
+           ((if Summary.Blocked_Close_Surfaced then Localization.Text ("ui.blocked_by_pending_confirmation")
+             elsif not Summary.Is_Dirty then Localization.Text ("ui.closable_clean")
              elsif Summary.Missing_Target_Surfaced or else Summary.External_Change_Surfaced then
-                "Requires conflict resolution or discard"
+                Localization.Text ("ui.requires_conflict_resolution_or_discard")
              elsif (not Summary.Has_Path)
                or else Summary.Unwritable_Target_Surfaced
                or else Summary.Last_Save_Failed
                or else Summary.Unreadable_Target_Surfaced
                or else Summary.Last_Reload_Failed
                or else Summary.Last_Revert_Failed
-             then "Requires save-as or discard"
-             else "Requires dirty confirmation")),
+             then Localization.Text ("ui.requires_save_as_or_discard")
+             else Localization.Text ("ui.requires_dirty_confirmation"))),
          Stale_Backing_State => Summary.Missing_Target_Surfaced or else Summary.External_Change_Surfaced,
          Is_Project_Owned => False,
          Is_Outside_Project => False,
@@ -445,27 +450,27 @@ package body Editor.Buffer_Switcher is
    is
    begin
       if Open_Buffer_Count = 0 then
-         return "No open buffers";
+         return Localization.Text ("ui.no_open_buffers");
       elsif Has_Removed_Dirty_Prune_Apply_Review (State) then
-         return "No removed dirty-prune apply targets";
+         return Localization.Text ("ui.no_removed_dirty_prune_apply_targets");
       elsif Has_Dirty_Prune_Apply_Review (State) then
-         return "No dirty-prune apply targets";
+         return Localization.Text ("ui.no_dirty_prune_apply_targets");
       elsif Has_Removed_Dirty_Prune_Review (State) then
-         return "No removed dirty-prune preview targets";
+         return Localization.Text ("ui.no_removed_dirty_prune_preview_targets");
       elsif Has_Dirty_Prune_Review (State) then
-         return "No dirty-prune preview targets";
+         return Localization.Text ("ui.no_dirty_prune_preview_targets");
       elsif Has_Dirty_Pending_Marked_Review (State) then
-         return "No dirty pending close targets";
+         return Localization.Text ("ui.no_dirty_pending_close_targets");
       elsif Has_Pruned_Pending_Marked_Review (State) then
-         return "No pruned pending close targets";
+         return Localization.Text ("ui.no_pruned_pending_close_targets");
       elsif Has_Pending_Marked_Review (State) then
-         return "No pending marked targets";
+         return Localization.Text ("ui.no_pending_marked_targets");
       elsif Has_Marked_Review (State) then
-         return "No marked buffers";
+         return Localization.Text ("ui.no_marked_buffers");
       elsif Has_Metadata_Filter (State) or else Filter_Text (State)'Length /= 0 then
-         return "No matching open buffers";
+         return Localization.Text ("ui.no_matching_open_buffers");
       else
-         return "No matches";
+         return Localization.Text ("ui.no_matches");
       end if;
    end Buffer_List_Empty_State_Label;
 

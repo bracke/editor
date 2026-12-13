@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.External_Producers.Build_Requests;
 
 with Editor.External_Producers.Build_Types;
+with Editor.Localization;
 package body Editor.Terminal_Tasks is
 
    use type Ada.Containers.Count_Type;
@@ -20,21 +21,21 @@ package body Editor.Terminal_Tasks is
    begin
       case Status is
          when Task_Not_Run =>
-            return "not run";
+            return Localization.Text ("ui.not_run");
          when Task_Running =>
-            return "running";
+            return Localization.Text ("ui.running");
          when Task_Succeeded =>
-            return "succeeded";
+            return Localization.Text ("ui.succeeded");
          when Task_Failed =>
-            return "failed";
+            return Localization.Text ("ui.failed");
          when Task_Not_Available =>
-            return "not available";
+            return Localization.Text ("ui.not_available");
          when Task_Rejected =>
             return "rejected";
          when Task_Timed_Out =>
-            return "timed out";
+            return Localization.Text ("ui.timed_out");
          when Task_Cancelled =>
-            return "cancelled";
+            return Localization.Text ("ui.cancelled");
       end case;
    end Status_Text;
 
@@ -238,7 +239,7 @@ package body Editor.Terminal_Tasks is
       State.Selected_Index := 0;
       State.Has_Last_Run := False;
       State.Last_Run_Id := 0;
-      State.Status_Label := To_Unbounded_String ("No terminal tasks");
+      State.Status_Label := To_Unbounded_String (Localization.Text ("ui.no_terminal_tasks"));
       State.Active_Command_Line := Null_Unbounded_String;
       State.Working_Directory := Null_Unbounded_String;
    end Clear;
@@ -246,7 +247,7 @@ package body Editor.Terminal_Tasks is
    procedure Clear_Output (State : in out Terminal_Task_State) is
    begin
       State.Output_Rows.Clear;
-      State.Status_Label := To_Unbounded_String ("Terminal output cleared");
+      State.Status_Label := To_Unbounded_String (Localization.Text ("ui.terminal_output_cleared"));
    end Clear_Output;
 
    procedure Ensure_Project_Default_Tasks
@@ -278,32 +279,32 @@ package body Editor.Terminal_Tasks is
          return;
       end if;
 
-      Ensure_Alire_Build_Task ("Alire Build", Task_Profile_Build);
+      Ensure_Alire_Build_Task (Localization.Text ("ui.alire_build"), Task_Profile_Build);
 
       if not Has_Project_Task (State, Root, Task_Profile_Run, "run") then
          declare
             Id : constant Natural :=
               Register_Task
-                (State, "Alire Run", "alr", Root, Task_Profile_Run);
+                (State, Localization.Text ("ui.alire_run"), "alr", Root, Task_Profile_Run);
          begin
             Append_Argument (State, Id, "run");
          end;
       end if;
 
       Ensure_Alire_Build_Task
-        ("Alire Build Development", Task_Profile_Development,
+        (Localization.Text ("ui.alire_build_development"), Task_Profile_Development,
          "--development");
       Ensure_Alire_Build_Task
-        ("Alire Build Release", Task_Profile_Release, "--release");
+        (Localization.Text ("ui.alire_build_release"), Task_Profile_Release, "--release");
       Ensure_Alire_Build_Task
-        ("Alire Build Validation", Task_Profile_Validation,
+        (Localization.Text ("ui.alire_build_validation"), Task_Profile_Validation,
          "--validation");
 
       if not Has_Project_Task (State, Root, Task_Profile_Test, "test") then
          declare
             Id : constant Natural :=
               Register_Task
-                (State, "Alire Test", "alr", Root, Task_Profile_Test);
+                (State, Localization.Text ("ui.alire_test"), "alr", Root, Task_Profile_Test);
          begin
             Append_Argument (State, Id, "test");
          end;
@@ -383,7 +384,7 @@ package body Editor.Terminal_Tasks is
       if State.Selected_Index = 0 then
          State.Selected_Index := State.Rows.Last_Index;
       end if;
-      State.Status_Label := To_Unbounded_String ("Task registered: " & Label);
+      State.Status_Label := To_Unbounded_String (Localization.Text ("ui.tpl.task_registered", "label", Label));
       Refresh_Selection (State);
       return Id;
    end Register_Task;
@@ -429,7 +430,11 @@ package body Editor.Terminal_Tasks is
       State.Has_Last_Run := True;
       State.Last_Run_Id := Row.Id;
       State.Status_Label := To_Unbounded_String
-        ("Task " & To_String (Row.Label) & " " & Status_Text (Row.Status));
+        (Localization.Text
+           ("ui.tpl.task",
+            Arguments =>
+              [Localization.Argument_Of ("label", To_String (Row.Label)),
+               Localization.Argument_Of ("status_text", Status_Text (Row.Status))]));
       State.Active_Command_Line := To_Unbounded_String (Command_Line (Row));
       State.Working_Directory := Row.Working_Label;
       Append_Output_Line (State, "$ " & Command_Line (Row));

@@ -26,6 +26,7 @@ with Editor.Empty_State_Guidance.Audits;
 with Editor.Empty_State_Guidance.Surfaces;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Empty_State_Guidance is
@@ -247,23 +248,23 @@ package body Editor.Empty_State_Guidance is
    begin
       case Surface is
          when Main_Surface =>
-            return "Main";
+            return Localization.Text ("ui.main");
          when File_Tree_Surface =>
-            return "File Tree";
+            return Localization.Text ("ui.file_tree");
          when Quick_Open_Surface =>
-            return "Quick Open";
+            return Localization.Text ("ui.quick_open");
          when Project_Search_Surface =>
-            return "Project Search";
+            return Localization.Text ("ui.project_search");
          when Outline_Surface =>
-            return "Outline";
+            return Localization.Text ("ui.outline");
          when Diagnostics_Surface =>
-            return "Diagnostics";
+            return Localization.Text ("ui.diagnostics");
          when Build_Surface =>
-            return "Build";
+            return Localization.Text ("ui.build");
          when Recent_Projects_Surface =>
-            return "Recent Projects";
+            return Localization.Text ("ui.recent_projects");
          when Configuration_Recovery_Surface =>
-            return "Configuration Recovery";
+            return Localization.Text ("ui.configuration_recovery");
       end case;
    end Empty_State_Surface_Label;
 
@@ -272,44 +273,44 @@ package body Editor.Empty_State_Guidance is
    is
    begin
       case Kind is
-         when First_Run_State => return "first run";
-         when Ready_State => return "ready";
-         when No_Project_State => return "no project";
-         when No_Active_Buffer_State => return "no active buffer";
-         when Unsupported_Buffer_State => return "unsupported buffer";
-         when Different_Buffer_State => return "different buffer";
-         when No_Files_State => return "no files";
-         when Not_Refreshed_State => return "not refreshed";
-         when Refresh_Required_State => return "refresh required";
-         when No_Results_State => return "no results";
-         when No_Candidates_State => return "no candidates";
-         when No_Recent_Projects_State => return "no recent projects";
-         when No_Diagnostics_State => return "no diagnostics";
-         when Filtered_None_State => return "filtered none";
+         when First_Run_State => return Localization.Text ("ui.first_run");
+         when Ready_State => return Localization.Text ("ui.ready_2");
+         when No_Project_State => return Localization.Text ("ui.no_project_2");
+         when No_Active_Buffer_State => return Localization.Text ("ui.no_active_buffer_2");
+         when Unsupported_Buffer_State => return Localization.Text ("ui.unsupported_buffer");
+         when Different_Buffer_State => return Localization.Text ("ui.different_buffer");
+         when No_Files_State => return Localization.Text ("ui.no_files");
+         when Not_Refreshed_State => return Localization.Text ("ui.not_refreshed");
+         when Refresh_Required_State => return Localization.Text ("ui.refresh_required");
+         when No_Results_State => return Localization.Text ("ui.no_results");
+         when No_Candidates_State => return Localization.Text ("ui.no_candidates");
+         when No_Recent_Projects_State => return Localization.Text ("ui.no_recent_projects_2");
+         when No_Diagnostics_State => return Localization.Text ("ui.no_diagnostics_2");
+         when Filtered_None_State => return Localization.Text ("ui.filtered_none");
          when Source_Less_Selected_State => return "source-less selected";
-         when No_Build_Diagnostics_State => return "no build diagnostics";
-         when No_Query_State => return "no query";
-         when No_Matches_State => return "no matches";
-         when No_Symbols_State => return "no symbols";
-         when Stale_State => return "stale";
-         when Missing_Target_State => return "missing target";
-         when Missing_Root_State => return "missing root";
-         when Empty_Project_State => return "empty project";
-         when Limit_Reached_State => return "limit reached";
-         when Replace_Preview_Empty_State => return "replace preview empty";
-         when Consent_Required_State => return "consent required";
-         when No_Selected_Candidate_State => return "no selected candidate";
-         when Request_Invalid_State => return "request invalid";
-         when No_Result_State => return "no result";
-         when No_Output_State => return "no output";
-         when Diagnostics_Disabled_State => return "diagnostics disabled";
-         when Selected_Unavailable_State => return "selected unavailable";
-         when Only_Missing_Projects_State => return "only missing projects";
-         when Clean_State => return "clean";
-         when Configuration_Warning_State => return "configuration warning";
-         when Safe_Defaults_State => return "safe defaults";
-         when Audit_Not_Run_State => return "audit not run";
-         when Unavailable_State => return "unavailable";
+         when No_Build_Diagnostics_State => return Localization.Text ("ui.no_build_diagnostics_2");
+         when No_Query_State => return Localization.Text ("ui.no_query_2");
+         when No_Matches_State => return Localization.Text ("ui.no_matches_2");
+         when No_Symbols_State => return Localization.Text ("ui.no_symbols");
+         when Stale_State => return Localization.Text ("ui.stale_2");
+         when Missing_Target_State => return Localization.Text ("ui.missing_target");
+         when Missing_Root_State => return Localization.Text ("ui.missing_root");
+         when Empty_Project_State => return Localization.Text ("ui.empty_project");
+         when Limit_Reached_State => return Localization.Text ("ui.limit_reached");
+         when Replace_Preview_Empty_State => return Localization.Text ("ui.replace_preview_empty");
+         when Consent_Required_State => return Localization.Text ("ui.consent_required_2");
+         when No_Selected_Candidate_State => return Localization.Text ("ui.no_selected_candidate");
+         when Request_Invalid_State => return Localization.Text ("ui.request_invalid");
+         when No_Result_State => return Localization.Text ("ui.no_result");
+         when No_Output_State => return Localization.Text ("ui.no_output");
+         when Diagnostics_Disabled_State => return Localization.Text ("ui.diagnostics_disabled");
+         when Selected_Unavailable_State => return Localization.Text ("ui.selected_unavailable");
+         when Only_Missing_Projects_State => return Localization.Text ("ui.only_missing_projects");
+         when Clean_State => return Localization.Text ("ui.clean_2");
+         when Configuration_Warning_State => return Localization.Text ("ui.configuration_warning");
+         when Safe_Defaults_State => return Localization.Text ("ui.safe_defaults");
+         when Audit_Not_Run_State => return Localization.Text ("ui.audit_not_run");
+         when Unavailable_State => return Localization.Text ("ui.unavailable_2");
       end case;
    end Empty_State_Kind_Label;
 
@@ -318,9 +319,9 @@ package body Editor.Empty_State_Guidance is
    is
    begin
       case Severity is
-         when Empty_Info => return "info";
-         when Empty_Warning => return "warning";
-         when Empty_Error => return "error";
+         when Empty_Info => return Localization.Text ("ui.info_2");
+         when Empty_Warning => return Localization.Text ("ui.warning_2");
+         when Empty_Error => return Localization.Text ("ui.error_2");
       end case;
    end Empty_State_Severity_Label;
 
@@ -481,14 +482,19 @@ package body Editor.Empty_State_Guidance is
               Natural'Min (Reason'Length, Available_Reason_Chars);
          begin
             if Max_Reason = 0 then
-               return Prefix & " unavailable";
+               return Localization.Text ("ui.tpl.unavailable", "prefix", Prefix);
             else
-               return Prefix & " unavailable: " &
-                 Reason (Reason'First .. Reason'First + Max_Reason - 1);
+               return Localization.Text
+                        ("ui.tpl.unavailable_2",
+                         Arguments =>
+                           [Localization.Argument_Of ("prefix", Prefix),
+                            Localization.Argument_Of
+                              ("reason",
+                               Reason (Reason'First .. Reason'First + Max_Reason - 1))]);
             end if;
          end;
       else
-         return Prefix & " unavailable";
+         return Localization.Text ("ui.tpl.unavailable", "prefix", Prefix);
       end if;
    end Suggestion_Display_Line;
 

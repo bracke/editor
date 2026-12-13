@@ -9,6 +9,7 @@ with Editor.External_Producers.Request_Policies;
 with Editor.External_Producers.Build_Types; use Editor.External_Producers.Build_Types;
 
 with Editor.External_Producers.Public_Build_Types;
+with Editor.Localization;
 package body Editor.External_Producers.Public_Build_Input_Validation is
 
    use type Editor.Commands.Descriptors.Command_Visibility;
@@ -127,19 +128,19 @@ package body Editor.External_Producers.Public_Build_Input_Validation is
    begin
       case Status is
          when Public_Build_Consent_Valid_For_Internal_Test =>
-            return "Build: public consent UX not ready";
+            return Localization.Text ("ui.build_public_consent_ux_not_ready");
          when Public_Build_Consent_Valid_But_Not_Public_UX =>
-            return "Build: public consent UX not ready";
+            return Localization.Text ("ui.build_public_consent_ux_not_ready");
          when Public_Build_Consent_Rejected_None =>
-            return "Build: execution consent required";
+            return Localization.Text ("ui.build_execution_consent_required");
          when Public_Build_Consent_Rejected_Missing_Execution_Acknowledgement =>
-            return "Build: execution acknowledgement required";
+            return Localization.Text ("ui.build_execution_acknowledgement_required");
          when Public_Build_Consent_Rejected_Missing_No_Shell_Acknowledgement =>
-            return "Build: no-shell acknowledgement required";
+            return Localization.Text ("ui.build_no_shell_acknowledgement_required");
          when Public_Build_Consent_Rejected_Missing_External_Process_Acknowledgement =>
-            return "Build: external process acknowledgement required";
+            return Localization.Text ("ui.build_external_process_acknowledgement_required");
          when Public_Build_Consent_Rejected_Missing_Diagnostics_Acknowledgement =>
-            return "Build: diagnostics acknowledgement required";
+            return Localization.Text ("ui.build_diagnostics_acknowledgement_required");
       end case;
    end Build_Public_Build_Consent_Feedback;
 
@@ -241,19 +242,19 @@ package body Editor.External_Producers.Public_Build_Input_Validation is
    begin
       case Status is
          when Public_Build_Working_Context_Valid_For_Internal_Test =>
-            return "Build: accepted";
+            return Localization.Text ("ui.build_accepted");
          when Public_Build_Working_Context_Valid_But_Not_Public_UX =>
-            return "Build: public working directory UX not ready";
+            return Localization.Text ("ui.build_public_working_directory_ux_not_ready");
          when Public_Build_Working_Context_Rejected_None =>
-            return "Build: working context required";
+            return Localization.Text ("ui.build_working_context_required_2");
          when Public_Build_Working_Context_Rejected_Project_Derived =>
-            return "Build: project working context not supported";
+            return Localization.Text ("ui.build_project_working_context_not_supported");
          when Public_Build_Working_Context_Rejected_Missing_Label =>
-            return "Build: working directory label required";
+            return Localization.Text ("ui.build_working_directory_label_required");
          when Public_Build_Working_Context_Rejected_Missing_Acknowledgement =>
-            return "Build: working directory acknowledgement required";
+            return Localization.Text ("ui.build_working_directory_acknowledgement_required");
          when Public_Build_Working_Context_Rejected_Unsafe_Label =>
-            return "Build: working directory unsupported";
+            return Localization.Text ("ui.build_working_directory_unsupported");
       end case;
    end Build_Public_Build_Working_Context_Feedback;
 
@@ -527,29 +528,29 @@ package body Editor.External_Producers.Public_Build_Input_Validation is
    begin
       case Status is
          when Public_Build_Input_Valid =>
-            return "Build: accepted";
+            return Localization.Text ("ui.build_accepted");
          when Public_Build_Input_Rejected_No_Input =>
-            return "Build: input required";
+            return Localization.Text ("ui.build_input_required");
          when Public_Build_Input_Rejected_Public_Not_Ready =>
-            return "Build: public build command not ready";
+            return Localization.Text ("ui.build_public_build_command_not_ready");
          when Public_Build_Input_Rejected_No_Tool =>
-            return "Build: build tool required";
+            return Localization.Text ("ui.build_build_tool_required");
          when Public_Build_Input_Rejected_Custom_Tool =>
-            return "Build: custom build tool not supported";
+            return Localization.Text ("ui.build_custom_build_tool_not_supported");
          when Public_Build_Input_Rejected_Missing_Program =>
-            return "Build: program required";
+            return Localization.Text ("ui.build_program_required");
          when Public_Build_Input_Rejected_Missing_Consent
             | Public_Build_Input_Rejected_Test_Only_Consent =>
-            return "Build: execution consent required";
+            return Localization.Text ("ui.build_execution_consent_required");
          when Public_Build_Input_Rejected_Unsupported_Working_Context
             | Public_Build_Input_Rejected_Unsafe_Working_Context =>
-            return "Build: working directory unsupported";
+            return Localization.Text ("ui.build_working_directory_unsupported");
          when Public_Build_Input_Rejected_Empty_Argument
             | Public_Build_Input_Rejected_Control_Argument
             | Public_Build_Input_Rejected_Opaque_Arguments =>
-            return "Build: structured arguments required";
+            return Localization.Text ("ui.build_structured_arguments_required");
          when Public_Build_Input_Rejected_Shell =>
-            return "Build: shell execution disabled";
+            return Localization.Text ("ui.build_shell_execution_disabled");
       end case;
    end Build_Public_Build_Input_Feedback;
 

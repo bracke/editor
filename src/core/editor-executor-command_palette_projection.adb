@@ -17,6 +17,7 @@ with Editor.Overlay_Focus;
 with Editor.Problems;
 with Editor.State;
 with Guikit.Command_Palette;
+with Editor.Localization;
 
 
 
@@ -115,7 +116,7 @@ package body Editor.Executor.Command_Palette_Projection is
                  Editor.Build_UI.Selected_Action_Row
                    (S.Build.Build_UI, Natural (Snapshot.Actions.Length));
                Selected_Label : constant String :=
-                 (if Selected = 0 then "none"
+                 (if Selected = 0 then Localization.Text ("ui.none_2")
                   else To_String (Snapshot.Actions.Element (Selected - 1).Label));
             begin
                return

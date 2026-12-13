@@ -11,6 +11,7 @@ with Editor.Commands.Descriptor_Metadata;
 with Editor.Commands.Name_Metadata;
 with Editor.Commands.Reference_Metadata;
 with Editor.Commands.Stable_Names;
+with Editor.Localization;
 
 
 
@@ -359,10 +360,10 @@ package body Editor.Commands.Audits is
       end Failure_Text;
    begin
       if Failures.Is_Empty then
-         return "Command audit passed";
+         return Localization.Text ("ui.command_audit_passed");
       end if;
 
-      Append (Text, "Command audit failed:");
+      Append (Text, Localization.Text ("ui.command_audit_failed"));
       for Failure of Failures loop
          Append (Text, ASCII.LF);
          Append (Text, "  ");

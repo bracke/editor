@@ -10,6 +10,7 @@ with Editor.Terminal_Tasks;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
+with Editor.Localization;
 
 package body Editor.Terminal_Tasks.Surface_Rendering is
 
@@ -145,7 +146,8 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
 
       Push_Text
         (Text,
-         Truncate (Shown ("Terminal") & "  " & Shown (To_String (Snapshot.Status_Label)), Text_Columns),
+         Truncate (Shown (
+           Localization.Text ("ui.terminal")) & "  " & Shown (To_String (Snapshot.Status_Label)), Text_Columns),
          Float (Geometry.X + Cell_W),
          Float (Geometry.Y),
          Guikit.Draw.Text_Color);

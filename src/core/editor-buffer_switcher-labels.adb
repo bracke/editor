@@ -1,6 +1,7 @@
 with Editor.Buffer_Switcher.Rows;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Buffers;
+with Editor.Localization;
 
 package body Editor.Buffer_Switcher.Labels is
    use Editor.Buffer_Switcher.Rows;
@@ -98,7 +99,7 @@ package body Editor.Buffer_Switcher.Labels is
               (Short_Path_Label (To_String (Metadata.File_Path)));
          end if;
       elsif Metadata.Has_Scratch_Label then
-         return To_Unbounded_String ("Untitled");
+         return To_Unbounded_String (Localization.Text ("ui.untitled"));
       else
          return Metadata.Display_Label;
       end if;
@@ -118,15 +119,15 @@ package body Editor.Buffer_Switcher.Labels is
       end Add;
    begin
       if Row.Is_Active then
-         Add ("active");
+         Add (Localization.Text ("ui.active"));
       end if;
       if Row.Is_Dirty then
-         Add ("dirty");
+         Add (Localization.Text ("ui.dirty"));
       end if;
       if Row.Is_File_Backed then
          Add ("file");
       elsif Row.Is_Unbacked then
-         Add ("scratch");
+         Add (Localization.Text ("ui.scratch_2"));
       end if;
       if Row.Is_Project_Owned then
          Add ("project");
@@ -136,7 +137,7 @@ package body Editor.Buffer_Switcher.Labels is
          Add ("no-project");
       end if;
       if Row.Missing_Target_Surfaced then
-         Add ("missing");
+         Add (Localization.Text ("ui.missing"));
       end if;
       if Row.Unreadable_Target_Surfaced
         or else Row.Last_Reload_Failed
@@ -149,7 +150,7 @@ package body Editor.Buffer_Switcher.Labels is
       end if;
       if Row.External_Change_Surfaced then
          if Row.Is_Outside_Project then
-            Add ("conflict");
+            Add (Localization.Text ("ui.conflict"));
          end if;
          Add ("external-change");
       end if;
@@ -180,7 +181,7 @@ package body Editor.Buffer_Switcher.Labels is
       Add (To_String (Row.Workspace_Persistability_Label));
       Add (To_String (Row.Close_Eligibility_Label));
       if Row.Stale_Backing_State then
-         Add ("Stale backing state");
+         Add (Localization.Text ("ui.stale_backing_state"));
       end if;
       return To_String (Result);
    end Buffer_Row_Metadata_Render_Label;
@@ -191,15 +192,15 @@ package body Editor.Buffer_Switcher.Labels is
    begin
       case Kind is
          when Buffer_Project_Unknown =>
-            return "project unknown";
+            return Localization.Text ("ui.project_unknown");
          when Buffer_Project_Owned =>
             return "project";
          when Buffer_Project_Outside =>
-            return "outside project";
+            return Localization.Text ("ui.outside_project");
          when Buffer_Project_Scratch =>
-            return "scratch";
+            return Localization.Text ("ui.scratch_2");
          when Buffer_Project_No_Project =>
-            return "no project";
+            return Localization.Text ("ui.no_project_2");
       end case;
    end Buffer_Project_Ownership_Label;
 

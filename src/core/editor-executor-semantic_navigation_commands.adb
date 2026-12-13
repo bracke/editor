@@ -17,6 +17,7 @@ with Editor.Navigation;
 with Editor.Outline;
 with Editor.Recent_Projects;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Navigation_Commands is
 
@@ -38,15 +39,15 @@ package body Editor.Executor.Semantic_Navigation_Commands is
    begin
       case Status is
          when Editor.Ada_Language_Service.Service_Success =>
-            return "success";
+            return Localization.Text ("ui.success");
          when Editor.Ada_Language_Service.Service_Unavailable =>
-            return "unavailable";
+            return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
             return "ambiguous";
          when Editor.Ada_Language_Service.Service_Overflow =>
             return "overflow";
          when Editor.Ada_Language_Service.Service_Stale =>
-            return "stale";
+            return Localization.Text ("ui.stale_2");
       end case;
    end Service_Status_Image;
 
@@ -261,7 +262,7 @@ package body Editor.Executor.Semantic_Navigation_Commands is
                begin
                   if not Symbol.Available then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("No semantic symbol at cursor or Outline selection.");
+                       (Localization.Text ("ui.no_semantic_symbol_at_cursor_or_outline_selection"));
                   end if;
 
                   Target := Semantic_Declaration_Target
@@ -294,13 +295,13 @@ package body Editor.Executor.Semantic_Navigation_Commands is
                  (Editor.Outline.Reason_No_Outline_Item_Selected);
             elsif not Has_Indexed_Outline_Target (S, Id) then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Outline indexed target unavailable");
+                 (Localization.Text ("ui.outline_indexed_target_unavailable"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported semantic navigation command.");
+              (Localization.Text ("ui.unsupported_semantic_navigation_command"));
       end case;
    end Semantic_Navigation_Command_Availability;
 
@@ -326,7 +327,7 @@ package body Editor.Executor.Semantic_Navigation_Commands is
                   Ensure_Current_Language_Service (S);
                   if not Symbol.Available then
                      Report_Info
-                       (S, "No semantic symbol at cursor or Outline selection.");
+                       (S, Localization.Text ("ui.no_semantic_symbol_at_cursor_or_outline_selection"));
                      Editor.Render_Cache.Invalidate_All;
                      return Editor.Command_Execution.Unavailable (Id);
                   end if;
@@ -372,7 +373,7 @@ package body Editor.Executor.Semantic_Navigation_Commands is
                   return Editor.Command_Execution.Executed (Id);
                end if;
 
-               Report_Info (S, "Outline indexed target unavailable");
+               Report_Info (S, Localization.Text ("ui.outline_indexed_target_unavailable"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end;

@@ -9,6 +9,7 @@ with Editor.Build_Output_Details;
 with Editor.Commands.Name_Metadata;
 with Editor.External_Producers;
 with Editor.External_Producers.Build_Types;
+with Editor.Localization;
 
 package body Editor.Build_UI is
 
@@ -238,7 +239,7 @@ package body Editor.Build_UI is
          Invalidate_Consent (State);
          if State.Candidate_Applied_To_Request then
             Clear_Candidate_Application
-              (State, "No build candidate selected after working context change");
+              (State, Localization.Text ("ui.no_build_candidate_selected_after_working_context_change"));
          end if;
       end if;
       State.Selected_Working_Context := Context;
@@ -262,7 +263,7 @@ package body Editor.Build_UI is
    begin
       Invalidate_Consent (State);
       Clear_Candidate_Application
-        (State, "No build candidate selected after manual argv edit");
+        (State, Localization.Text ("ui.no_build_candidate_selected_after_manual_argv_edit"));
       State.Structured_Arguments := Arguments;
       Refresh_Validation (State);
    end Set_Structured_Arguments;
@@ -369,7 +370,7 @@ package body Editor.Build_UI is
         Build_UI_Request_Option_Row_Vectors.Empty_Vector;
       Flags_Supported : constant Boolean := Gpr_Flags_Supported_For_Request (State);
       Unsupported_Flags : constant Unbounded_String := To_Unbounded_String
-        ("Fixed flag toggles are supported only for selected GPR candidates.");
+        (Localization.Text ("ui.fixed_flag_toggles_are_supported_only_for_selected_gpr_c"));
    begin
       Rows.Append
         (Build_UI_Request_Option_Row'
@@ -381,15 +382,16 @@ package body Editor.Build_UI is
             (if Mode_Supported_For_Request (State, State.Selected_Build_Mode) then
                 Null_Unbounded_String
              else
-                To_Unbounded_String ("Non-default build modes require a selected GPRbuild or Alire candidate with a fixed profile mapping."))));
+                To_Unbounded_String (
+                  Localization.Text ("ui.non_default_build_modes_require_a_selected_gprbuild_or_a")))));
       Rows.Append
         (Build_UI_Request_Option_Row'
           (Option_Name => To_Unbounded_String ("build.diagnostics-ingestion.enabled"),
           Option_Label => To_Unbounded_String
             ((if State.Show_Diagnostics_On_Result then
-                "Diagnostics ingestion enabled"
+                Localization.Text ("ui.diagnostics_ingestion_enabled")
               else
-                "Diagnostics ingestion disabled")),
+                Localization.Text ("ui.diagnostics_ingestion_disabled"))),
           Enabled => State.Show_Diagnostics_On_Result,
           Supported => True,
           Disabled_Reason => Null_Unbounded_String));
@@ -404,14 +406,14 @@ package body Editor.Build_UI is
       Rows.Append
         (Build_UI_Request_Option_Row'
           (Option_Name => To_Unbounded_String ("build.flag.verbose"),
-          Option_Label => To_Unbounded_String ("verbose output"),
+          Option_Label => To_Unbounded_String (Localization.Text ("ui.verbose_output")),
           Enabled => State.Option_Verbose_Output,
           Supported => Flags_Supported,
           Disabled_Reason => (if Flags_Supported then Null_Unbounded_String else Unsupported_Flags)));
       Rows.Append
         (Build_UI_Request_Option_Row'
           (Option_Name => To_Unbounded_String ("build.flag.keep-going"),
-          Option_Label => To_Unbounded_String ("keep going"),
+          Option_Label => To_Unbounded_String (Localization.Text ("ui.keep_going")),
           Enabled => State.Option_Keep_Going,
           Supported => Flags_Supported,
           Disabled_Reason => (if Flags_Supported then Null_Unbounded_String else Unsupported_Flags)));
@@ -519,7 +521,7 @@ package body Editor.Build_UI is
    is
    begin
       State.Build_Candidates := Candidates;
-      Clear_Candidate_Application (State, "No build candidate selected");
+      Clear_Candidate_Application (State, Localization.Text ("ui.no_build_candidate_selected"));
       Invalidate_Consent (State);
       State.Candidate_Discovery_Message := To_Unbounded_String (Message);
       Refresh_Validation (State);
@@ -576,7 +578,7 @@ package body Editor.Build_UI is
       State.Selected_Build_Candidate_Status := Status;
 
       if Status /= Editor.Build_Candidates.Build_Candidate_Valid then
-         Clear_Candidate_Application (State, "Build candidate rejected");
+         Clear_Candidate_Application (State, Localization.Text ("ui.build_candidate_rejected"));
          State.Selected_Build_Candidate_Status := Status;
          Refresh_Validation (State);
          return;
@@ -596,7 +598,7 @@ package body Editor.Build_UI is
       State.Build_Target_Label := Candidate.Display_Label;
       State.Candidate_Applied_To_Request := True;
       State.Candidate_Selection_Message := To_Unbounded_String
-        ("Build candidate applied to transient request; Consent missing: review and acknowledge the build request");
+        (Localization.Text ("ui.build_candidate_applied_to_transient_request_consent_mis"));
       Sync_Working_Context_Projection (State);
       State.Candidate_Request_Preview := To_Unbounded_String
         (Build_Candidate_Request_Preview (State));
@@ -616,7 +618,7 @@ package body Editor.Build_UI is
       end loop;
 
       Invalidate_Consent (State);
-      Clear_Candidate_Application (State, "Build candidate not found");
+      Clear_Candidate_Application (State, Localization.Text ("ui.build_candidate_not_found"));
       Refresh_Validation (State);
    end Select_Build_Candidate;
 
@@ -625,7 +627,7 @@ package body Editor.Build_UI is
    is
    begin
       Invalidate_Consent (State);
-      Clear_Candidate_Application (State, "No build candidate selected");
+      Clear_Candidate_Application (State, Localization.Text ("ui.no_build_candidate_selected"));
       Refresh_Validation (State);
    end Clear_Selected_Build_Candidate;
 
@@ -969,33 +971,33 @@ package body Editor.Build_UI is
    begin
       case Status is
          when Build_UI_Valid =>
-            return "Build request ready";
+            return Localization.Text ("ui.build_request_ready");
          when Build_UI_Rejected_Not_Visible =>
-            return "Build Output is closed; open Build Output before running build.run.";
+            return Localization.Text ("ui.build_output_is_closed_open_build_output_before_running");
          when Build_UI_Rejected_No_Tool =>
-            return "Build run unavailable: choose a build tool first";
+            return Localization.Text ("ui.build_run_unavailable_choose_a_build_tool_first");
          when Build_UI_Rejected_Custom_Tool =>
-            return "Build run unavailable: custom shell commands are not supported";
+            return Localization.Text ("ui.build_run_unavailable_custom_shell_commands_are_not_supp");
          when Build_UI_Rejected_No_Candidate_Selected =>
-            return "Build run unavailable: no build candidate selected";
+            return Localization.Text ("ui.build_run_unavailable_no_build_candidate_selected");
          when Build_UI_Rejected_Selected_Candidate_Stale =>
-            return "Build run unavailable: selected build candidate is stale";
+            return Localization.Text ("ui.build_run_unavailable_selected_build_candidate_is_stale");
          when Build_UI_Rejected_Missing_Consent =>
-            return "Build run unavailable: review the request and acknowledge consent first";
+            return Localization.Text ("ui.build_run_unavailable_review_the_request_and_acknowledge");
          when Build_UI_Rejected_Unsafe_Arguments =>
-            return "Build run unavailable: arguments must be structured tokens, not shell text";
+            return Localization.Text ("ui.build_run_unavailable_arguments_must_be_structured_token");
          when Build_UI_Rejected_Unsupported_Request_Option =>
-            return "Build run unavailable: request option is not supported for the selected candidate";
+            return Localization.Text ("ui.build_run_unavailable_request_option_is_not_supported_fo");
          when Build_UI_Rejected_Working_Context_Required =>
-            return "Build run unavailable: no project working context selected";
+            return Localization.Text ("ui.build_run_unavailable_no_project_working_context_selecte");
          when Build_UI_Rejected_Working_Context_Unavailable =>
-            return "Build run unavailable: selected project working context is unavailable";
+            return Localization.Text ("ui.build_run_unavailable_selected_project_working_context_i");
          when Build_UI_Rejected_Unsafe_Working_Context =>
-            return "Build run unavailable: working context must come from the current project/workspace";
+            return Localization.Text ("ui.build_run_unavailable_working_context_must_come_from_the");
          when Build_UI_Rejected_Stale_Consent =>
-            return "Build run unavailable: consent is stale after the request changed";
+            return Localization.Text ("ui.build_run_unavailable_consent_is_stale_after_the_request");
          when Build_UI_Rejected_Execution_Backend_Disabled =>
-            return "Build run unavailable: execution backend is disabled";
+            return Localization.Text ("ui.build_run_unavailable_execution_backend_is_disabled");
       end case;
    end Validation_Message;
 
@@ -1005,44 +1007,46 @@ package body Editor.Build_UI is
    begin
       case Status is
          when Build_UI_Valid =>
-            return "Run build";
+            return Localization.Text ("ui.run_build");
          when Build_UI_Rejected_Not_Visible =>
-            return "Open Build Output";
+            return Localization.Text ("ui.open_build_output");
          when Build_UI_Rejected_No_Tool =>
-            return "Choose a supported build tool";
+            return Localization.Text ("ui.choose_a_supported_build_tool");
          when Build_UI_Rejected_Custom_Tool =>
-            return "Choose GPRbuild or Alire";
+            return Localization.Text ("ui.choose_gprbuild_or_alire");
          when Build_UI_Rejected_No_Candidate_Selected =>
-            return "Refresh build candidates and select one";
+            return Localization.Text ("ui.refresh_build_candidates_and_select_one");
          when Build_UI_Rejected_Selected_Candidate_Stale =>
-            return "Refresh build candidates";
+            return Localization.Text ("ui.refresh_build_candidates");
          when Build_UI_Rejected_Missing_Consent =>
-            return "Review the request and acknowledge consent";
+            return Localization.Text ("ui.review_the_request_and_acknowledge_consent");
          when Build_UI_Rejected_Unsafe_Arguments =>
-            return "Use structured build arguments";
+            return Localization.Text ("ui.use_structured_build_arguments");
          when Build_UI_Rejected_Unsupported_Request_Option =>
-            return "Change unsupported request options";
+            return Localization.Text ("ui.change_unsupported_request_options");
          when Build_UI_Rejected_Working_Context_Required =>
-            return "Select a project working directory";
+            return Localization.Text ("ui.select_a_project_working_directory");
          when Build_UI_Rejected_Working_Context_Unavailable =>
-            return "Refresh the project working context";
+            return Localization.Text ("ui.refresh_the_project_working_context");
          when Build_UI_Rejected_Unsafe_Working_Context =>
-            return "Use the current project or workspace context";
+            return Localization.Text ("ui.use_the_current_project_or_workspace_context");
          when Build_UI_Rejected_Stale_Consent =>
-            return "Review changed request and acknowledge consent again";
+            return Localization.Text ("ui.review_changed_request_and_acknowledge_consent_again");
          when Build_UI_Rejected_Execution_Backend_Disabled =>
-            return "Enable bounded build execution policy";
+            return Localization.Text ("ui.enable_bounded_build_execution_policy");
       end case;
    end Recovery_Message;
 
    function Candidate_Count_Label (Count : Natural) return String is
    begin
       if Count = 0 then
-         return "No build candidates";
+         return Localization.Text ("ui.no_build_candidates");
       elsif Count = 1 then
-         return "1 build candidate";
+         return Localization.Text ("ui.tpl.build_candidate");
       else
-         return Natural'Image (Count) & " build candidates";
+         return " " & Localization.Text
+                  ("ui.tpl.build_candidates_2", "count",
+                   Localization.Number (Count));
       end if;
    end Candidate_Count_Label;
 
@@ -1052,10 +1056,10 @@ package body Editor.Build_UI is
    is
    begin
       case Tool is
-         when Build_UI_No_Tool => return "no build tool selected";
+         when Build_UI_No_Tool => return Localization.Text ("ui.no_build_tool_selected_2");
          when Build_UI_GPRbuild => return "gprbuild";
          when Build_UI_Alire => return "alire";
-         when Build_UI_Custom_Disallowed_For_Now => return "custom command disabled";
+         when Build_UI_Custom_Disallowed_For_Now => return Localization.Text ("ui.custom_command_disabled");
       end case;
    end Tool_Label;
 
@@ -1065,13 +1069,13 @@ package body Editor.Build_UI is
    begin
       case Kind is
          when Editor.Build_Candidates.Build_Candidate_None =>
-            return "none";
+            return Localization.Text ("ui.none_2");
          when Editor.Build_Candidates.Build_Candidate_Alire_Project =>
-            return "alire project";
+            return Localization.Text ("ui.alire_project");
          when Editor.Build_Candidates.Build_Candidate_Gpr_Project =>
-            return "gpr project";
+            return Localization.Text ("ui.gpr_project");
          when Editor.Build_Candidates.Build_Candidate_Manual_Request =>
-            return "manual request";
+            return Localization.Text ("ui.manual_request");
       end case;
    end Candidate_Kind_Label;
 
@@ -1089,7 +1093,7 @@ package body Editor.Build_UI is
    begin
       case Status is
          when Editor.Build_Candidates.Build_Candidate_Valid =>
-            return "candidate ready";
+            return Localization.Text ("ui.candidate_ready");
          when Editor.Build_Candidates.Build_Candidate_Unavailable =>
             return "candidate unavailable: source project context is unavailable";
          when Editor.Build_Candidates.Build_Candidate_Rejected_Unstructured =>
@@ -1109,32 +1113,49 @@ package body Editor.Build_UI is
    begin
       case Status is
          when Build_Candidate_Refresh_Not_Requested =>
-            return "Build candidates not refreshed yet";
+            return Localization.Text ("ui.build_candidates_not_refreshed_yet");
          when Build_Candidate_Refresh_Succeeded =>
-            return "Build candidates refreshed";
+            return Localization.Text ("ui.build_candidates_refreshed");
          when Build_Candidate_Refresh_No_Project_Context =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Build_Candidate_Refresh_No_Candidates =>
-            return "Build candidates refreshed: no candidates";
+            return Localization.Text ("ui.build_candidates_refreshed_no_candidates");
          when Build_Candidate_Refresh_Failed =>
-            return "Build candidate refresh failed";
+            return Localization.Text ("ui.build_candidate_refresh_failed");
       end case;
    end Refresh_Status_Label;
 
-   function Consent_Label
-     (State : Public_Build_UI_State) return String
+   --  Where the user's consent to the current build request stands.
+   type Consent_Standing is (Consent_Missing, Consent_Stale, Consent_Current);
+
+   function Consent_Standing_Of
+     (State : Public_Build_UI_State) return Consent_Standing
    is
    begin
       if State.Consent_Acknowledged
         and then To_String (State.Consent_Request_Identity) =
           Current_Request_Identity (State)
       then
-         return "Consent acknowledged for current build request";
+         return Consent_Current;
       elsif State.Consent_Acknowledged then
-         return "Consent stale: review the changed build request";
+         return Consent_Stale;
       else
-         return "Consent missing: review and acknowledge the build request";
+         return Consent_Missing;
       end if;
+   end Consent_Standing_Of;
+
+   function Consent_Label
+     (State : Public_Build_UI_State) return String
+   is
+   begin
+      case Consent_Standing_Of (State) is
+         when Consent_Current =>
+            return Localization.Text ("ui.consent_acknowledged_for_current_build_request");
+         when Consent_Stale =>
+            return Localization.Text ("ui.consent_stale_review_the_changed_build_request");
+         when Consent_Missing =>
+            return Localization.Text ("ui.consent_missing_review_and_acknowledge_the_build_request");
+      end case;
    end Consent_Label;
 
    function Working_Context_Kind_Label
@@ -1190,18 +1211,21 @@ package body Editor.Build_UI is
    is
    begin
       if Natural (Rows.Length) = 0 then
-         return "No build candidates. Refresh build candidates.";
+         return Localization.Text ("ui.no_build_candidates_refresh_build_candidates");
       end if;
 
       for Row of Rows loop
          if Row.Selected then
-            return "Selected candidate: " & To_String (Row.Display_Label)
-              & " | " & To_String (Row.Tool_Kind_Label)
-              & " | " & To_String (Row.Validation_Label);
+            return Localization.Text
+                     ("ui.tpl.selected_candidate_2",
+                      Arguments =>
+                        [Localization.Argument_Of ("display_label", To_String (Row.Display_Label)),
+                         Localization.Argument_Of ("tool_kind_label", To_String (Row.Tool_Kind_Label)),
+                         Localization.Argument_Of ("validation_label", To_String (Row.Validation_Label))]);
          end if;
       end loop;
 
-      return "No build candidate selected. Select a build candidate.";
+      return Localization.Text ("ui.no_build_candidate_selected_select_a_build_candidate");
    end Selected_Candidate_Summary_Label;
 
    function Next_Action_Label
@@ -1210,17 +1234,17 @@ package body Editor.Build_UI is
    is
    begin
       if Natural (State.Build_Candidates.Length) = 0 then
-         return "Next: refresh build candidates";
+         return Localization.Text ("ui.next_refresh_build_candidates");
       elsif Length (State.Selected_Build_Candidate_Id) = 0 then
-         return "Next: select a build candidate";
+         return Localization.Text ("ui.next_select_a_build_candidate");
       elsif Status = Build_UI_Rejected_Missing_Consent
         or else Status = Build_UI_Rejected_Stale_Consent
       then
-         return "Next: review request and acknowledge consent";
+         return Localization.Text ("ui.next_review_request_and_acknowledge_consent");
       elsif Status = Build_UI_Valid then
-         return "Next: run build";
+         return Localization.Text ("ui.next_run_build");
       else
-         return "Next: resolve " & Validation_Message (Status);
+         return Localization.Text ("ui.tpl.next_resolve", "validation_message", Validation_Message (Status));
       end if;
    end Next_Action_Label;
 
@@ -1239,7 +1263,7 @@ package body Editor.Build_UI is
            ((if Mode = Build_UI_Request_Mode_Candidate_Derived then
                "candidate-derived"
              else
-               "no selected candidate")),
+               Localization.Text ("ui.no_selected_candidate"))),
          Tool_Kind_Label => To_Unbounded_String
            (Tool_Label (State.Selected_Build_Tool)),
          Argv_Tokens => State.Structured_Arguments,
@@ -1255,9 +1279,9 @@ package body Editor.Build_UI is
            (Build_Mode_Label (State.Selected_Build_Mode)),
          Diagnostics_Label => To_Unbounded_String
            ((if State.Show_Diagnostics_On_Result then
-               "Diagnostics requested after build"
+               Localization.Text ("ui.diagnostics_requested_after_build")
              else
-               "Diagnostics not requested after build")),
+               Localization.Text ("ui.diagnostics_not_requested_after_build"))),
          Output_Capture_Limit_Label => To_Unbounded_String
            (Output_Capture_Limit_Label (State.Output_Capture_Limit)),
          Request_Option_Rows => Option_Rows (State),
@@ -1303,30 +1327,44 @@ package body Editor.Build_UI is
         (if Summary.Has_Diagnostics_Count
             and then Summary.Diagnostics_Count_If_Available > 0 then
             (if Summary.Has_Diagnostics_Severity_Counts then
-                "Diagnostics produced: " & Natural'Image
-                  (Summary.Diagnostics_Count_If_Available)
-                  & " (errors " & Natural'Image (Summary.Diagnostics_Error_Count)
-                  & ", warnings " & Natural'Image (Summary.Diagnostics_Warning_Count)
-                  & ", info " & Natural'Image (Summary.Diagnostics_Info_Count)
-                  & ", notes " & Natural'Image (Summary.Diagnostics_Note_Count)
-                  & ", unknown " & Natural'Image (Summary.Diagnostics_Unknown_Count)
-                  & ")"
+                Localization.Text
+                  ("ui.tpl.diagnostics_produced_errors_warnings_info_notes_un_2",
+                   Arguments =>
+                     [Localization.Argument_Of
+                        ("diagnostics_count_if_available",
+                         Localization.Number (Summary.Diagnostics_Count_If_Available)),
+                      Localization.Argument_Of
+                        ("diagnostics_error_count",
+                         Localization.Number (Summary.Diagnostics_Error_Count)),
+                      Localization.Argument_Of
+                        ("diagnostics_warning_count",
+                         Localization.Number (Summary.Diagnostics_Warning_Count)),
+                      Localization.Argument_Of
+                        ("diagnostics_info_count",
+                         Localization.Number (Summary.Diagnostics_Info_Count)),
+                      Localization.Argument_Of
+                        ("diagnostics_note_count",
+                         Localization.Number (Summary.Diagnostics_Note_Count)),
+                      Localization.Argument_Of
+                        ("diagnostics_unknown_count",
+                         Localization.Number (Summary.Diagnostics_Unknown_Count))])
              else
-                "Diagnostics produced: " & Natural'Image
-                  (Summary.Diagnostics_Count_If_Available))
+                Localization.Text
+                  ("ui.tpl.diagnostics_produced_2", "diagnostics_count_if_available",
+                   Localization.Number (Summary.Diagnostics_Count_If_Available)))
          elsif Summary.Has_Diagnostics_Count
             and then Summary.Diagnostics_Count_If_Available = 0 then
-            "No diagnostics."
+            Localization.Text ("ui.no_diagnostics_sentence")
          elsif Status = Editor.Build_Result_Summary.Diagnostics_Ingestion_No_Diagnostics then
-            "No diagnostics."
+            Localization.Text ("ui.no_diagnostics_sentence")
          elsif Status = Editor.Build_Result_Summary.Diagnostics_Ingestion_Not_Requested then
-            "Diagnostics not requested"
+            Localization.Text ("ui.diagnostics_not_requested")
          elsif Status = Editor.Build_Result_Summary.Diagnostics_Ingestion_Disabled then
-            "Diagnostics ingestion disabled"
+            Localization.Text ("ui.diagnostics_ingestion_disabled")
          elsif Status = Editor.Build_Result_Summary.Diagnostics_Ingestion_Failed then
-            "Diagnostics ingestion failed"
+            Localization.Text ("ui.diagnostics_ingestion_failed")
          else
-            "Diagnostics status unavailable");
+            Localization.Text ("ui.diagnostics_status_unavailable"));
       Can_Reveal : constant Boolean :=
         (Status in Editor.Build_Result_Summary.Diagnostics_Ingestion_Succeeded |
                    Editor.Build_Result_Summary.Diagnostics_Ingestion_Parse_Partial)
@@ -1343,47 +1381,48 @@ package body Editor.Build_UI is
             else Null_Unbounded_String),
          Reveal_Label =>
            (if Can_Reveal then To_Unbounded_String
-              ("Show" & Natural'Image (Summary.Diagnostics_Count_If_Available)
-               & " diagnostics")
-            else To_Unbounded_String ("No diagnostics to reveal yet")),
+              (Localization.Text
+                 ("ui.tpl.show_diagnostics", "diagnostics_count_if_available",
+                  Localization.Number (Summary.Diagnostics_Count_If_Available)))
+            else To_Unbounded_String (Localization.Text ("ui.no_diagnostics_to_reveal_yet"))),
          Open_Source_Command_Name => To_Unbounded_String
            (Editor.Commands.Name_Metadata.Stable_Command_Name
               (Editor.Command_Ids.Command_Diagnostic_Open_Source)),
          Open_Source_Available => Can_Reveal,
          Open_Source_Unavailable_Reason =>
            (if Can_Reveal then Null_Unbounded_String
-            else To_Unbounded_String ("Diagnostics are not available yet")),
+            else To_Unbounded_String (Localization.Text ("ui.diagnostics_are_not_available_yet"))),
          Suppress_Command_Name => To_Unbounded_String
            (Editor.Commands.Name_Metadata.Stable_Command_Name
               (Editor.Command_Ids.Command_Diagnostic_Suppress_Selected)),
          Suppress_Available => Can_Reveal,
          Suppress_Unavailable_Reason =>
            (if Can_Reveal then Null_Unbounded_String
-            else To_Unbounded_String ("Diagnostics are not available yet")),
-         Suppressed_Count_Label => To_Unbounded_String ("Suppressed: 0"),
+            else To_Unbounded_String (Localization.Text ("ui.diagnostics_are_not_available_yet"))),
+         Suppressed_Count_Label => To_Unbounded_String (Localization.Text ("ui.suppressed_0")),
          Show_Suppressed_Command_Name => To_Unbounded_String
            (Editor.Commands.Name_Metadata.Stable_Command_Name
               (Editor.Command_Ids.Command_Diagnostic_Show_Suppressed)),
          Show_Suppressed_Available => False,
          Show_Suppressed_Unavailable_Reason =>
-           To_Unbounded_String ("No suppressed diagnostics"),
+           To_Unbounded_String (Localization.Text ("ui.no_suppressed_diagnostics")),
          Restore_Suppressed_Command_Name => To_Unbounded_String
            (Editor.Commands.Name_Metadata.Stable_Command_Name
               (Editor.Command_Ids.Command_Diagnostic_Restore_Last_Suppressed)),
          Restore_Suppressed_Available => False,
          Restore_Suppressed_Unavailable_Reason =>
-           To_Unbounded_String ("No suppressed diagnostics"),
+           To_Unbounded_String (Localization.Text ("ui.no_suppressed_diagnostics")),
          Quick_Fix_Command_Name => To_Unbounded_String
            (Editor.Commands.Name_Metadata.Stable_Command_Name
               (Editor.Command_Ids.Command_Diagnostic_Apply_Quick_Fix)),
-         Quick_Fix_Label => To_Unbounded_String ("Apply quick fix"),
-         Quick_Fix_Detail => To_Unbounded_String ("Select a diagnostic with a quick fix"),
+         Quick_Fix_Label => To_Unbounded_String (Localization.Text ("ui.apply_quick_fix")),
+         Quick_Fix_Detail => To_Unbounded_String (Localization.Text ("ui.select_a_diagnostic_with_a_quick_fix")),
          Quick_Fix_Available => False,
          Quick_Fix_Unavailable_Reason =>
-           To_Unbounded_String ("Select a diagnostic with a quick fix"),
+           To_Unbounded_String (Localization.Text ("ui.select_a_diagnostic_with_a_quick_fix")),
          Action_Summary_Label => To_Unbounded_String
-           ((if Can_Reveal then "Actions: reveal, open source, suppress, quick fix"
-             else "Actions unavailable until diagnostics are produced")));
+           ((if Can_Reveal then Localization.Text ("ui.actions_reveal_open_source_suppress_quick_fix")
+             else Localization.Text ("ui.actions_unavailable_until_diagnostics_are_produced"))));
    end Build_Diagnostics_View;
 
    function Action_Row
@@ -1419,8 +1458,8 @@ package body Editor.Build_UI is
          else Editor.Command_Ids.Command_Build_Refresh_Candidates);
       Candidate_Label : constant String :=
         (if Candidate_Command = Editor.Command_Ids.Command_Build_Select_Next_Candidate
-         then "Select a build candidate"
-         else "Refresh build candidates");
+         then Localization.Text ("ui.select_a_build_candidate")
+         else Localization.Text ("ui.refresh_build_candidates"));
       Consent_Ready : constant Boolean :=
         State.Build_UI_Visible and then not State.Consent_Acknowledged;
       Run_Ready : constant Boolean := Status = Build_UI_Valid;
@@ -1430,18 +1469,18 @@ package body Editor.Build_UI is
            (Candidate_Label,
             Candidate_Command,
             State.Build_UI_Visible,
-            "Build UI is hidden"));
+            Localization.Text ("ui.build_ui_is_hidden")));
       Rows.Append
         (Action_Row
-           ("Review and acknowledge consent",
+           (Localization.Text ("ui.review_and_acknowledge_consent"),
             Editor.Command_Ids.Command_Build_Acknowledge_Consent,
             Consent_Ready,
             (if State.Consent_Acknowledged
-             then "Consent already acknowledged"
-             else "Build UI is hidden")));
+             then Localization.Text ("ui.consent_already_acknowledged")
+             else Localization.Text ("ui.build_ui_is_hidden"))));
       Rows.Append
         (Action_Row
-           ("Run build",
+           (Localization.Text ("ui.run_build"),
             Editor.Command_Ids.Command_Build_Run,
             Run_Ready,
             Validation_Message (Status)));
@@ -1469,7 +1508,6 @@ package body Editor.Build_UI is
    is
       Status : constant Public_Build_UI_Validation_Status :=
         Validate_Build_UI_State (State);
-      Consent_Text : constant String := Consent_Label (State);
       Rows : constant Build_UI_Candidate_Row_Vector := Build_Candidate_Rows (State);
    begin
       return
@@ -1485,11 +1523,11 @@ package body Editor.Build_UI is
            (Selected_Candidate_Summary_Label (Rows)),
          Candidate_Refresh_Action_Label =>
            (if Natural (State.Build_Candidates.Length) = 0 then
-              To_Unbounded_String ("Refresh build candidates")
+              To_Unbounded_String (Localization.Text ("ui.refresh_build_candidates"))
             elsif Length (State.Selected_Build_Candidate_Id) = 0 then
-              To_Unbounded_String ("Select a build candidate")
+              To_Unbounded_String (Localization.Text ("ui.select_a_build_candidate"))
             else
-              To_Unbounded_String ("Refresh build candidates")),
+              To_Unbounded_String (Localization.Text ("ui.refresh_build_candidates"))),
          Candidate_Refresh_Action_Command_Name =>
            (if Natural (State.Build_Candidates.Length) > 0
             and then Length (State.Selected_Build_Candidate_Id) = 0
@@ -1503,22 +1541,22 @@ package body Editor.Build_UI is
          Refresh_Message => State.Candidate_Refresh_Message,
          Request_Preview => Build_Request_Preview (State),
          Working_Context => Build_Working_Context_View (State),
-         Consent_Required => Consent_Text = "Consent missing: review and acknowledge the build request",
-         Consent_Stale => Consent_Text = "Consent stale: review the changed build request",
-         Consent_Acknowledged => Consent_Text = "Consent acknowledged for current build request",
+         Consent_Required => Consent_Standing_Of (State) = Consent_Missing,
+         Consent_Stale => Consent_Standing_Of (State) = Consent_Stale,
+         Consent_Acknowledged => Consent_Standing_Of (State) = Consent_Current,
          Request_Valid => Status = Build_UI_Valid,
          Run_Command_Available => Status = Build_UI_Valid,
          Run_Available => Status = Build_UI_Valid,
          Request_Status_Label => To_Unbounded_String
            ((if Status = Build_UI_Valid
-             then "Build request valid"
-             else "Build request invalid: " & Validation_Message (Status))),
+             then Localization.Text ("ui.build_request_valid")
+             else Localization.Text ("ui.tpl.build_request_invalid", "reason", Validation_Message (Status)))),
          Request_Action_Command_Name =>
            To_Unbounded_String ("build.acknowledge-consent"),
          Run_Command_Status_Label => To_Unbounded_String
            ((if Status = Build_UI_Valid
-             then "Run command available"
-             else "Run command unavailable: " & Validation_Message (Status))),
+             then Localization.Text ("ui.run_command_available")
+             else Localization.Text ("ui.tpl.run_command_unavailable", "reason", Validation_Message (Status)))),
          Run_Action_Command_Name => To_Unbounded_String ("build.run"),
          Run_Availability_Label => To_Unbounded_String
            (Validation_Message (Status)),

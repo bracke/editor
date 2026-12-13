@@ -13,6 +13,7 @@ with Editor.Feature_Panel_Controller;
 with Editor.Messages;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Message_Commands is
 
@@ -41,23 +42,23 @@ package body Editor.Executor.Message_Commands is
          when Command_Clear_Selected_Message
             | Command_Copy_Selected_Message_Text =>
             if Editor.Feature_Messages.Is_Empty (S.Panel.Feature_Messages) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No messages");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_messages"));
             elsif not Editor.Feature_Messages.Has_Selected_Message
               (S.Panel.Feature_Messages, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No message selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_message_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Dismiss_Latest_Message | Command_Dismiss_All_Messages =>
             if Editor.Messages.Is_Empty (S.Panel.Messages) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No messages");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_messages"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a message command");
+              (Localization.Text ("ui.command_is_not_a_message_command"));
       end case;
    end Message_Command_Availability;
 
@@ -97,7 +98,7 @@ package body Editor.Executor.Message_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "Navigation target unavailable.");
+      Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
    end Report_Target_Unavailable;
 
    function Execute_Message_Command

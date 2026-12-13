@@ -10,6 +10,7 @@ with Editor.Recent_Projects;
 with Editor.Search_Results;
 with Editor.Settings;
 with Editor.Command_Palette;
+with Editor.Localization;
 
 package body Editor.Lifecycle_Audit is
 
@@ -21,7 +22,7 @@ package body Editor.Lifecycle_Audit is
    begin
       case Kind is
          when Editor.Pending_Transitions.No_Pending_Transition =>
-            return "none";
+            return Localization.Text ("ui.none_2");
          when Editor.Pending_Transitions.Pending_Close_Buffer =>
             return "close-buffer";
          when Editor.Pending_Transitions.Pending_Close_All_Buffers =>
@@ -99,12 +100,13 @@ package body Editor.Lifecycle_Audit is
    is
    begin
       if Result.Failures.Is_Empty then
-         return "Lifecycle audit ok";
+         return Localization.Text ("ui.lifecycle_audit_ok");
       elsif Natural (Result.Failures.Length) = 1 then
-         return "Lifecycle audit failed: " & To_String (Result.Failures (0));
+         return Localization.Text ("ui.tpl.lifecycle_audit_failed", "failures", To_String (Result.Failures (0)));
       else
-         return "Lifecycle audit failed: "
-           & Editor.Image_Helpers.Trim_Image (Natural (Result.Failures.Length)) & " failures";
+         return Localization.Text
+                  ("ui.tpl.lifecycle_audit_failed_failures", "failures",
+                   Localization.Number (Natural (Result.Failures.Length)));
       end if;
    end Summary;
 
@@ -199,10 +201,13 @@ package body Editor.Lifecycle_Audit is
       if Before /= After then
          Add_Failure
            (Result,
-            Context & ": " & Name & " changed from "
-            & Editor.Image_Helpers.Trim_Image (Before)
-            & " to "
-            & Editor.Image_Helpers.Trim_Image (After));
+            Localization.Text
+              ("ui.tpl.changed_from_to_3",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("name", Name),
+                  Localization.Argument_Of ("before", Localization.Number (Before)),
+                  Localization.Argument_Of ("after", Localization.Number (After))]));
       end if;
    end Check_Equal;
 
@@ -217,7 +222,11 @@ package body Editor.Lifecycle_Audit is
       if Before /= After then
          Add_Failure
            (Result,
-            Context & ": " & Name & " changed");
+            Localization.Text
+              ("ui.tpl.changed",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("name", Name)]));
       end if;
    end Check_Equal;
 
@@ -232,8 +241,13 @@ package body Editor.Lifecycle_Audit is
       if Before /= After then
          Add_Failure
            (Result,
-            Context & ": " & Name & " changed from '"
-            & To_String (Before) & "' to '" & To_String (After) & "'");
+            Localization.Text
+              ("ui.tpl.changed_from_to_4",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("name", Name),
+                  Localization.Argument_Of ("before", To_String (Before)),
+                  Localization.Argument_Of ("after", To_String (After))]));
       end if;
    end Check_Equal;
 

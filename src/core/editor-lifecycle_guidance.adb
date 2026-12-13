@@ -12,6 +12,7 @@ with Editor.Panel_Focus;
 with Editor.File_Tree_View;
 with Editor.File_Tree;
 with Editor.Buffers;
+with Editor.Localization;
 
 
 package body Editor.Lifecycle_Guidance is
@@ -78,7 +79,7 @@ package body Editor.Lifecycle_Guidance is
    is
    begin
       if Show_Shortcuts then
-         return Text & " [Enter]";
+         return Localization.Text ("ui.tpl.enter", "text", Text);
       else
          return Text;
       end if;
@@ -111,63 +112,63 @@ package body Editor.Lifecycle_Guidance is
 
       if S.Buffer_Lifecycle.File_Info.Dirty then
          if S.Buffer_Lifecycle.File_Info.Missing_Target_Surfaced then
-            return "Dirty file - backing file missing";
+            return Localization.Text ("ui.dirty_file_backing_file_missing");
          elsif S.Buffer_Lifecycle.File_Info.External_Change_Surfaced then
-            return "Dirty file - conflict pending";
+            return Localization.Text ("ui.dirty_file_conflict_pending");
          elsif S.Buffer_Lifecycle.File_Info.Unreadable_Target_Surfaced
            or else S.Buffer_Lifecycle.File_Info.Last_Reload_Failed
            or else S.Buffer_Lifecycle.File_Info.Last_Revert_Failed
          then
-            return "Dirty file - backing file unreadable";
+            return Localization.Text ("ui.dirty_file_backing_file_unreadable");
          elsif S.Buffer_Lifecycle.File_Info.Unwritable_Target_Surfaced then
-            return "Dirty file - backing file not writable";
+            return Localization.Text ("ui.dirty_file_backing_file_not_writable");
          elsif S.Buffer_Lifecycle.File_Info.Has_Path
            and then S.Buffer_Lifecycle.File_Info.Last_Save_Failed
            and then Available (S, Editor.Command_Ids.Command_Save_File)
          then
             return With_Command_Shortcut
-              ("Dirty file - retry save available",
+              (Localization.Text ("ui.dirty_file_retry_save_available"),
                Editor.Command_Ids.Command_Save_File, Show_Shortcuts (S));
          elsif S.Buffer_Lifecycle.File_Info.Blocked_Close_Surfaced then
             return With_Command_Shortcut
-              ("Close blocked - save before close",
+              (Localization.Text ("ui.close_blocked_save_before_close"),
                Editor.Command_Ids.Command_Save_File, Show_Shortcuts (S));
          elsif S.Buffer_Lifecycle.File_Info.Has_Path
            and then Available (S, Editor.Command_Ids.Command_Save_File)
          then
             return With_Command_Shortcut
-              ("Dirty file - save available",
+              (Localization.Text ("ui.dirty_file_save_available"),
                Editor.Command_Ids.Command_Save_File, Show_Shortcuts (S));
          elsif S.Buffer_Lifecycle.File_Info.Has_Path then
-            return "Dirty file - save first";
+            return Localization.Text ("ui.dirty_file_save_first");
          else
-            return "Untitled dirty buffer";
+            return Localization.Text ("ui.untitled_dirty_buffer");
          end if;
       end if;
 
       if S.Buffer_Lifecycle.File_Info.Blocked_Close_Surfaced then
-         return "Close block resolved - clean file";
+         return Localization.Text ("ui.close_block_resolved_clean_file");
       elsif S.Buffer_Lifecycle.File_Info.Missing_Target_Surfaced then
-         return "Missing target surfaced";
+         return Localization.Text ("ui.missing_target_surfaced");
       elsif S.Buffer_Lifecycle.File_Info.External_Change_Surfaced then
-         return "External change surfaced";
+         return Localization.Text ("ui.external_change_surfaced");
       elsif S.Buffer_Lifecycle.File_Info.Unreadable_Target_Surfaced
         or else S.Buffer_Lifecycle.File_Info.Last_Reload_Failed
         or else S.Buffer_Lifecycle.File_Info.Last_Revert_Failed
       then
-         return "Backing file unreadable";
+         return Localization.Text ("ui.backing_file_unreadable");
       elsif S.Buffer_Lifecycle.File_Info.Unwritable_Target_Surfaced
         or else S.Buffer_Lifecycle.File_Info.Last_Save_Failed
       then
-         return "Backing file not writable";
+         return Localization.Text ("ui.backing_file_not_writable");
       elsif not S.Buffer_Lifecycle.File_Info.Has_Path then
-         return "Untitled clean buffer";
+         return Localization.Text ("ui.untitled_clean_buffer");
       elsif Available (S, Editor.Command_Ids.Command_Reload_Active_Buffer) then
          return With_Command_Shortcut
-           ("Clean file - reload available", Editor.Command_Ids.Command_Reload_Active_Buffer,
+           (Localization.Text ("ui.clean_file_reload_available"), Editor.Command_Ids.Command_Reload_Active_Buffer,
             Show_Shortcuts (S));
       else
-         return "Clean file";
+         return Localization.Text ("ui.clean_file");
       end if;
    end Status_Bar_Hint;
 
@@ -188,42 +189,42 @@ package body Editor.Lifecycle_Guidance is
             --  hints when the registry summary already carries the precise
             --  missing/unreadable/unwritable/external-change condition.
             if Summary.Missing_Target_Surfaced then
-               return "Unsaved - backing file missing; recover before close";
+               return Localization.Text ("ui.unsaved_backing_file_missing_recover_before_close");
             elsif Summary.External_Change_Surfaced then
-               return "Unsaved - conflict pending; resolve before close";
+               return Localization.Text ("ui.unsaved_conflict_pending_resolve_before_close");
             elsif Summary.Unreadable_Target_Surfaced
               or else Summary.Last_Reload_Failed
               or else Summary.Last_Revert_Failed
             then
-               return "Unsaved - backing file unreadable; recover before close";
+               return Localization.Text ("ui.unsaved_backing_file_unreadable_recover_before_close");
             elsif Summary.Unwritable_Target_Surfaced then
-               return "Unsaved - backing file not writable; recover before close";
+               return Localization.Text ("ui.unsaved_backing_file_not_writable_recover_before_close");
             elsif Summary.Has_Path
               and then Summary.Last_Save_Failed
               and then Available (S, Editor.Command_Ids.Command_Save_File)
             then
                return With_Command_Shortcut
-                 ("Unsaved - retry save available; normal close blocked",
+                 (Localization.Text ("ui.unsaved_retry_save_available_normal_close_blocked"),
                   Editor.Command_Ids.Command_Save_File, Show);
             elsif Summary.Blocked_Close_Surfaced then
                return With_Command_Shortcut
-                 ("Unsaved - close blocked; save before close",
+                 (Localization.Text ("ui.unsaved_close_blocked_save_before_close"),
                   Editor.Command_Ids.Command_Save_File, Show);
             elsif Summary.Has_Path
               and then Available (S, Editor.Command_Ids.Command_Save_File)
             then
                return With_Command_Shortcut
-                 ("Unsaved - save available; normal close blocked",
+                 (Localization.Text ("ui.unsaved_save_available_normal_close_blocked"),
                   Editor.Command_Ids.Command_Save_File, Show);
             elsif (not Summary.Has_Path)
               and then Save_As_Supported
               and then Available (S, Editor.Command_Ids.Command_Save_File_As)
             then
                return With_Command_Shortcut
-                 ("Unsaved - Save As available; normal close blocked",
+                 (Localization.Text ("ui.unsaved_save_as_available_normal_close_blocked"),
                   Editor.Command_Ids.Command_Save_File_As, Show);
             else
-               return "Unsaved - normal close blocked";
+               return Localization.Text ("ui.unsaved_normal_close_blocked");
             end if;
          else
             --  recovery markers describe why the dirty inactive
@@ -231,47 +232,47 @@ package body Editor.Lifecycle_Guidance is
             --  generic retry-save hint because save failures often set both
             --  Last_Save_Failed and a more specific missing/unwritable marker.
             if Summary.Missing_Target_Surfaced then
-               return With_Enter ("Unsaved - backing file missing; focus to recover", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_backing_file_missing_focus_to_recover"), Show);
             elsif Summary.External_Change_Surfaced then
-               return With_Enter ("Unsaved - conflict pending; focus to resolve", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_conflict_pending_focus_to_resolve"), Show);
             elsif Summary.Unreadable_Target_Surfaced
               or else Summary.Last_Reload_Failed
               or else Summary.Last_Revert_Failed
             then
-               return With_Enter ("Unsaved - backing file unreadable; focus to recover", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_backing_file_unreadable_focus_to_recover"), Show);
             elsif Summary.Unwritable_Target_Surfaced then
-               return With_Enter ("Unsaved - backing file not writable; focus to recover", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_backing_file_not_writable_focus_to_recover"), Show);
             elsif Summary.Last_Save_Failed and then Summary.Has_Path then
-               return With_Enter ("Unsaved - focus to retry save; normal close blocked", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_focus_to_retry_save_normal_close_blocked"), Show);
             elsif Summary.Blocked_Close_Surfaced then
-               return With_Enter ("Unsaved - close blocked for this buffer", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_close_blocked_for_this_buffer"), Show);
             else
-               return With_Enter ("Unsaved - focus before save; normal close blocked", Show);
+               return With_Enter (Localization.Text ("ui.unsaved_focus_before_save_normal_close_blocked"), Show);
             end if;
          end if;
       elsif Summary.Missing_Target_Surfaced then
-         return With_Enter ("Backing file missing - focus to recover", Show);
+         return With_Enter (Localization.Text ("ui.backing_file_missing_focus_to_recover"), Show);
       elsif Summary.External_Change_Surfaced then
-         return With_Enter ("External change surfaced - focus to resolve", Show);
+         return With_Enter (Localization.Text ("ui.external_change_surfaced_focus_to_resolve"), Show);
       elsif Summary.Unreadable_Target_Surfaced
         or else Summary.Last_Reload_Failed
         or else Summary.Last_Revert_Failed
       then
-         return With_Enter ("Backing file unreadable - focus to recover", Show);
+         return With_Enter (Localization.Text ("ui.backing_file_unreadable_focus_to_recover"), Show);
       elsif Summary.Unwritable_Target_Surfaced
         or else Summary.Last_Save_Failed
       then
-         return With_Enter ("Backing file not writable - focus to recover", Show);
+         return With_Enter (Localization.Text ("ui.backing_file_not_writable_focus_to_recover"), Show);
       elsif Summary.Is_Active then
          if Available (S, Editor.Command_Ids.Command_Close_Active_Buffer) then
             return With_Command_Shortcut
-              ("Active buffer - close available", Editor.Command_Ids.Command_Close_Active_Buffer,
+              (Localization.Text ("ui.active_buffer_close_available"), Editor.Command_Ids.Command_Close_Active_Buffer,
                Show);
          else
-            return "Active buffer";
+            return Localization.Text ("ui.active_buffer");
          end if;
       else
-         return With_Enter ("Focus existing buffer", Show);
+         return With_Enter (Localization.Text ("ui.focus_existing_buffer"), Show);
       end if;
    end Open_Buffer_Row_Hint;
 
@@ -288,9 +289,9 @@ package body Editor.Lifecycle_Guidance is
          return "";
       elsif Node.Kind = Editor.File_Tree.Directory_Node then
          if Node.Is_Expanded then
-            return With_Enter ("Collapse folder", Show);
+            return With_Enter (Localization.Text ("ui.collapse_folder"), Show);
          else
-            return With_Enter ("Expand folder", Show);
+            return With_Enter (Localization.Text ("ui.expand_folder"), Show);
          end if;
       end if;
 
@@ -300,27 +301,27 @@ package body Editor.Lifecycle_Guidance is
       if Found_Open then
          Summary := Editor.Buffers.Global_Summary_For (Open_Id);
          if Summary.Missing_Target_Surfaced then
-            return With_Enter ("Focus open buffer with missing backing file", Show);
+            return With_Enter (Localization.Text ("ui.focus_open_buffer_with_missing_backing_file"), Show);
          elsif Summary.External_Change_Surfaced and then Summary.Is_Dirty then
-            return With_Enter ("Focus open buffer with conflict pending", Show);
+            return With_Enter (Localization.Text ("ui.focus_open_buffer_with_conflict_pending"), Show);
          elsif Summary.External_Change_Surfaced then
-            return With_Enter ("Focus open buffer with external change", Show);
+            return With_Enter (Localization.Text ("ui.focus_open_buffer_with_external_change"), Show);
          elsif Summary.Unreadable_Target_Surfaced
            or else Summary.Last_Reload_Failed
            or else Summary.Last_Revert_Failed
          then
-            return With_Enter ("Focus open buffer with unreadable backing file", Show);
+            return With_Enter (Localization.Text ("ui.focus_open_buffer_with_unreadable_backing_file"), Show);
          elsif Summary.Unwritable_Target_Surfaced
            or else Summary.Last_Save_Failed
          then
-            return With_Enter ("Focus open buffer with unwritable backing file", Show);
+            return With_Enter (Localization.Text ("ui.focus_open_buffer_with_unwritable_backing_file"), Show);
          elsif Summary.Is_Dirty then
-            return With_Enter ("Focus existing unsaved buffer", Show);
+            return With_Enter (Localization.Text ("ui.focus_existing_unsaved_buffer"), Show);
          else
-            return With_Enter ("Focus existing buffer", Show);
+            return With_Enter (Localization.Text ("ui.focus_existing_buffer"), Show);
          end if;
       else
-         return With_Enter ("Open file", Show);
+         return With_Enter (Localization.Text ("ui.open_file"), Show);
       end if;
    end File_Tree_Row_Hint;
 

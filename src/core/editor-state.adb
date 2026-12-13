@@ -57,6 +57,7 @@ with Editor.Ada_Declaration_Parser;
 with Editor.Ada_Language_Model;
 with Editor.Syntax;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.State is
 
@@ -367,7 +368,7 @@ package body Editor.State is
       Editor.Folding.Clear (S.Syntax.Folding);
       S.Buffer_Lifecycle.File_Info.Has_Path := False;
       S.Buffer_Lifecycle.File_Info.Path := Null_Unbounded_String;
-      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String ("Untitled");
+      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
       S.Buffer_Lifecycle.File_Info.Dirty := False;
       S.Buffer_Lifecycle.File_Info.Baseline_Valid := False;
       S.Buffer_Lifecycle.File_Info.Saved_Generation := 0;
@@ -452,7 +453,7 @@ package body Editor.State is
       Replace_Buffer_Contents (S, Text);
       S.Buffer_Lifecycle.File_Info.Has_Path := False;
       S.Buffer_Lifecycle.File_Info.Path := Null_Unbounded_String;
-      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String ("Untitled");
+      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
       S.Buffer_Lifecycle.File_Info.Dirty := False;
       S.Buffer_Lifecycle.File_Info.Baseline_Valid := False;
       S.Buffer_Lifecycle.File_Info.Saved_Generation := 0;
@@ -663,7 +664,7 @@ package body Editor.State is
       Editor.Folding.Clear (S.Syntax.Folding);
       S.Buffer_Lifecycle.File_Info.Has_Path := False;
       S.Buffer_Lifecycle.File_Info.Path := Null_Unbounded_String;
-      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String ("Untitled");
+      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
       S.Buffer_Lifecycle.File_Info.Dirty := False;
       S.Buffer_Lifecycle.File_Info.Baseline_Valid := False;
       S.Buffer_Lifecycle.File_Info.Saved_Generation := 0;

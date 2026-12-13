@@ -3,6 +3,7 @@ with Editor.Input_Bridge.Keybinding_Handlers;
 with Editor.Guided_Prompts;
 with Editor.Render_Cache;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Guided_Prompt_Key_Handlers is
 
@@ -29,7 +30,7 @@ package body Editor.Input_Bridge.Guided_Prompt_Key_Handlers is
       case Chord.Key is
          when Editor.Keybindings.Key_Escape =>
             Editor.Guided_Prompts.Cancel (S.Workflow.Guided_Prompt);
-            Report_Info ("Prompt cancelled.");
+            Report_Info (Localization.Text ("ui.prompt_cancelled_sentence"));
          when Editor.Keybindings.Key_Enter =>
             Accept_Enter.all;
          when Editor.Keybindings.Key_Up =>
@@ -42,7 +43,7 @@ package body Editor.Input_Bridge.Guided_Prompt_Key_Handlers is
             if Editor.Guided_Prompts.Apply_File_Picker_Selection
               (S.Workflow.Guided_Prompt)
             then
-               Report_Info ("Directory selected.");
+               Report_Info (Localization.Text ("ui.directory_selected"));
             end if;
          when Editor.Keybindings.Key_Backspace =>
             Editor.Guided_Prompts.Backspace (S.Workflow.Guided_Prompt);

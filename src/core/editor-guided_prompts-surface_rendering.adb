@@ -7,6 +7,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
+with Editor.Localization;
 
 package body Editor.Guided_Prompts.Surface_Rendering is
 
@@ -134,7 +135,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
       Push_Text
         (Text, Header, Float (G.X + Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text
-        (Text, Shown ("Input"), Float (G.X + Cell_W), Float (G.Y + Cell_H),
+        (Text, Shown (Localization.Text ("ui.input")), Float (G.X + Cell_W), Float (G.Y + Cell_H),
          Guikit.Draw.Text_Color);
 
       declare
@@ -174,7 +175,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Push_Text
            (Text,
             Tail_Text
-              (Shown ("Dir") & " " & To_String (Snapshot.File_Picker_Current_Directory),
+              (Shown (Localization.Text ("ui.dir")) & " " & To_String (Snapshot.File_Picker_Current_Directory),
                Natural'Max (1, G.Width / Cell_W - 2)),
             Float (G.X + Cell_W), Float (G.Y + 3 * Cell_H),
             Guikit.Draw.Muted_Text_Color);

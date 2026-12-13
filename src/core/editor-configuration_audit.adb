@@ -19,6 +19,7 @@ with Editor.Render_Packet.Debug_Support;
 with Editor.Settings;
 with Editor.State;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 
 package body Editor.Configuration_Audit is
 
@@ -119,12 +120,13 @@ package body Editor.Configuration_Audit is
    is
    begin
       if Result.Failures.Is_Empty then
-         return "Configuration audit ok";
+         return Localization.Text ("ui.configuration_audit_ok");
       elsif Natural (Result.Failures.Length) = 1 then
-         return "Configuration audit failed: " & To_String (Result.Failures (0));
+         return Localization.Text ("ui.tpl.configuration_audit_failed", "failures", To_String (Result.Failures (0)));
       else
-         return "Configuration audit failed: "
-           & Editor.Image_Helpers.Trim_Image (Natural (Result.Failures.Length)) & " failures";
+         return Localization.Text
+                  ("ui.tpl.configuration_audit_failed_failures", "failures",
+                   Localization.Number (Natural (Result.Failures.Length)));
       end if;
    end Summary;
 
@@ -142,9 +144,9 @@ package body Editor.Configuration_Audit is
       if not State.Buffer_Lifecycle.File_Conflict_Prompt_Active then
          return "";
       elsif State.Buffer_Lifecycle.File_Conflict_Prompt_Dirty then
-         return "File conflict: keep buffer, reload from disk, overwrite disk, or cancel";
+         return Localization.Text ("ui.file_conflict_keep_buffer_reload_from_disk_overwrite_dis");
       else
-         return "File conflict: keep buffer, reload from disk, or cancel";
+         return Localization.Text ("ui.file_conflict_keep_buffer_reload_from_disk_or_cancel");
       end if;
    end File_Conflict_Prompt_Display_Text;
 
@@ -419,25 +421,25 @@ package body Editor.Configuration_Audit is
       end if;
       if not Summary.Buffer_List_Selected_Row_Valid then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List selected row is not a valid registered buffer row");
+                      Localization.Text ("ui.buffer_list_selected_row_is_not_a_valid_registered_buffer_ro"));
       end if;
       if not Summary.Buffer_List_Selected_Row_Is_Buffer then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List selection points at a non-buffer/status row");
+                      Localization.Text ("ui.buffer_list_selection_points_at_a_non_buffer_status_row"));
       end if;
       if not Summary.Buffer_List_Selected_Runtime_Id_Registered then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List selected runtime id is no longer registered");
+                      Localization.Text ("ui.buffer_list_selected_runtime_id_is_no_longer_registered"));
       end if;
       if not Summary.Buffer_List_Selection_Cleared_When_No_Rows
         or else not Summary.Buffer_List_Selection_Index_Clamped_To_Rows
       then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List selection is not clamped to current rows");
+                      Localization.Text ("ui.buffer_list_selection_is_not_clamped_to_current_rows"));
       end if;
       if not Summary.Buffer_List_Selection_Is_Transient then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List selection crossed a persistence or keybinding boundary");
+                      Localization.Text ("ui.buffer_list_selection_crossed_a_persistence_or_keybinding_bo"));
       end if;
       if not Summary.Pending_Transition_Boundary_Safe
         or else not Summary.Pending_Runtime_Buffer_Id_Transient
@@ -576,7 +578,7 @@ package body Editor.Configuration_Audit is
       end if;
       if not Summary.Render_Buffer_List_Metadata_Projection_Only then
          Add_Failure (Result, Runtime_State_Domain,
-                      "Buffer List render metadata is not snapshot-only");
+                      Localization.Text ("ui.buffer_list_render_metadata_is_not_snapshot_only"));
       end if;
       if not Summary.Render_Active_Buffer_Metadata_Projection_Only then
          Add_Failure (Result, Runtime_State_Domain,
@@ -692,7 +694,13 @@ package body Editor.Configuration_Audit is
       if Before /= After then
          Add_Failure
            (Result, Domain,
-            Context & " changed " & Label & " from '" & Before & "' to '" & After & "'");
+            Localization.Text
+              ("ui.tpl.changed_from_to",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("label", Label),
+                  Localization.Argument_Of ("before", Before),
+                  Localization.Argument_Of ("after", After)]));
       end if;
    end Check_Equal;
 
@@ -708,10 +716,13 @@ package body Editor.Configuration_Audit is
       if Before /= After then
         Add_Failure
           (Result, Domain,
-            Context & " changed " & Label & " from "
-            & Editor.Image_Helpers.Trim_Image (Before)
-            & " to "
-            & Editor.Image_Helpers.Trim_Image (After));
+            Localization.Text
+              ("ui.tpl.changed_from_to_2",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("label", Label),
+                  Localization.Argument_Of ("before", Localization.Number (Before)),
+                  Localization.Argument_Of ("after", Localization.Number (After))]));
       end if;
    end Check_Equal;
 
@@ -727,10 +738,13 @@ package body Editor.Configuration_Audit is
       if Before /= After then
          Add_Failure
            (Result, Domain,
-            Context & " changed " & Label & " from "
-            & Editor.Image_Helpers.Trim_Image (Before)
-            & " to "
-            & Editor.Image_Helpers.Trim_Image (After));
+            Localization.Text
+              ("ui.tpl.changed_from_to_2",
+               Arguments =>
+                 [Localization.Argument_Of ("context", Context),
+                  Localization.Argument_Of ("label", Label),
+                  Localization.Argument_Of ("before", Editor.Image_Helpers.Trim_Image (Before)),
+                  Localization.Argument_Of ("after", Editor.Image_Helpers.Trim_Image (After))]));
       end if;
    end Check_Equal;
 

@@ -11,6 +11,7 @@ with Editor.View;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
+with Editor.Localization;
 
 package body Editor.Build_UI.Surface_Rendering is
 
@@ -137,7 +138,7 @@ package body Editor.Build_UI.Surface_Rendering is
       Push_Text
         (Text,
          Truncate_To_Columns
-           (Shown ("Build UI") & "  " & Shown (To_String (Snapshot.Candidate_Count_Label)),
+           (Shown (Localization.Text ("ui.build_ui")) & "  " & Shown (To_String (Snapshot.Candidate_Count_Label)),
             Text_Columns),
          Text_X, Y, Guikit.Draw.Text_Color);
       Push_Text
@@ -151,7 +152,7 @@ package body Editor.Build_UI.Surface_Rendering is
 
       if Row_Count = 0 and then Suppressed_Count = 0 then
          Push_Text
-           (Text, Shown ("No build actions"), Text_X, Y + Float (2 * Cell_H),
+           (Text, Shown (Localization.Text ("ui.no_build_actions")), Text_X, Y + Float (2 * Cell_H),
             Guikit.Draw.Text_Color);
       elsif Length (Snapshot.Diagnostics_View.Quick_Fix_Label) > 0
         or else Length (Snapshot.Diagnostics_View.Quick_Fix_Detail) > 0
@@ -243,7 +244,7 @@ package body Editor.Build_UI.Surface_Rendering is
          Push_Text
            (Text,
             Truncate_To_Columns
-              (Shown ("Suppressed diagnostics")
+              (Shown (Localization.Text ("ui.suppressed_diagnostics"))
                & (if Suppressed_Count > Displayed_Suppressed_Count
                   then " "
                     & Natural'Image (Suppressed_Top_Row)

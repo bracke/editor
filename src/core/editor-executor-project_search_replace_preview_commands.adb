@@ -13,6 +13,7 @@ with Editor.Render_Cache;
 with Editor.State;
 
 with Editor.Executor.Shared_Services;
+with Editor.Localization;
 use Editor.Executor.Shared_Services;
 
 package body Editor.Executor.Project_Search_Replace_Preview_Commands is
@@ -76,7 +77,7 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Warning (S, "Command unavailable while confirmation is pending");
+      Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       Editor.Render_Cache.Invalidate_All;
    end Report_Project_Search_Replace_Pending_Blocked;
 
@@ -86,7 +87,7 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
       Status : Editor.Project_Search.Project_Replace_Preview_Status;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Project_Search_Replace_Pending_Blocked (S) then
@@ -104,23 +105,27 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
       case Status is
          when Editor.Project_Search.Project_Replace_Preview_Ok =>
             Report_Info
-              (S, "Preview: "
-               & Natural'Image (Editor.Project_Search.Included_Replacement_Count (S.Surface.Project_Search))
-               & " replacements in"
-               & Natural'Image (Editor.Project_Search.Included_Replacement_File_Count (S.Surface.Project_Search))
-               & " files.");
+              (S, Localization.Text
+                    ("ui.tpl.preview_replacements_in_files",
+                     Arguments =>
+                       [Localization.Argument_Of
+                          ("included_replacement_count",
+                           Localization.Number (Editor.Project_Search.Included_Replacement_Count (S.Surface.Project_Search))),
+                        Localization.Argument_Of
+                          ("included_replacement_file_coun",
+                           Localization.Number (Editor.Project_Search.Included_Replacement_File_Count (S.Surface.Project_Search)))]));
          when Editor.Project_Search.Project_Replace_No_Search_Results =>
-            Report_Info (S, "No search results to replace.");
+            Report_Info (S, Localization.Text ("ui.no_search_results_to_replace"));
          when Editor.Project_Search.Project_Replace_Search_Stale =>
-            Report_Warning (S, "Search results are stale; rerun search.");
+            Report_Warning (S, Localization.Text ("ui.search_results_are_stale_rerun_search"));
          when Editor.Project_Search.Project_Replace_Overlapping_Matches =>
-            Report_Warning (S, "Replacement preview has overlapping matches; refine search.");
+            Report_Warning (S, Localization.Text ("ui.replacement_preview_has_overlapping_matches_refine_searc"));
          when Editor.Project_Search.Project_Replace_Invalid_Replacement_Text =>
-            Report_Warning (S, "Replacement text must be single-line.");
+            Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
          when Editor.Project_Search.Project_Replace_Invalid_Target =>
-            Report_Warning (S, "Replacement preview contains invalid target ranges; rerun search.");
+            Report_Warning (S, Localization.Text ("ui.replacement_preview_contains_invalid_target_ranges_rerun"));
          when others =>
-            Report_Warning (S, "Replacement preview unavailable.");
+            Report_Warning (S, Localization.Text ("ui.replacement_preview_unavailable"));
       end case;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_Preview;
@@ -130,17 +135,17 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Editor.Project_Search.Selected_Replace_Preview_Index (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
       else
          declare
             Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
@@ -150,14 +155,14 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
                    (S.Surface.Project_Search));
          begin
             if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-               Report_Warning (S, "No replacement selected");
+               Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
             elsif Row.Stale then
-               Report_Warning (S, "Selected replacement is stale");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
             elsif Row.Invalid then
-               Report_Warning (S, "Selected replacement is invalid");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
             else
                Editor.Project_Search.Toggle_Selected_Replacement (S.Surface.Project_Search);
-               Report_Info (S, "Replacement selection toggled");
+               Report_Info (S, Localization.Text ("ui.replacement_selection_toggled"));
             end if;
          end;
       end if;
@@ -169,17 +174,17 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Editor.Project_Search.Selected_Replace_Preview_Index (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
       else
          declare
             Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
@@ -189,14 +194,14 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
                    (S.Surface.Project_Search));
          begin
             if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-               Report_Warning (S, "No replacement selected");
+               Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
             elsif Row.Stale then
-               Report_Warning (S, "Selected replacement is stale");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
             elsif Row.Invalid then
-               Report_Warning (S, "Selected replacement is invalid");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
             else
                Editor.Project_Search.Include_Selected_Replacement (S.Surface.Project_Search);
-               Report_Info (S, "Replacement included");
+               Report_Info (S, Localization.Text ("ui.replacement_included"));
             end if;
          end;
       end if;
@@ -208,17 +213,17 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Editor.Project_Search.Selected_Replace_Preview_Index (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
       else
          declare
             Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
@@ -228,14 +233,14 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
                    (S.Surface.Project_Search));
          begin
             if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-               Report_Warning (S, "No replacement selected");
+               Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
             elsif Row.Stale then
-               Report_Warning (S, "Selected replacement is stale");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
             elsif Row.Invalid then
-               Report_Warning (S, "Selected replacement is invalid");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
             else
                Editor.Project_Search.Exclude_Selected_Replacement (S.Surface.Project_Search);
-               Report_Info (S, "Replacement excluded");
+               Report_Info (S, Localization.Text ("ui.replacement_excluded"));
             end if;
          end;
       end if;
@@ -249,32 +254,32 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
         Editor.Project_Search.Selected_Replace_Preview_Index (S.Surface.Project_Search);
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Index = 0 then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
       else
          declare
             Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
               Editor.Project_Search.Replace_Preview_Row_At (S.Surface.Project_Search, Index);
          begin
             if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-               Report_Warning (S, "No replacement selected");
+               Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
             elsif Row.Stale then
-               Report_Warning (S, "Selected replacement is stale");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
             elsif Row.Invalid then
-               Report_Warning (S, "Selected replacement is invalid");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
             else
                Editor.Project_Search.Include_File_Replacements
                  (S.Surface.Project_Search, To_String (Row.Relative_Path));
-               Report_Info (S, "Replacement file included");
+               Report_Info (S, Localization.Text ("ui.replacement_file_included"));
             end if;
          end;
       end if;
@@ -288,32 +293,32 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
         Editor.Project_Search.Selected_Replace_Preview_Index (S.Surface.Project_Search);
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Index = 0 then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
       else
          declare
             Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
               Editor.Project_Search.Replace_Preview_Row_At (S.Surface.Project_Search, Index);
          begin
             if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-               Report_Warning (S, "No replacement selected");
+               Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
             elsif Row.Stale then
-               Report_Warning (S, "Selected replacement is stale");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
             elsif Row.Invalid then
-               Report_Warning (S, "Selected replacement is invalid");
+               Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
             else
                Editor.Project_Search.Exclude_File_Replacements
                  (S.Surface.Project_Search, To_String (Row.Relative_Path));
-               Report_Info (S, "Replacement file excluded");
+               Report_Info (S, Localization.Text ("ui.replacement_file_excluded"));
             end if;
          end;
       end if;
@@ -325,20 +330,20 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       elsif Editor.Project_Search.Eligible_Replacement_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No eligible replacements");
+         Report_Warning (S, Localization.Text ("ui.no_eligible_replacements"));
       else
          Editor.Project_Search.Include_All_Replacements (S.Surface.Project_Search);
-         Report_Info (S, "All eligible replacement preview rows included");
+         Report_Info (S, Localization.Text ("ui.all_eligible_replacement_preview_rows_included"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_Include_All;
@@ -348,18 +353,18 @@ package body Editor.Executor.Project_Search_Replace_Preview_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
       elsif Project_Search_Replace_Pending_Blocked (S) then
-         Report_Warning (S, "Command unavailable while confirmation is pending");
+         Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
       else
          Editor.Project_Search.Exclude_All_Replacements (S.Surface.Project_Search);
-         Report_Info (S, "All replacement preview rows excluded");
+         Report_Info (S, Localization.Text ("ui.all_replacement_preview_rows_excluded"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_Exclude_All;

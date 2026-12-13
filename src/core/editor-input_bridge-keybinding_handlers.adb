@@ -6,6 +6,7 @@ with Editor.Guided_Prompts;
 with Editor.Keybinding_Management;
 with Editor.Render_Cache;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Input_Bridge.Keybinding_Handlers is
 
@@ -106,7 +107,7 @@ package body Editor.Input_Bridge.Keybinding_Handlers is
                  (Editor.Keybinding_Management.Action_Status_Label (Status));
             else
                Editor.Keybinding_Management.Hide;
-               Report ("Keybindings hidden.");
+               Report (Localization.Text ("ui.keybindings_hidden_2"));
             end if;
          when others =>
             return False;
@@ -153,10 +154,10 @@ package body Editor.Input_Bridge.Keybinding_Handlers is
 
       if Chord.Key = Editor.Keybindings.Key_Escape then
          Editor.Guided_Prompts.Cancel (Prompt);
-         Report ("Prompt cancelled.");
+         Report (Localization.Text ("ui.prompt_cancelled_sentence"));
       else
          Editor.Guided_Prompts.Capture_Chord (Prompt, Chord);
-         Report ("Keybinding chord captured");
+         Report (Localization.Text ("ui.keybinding_chord_captured"));
       end if;
 
       Editor.Render_Cache.Invalidate_All;

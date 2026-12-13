@@ -9,6 +9,7 @@ with Editor.Scrollbars;
 with Editor.Command_Palette;
 with Editor.Theme;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Settings is
 
@@ -217,19 +218,19 @@ package body Editor.Settings is
    begin
       case Status is
          when Settings_Ok =>
-            return "Settings loaded.";
+            return Localization.Text ("ui.settings_loaded_sentence");
          when Settings_Not_Found =>
-            return "Settings file not found.";
+            return Localization.Text ("ui.settings_file_not_found");
          when Settings_Invalid_Format =>
-            return "Settings file has an invalid format.";
+            return Localization.Text ("ui.settings_file_has_an_invalid_format_sentence");
          when Settings_Unsupported_Version =>
-            return "Settings file version is not supported.";
+            return Localization.Text ("ui.settings_file_version_is_not_supported");
          when Settings_Read_Error =>
-            return "Settings file could not be read.";
+            return Localization.Text ("ui.settings_file_could_not_be_read");
          when Settings_Write_Error =>
-            return "Settings file could not be written.";
+            return Localization.Text ("ui.settings_file_could_not_be_written");
          when Settings_Partial_Load =>
-            return "Settings loaded with ignored invalid entries.";
+            return Localization.Text ("ui.settings_loaded_with_ignored_invalid_entries_sentence");
       end case;
    end Settings_Status_Label;
 
@@ -237,27 +238,27 @@ package body Editor.Settings is
       Key : constant String := Editor.Text_Helpers.Lower (Setting_Name);
    begin
       if Key = Setting_Name_Theme then
-         return "Theme";
+         return Localization.Text ("ui.theme");
       elsif Key = Setting_Name_Line_Numbers then
-         return "Line numbers";
+         return Localization.Text ("ui.line_numbers");
       elsif Key = Setting_Name_Cursor_Style then
-         return "Cursor style";
+         return Localization.Text ("ui.cursor_style");
       elsif Key = Setting_Name_Cursor_Blink then
-         return "Cursor blink";
+         return Localization.Text ("ui.cursor_blink");
       elsif Key = Setting_Name_Minimap_Visible then
          return "Minimap";
       elsif Key = Setting_Name_Scrollbars_Visible then
          return "Scrollbars";
       elsif Key = Setting_Name_Command_Palette_Show_Unavailable then
-         return "Show unavailable commands";
+         return Localization.Text ("ui.show_unavailable_commands");
       elsif Key = Setting_Name_Command_Palette_Show_Keybindings then
-         return "Show keybindings";
+         return Localization.Text ("ui.show_keybindings");
       elsif Key = Setting_Name_Command_Palette_Show_Selected_Description then
-         return "Show selected command details";
+         return Localization.Text ("ui.show_selected_command_details");
       elsif Key = Setting_Name_Format_On_Save then
-         return "Format on save";
+         return Localization.Text ("ui.format_on_save");
       else
-         return "Unknown setting";
+         return Localization.Text ("ui.unknown_setting");
       end if;
    end Settings_Display_Label;
 
@@ -278,32 +279,32 @@ package body Editor.Settings is
       Key : constant String := Editor.Text_Helpers.Lower (Setting_Name);
       Bool_Value : Boolean := False;
    begin
-      if Settings_Display_Label (Key) = "Unknown setting" then
-         return "Unknown setting.";
+      if Localization.English_Of (Settings_Display_Label (Key)) = "Unknown setting" then
+         return Localization.Text ("ui.unknown_setting_sentence");
       elsif Key = Setting_Name_Theme then
          if Editor.Text_Helpers.Trim (Value)'Length = 0
            or else Editor.Theme.Is_Valid_Theme_Id
              (Editor.Text_Helpers.Lower (Editor.Text_Helpers.Trim (Value)))
          then
-            return "Setting is valid.";
+            return Localization.Text ("ui.setting_is_valid");
          else
-            return "Theme is not available.";
+            return Localization.Text ("ui.theme_is_not_available");
          end if;
       elsif Key = Setting_Name_Line_Numbers then
          if Valid_Line_Number_Mode
            (Editor.Text_Helpers.Lower (Editor.Text_Helpers.Trim (Value)))
          then
-            return "Setting is valid.";
+            return Localization.Text ("ui.setting_is_valid");
          else
-            return "Line number mode is not supported.";
+            return Localization.Text ("ui.line_number_mode_is_not_supported");
          end if;
       elsif Key = Setting_Name_Cursor_Style then
          if Valid_Cursor_Style
            (Editor.Text_Helpers.Lower (Editor.Text_Helpers.Trim (Value)))
          then
-            return "Setting is valid.";
+            return Localization.Text ("ui.setting_is_valid");
          else
-            return "Cursor style is not supported.";
+            return Localization.Text ("ui.cursor_style_is_not_supported");
          end if;
       elsif Key = Setting_Name_Cursor_Blink
         or else Key = Setting_Name_Minimap_Visible
@@ -314,12 +315,12 @@ package body Editor.Settings is
         or else Key = Setting_Name_Format_On_Save
       then
          if Valid_Boolean (Value, Bool_Value) then
-            return "Setting is valid.";
+            return Localization.Text ("ui.setting_is_valid");
          else
-            return "Setting value must be true or false.";
+            return Localization.Text ("ui.setting_value_must_be_true_or_false");
          end if;
       else
-         return "Unknown setting.";
+         return Localization.Text ("ui.unknown_setting_sentence");
       end if;
    end Settings_Validation_Message;
 
@@ -712,7 +713,8 @@ package body Editor.Settings is
       Ada.Text_IO.Put_Line (File, "[command-palette]");
       Ada.Text_IO.Put_Line (File, "show-unavailable=" & Bool_Image (Command_Palette_Show_Unavailable (S)));
       Ada.Text_IO.Put_Line (File, "show-keybindings=" & Bool_Image (Command_Palette_Show_Keybindings (S)));
-      Ada.Text_IO.Put_Line (File, "show-selected-description=" & Bool_Image (Command_Palette_Show_Selected_Description (S)));
+      Ada.Text_IO.Put_Line (File, "show-selected-description="
+                            & Bool_Image (Command_Palette_Show_Selected_Description (S)));
    end Write_Settings;
 
    procedure Save_To_File

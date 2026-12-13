@@ -15,6 +15,7 @@ use type Editor.File_Tree.File_Tree_Node_Kind;
 with Editor.Focus_Management;
 with Editor.Project;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Rename_Commands is
 
@@ -33,30 +34,30 @@ package body Editor.Executor.File_Tree_Rename_Commands is
       Active_Buffer_Was_Renamed : Boolean := False;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "No File Tree node selected");
+           (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       elsif not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Target path is outside the project");
+           (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Summary.Parent = Editor.File_Tree.No_File_Tree_Node then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Cannot rename project root");
+           (S, Localization.Text ("ui.cannot_rename_project_root"));
          return;
       elsif Input'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Error (S, "Enter a name.");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.enter_a_name"));
          return;
       elsif Ada.Strings.Fixed.Index (Input, "/") /= 0
         or else Ada.Strings.Fixed.Index (Input, "\") /= 0
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Rename expects a single new name");
+           (S, Localization.Text ("ui.rename_expects_a_single_new_name"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Is_Windows_Drive_Qualified_File_Tree_Input (Input)
@@ -68,17 +69,17 @@ package body Editor.Executor.File_Tree_Rename_Commands is
           .Contains_Current_Directory_Segment (Input)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Invalid rename target");
+           (S, Localization.Text ("ui.invalid_rename_target"));
          return;
       elsif not Ada.Directories.Exists (To_String (Summary.Absolute_Path)) then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Target no longer exists.");
+           (S, Localization.Text ("ui.target_no_longer_exists_sentence"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Source_Project_Bounded (S, Summary)
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Target path is outside the project");
+           (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Source_Matches_Filesystem (Summary)
@@ -91,7 +92,7 @@ package body Editor.Executor.File_Tree_Rename_Commands is
           (S, To_String (Summary.Absolute_Path))
       then
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Dirty buffer preserved.");
+           (S, Localization.Text ("ui.dirty_buffer_preserved"));
          return;
       end if;
 
@@ -106,7 +107,7 @@ package body Editor.Executor.File_Tree_Rename_Commands is
 
       if not Editor.Project.Is_Under_Project (S.Project_Runtime.Project, To_String (Target)) then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Target path is outside the project");
+           (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Editor.Executor.File_Tree_Mutation_Commands
         .Same_Or_Descendant_File_Tree_Path
@@ -116,20 +117,20 @@ package body Editor.Executor.File_Tree_Rename_Commands is
             (To_String (Target), To_String (Summary.Absolute_Path))
       then
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Rename target is unchanged");
+           (S, Localization.Text ("ui.rename_target_is_unchanged"));
          return;
       elsif not Editor.Executor.File_Tree_Mutation_Commands
         .File_Tree_Parent_Directory_Available (S, To_String (Target))
       then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Parent directory unavailable");
+           (S, Localization.Text ("ui.parent_directory_unavailable"));
          return;
       elsif Ada.Directories.Exists (To_String (Target)) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_already_exists"));
          return;
       elsif Editor.Buffers.Global_Has_File_Under_Path (To_String (Target)) then
          Editor.Executor.Shared_Services.Report_Error
-           (S, "Open buffer already represents target path");
+           (S, Localization.Text ("ui.open_buffer_already_represents_target_path"));
          return;
       end if;
 
@@ -169,25 +170,26 @@ package body Editor.Executor.File_Tree_Rename_Commands is
               (S, To_String (Target));
             Editor.Executor.Shared_Services.Report_Success
               (S,
-               Editor.Executor.File_Tree_Mutation_Commands
-                 .File_Tree_Outcome_Kind_Label (Summary.Kind) & " renamed.");
+               Localization.Text
+                 ("ui.tpl.renamed", "file_tree_outcome_kind_label",
+                  Editor.Executor.File_Tree_Mutation_Commands .File_Tree_Outcome_Kind_Label (Summary.Kind)));
          else
             Editor.Executor.Shared_Services.Report_Warning
               (S,
-               Editor.Executor.File_Tree_Mutation_Commands
-                 .File_Tree_Outcome_Kind_Label (Summary.Kind)
-               & " renamed; refresh failed.");
+               Localization.Text
+                 ("ui.tpl.renamed_refresh_failed", "file_tree_outcome_kind_label",
+                  Editor.Executor.File_Tree_Mutation_Commands .File_Tree_Outcome_Kind_Label (Summary.Kind)));
          end if;
       exception
          when Ada.Directories.Name_Error =>
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Invalid rename target");
+              (S, Localization.Text ("ui.invalid_rename_target"));
          when Ada.Directories.Use_Error =>
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Permission denied");
+              (S, Localization.Text ("ui.permission_denied"));
          when others =>
             Editor.Executor.Shared_Services.Report_Error
-              (S, "Could not rename File Tree item");
+              (S, Localization.Text ("ui.could_not_rename_file_tree_item"));
       end;
    end Execute_File_Tree_Rename_Selected;
 

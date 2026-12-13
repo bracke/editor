@@ -4,6 +4,7 @@ with Editor.Contextual_Help;
 with Editor.Outline.Activation; use Editor.Outline.Activation;
 with Editor.Outline.Filtering; use Editor.Outline.Filtering;
 with Editor.Outline.Selection; use Editor.Outline.Selection;
+with Editor.Localization;
 
 package body Editor.Outline.Projection is
 
@@ -113,7 +114,7 @@ package body Editor.Outline.Projection is
       Clear_Current_Symbol (Outline);
       Outline.Source := No_Outline;
       Invalidate_Extraction_Token (Outline);
-      Set_Diagnostics (Outline, No_Outline, "Outline cleared", 0);
+      Set_Diagnostics (Outline, No_Outline, Localization.Text ("ui.outline_cleared"), 0);
       Assert_Outline_State_Consistent (Outline);
    end Clear;
 
@@ -345,7 +346,7 @@ package body Editor.Outline.Projection is
 
       Set_Diagnostics
         (Outline, Stale_Extracted_Outline,
-         "Outline stale: active buffer changed", Item_Count (Outline));
+         Localization.Text ("ui.outline_stale_active_buffer_changed"), Item_Count (Outline));
       pragma Assert
         (Invariant_Holds (Outline),
          "Outline invariant failed after Mark_For_Buffer_Change: " &
@@ -481,7 +482,7 @@ package body Editor.Outline.Projection is
          Outline.Filter_Caret_Position := 0;
          Outline.Filtered_Count := 0;
          Reconcile_Filtered_Selection (Outline);
-         Set_Diagnostics (Outline, No_Outline, "Outline contains no symbols", 0);
+         Set_Diagnostics (Outline, No_Outline, Localization.Text ("ui.outline_contains_no_symbols"), 0);
       else
          Outline.Source := Extracted_Outline;
          Reconcile_Filtered_Selection (Outline);
@@ -490,8 +491,9 @@ package body Editor.Outline.Projection is
          end if;
          Set_Diagnostics
            (Outline, Extracted_Outline,
-            "Outline extracted:" & Natural'Image (Item_Count (Outline)) &
-              " symbols",
+            Localization.Text
+              ("ui.tpl.outline_extracted_symbols", "item_count",
+               Localization.Number (Item_Count (Outline))),
             Item_Count (Outline));
       end if;
       pragma Assert

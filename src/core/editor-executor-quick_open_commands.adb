@@ -45,6 +45,7 @@ with Editor.Quick_Open_Markers;
 with Editor.Rectangle_Selection;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 use Editor.Executor.Command_Surface_Commands;
 
 package body Editor.Executor.Quick_Open_Commands is
@@ -147,17 +148,20 @@ package body Editor.Executor.Quick_Open_Commands is
 
          when Command_Goto_Line_Prefill_Current =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif S.Caret.Carets.Length = 0
               or else Editor.State.Line_Count (S) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No current caret location");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_current_caret_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Open_Quick_Open =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -165,18 +169,21 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Has_Project
               and then not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Quick_Open_Reveal_Active
             | Command_Quick_Open_Scope_Active_Directory =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif Quick_Open_File_Count (S) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project files.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_files_sentence"));
             else
                declare
                   Found   : Boolean := False;
@@ -187,7 +194,7 @@ package body Editor.Executor.Quick_Open_Commands is
                begin
                   if not Found then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Active buffer is not a known project file");
+                       (Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
                   end if;
                end;
             end if;
@@ -196,35 +203,39 @@ package body Editor.Executor.Quick_Open_Commands is
          when Command_Quick_Open_Priority_Toggle
             | Command_Quick_Open_Priority_Clear =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Quick_Open_Create_From_Query
             | Command_Quick_Open_Create_With_Parents_From_Query =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Project.Root_Path (S.Project_Runtime.Project)'Length = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             elsif not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif Ada.Strings.Fixed.Trim
               (Editor.Quick_Open.Query_Text (S.Surface.Quick_Open),
                Ada.Strings.Both)'Length = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No Quick Open query");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_quick_open_query"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Palette_Show_Command_Help =>
             if not Editor.Command_Palette.Is_Open then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command Palette closed");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_palette_closed"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -232,7 +243,7 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -240,14 +251,15 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Quick_Open_Has_Selected_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No Quick Open selection");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_quick_open_selection"));
             elsif not Quick_Open_Selected_File_Is_Current (S) then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Selected file is no longer in project");
+                 (Localization.Text ("ui.selected_file_is_no_longer_in_project"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -256,14 +268,15 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Quick_Open.Result_Count (S.Surface.Quick_Open) = 0 then
                if Quick_Open_File_Count (S) = 0 then
-                  return Editor.Commands.Availability_Metadata.Unavailable ("No project files");
+                  return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_files"));
                else
-                  return Editor.Commands.Availability_Metadata.Unavailable ("No Quick Open matches.");
+                  return Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_quick_open_matches"));
                end if;
             end if;
             return Editor.Commands.Availability_Metadata.Available;
@@ -272,7 +285,7 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -280,10 +293,10 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Quick_Open.Query_Text (S.Surface.Quick_Open)'Length = 0 then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No Quick Open query to clear");
+                 (Localization.Text ("ui.no_quick_open_query_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -292,9 +305,10 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -302,14 +316,15 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open) =
               Editor.Quick_Open.All_Files
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No Quick Open file-kind filter to clear");
+                 (Localization.Text ("ui.no_quick_open_file_kind_filter_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -317,9 +332,10 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -327,12 +343,13 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Quick_Open.Path_Scope (S.Surface.Quick_Open)'Length = 0 then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No Quick Open scope to clear");
+                 (Localization.Text ("ui.no_quick_open_scope_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -340,11 +357,13 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Quick_Open_Has_Selected_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No Quick Open selection");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_quick_open_selection"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -352,11 +371,12 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Quick_Open_Overlay)
               or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Quick Open is not visible");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.quick_open_is_not_visible"));
             elsif not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Quick_Open.Path_Scope (S.Surface.Quick_Open)'Length = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No Quick Open scope");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_quick_open_scope"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -364,7 +384,7 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -372,14 +392,14 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Ada.Strings.Fixed.Trim
               (Editor.Go_To_Line.Text (S.Surface.Go_To_Line),
                Ada.Strings.Both)'Length = 0
               and then not Editor.Go_To_Line.Has_Error (S.Surface.Go_To_Line)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No go-to-line query to clear");
+                 (Localization.Text ("ui.no_go_to_line_query_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -388,13 +408,13 @@ package body Editor.Executor.Quick_Open_Commands is
             if not Active_Overlay_Is (Editor.Overlay_Focus.Go_To_Line_Overlay)
               or else not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a command-surface command");
+              (Localization.Text ("ui.command_is_not_a_command_surface_command"));
       end case;
    end Command_Surface_Command_Availability;
 
@@ -446,14 +466,14 @@ package body Editor.Executor.Quick_Open_Commands is
    begin
       if Count = 0 then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_open"));
          elsif Quick_Open_File_Count (S) = 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project files");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_files"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No Quick Open matches.");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_quick_open_matches"));
          end if;
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "Quick Open shown");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.quick_open_shown"));
       end if;
    end Report_Quick_Open_Shown;
 
@@ -478,7 +498,7 @@ package body Editor.Executor.Quick_Open_Commands is
          Editor.Quick_Open.Close (S.Surface.Quick_Open);
          Editor.Render_Cache.Invalidate_All;
       end if;
-      Editor.Executor.Shared_Services.Report_Info (S, "Quick Open hidden");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.quick_open_hidden"));
    end Execute_Close_Quick_Open;
 
    procedure Execute_Toggle_Quick_Open
@@ -526,17 +546,18 @@ package body Editor.Executor.Quick_Open_Commands is
       Editor.Executor.Clear_Restore_Feedback_Current (S);
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No Quick Open selection");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_quick_open_selection"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
 
       if not Selected_File_Still_Known then
-         Editor.Executor.Shared_Services.Report_Error (S, "Selected file is no longer in project");
+         Editor.Executor.Shared_Services.Report_Error (S,
+           Localization.Text ("ui.selected_file_is_no_longer_in_project"));
          Recompute_Quick_Open (S);
          Editor.Render_Cache.Invalidate_All;
          return;
@@ -554,11 +575,14 @@ package body Editor.Executor.Quick_Open_Commands is
             if Current_State_Is_Disposable_Initial_Untitled then
                S.Buffer_Lifecycle.Active_Buffer_Token := 0;
             end if;
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not open " & Label & ": "
-               & (case Preflight.Status is
-                    when Editor.Files.File_Open_Not_Found => "file not found",
-                    when Editor.Files.File_Open_Permission_Denied => "permission denied",
-                    when others => Editor.Files.Status_Message (Preflight)));
+            Editor.Executor.Shared_Services.Report_Error
+              (S, Localization.Text
+                    ("ui.tpl.could_not_open_reason",
+                     Arguments =>
+                       [Localization.Argument_Of ("file", Label),
+                        Localization.Argument_Of
+                          ("reason",
+                           (case Preflight.Status is when Editor.Files.File_Open_Not_Found => Localization.Text ("ui.file_not_found_lower"), when Editor.Files.File_Open_Permission_Denied => Localization.Text ("ui.permission_denied_lower"), when others => Editor.Files.Status_Message (Preflight)))]));
             Editor.Render_Cache.Invalidate_All;
             return;
          end if;
@@ -644,15 +668,15 @@ package body Editor.Executor.Quick_Open_Commands is
    begin
       if Editor.Quick_Open.Result_Count (S.Surface.Quick_Open) = 0 then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_open"));
          elsif Quick_Open_File_Count (S) = 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project files");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_files"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No Quick Open matches.");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_quick_open_matches"));
          end if;
       else
          Move_Quick_Open_Selection_By_Snapshot (S, Forward => True);
-         Editor.Executor.Shared_Services.Report_Info (S, "Selected next Quick Open candidate");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.selected_next_quick_open_candidate"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Next_Result;
@@ -663,15 +687,16 @@ package body Editor.Executor.Quick_Open_Commands is
    begin
       if Editor.Quick_Open.Result_Count (S.Surface.Quick_Open) = 0 then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_open"));
          elsif Quick_Open_File_Count (S) = 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "No project files");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_files"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "No Quick Open matches.");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_quick_open_matches"));
          end if;
       else
          Move_Quick_Open_Selection_By_Snapshot (S, Forward => False);
-         Editor.Executor.Shared_Services.Report_Info (S, "Selected previous Quick Open candidate");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.selected_previous_quick_open_candidate"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Previous_Result;

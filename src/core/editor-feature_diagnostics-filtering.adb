@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
 with Editor.Feature_Diagnostics.Display;
 with Editor.Feature_Diagnostics.Labels;
+with Editor.Localization;
 
 package body Editor.Feature_Diagnostics.Filtering is
 
@@ -413,24 +414,30 @@ package body Editor.Feature_Diagnostics.Filtering is
      (Counts : Diagnostics_Severity_Counts) return String
    is
    begin
-      return "Errors: " & Editor.Image_Helpers.Trim_Image (Counts.Errors) &
-        " | Warnings: " & Editor.Image_Helpers.Trim_Image (Counts.Warnings) &
-        " | Info: " & Editor.Image_Helpers.Trim_Image (Counts.Info) &
-        " | Notes: " & Editor.Image_Helpers.Trim_Image (Counts.Notes) &
-        " | Unknown: " & Editor.Image_Helpers.Trim_Image (Counts.Unknown) &
-        " | Total: " & Editor.Image_Helpers.Trim_Image (Counts.Total);
+      return Localization.Text
+               ("ui.tpl.errors_warnings_info_notes_unknown_total",
+                Arguments =>
+                  [Localization.Argument_Of ("errors", Localization.Number (Counts.Errors)),
+                   Localization.Argument_Of ("warnings", Localization.Number (Counts.Warnings)),
+                   Localization.Argument_Of ("info", Localization.Number (Counts.Info)),
+                   Localization.Argument_Of ("notes", Localization.Number (Counts.Notes)),
+                   Localization.Argument_Of ("unknown", Localization.Number (Counts.Unknown)),
+                   Localization.Argument_Of ("total", Localization.Number (Counts.Total))]);
    end Count_Label;
 
    function Visible_Count_Label
      (Counts : Diagnostics_Severity_Counts) return String
    is
    begin
-      return "Visible Errors: " & Editor.Image_Helpers.Trim_Image (Counts.Visible_Errors) &
-        " | Visible Warnings: " & Editor.Image_Helpers.Trim_Image (Counts.Visible_Warnings) &
-        " | Visible Info: " & Editor.Image_Helpers.Trim_Image (Counts.Visible_Info) &
-        " | Visible Notes: " & Editor.Image_Helpers.Trim_Image (Counts.Visible_Notes) &
-        " | Visible Unknown: " & Editor.Image_Helpers.Trim_Image (Counts.Visible_Unknown) &
-        " | Visible Total: " & Editor.Image_Helpers.Trim_Image (Counts.Visible);
+      return Localization.Text
+               ("ui.tpl.visible_errors_visible_warnings_visible_info_visib",
+                Arguments =>
+                  [Localization.Argument_Of ("visible_errors", Localization.Number (Counts.Visible_Errors)),
+                   Localization.Argument_Of ("visible_warnings", Localization.Number (Counts.Visible_Warnings)),
+                   Localization.Argument_Of ("visible_info", Localization.Number (Counts.Visible_Info)),
+                   Localization.Argument_Of ("visible_notes", Localization.Number (Counts.Visible_Notes)),
+                   Localization.Argument_Of ("visible_unknown", Localization.Number (Counts.Visible_Unknown)),
+                   Localization.Argument_Of ("visible", Localization.Number (Counts.Visible))]);
    end Visible_Count_Label;
 
    function Visible_File_Groups
@@ -507,13 +514,13 @@ package body Editor.Feature_Diagnostics.Filtering is
          return "";
       end if;
       Group := Groups.Element (Index - 1);
-      return To_String (Group.Label) & " ("
-        & Editor.Image_Helpers.Trim_Image (Group.Diagnostic_Count)
-        & " diagnostics, "
-        & Editor.Image_Helpers.Trim_Image (Group.Error_Count)
-        & " errors, "
-        & Editor.Image_Helpers.Trim_Image (Group.Warning_Count)
-        & " warnings)";
+      return Localization.Text
+               ("ui.tpl.diagnostics_errors_warnings_2",
+                Arguments =>
+                  [Localization.Argument_Of ("label", To_String (Group.Label)),
+                   Localization.Argument_Of ("diagnostic_count", Localization.Number (Group.Diagnostic_Count)),
+                   Localization.Argument_Of ("error_count", Localization.Number (Group.Error_Count)),
+                   Localization.Argument_Of ("warning_count", Localization.Number (Group.Warning_Count))]);
    end File_Group_Label;
 
    function Header_Text
@@ -522,13 +529,17 @@ package body Editor.Feature_Diagnostics.Filtering is
       Counts : constant Diagnostics_Severity_Counts := Count_By_Severity (Diagnostics);
    begin
       if Counts.Total = 0 then
-         return "No diagnostics.";
+         return Localization.Text ("ui.no_diagnostics_sentence");
       elsif Filter_Active (Diagnostics) then
-         return "Diagnostics: " & Editor.Image_Helpers.Trim_Image (Counts.Visible) & " of " &
-           Editor.Image_Helpers.Trim_Image (Counts.Total) & " visible | " &
-           Visible_Count_Label (Counts) & " | " & Count_Label (Counts);
+         return Localization.Text
+                  ("ui.tpl.diagnostics_of_visible",
+                   Arguments =>
+                     [Localization.Argument_Of ("visible", Localization.Number (Counts.Visible)),
+                      Localization.Argument_Of ("total", Localization.Number (Counts.Total)),
+                      Localization.Argument_Of ("visible_count_label", Visible_Count_Label (Counts)),
+                      Localization.Argument_Of ("count_label", Count_Label (Counts))]);
       else
-         return "Diagnostics: " & Count_Label (Counts);
+         return Localization.Text ("ui.tpl.diagnostics_2", "count_label", Count_Label (Counts));
       end if;
    end Header_Text;
 

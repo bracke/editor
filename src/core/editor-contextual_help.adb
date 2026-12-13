@@ -4,6 +4,7 @@ with Editor.Commands.Classification;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Commands.Build_Terminal_Ids;
 with Editor.Keybindings;
+with Editor.Localization;
 
 package body Editor.Contextual_Help is
 
@@ -63,12 +64,12 @@ package body Editor.Contextual_Help is
 
    function Empty_Messages_Detail return String is
    begin
-      return "Command feedback appears here; nothing to clear.";
+      return Localization.Text ("ui.command_feedback_appears_here_nothing_to_clear");
    end Empty_Messages_Detail;
 
    function Empty_Diagnostics_Detail return String is
    begin
-      return "Diagnostics appear here; nothing to navigate.";
+      return Localization.Text ("ui.diagnostics_appear_here_nothing_to_navigate");
    end Empty_Diagnostics_Detail;
 
    function Empty_Search_Results_Detail
@@ -76,9 +77,9 @@ package body Editor.Contextual_Help is
    is
    begin
       if Has_Query then
-         return "No matches in the active buffer.";
+         return Localization.Text ("ui.no_matches_in_the_active_buffer");
       else
-         return "Search the active buffer to list matches here.";
+         return Localization.Text ("ui.search_the_active_buffer_to_list_matches_here");
       end if;
    end Empty_Search_Results_Detail;
 
@@ -87,9 +88,9 @@ package body Editor.Contextual_Help is
    is
    begin
       if Has_Active_Buffer then
-         return "Refresh the active buffer outline to list symbols here.";
+         return Localization.Text ("ui.refresh_the_active_buffer_outline_to_list_symbols_here");
       else
-         return "Open a buffer before refreshing the outline.";
+         return Localization.Text ("ui.open_a_buffer_before_refreshing_the_outline");
       end if;
    end Empty_Outline_Detail;
 
@@ -98,15 +99,15 @@ package body Editor.Contextual_Help is
    is
    begin
       if Has_Project then
-         return "No project files";
+         return Localization.Text ("ui.no_project_files");
       else
-         return "Open a project to show files";
+         return Localization.Text ("ui.open_a_project_to_show_files");
       end if;
    end Empty_File_Tree_Text;
 
    function Empty_Open_Buffers_Text return String is
    begin
-      return "No open buffers";
+      return Localization.Text ("ui.no_open_buffers");
    end Empty_Open_Buffers_Text;
 
    function Command_Palette_No_Match_Detail
@@ -114,9 +115,9 @@ package body Editor.Contextual_Help is
    is
    begin
       if Query_Is_Empty then
-         return "Open a file or project to make more commands available.";
+         return Localization.Text ("ui.open_a_file_or_project_to_make_more_commands_available");
       else
-         return "Clear the query to show available commands.";
+         return Localization.Text ("ui.clear_the_query_to_show_available_commands");
       end if;
    end Command_Palette_No_Match_Detail;
 
@@ -124,34 +125,36 @@ package body Editor.Contextual_Help is
      (Focus_Label    : String;
       Show_Shortcuts : Boolean) return String
    is
+      --  The focus as its English label names it, whatever the locale shows.
+      English : constant String := Localization.English_Of (Focus_Label);
    begin
-      if Focus_Label = "Command Palette" then
+      if English = "Command Palette" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
-      elsif Focus_Label = "Feature Panel" then
+      elsif English = "Feature Panel" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
-      elsif Focus_Label = "File Tree" then
+      elsif English = "File Tree" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
-      elsif Focus_Label = "Search Results" then
+      elsif English = "Search Results" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
-      elsif Focus_Label = "Problems" then
+      elsif English = "Problems" then
          return Keyboard_Action_Hint (Focus_Label, Show_Shortcuts);
-      elsif Focus_Label = "Quick Open" then
+      elsif English = "Quick Open" then
          return "type to filter, Enter to open, Esc to close";
-      elsif Focus_Label = "Find" then
+      elsif English = "Find" then
          return "type query, Enter to find, Esc to close";
-      elsif Focus_Label = "Project Search" then
+      elsif English = "Project Search" then
          return "type query, Enter to search, Esc to close";
-      elsif Focus_Label = "Search Query" then
+      elsif English = "Search Query" then
          return "type query, Enter to search, Esc to cancel";
-      elsif Focus_Label = "Outline Filter" then
+      elsif English = "Outline Filter" then
          return "type filter, Enter to apply, Esc to cancel";
-      elsif Focus_Label = "Settings Input" then
+      elsif English = "Settings Input" then
          return "type value, Enter to confirm, Esc to cancel";
-      elsif Focus_Label = "Keybinding Input" then
+      elsif English = "Keybinding Input" then
          return "press shortcut, Enter to confirm, Esc to cancel";
-      elsif Focus_Label = "Editor" then
+      elsif English = "Editor" then
          return With_Shortcut
-           ("editor focus", Editor.Command_Ids.Command_Open_Command_Palette,
+           (Localization.Text ("ui.editor_focus"), Editor.Command_Ids.Command_Open_Command_Palette,
             Show_Shortcuts);
       else
          return "";
@@ -162,18 +165,20 @@ package body Editor.Contextual_Help is
      (Focus_Label    : String;
       Show_Shortcuts : Boolean) return String
    is
+      --  The focus as its English label names it, whatever the locale shows.
+      English : constant String := Localization.English_Of (Focus_Label);
       pragma Unreferenced (Show_Shortcuts);
    begin
-      if Focus_Label = "Command Palette" then
-         return "type to filter, Enter to run, Esc to close";
-      elsif Focus_Label = "Feature Panel" then
-         return "Up/Down to move, Enter to open, Esc to editor";
-      elsif Focus_Label = "File Tree" then
-         return "Up/Down to move, Enter to open, Esc to editor";
-      elsif Focus_Label = "Search Results" then
-         return "Up/Down to move, Enter to open, Esc to editor";
-      elsif Focus_Label = "Problems" then
-         return "Up/Down to move, Enter to open, Esc to editor";
+      if English = "Command Palette" then
+         return Localization.Text ("ui.type_to_filter_enter_to_run_esc_to_close");
+      elsif English = "Feature Panel" then
+         return Localization.Text ("ui.up_down_to_move_enter_to_open_esc_to_editor");
+      elsif English = "File Tree" then
+         return Localization.Text ("ui.up_down_to_move_enter_to_open_esc_to_editor");
+      elsif English = "Search Results" then
+         return Localization.Text ("ui.up_down_to_move_enter_to_open_esc_to_editor");
+      elsif English = "Problems" then
+         return Localization.Text ("ui.up_down_to_move_enter_to_open_esc_to_editor");
       else
          return "";
       end if;
@@ -185,11 +190,11 @@ package body Editor.Contextual_Help is
    begin
       case Severity is
          when Editor.Feature_Panel.Feature_Row_Info_Severity =>
-            return "info";
+            return Localization.Text ("ui.info_2");
          when Editor.Feature_Panel.Feature_Row_Warning_Severity =>
-            return "warning";
+            return Localization.Text ("ui.warning_2");
          when Editor.Feature_Panel.Feature_Row_Error_Severity =>
-            return "error";
+            return Localization.Text ("ui.error_2");
          when Editor.Feature_Panel.Feature_Row_No_Severity =>
             return "";
       end case;
@@ -205,12 +210,12 @@ package body Editor.Contextual_Help is
         (if Row.Kind = Editor.Feature_Panel.Feature_Row_Header then "section"
          elsif Row.Kind = Editor.Feature_Panel.Feature_Row_Empty_State then "empty"
          elsif Severity'Length > 0 then Severity
-         elsif Row.Is_Current_Symbol then "current symbol"
+         elsif Row.Is_Current_Symbol then Localization.Text ("ui.current_symbol")
          else "row");
       Message_Body     : constant String :=
         (if Label'Length > 0 then Label
          elsif Detail'Length > 0 then Detail
-         else "unlabelled row");
+         else Localization.Text ("ui.unlabelled_row"));
    begin
       if Detail'Length > 0 and then Detail /= Message_Body then
          return Prefix & ": " & Message_Body & " — " & Detail;
@@ -227,13 +232,13 @@ package body Editor.Contextual_Help is
       Reason         : String) return String
    is
       Base : constant String :=
-        (if Label'Length > 0 then Label else "unnamed command");
+        (if Label'Length > 0 then Label else Localization.Text ("ui.unnamed_command"));
       Category_Text : constant String :=
         (if Category_Label'Length > 0 then " (" & Category_Label & ")" else "");
       Detail_Text : constant String :=
         (if Available then Description
          elsif Reason'Length > 0 then Reason
-         else "Command not available here");
+         else Localization.Text ("ui.command_not_available_here"));
    begin
       if Detail_Text'Length > 0 then
          return Base & Category_Text & " — " & Detail_Text;
@@ -269,17 +274,17 @@ package body Editor.Contextual_Help is
       elsif Row.Can_Open or else (Row.Activatable and then Row.Has_Target) then
          Primary := To_Unbounded_String
            (With_Shortcut
-              ("Enter opens selected row",
+              (Localization.Text ("ui.enter_opens_selected_row"),
                Editor.Command_Ids.Command_Feature_Panel_Open_Selected,
                Show_Shortcuts));
       elsif Row.Activatable then
          Primary := To_Unbounded_String
            (With_Shortcut
-              ("Enter activates selected row",
+              (Localization.Text ("ui.enter_activates_selected_row"),
                Editor.Command_Ids.Command_Feature_Panel_Open_Selected,
                Show_Shortcuts));
       else
-         return "Selected row cannot be opened here";
+         return Localization.Text ("ui.selected_row_cannot_be_opened_here");
       end if;
 
       if Row.Can_Copy then
@@ -304,13 +309,13 @@ package body Editor.Contextual_Help is
    begin
       if Available then
          return With_Shortcut
-           ("Enter runs selected command",
+           (Localization.Text ("ui.enter_runs_selected_command"),
             Command,
             Show_Shortcuts);
       elsif Disabled_Reason'Length > 0 then
          return Disabled_Reason;
       else
-         return "Command not available here";
+         return Localization.Text ("ui.command_not_available_here");
       end if;
    end Command_Row_Action_Hint;
 
@@ -323,12 +328,12 @@ package body Editor.Contextual_Help is
    begin
       if Is_Directory then
          if Is_Expanded then
-            return "Enter collapses selected folder";
+            return Localization.Text ("ui.enter_collapses_selected_folder");
          else
-            return "Enter expands selected folder";
+            return Localization.Text ("ui.enter_expands_selected_folder");
          end if;
       else
-         return "Enter opens selected file";
+         return Localization.Text ("ui.enter_opens_selected_file");
       end if;
    end File_Tree_Row_Action_Hint;
 
@@ -340,8 +345,8 @@ package body Editor.Contextual_Help is
       pragma Unreferenced (Show_Shortcuts);
       Hint : Unbounded_String :=
         To_Unbounded_String
-          ((if Is_Active then "Enter keeps selected buffer active"
-            else "Enter activates selected buffer"));
+          ((if Is_Active then Localization.Text ("ui.enter_keeps_selected_buffer_active")
+            else Localization.Text ("ui.enter_activates_selected_buffer")));
    begin
       if Can_Close then
          Append (Hint, ", close available");

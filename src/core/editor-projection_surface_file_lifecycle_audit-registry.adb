@@ -1,5 +1,6 @@
 with Editor.Projection_Surface_File_Lifecycle_Audit.Adapters; use Editor.Projection_Surface_File_Lifecycle_Audit.Adapters;
 with Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks; use Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks;
+with Editor.Localization;
 
 package body Editor.Projection_Surface_File_Lifecycle_Audit.Registry is
 
@@ -8,7 +9,7 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Registry is
    is
    begin
       case Classification is
-         when Projection_Surface_None           => return "none";
+         when Projection_Surface_None           => return Localization.Text ("ui.none_2");
          when Projection_Surface_File_Like      => return "file-like";
          when Projection_Surface_Buffer_Like    => return "buffer-like";
          when Projection_Surface_Path_Like      => return "path-like";
@@ -231,7 +232,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Registry is
    begin
       if Inspection.Has_Explicit_Audit_Exemption then
          if Inspection.Registered then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "audit exemption cannot replace an existing registration");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "audit exemption cannot replace an existing registration");
          end if;
          if Inspection.Classification /= Projection_Surface_None then
             Add_Failure (Result, Open_Buffer_Switcher_Surface, "audit exemption must remain non-lifecycle classified");
@@ -240,7 +242,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Registry is
             Add_Failure (Result, Open_Buffer_Switcher_Surface, "audit exemption cannot allow local lifecycle route");
          end if;
          if Inspection.Has_Lifecycle_Persistence_Field then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "audit exemption cannot allow lifecycle persistence field");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "audit exemption cannot allow lifecycle persistence field");
          end if;
          if Inspection.Has_Retained_Persistence then
             Add_Failure (Result, Open_Buffer_Switcher_Surface, "audit exemption cannot hide retained persistence");
@@ -280,19 +283,24 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Registry is
             Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface owns target prompt");
          end if;
          if Inspection.Has_Source_Override_Or_Target_Inference then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface owns source override or target inference");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "unregistered surface owns source override or target inference");
          end if;
          if Inspection.Has_Repair_Migration_Or_Probe then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface owns repair, migration, or filesystem probe");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "unregistered surface owns repair, migration, or filesystem probe");
          end if;
          if Inspection.Has_Cross_Surface_Import then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface imports cross-surface projection truth");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "unregistered surface imports cross-surface projection truth");
          end if;
          if Inspection.Has_Retained_Persistence then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface has retained persistence without gate");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "unregistered surface has retained persistence without gate");
          end if;
          if Inspection.Has_Lifecycle_Persistence_Field then
-            Add_Failure (Result, Open_Buffer_Switcher_Surface, "unregistered surface persists lifecycle observation field");
+            Add_Failure (Result, Open_Buffer_Switcher_Surface,
+                         "unregistered surface persists lifecycle observation field");
          end if;
       end if;
    end Validate_Projection_Surface_Inspection;

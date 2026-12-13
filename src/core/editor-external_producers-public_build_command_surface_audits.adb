@@ -15,6 +15,7 @@ use Editor.External_Producers.Diagnostic_Line_Pipeline;
 with Editor.External_Producers.Build_Types; use Editor.External_Producers.Build_Types;
 
 with Editor.External_Producers.Public_Build_Types;
+with Editor.Localization;
 package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
 
    package Guardrail_Audits renames
@@ -31,23 +32,23 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
    begin
       case Status is
          when Build_Run_Succeeded =>
-            return "Build: succeeded";
+            return Localization.Text ("ui.build_succeeded");
          when Build_Run_Failed =>
-            return "Build: failed";
+            return Localization.Text ("ui.build_failed");
          when Build_Run_Not_Available =>
-            return "Build: not available";
+            return Localization.Text ("ui.build_not_available");
          when Build_Run_Rejected =>
-            return "Build: rejected";
+            return Localization.Text ("ui.build_rejected");
          when Build_Run_Execution_Error =>
-            return "Build: execution error";
+            return Localization.Text ("ui.build_execution_error");
          when Build_Run_Timed_Out =>
-            return "Build failed: timed out";
+            return Localization.Text ("ui.build_failed_timed_out");
          when Build_Run_Cancelled =>
-            return "Build cancelled";
+            return Localization.Text ("ui.build_cancelled");
          when Build_Run_Cancellation_Unsupported =>
-            return "Build unavailable: cancellation unsupported";
+            return Localization.Text ("ui.build_unavailable_cancellation_unsupported");
          when Build_Run_Output_Truncated =>
-            return "Build: output truncated";
+            return Localization.Text ("ui.build_output_truncated_2");
       end case;
    end Build_Status_Label;
 
@@ -353,24 +354,24 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
    is
    begin
       if Audit.Has_Default_Public_Build_Keybinding then
-         return "Build: unsafe public command exposure detected";
+         return Localization.Text ("ui.build_unsafe_public_command_exposure_detected");
       elsif not Audit.Has_Public_Build_Command
         or else not Audit.Public_Executable_Command_Exists
         or else not Audit.Public_Command_Is_Invokable
       then
-         return "Build: public command surface unavailable";
+         return Localization.Text ("ui.build_public_command_surface_unavailable");
       elsif not Audit.Public_Consent_UX_Publicly_Ready then
-         return "Build: consent UX not ready";
+         return Localization.Text ("ui.build_consent_ux_not_ready");
       elsif not Audit.Public_Working_Context_Publicly_Ready then
-         return "Build: working directory UX not ready";
+         return Localization.Text ("ui.build_working_directory_ux_not_ready");
       elsif not Audit.Has_Implicit_Source_Validation then
-         return "Build: explicit build request required";
+         return Localization.Text ("ui.build_explicit_build_request_required");
       elsif Audit.Public_Executor_Route_Blocker_Active then
-         return "Build: public command route not ready";
+         return Localization.Text ("ui.build_public_command_route_not_ready");
       elsif not Audit.Public_Command_Publicly_Exposable then
-         return "Build: public command surface unavailable";
+         return Localization.Text ("ui.build_public_command_surface_unavailable");
       else
-         return "Build: public command not ready";
+         return Localization.Text ("ui.build_public_command_not_ready");
       end if;
    end Build_Public_Command_Not_Ready_Feedback;
 
@@ -380,23 +381,23 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
    begin
       case Status is
          when Public_Build_Promotion_Blocked =>
-            return "Build: public command exposure blocked";
+            return Localization.Text ("ui.build_public_command_exposure_blocked");
          when Public_Build_Promotion_Unsafe_Exposure_Detected =>
-            return "Build: unsafe public command exposure detected";
+            return Localization.Text ("ui.build_unsafe_public_command_exposure_detected");
          when Public_Build_Promotion_Input_Model_Incomplete =>
-            return "Build: public command not ready";
+            return Localization.Text ("ui.build_public_command_not_ready");
          when Public_Build_Promotion_Consent_UX_Incomplete =>
-            return "Build: consent UX not ready";
+            return Localization.Text ("ui.build_consent_ux_not_ready");
          when Public_Build_Promotion_Working_Context_UX_Incomplete =>
-            return "Build: working directory UX not ready";
+            return Localization.Text ("ui.build_working_directory_ux_not_ready");
          when Public_Build_Promotion_Implicit_Source_Unsupported =>
-            return "Build: explicit build request required";
+            return Localization.Text ("ui.build_explicit_build_request_required");
          when Public_Build_Promotion_Execution_Policy_Incomplete =>
-            return "Build: execution policy incomplete";
+            return Localization.Text ("ui.build_execution_policy_incomplete");
          when Public_Build_Promotion_Public_Executor_Route_Missing =>
-            return "Build: public command route not ready";
+            return Localization.Text ("ui.build_public_command_route_not_ready");
          when Public_Build_Promotion_Command_Surface_Ready =>
-            return "Build: public command ready";
+            return Localization.Text ("ui.build_public_command_ready");
       end case;
    end Build_Public_Command_Promotion_Feedback;
 
@@ -407,23 +408,23 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
       case Dependency is
          when Public_Build_Dependency_Consent_UX |
               Public_Build_Dependency_Consent_Model =>
-            return "Build: consent UX not ready";
+            return Localization.Text ("ui.build_consent_ux_not_ready");
          when Public_Build_Dependency_Working_Context_UX |
               Public_Build_Dependency_Working_Context_Model =>
-            return "Build: working directory UX not ready";
+            return Localization.Text ("ui.build_working_directory_ux_not_ready");
          when Public_Build_Dependency_Implicit_Source_Policy =>
-            return "Build: explicit build request required";
+            return Localization.Text ("ui.build_explicit_build_request_required");
          when Public_Build_Dependency_Execution_Policy =>
-            return "Build: execution policy incomplete";
+            return Localization.Text ("ui.build_execution_policy_incomplete");
          when Public_Build_Dependency_Executor_Route =>
-            return "Build: public command route not ready";
+            return Localization.Text ("ui.build_public_command_route_not_ready");
          when Public_Build_Dependency_Input_Model |
               Public_Build_Dependency_Structured_Argv |
               Public_Build_Dependency_Diagnostics_Pipeline |
               Public_Build_Dependency_Command_Result_Policy |
               Public_Build_Dependency_Availability_Purity |
               Public_Build_Dependency_No_Persistence =>
-            return "Build: public command not ready";
+            return Localization.Text ("ui.build_public_command_not_ready");
       end case;
    end Build_Public_Build_UX_Dependency_Feedback;
 
@@ -778,19 +779,19 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
    is
    begin
       if not Result.Any_Drift then
-         return "Build: public command hard-freeze intact";
+         return Localization.Text ("ui.build_public_command_hard_freeze_intact");
       elsif Result.Public_Command_Drift or else Result.Palette_Drift then
-         return "Build: public command exposure drift detected";
+         return Localization.Text ("ui.build_public_command_exposure_drift_detected");
       elsif Result.Keybinding_Drift or else Result.Bindability_Drift then
-         return "Build: public build keybinding drift detected";
+         return Localization.Text ("ui.build_public_build_keybinding_drift_detected");
       elsif Result.Executor_Route_Drift or else Result.Invocation_Path_Drift then
-         return "Build: public build route drift detected";
+         return Localization.Text ("ui.build_public_build_route_drift_detected");
       elsif Result.Promotion_Drift or else Result.Blocker_Precedence_Drift then
-         return "Build: public build promotion drift detected";
+         return Localization.Text ("ui.build_public_build_promotion_drift_detected");
       elsif Result.Persistence_Drift then
-         return "Build: public build persistence drift detected";
+         return Localization.Text ("ui.build_public_build_persistence_drift_detected");
       else
-         return "Build: public build hard-freeze failed";
+         return Localization.Text ("ui.build_public_build_hard_freeze_failed");
       end if;
    end Build_Public_Build_Drift_Feedback;
 
@@ -918,17 +919,17 @@ package body Editor.External_Producers.Public_Build_Command_Surface_Audits is
         Build_Public_Build_Blocker_Summary;
    begin
       if Audit.Public_Exposure_Hard_Failure then
-         return "Build: unsafe public command exposure detected";
+         return Localization.Text ("ui.build_unsafe_public_command_exposure_detected");
       elsif not Audit.Passed then
-         return "Build: public build hard-freeze failed";
+         return Localization.Text ("ui.build_public_build_hard_freeze_failed");
       elsif Summary.Consent_UX_Missing then
-         return "Build: consent UX not ready";
+         return Localization.Text ("ui.build_consent_ux_not_ready");
       elsif Summary.Working_Context_UX_Missing then
-         return "Build: working directory UX not ready";
+         return Localization.Text ("ui.build_working_directory_ux_not_ready");
       elsif Summary.Implicit_Source_Unsupported then
-         return "Build: explicit build request required";
+         return Localization.Text ("ui.build_explicit_build_request_required");
       else
-         return "Build: public command ready";
+         return Localization.Text ("ui.build_public_command_ready");
       end if;
    end Build_Public_Build_Hard_Freeze_Feedback;
 

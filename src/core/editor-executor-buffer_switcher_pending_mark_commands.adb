@@ -17,6 +17,7 @@ with Editor.Executor.Buffer_Switcher_Shared;
 with Editor.Messages;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
 
@@ -61,11 +62,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
       Row   : Editor.Buffer_Switcher.Rows.Buffer_Switcher_Row;
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_pending_marked_action"));
       end if;
 
       Row := Selected_Row (S, Found);
@@ -75,31 +76,31 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
       then
          if Required_Dirty then
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No selected dirty pending close target");
+              (Localization.Text ("ui.no_selected_dirty_pending_close_target"));
          elsif Required_Pruned then
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No selected pruned pending close target");
+              (Localization.Text ("ui.no_selected_pruned_pending_close_target"));
          else
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No selected pending close target");
+              (Localization.Text ("ui.no_selected_pending_close_target"));
          end if;
       elsif not Editor.Buffer_Switcher.Is_Pending_Marked_Close_Target
         (S.Surface.Buffer_Switcher, Row.Id)
       then
          return Editor.Commands.Availability_Metadata.Unavailable
-           ("Selected buffer is not a pending close target");
+           (Localization.Text ("ui.selected_buffer_is_not_a_pending_close_target"));
       elsif Required_Dirty
         and then not Editor.Buffers.Is_Dirty
           (Editor.Buffers.Global_Registry_For_UI, Row.Id)
       then
          return Editor.Commands.Availability_Metadata.Unavailable
-           ("Selected pending close target is not dirty");
+           (Localization.Text ("ui.selected_pending_close_target_is_not_dirty"));
       elsif Required_Pruned
         and then not Editor.Buffer_Switcher.Is_Pruned_Pending_Marked_Close_Target
           (S.Surface.Buffer_Switcher, Row.Id)
       then
          return Editor.Commands.Availability_Metadata.Unavailable
-           ("Selected buffer is not a pruned pending close target");
+           (Localization.Text ("ui.selected_buffer_is_not_a_pruned_pending_close_target"));
       end if;
 
       return Editor.Commands.Availability_Metadata.Available;
@@ -119,7 +120,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Summary
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Summary =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -136,30 +137,32 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Restore_Last_Pruned =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             elsif not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pruned pending close targets");
+                 (Localization.Text ("ui.no_pruned_pending_close_targets"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Next
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Previous =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             elsif Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending marked targets remain open");
+                 (Localization.Text ("ui.no_pending_marked_targets_remain_open"));
             end if;
             for I in 1 .. Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) loop
                if Editor.Buffer_Switcher.Row_Is_Pending_Marked_Target
@@ -170,16 +173,17 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                end if;
             end loop;
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No pending marked targets remain open");
+              (Localization.Text ("ui.no_pending_marked_targets_remain_open"));
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Next
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Previous =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             end if;
             for I in 1 .. Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) loop
                declare
@@ -195,47 +199,48 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                end;
             end loop;
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("No dirty pending close targets");
+              (Localization.Text ("ui.no_dirty_pending_close_targets"));
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Preview =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
               Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Open_Dirty_Count
               (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI) = 0
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No dirty pending close targets");
+                 (Localization.Text ("ui.no_dirty_pending_close_targets"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Confirm =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune_Apply
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune apply confirmation");
+                 (Localization.Text ("ui.no_pending_dirty_prune_apply_confirmation"));
             elsif Editor.Buffer_Switcher.Applicable_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
               (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI) = 0
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No applicable dirty-prune apply targets");
+                 (Localization.Text ("ui.no_applicable_dirty_prune_apply_targets"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -254,14 +259,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Clear_Stale
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Stale_Summary =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune_Apply
               (S.Surface.Buffer_Switcher)
               and then not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Apply_Targets
                 (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune apply confirmation");
+                 (Localization.Text ("ui.no_pending_dirty_prune_apply_confirmation"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -272,34 +277,34 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Review_Toggle
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Review_Show =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Review_Hide =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Prune_Review
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Dirty-prune preview review is not active");
+                 (Localization.Text ("ui.dirty_prune_preview_review_is_not_active"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Remove_Selected =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             else
                declare
                   Found : Boolean := False;
@@ -308,12 +313,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                begin
                   if not Found or else Row.Id = Editor.Buffers.No_Buffer then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("No selected dirty-prune preview target");
+                       (Localization.Text ("ui.no_selected_dirty_prune_preview_target"));
                   elsif not Editor.Buffer_Switcher.Is_Dirty_Pending_Marked_Close_Prune_Target
                     (S.Surface.Buffer_Switcher, Row.Id)
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected buffer is not a dirty-prune preview target");
+                       (Localization.Text ("ui.selected_buffer_is_not_a_dirty_prune_preview_target"));
                   end if;
                end;
             end if;
@@ -321,7 +326,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Restore_Last_Removed =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
               (S.Surface.Buffer_Switcher)
             then
@@ -329,31 +334,31 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                  (S.Surface.Buffer_Switcher)
                then
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("No removed dirty-prune preview targets");
+                    (Localization.Text ("ui.no_removed_dirty_prune_preview_targets"));
                else
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("No pending dirty-prune action");
+                    (Localization.Text ("ui.no_pending_dirty_prune_action"));
                end if;
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Summary =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
               and then not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
                 (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Next
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Previous =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
               (S.Surface.Buffer_Switcher)
             then
@@ -361,38 +366,38 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                  (S.Surface.Buffer_Switcher)
                then
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("No open removed dirty-prune preview targets");
+                    (Localization.Text ("ui.no_open_removed_dirty_prune_preview_targets"));
                else
                   return Editor.Commands.Availability_Metadata.Unavailable
-                    ("No pending dirty-prune action");
+                    (Localization.Text ("ui.no_pending_dirty_prune_action"));
                end if;
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Clear_Stale =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             elsif not Editor.Buffer_Switcher.Has_Stale_Dirty_Pending_Marked_Close_Prune_Targets
               (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No stale dirty-prune preview targets");
+                 (Localization.Text ("ui.no_stale_dirty_prune_preview_targets"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Stale_Summary =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending dirty-prune action");
+                 (Localization.Text ("ui.no_pending_dirty_prune_action"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -401,16 +406,17 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Review_Toggle
             | Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Review_Show =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             elsif not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pruned pending close targets");
+                 (Localization.Text ("ui.no_pruned_pending_close_targets"));
             elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Next
               or else Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Previous
             then
@@ -423,24 +429,24 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
                   end if;
                end loop;
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No open pruned pending close targets");
+                 (Localization.Text ("ui.no_open_pruned_pending_close_targets"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Pruned_Review_Hide =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Review
               (S.Surface.Buffer_Switcher)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Pruned pending review not active");
+                 (Localization.Text ("ui.pruned_pending_review_not_active"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a buffer switcher pending mark command");
+              (Localization.Text ("ui.not_a_buffer_switcher_pending_mark_command"));
       end case;
    end Buffer_Switcher_Pending_Mark_Command_Availability;
 
@@ -454,7 +460,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "No pending marked action");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
@@ -462,8 +468,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
       Open_Count := Editor.Buffer_Switcher.Pending_Marked_Open_Count
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Editor.Executor.Shared_Services.Report_Info
-        (S, "Pending marked close:" & Natural'Image (Captured_Count)
-         & " targets;" & Natural'Image (Open_Count) & " still open");
+        (S, Localization.Text
+              ("ui.tpl.pending_marked_close_targets_still_open",
+               Arguments =>
+                 [Localization.Argument_Of ("captured_count", Localization.Number (Captured_Count)),
+                  Localization.Argument_Of ("open_count", Localization.Number (Open_Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Summary;
 
@@ -477,28 +486,28 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
            (S.Surface.Buffer_Switcher);
          Editor.Executor.Buffer_Switcher_Shared.Recompute_Buffer_Switcher (S);
          Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Dirty-prune apply review shown");
+         Report_Success (S, Localization.Text ("ui.dirty_prune_apply_review_shown"));
       elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Review_Hide then
          Editor.Buffer_Switcher.Hide_Dirty_Prune_Apply_Review
            (S.Surface.Buffer_Switcher);
          Editor.Executor.Buffer_Switcher_Shared.Recompute_Buffer_Switcher (S);
          Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Dirty-prune apply review hidden");
+         Report_Success (S, Localization.Text ("ui.dirty_prune_apply_review_hidden"));
       elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Review_Toggle then
          Editor.Buffer_Switcher.Toggle_Dirty_Prune_Apply_Review
            (S.Surface.Buffer_Switcher);
          Editor.Executor.Buffer_Switcher_Shared.Recompute_Buffer_Switcher (S);
          Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Dirty-prune apply review toggled");
+         Report_Success (S, Localization.Text ("ui.dirty_prune_apply_review_toggled"));
       elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Removed_Next then
          if Editor.Buffer_Switcher.Select_Next_Removed_Dirty_Prune_Apply_Target
            (S.Surface.Buffer_Switcher)
          then
             Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
             Report_Success
-              (S, "Selected next removed dirty-prune apply target");
+              (S, Localization.Text ("ui.selected_next_removed_dirty_prune_apply_target"));
          else
-            Report_Info (S, "No open removed dirty-prune apply targets");
+            Report_Info (S, Localization.Text ("ui.no_open_removed_dirty_prune_apply_targets"));
          end if;
       elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Removed_Previous then
          if Editor.Buffer_Switcher.Select_Previous_Removed_Dirty_Prune_Apply_Target
@@ -506,37 +515,38 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Commands is
          then
             Editor.Executor.Buffer_Switcher_Shared.Normalize_Switcher_Preview_Target (S);
             Report_Success
-              (S, "Selected previous removed dirty-prune apply target");
+              (S, Localization.Text ("ui.selected_previous_removed_dirty_prune_apply_target"));
          else
-            Report_Info (S, "No open removed dirty-prune apply targets");
+            Report_Info (S, Localization.Text ("ui.no_open_removed_dirty_prune_apply_targets"));
          end if;
       elsif Id = Editor.Command_Ids.Command_Buffer_Switcher_Pending_Mark_Dirty_Prune_Apply_Stale_Summary then
          Editor.Buffers.Ensure_Global_Registry (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
          Report_Info
            (S,
-            "Dirty-prune apply stale targets:"
-            & Natural'Image
-              (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Stale_Target_Count
-                 (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI))
-            & " of"
-            & Natural'Image
-              (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
-                 (S.Surface.Buffer_Switcher)));
+            Localization.Text
+              ("ui.tpl.dirty_prune_apply_stale_targets_of",
+               Arguments =>
+                 [Localization.Argument_Of
+                    ("dirty_pending_marked_close_pru",
+                     Localization.Number (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Stale_Target_Count (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI))),
+                  Localization.Argument_Of
+                    ("dirty_pending_marked_close_pru_2",
+                     Localization.Number (Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher)))]));
       else
          Editor.Buffers.Ensure_Global_Registry (S);
          Editor.Buffers.Sync_Global_Active_From_State (S);
          Report_Info
            (S,
-            "Removed dirty-prune apply targets:"
-            & Natural'Image
-              (Editor.Buffer_Switcher.Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
-                 (S.Surface.Buffer_Switcher))
-            & ";"
-            & Natural'Image
-              (Editor.Buffer_Switcher.Open_Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count
-                 (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI))
-            & " still open");
+            Localization.Text
+              ("ui.tpl.removed_dirty_prune_apply_targets_still_open",
+               Arguments =>
+                 [Localization.Argument_Of
+                    ("removed_dirty_pending_marked_c",
+                     Localization.Number (Editor.Buffer_Switcher.Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher))),
+                  Localization.Argument_Of
+                    ("open_removed_dirty_pending_mar",
+                     Localization.Number (Editor.Buffer_Switcher.Open_Removed_Dirty_Pending_Marked_Close_Prune_Apply_Target_Count (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI)))]));
       end if;
    end Execute_Apply_Inspection_Command;
 

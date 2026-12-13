@@ -29,6 +29,7 @@ with Editor.Render_Cache;
 with Editor.Selection;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Project_Search_Result_Commands is
 
@@ -156,22 +157,23 @@ package body Editor.Executor.Project_Search_Result_Commands is
          Text    : Unbounded_String;
       begin
          if Matches = 0 then
-            Text := To_Unbounded_String ("Project search completed: no matches.");
+            Text := To_Unbounded_String (Localization.Text ("ui.project_search_completed_no_matches_sentence"));
          else
             Text := To_Unbounded_String
-              ("Project search completed: "
-               & Editor.Image_Helpers.Trim_Image (Matches)
-               & " matches in "
-               & Editor.Image_Helpers.Trim_Image (Files)
-               & " files");
+              (Localization.Text
+                 ("ui.tpl.project_search_completed_matches_in_files",
+                  Arguments =>
+                    [Localization.Argument_Of ("matches", Localization.Number (Matches)),
+                     Localization.Argument_Of ("files", Localization.Number (Files))]));
          end if;
-        Append (Text, "; searched "
-           & Editor.Image_Helpers.Trim_Image
-               (Editor.Project_Search.Files_Searched (S.Surface.Project_Search))
-           & " files");
+        Append (Text, Localization.Text
+                        ("ui.tpl.searched_files", "files_searched",
+                         Localization.Number (Editor.Project_Search.Files_Searched (S.Surface.Project_Search))));
 
          if Skipped > 0 then
-            Append (Text, "; skipped " & Editor.Image_Helpers.Trim_Image (Skipped));
+            Append (Text, Localization.Text
+                            ("ui.tpl.skipped", "skipped",
+                             Localization.Number (Skipped)));
             if Editor.Project_Search.Skipped_Missing_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
@@ -206,10 +208,9 @@ package body Editor.Executor.Project_Search_Result_Commands is
             if Editor.Project_Search.Matches_Truncated_Count (S.Surface.Project_Search) > 0 then
                Append
                  (Text,
-                  ": truncated "
-                  & Editor.Image_Helpers.Trim_Image
-                      (Editor.Project_Search.Matches_Truncated_Count (S.Surface.Project_Search))
-                  & " matches");
+                  Localization.Text
+                    ("ui.tpl.truncated_matches", "matches_truncated_count",
+                     Localization.Number (Editor.Project_Search.Matches_Truncated_Count (S.Surface.Project_Search))));
             end if;
          end if;
          return To_String (Text);
@@ -221,17 +222,17 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
          Editor.Project_Search.Set_Status
            (S.Surface.Project_Search, Editor.Project_Search.Project_Search_No_Project);
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif Project_Search_File_Count (S) = 0 then
          Editor.Project_Search.Set_Status
            (S.Surface.Project_Search, Editor.Project_Search.Project_Search_No_Files);
-         Report_Warning (S, "No project files available.");
+         Report_Warning (S, Localization.Text ("ui.no_project_files_available"));
          return;
       elsif Query'Length = 0 then
          Editor.Project_Search.Set_Status
            (S.Surface.Project_Search, Editor.Project_Search.Project_Search_Empty_Query);
-         Report_Info (S, "No project search query");
+         Report_Info (S, Localization.Text ("ui.no_project_search_query"));
          return;
       end if;
 
@@ -239,7 +240,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
          if Ch = ASCII.LF or else Ch = ASCII.CR then
             Editor.Project_Search.Set_Status
               (S.Surface.Project_Search, Editor.Project_Search.Project_Search_Empty_Query);
-            Report_Warning (S, "No project search query");
+            Report_Warning (S, Localization.Text ("ui.no_project_search_query"));
             return;
          end if;
       end loop;
@@ -262,12 +263,13 @@ package body Editor.Executor.Project_Search_Result_Commands is
         = Editor.Project_Search.Project_Search_Invalid_Regex
       then
          Report_Warning
-           (S, "Invalid regex"
-            & (if Editor.Project_Search.Regex_Error (S.Surface.Project_Search)'Length > 0
-               then ": " & Editor.Project_Search.Regex_Error (S.Surface.Project_Search)
-               else ""));
+           (S, (if Editor.Project_Search.Regex_Error (S.Surface.Project_Search)'Length > 0
+                then Localization.Text
+                       ("ui.tpl.invalid_regex_reason", "error",
+                        Editor.Project_Search.Regex_Error (S.Surface.Project_Search))
+                else Localization.Text ("ui.invalid_regex")));
       elsif Editor.Project_Search.Eligible_File_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project files match search scope");
+         Report_Info (S, Localization.Text ("ui.no_project_files_match_search_scope"));
       else
          Report_Info (S, Search_Summary_Message);
       end if;
@@ -283,7 +285,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
             Editor.Project_Search_Bar.Query_Text (S.Surface.Project_Search_Bar));
    begin
       if Query'Length = 0 then
-         Report_Info (S, "No project search query");
+         Report_Info (S, Localization.Text ("ui.no_project_search_query"));
          Editor.Project_Search.Set_Status
            (S.Surface.Project_Search, Editor.Project_Search.Project_Search_Empty_Query);
          Show_Search_Results_Panel (S);
@@ -314,21 +316,21 @@ package body Editor.Executor.Project_Search_Result_Commands is
          when Context_Query_Ready =>
             return "";
          when Context_No_Active_Buffer =>
-            return "No active buffer.";
+            return Localization.Text ("ui.no_active_buffer_sentence");
          when Context_No_Selected_Text =>
-            return "No selected text";
+            return Localization.Text ("ui.no_selected_text");
          when Context_No_Searchable_Text =>
-            return "No searchable text at cursor";
+            return Localization.Text ("ui.no_searchable_text_at_cursor");
          when Context_Selection_Multiline =>
-            return "Selected text is not a single-line search query";
+            return Localization.Text ("ui.selected_text_is_not_a_single_line_search_query");
          when Context_Query_Too_Long =>
-            return "Selected text is too long";
+            return Localization.Text ("ui.selected_text_is_too_long");
          when Context_Active_Buffer_Not_Known_Project_File =>
-            return "Active buffer is not a known project file";
+            return Localization.Text ("ui.active_buffer_is_not_a_known_project_file");
          when Context_No_Project =>
-            return "No project open";
+            return Localization.Text ("ui.no_project_open");
          when Context_No_Known_Files =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
       end case;
    end Context_Search_Message;
 
@@ -494,7 +496,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
          Editor.Project_Search.Set_Path_Scope
            (S.Surface.Project_Search, Scope_Text, Valid);
          if not Valid then
-            Report_Warning (S, "Active buffer is not a known project file");
+            Report_Warning (S, Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
             return;
          end if;
       end if;
@@ -603,7 +605,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
          Editor.Project_Search_Bar.Set_Replace_Text (S.Surface.Project_Search_Bar, "");
       end if;
       Show_Search_Results_Panel (S);
-      Report_Info (S, "Project search query cleared");
+      Report_Info (S, Localization.Text ("ui.project_search_query_cleared"));
       if Editor.Panel_Focus.Bottom_Content (S.Panel.Panel_Focus) =
         Editor.Panel_Focus.Search_Results_Focus
       then
@@ -663,17 +665,17 @@ package body Editor.Executor.Project_Search_Result_Commands is
       end Result_Target_Is_Current_Project_File;
    begin
       if Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Search result is stale; run Project Search again.");
+         Report_Warning (S, Localization.Text ("ui.search_result_is_stale_run_project_search_again"));
          Show_Search_Results_Panel (S);
          return;
       elsif not Result_Target_Is_Current_Project_File then
-         Report_Warning (S, "Search result target unavailable.");
+         Report_Warning (S, Localization.Text ("ui.search_result_target_unavailable_sentence"));
          Show_Search_Results_Panel (S);
          return;
       elsif Target_Path'Length = 0 or else not Ada.Directories.Exists (Target_Path) then
          Report_Warning
            (S,
-            "Could not open " & Relative_Path & ": file not found");
+            Localization.Text ("ui.tpl.could_not_open_file_not_found_2", "relative_path", Relative_Path));
          Show_Search_Results_Panel (S);
          return;
       end if;
@@ -692,7 +694,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if not S.Buffer_Lifecycle.File_Info.Has_Path
         or else To_String (S.Buffer_Lifecycle.File_Info.Path) /= Target_Path
       then
-         Report_Warning (S, "Could not open " & Relative_Path);
+         Report_Warning (S, Localization.Text ("ui.tpl.could_not_open_2", "relative_path", Relative_Path));
          Show_Search_Results_Panel (S);
          return;
       end if;
@@ -703,9 +705,13 @@ package body Editor.Executor.Project_Search_Result_Commands is
          Line_Available := False;
          Report_Warning
            (S,
-            "Search result target unavailable: line "
-            & Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both)
-            & " is no longer available in " & Relative_Path);
+            Localization.Text
+              ("ui.tpl.search_result_target_unavailable_line_is_no_longer",
+               Arguments =>
+                 [Localization.Argument_Of
+                    ("row",
+                     Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both)),
+                  Localization.Argument_Of ("relative_path", Relative_Path)]));
          Show_Search_Results_Panel (S);
          return;
       end if;
@@ -766,10 +772,11 @@ package body Editor.Executor.Project_Search_Result_Commands is
       else
          Report_Info
            (S,
-            (if Was_Open then "Activated " else "Opened ")
-            & Relative_Path & "; line "
-            & Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both)
-            & " is no longer available");
+            Localization.Text
+              ((if Was_Open then "ui.tpl.activated_line_unavailable" else "ui.tpl.opened_line_unavailable"),
+               Arguments =>
+                 [Localization.Argument_Of ("file", Relative_Path),
+                  Localization.Argument_Of ("line", Localization.Number (Result.Row))]));
       end if;
       Show_Search_Results_Panel (S);
    end Jump_To_Project_Search_Result;
@@ -783,7 +790,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if Result_Index = 0
         or else Result_Index > Editor.Project_Search.Result_Count (S.Surface.Project_Search)
       then
-         Report_Warning (S, "No search result selected.");
+         Report_Warning (S, Localization.Text ("ui.no_search_result_selected_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -803,7 +810,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if Found then
          Jump_To_Project_Search_Result (S, Result);
       else
-         Report_Warning (S, "No search result selected.");
+         Report_Warning (S, Localization.Text ("ui.no_search_result_selected_sentence"));
          Editor.Render_Cache.Invalidate_All;
       end if;
    end Execute_Open_Selected_Project_Search_Result;
@@ -813,7 +820,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          Editor.Project_Search.Move_Selected_Result
            (S.Surface.Project_Search, Editor.Project_Search.Next_Result, True);
@@ -828,7 +835,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
       else
          Editor.Project_Search.Move_Selected_Result
            (S.Surface.Project_Search, Editor.Project_Search.Previous_Result, True);
@@ -843,7 +850,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -851,7 +858,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
         (S.Surface.Project_Search, Editor.Project_Search.Next_Result, True);
       Editor.Executor.Search_Results_Commands.Ensure_Search_Result_Visible (S);
       Show_Search_Results_Panel (S);
-      Report_Info (S, "Selected next project search result");
+      Report_Info (S, Localization.Text ("ui.selected_next_project_search_result"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Next_Project_Search_Result;
 
@@ -860,7 +867,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -868,7 +875,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
         (S.Surface.Project_Search, Editor.Project_Search.Previous_Result, True);
       Editor.Executor.Search_Results_Commands.Ensure_Search_Result_Visible (S);
       Show_Search_Results_Panel (S);
-      Report_Info (S, "Selected previous project search result");
+      Report_Info (S, Localization.Text ("ui.selected_previous_project_search_result"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Previous_Project_Search_Result;
 
@@ -877,7 +884,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -885,7 +892,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       Editor.Project_Search.Select_First_Result (S.Surface.Project_Search);
       Editor.Executor.Search_Results_Commands.Ensure_Search_Result_Visible (S);
       Show_Search_Results_Panel (S);
-      Report_Info (S, "Selected first project search result");
+      Report_Info (S, Localization.Text ("ui.selected_first_project_search_result"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_First_Project_Search_Result;
 
@@ -894,7 +901,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
    is
    begin
       if Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -902,7 +909,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       Editor.Project_Search.Select_Last_Result (S.Surface.Project_Search);
       Editor.Executor.Search_Results_Commands.Ensure_Search_Result_Visible (S);
       Show_Search_Results_Panel (S);
-      Report_Info (S, "Selected last project search result");
+      Report_Info (S, Localization.Text ("ui.selected_last_project_search_result"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Last_Project_Search_Result;
 
@@ -918,19 +925,19 @@ package body Editor.Executor.Project_Search_Result_Commands is
       if not Editor.State.Has_Active_Buffer (S)
         or else not Editor.State.Current_File (S).Has_Path
       then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project_Search.Result_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No project search results");
+         Report_Info (S, Localization.Text ("ui.no_project_search_results"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Project_Search_File_Count (S) = 0 then
-         Report_Info (S, "No project files.");
+         Report_Info (S, Localization.Text ("ui.no_project_files_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Found_Path then
-         Report_Info (S, "Active buffer is not a known project file");
+         Report_Info (S, Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -938,7 +945,7 @@ package body Editor.Executor.Project_Search_Result_Commands is
       Selected := Editor.Project_Search.Select_First_Result_For_Path
         (S.Surface.Project_Search, Path);
       if not Selected then
-         Report_Info (S, "No project search result for active file");
+         Report_Info (S, Localization.Text ("ui.no_project_search_result_for_active_file"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -949,9 +956,13 @@ package body Editor.Executor.Project_Search_Result_Commands is
       Editor.Executor.Search_Results_Commands.Ensure_Search_Result_Visible (S);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Selected project search result in active file: "
-         & To_String (Result.Relative_Path) & ":"
-         & Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both));
+        (S, Localization.Text
+              ("ui.tpl.selected_project_search_result_in_active_file",
+               Arguments =>
+                 [Localization.Argument_Of ("relative_path", To_String (Result.Relative_Path)),
+                  Localization.Argument_Of
+                    ("row",
+                     Ada.Strings.Fixed.Trim (Natural'Image (Result.Row), Ada.Strings.Both))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Reveal_Active_Project_Search_Result;
 

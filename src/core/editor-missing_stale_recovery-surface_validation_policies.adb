@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded;
 with Editor.Missing_Stale_Recovery.File_Lifecycle_Policies;
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Surface_Validation_Policies is
 
@@ -139,11 +140,11 @@ package body Editor.Missing_Stale_Recovery.Surface_Validation_Policies is
         and then Summary.Stale_Targets = 0
         and then Summary.Out_Of_Range_Targets = 0
       then
-         return "Replace preview targets validated.";
+         return Localization.Text ("ui.replace_preview_targets_validated");
       elsif Summary.Applied_Targets = 0 then
-         return "Replace preview is stale; rerun search.";
+         return Localization.Text ("ui.replace_preview_is_stale_rerun_search");
       else
-         return "Replace applied to available targets; stale or missing targets were skipped.";
+         return Localization.Text ("ui.replace_applied_to_available_targets_stale_or_missing_target");
       end if;
    end Replace_Apply_Summary_Message;
 

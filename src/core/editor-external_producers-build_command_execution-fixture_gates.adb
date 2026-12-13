@@ -26,6 +26,7 @@ with Editor.External_Producers.Build_Command_Execution.Feedback; use Editor.Exte
 with Editor.External_Producers.Build_Command_Execution.Preflight; use Editor.External_Producers.Build_Command_Execution.Preflight;
 with Editor.External_Producers.Build_Command_Execution.Real_Process; use Editor.External_Producers.Build_Command_Execution.Real_Process;
 with Editor.External_Producers.Build_Command_Execution.Results; use Editor.External_Producers.Build_Command_Execution.Results;
+with Editor.Localization;
 
 package body Editor.External_Producers.Build_Command_Execution.Fixture_Gates is
 
@@ -398,7 +399,7 @@ package body Editor.External_Producers.Build_Command_Execution.Fixture_Gates is
       end case;
 
       if Result.Build_Result.Status = Build_Run_Not_Available
-        and then Message = "Build: succeeded"
+        and then Localization.English_Of (Message) = "Build: succeeded"
       then
          return False;
       end if;

@@ -10,6 +10,7 @@ with Editor.External_Producers.Build_Types;
 with Editor.Image_Helpers;
 with Editor.Path_Helpers;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Build_Candidate_Discovery is
 
@@ -577,11 +578,11 @@ package body Editor.Build_Candidate_Discovery is
       Text : Unbounded_String;
    begin
       if Result.Status = Build_Candidate_Discovery_No_Project_Context then
-         return "Project root unavailable.";
+         return Localization.Text ("ui.project_root_unavailable_sentence");
       elsif Result.Status = Build_Candidate_Discovery_Rejected_Context then
-         return "Project root rejected for build candidate discovery.";
+         return Localization.Text ("ui.project_root_rejected_for_build_candidate_discovery");
       elsif Total = 0 then
-         Text := To_Unbounded_String ("No build candidates found.");
+         Text := To_Unbounded_String (Localization.Text ("ui.no_build_candidates_found_sentence"));
          if Result.Limit_Reached then
             Append (Text, " Build candidate discovery limit reached.");
          end if;
@@ -594,10 +595,12 @@ package body Editor.Build_Candidate_Discovery is
       end if;
 
       if Total = 1 then
-         Text := To_Unbounded_String ("Found 1 build candidate");
+         Text := To_Unbounded_String (Localization.Text ("ui.found_1_build_candidate"));
       else
          Text := To_Unbounded_String
-           ("Found " & Editor.Image_Helpers.Trim_Image (Total) & " build candidates");
+           (Localization.Text
+              ("ui.tpl.found_build_candidates", "total",
+               Localization.Number (Total)));
       end if;
       Append (Text, ": ");
       Append (Text, Editor.Image_Helpers.Trim_Image (Result.Alire_Candidate_Count));
@@ -633,14 +636,15 @@ package body Editor.Build_Candidate_Discovery is
         Editor.Build_Working_Context.Build_Working_Context_Test_Fixture
       then
          Result.Status := Build_Candidate_Discovery_No_Project_Context;
-         Result.Message := To_Unbounded_String ("Project root unavailable.");
+         Result.Message := To_Unbounded_String (Localization.Text ("ui.project_root_unavailable_sentence"));
          return Result;
       elsif Editor.Build_Working_Context.Validate_Build_Working_Context (Context) /=
         Editor.Build_Working_Context.Build_Working_Context_Valid
         or else not Safe_Root (Project_Root)
       then
          Result.Status := Build_Candidate_Discovery_Rejected_Context;
-         Result.Message := To_Unbounded_String ("Project root rejected for build candidate discovery.");
+         Result.Message := To_Unbounded_String (
+           Localization.Text ("ui.project_root_rejected_for_build_candidate_discovery"));
          return Result;
       end if;
 

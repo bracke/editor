@@ -10,6 +10,7 @@ with Editor.Selection;
 with Editor.State;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Text_Buffer;
+with Editor.Localization;
 
 package body Editor.Executor.Find_Replace_Input_Commands is
 
@@ -34,15 +35,15 @@ package body Editor.Executor.Find_Replace_Input_Commands is
          when Find_Context_Query_Ready =>
             return "";
          when Find_Context_No_Active_Buffer =>
-            return "No active buffer.";
+            return Localization.Text ("ui.no_active_buffer_sentence");
          when Find_Context_No_Selected_Text =>
-            return "No selected text";
+            return Localization.Text ("ui.no_selected_text");
          when Find_Context_No_Searchable_Text =>
-            return "No searchable text at cursor";
+            return Localization.Text ("ui.no_searchable_text_at_cursor");
          when Find_Context_Selection_Multiline =>
-            return "Selected text is not a single-line find query";
+            return Localization.Text ("ui.selected_text_is_not_a_single_line_find_query");
          when Find_Context_Query_Too_Long =>
-            return "Selected text is too long";
+            return Localization.Text ("ui.selected_text_is_too_long");
       end case;
    end Find_Context_Message;
 
@@ -520,7 +521,7 @@ package body Editor.Executor.Find_Replace_Input_Commands is
       if Was_Visible then
          Editor.Input_Field.Set_Text
            (S.Search.Active_Find_Input, To_String (S.Search.Active_Find_Query));
-         Report_Info (S, "Find shown");
+         Report_Info (S, Localization.Text ("ui.find_shown"));
       else
          S.Search.Active_Find_Case_Sensitive := False;
          S.Search.Active_Find_Whole_Word := False;
@@ -529,7 +530,7 @@ package body Editor.Executor.Find_Replace_Input_Commands is
             Set_Active_Find_Query_And_Report (S, To_String (Query));
          else
             Reset_Active_Find_Query_State (S);
-            Report_Info (S, "Find shown");
+            Report_Info (S, Localization.Text ("ui.find_shown"));
          end if;
       end if;
 
@@ -561,7 +562,7 @@ package body Editor.Executor.Find_Replace_Input_Commands is
       S.Search.Active_Replace_Prompt := False;
       S.Search.Active_Replace_Text := Null_Unbounded_String;
       S.Search.Active_Replace_Error_Message := Null_Unbounded_String;
-      Report_Info (S, "Find hidden");
+      Report_Info (S, Localization.Text ("ui.find_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Hide;
 
@@ -604,7 +605,7 @@ package body Editor.Executor.Find_Replace_Input_Commands is
       S.Search.Active_Find_Match := Editor.Search.No_Match;
       S.Search.Active_Find_Stale := False;
       S.Search.Active_Find_Source_Buffer_Token := 0;
-      Report_Info (S, "Find query cleared");
+      Report_Info (S, Localization.Text ("ui.find_query_cleared"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Find_Clear_Query;
 
@@ -623,7 +624,7 @@ package body Editor.Executor.Find_Replace_Input_Commands is
          S.Search.Active_Find_Match := Editor.Search.No_Match;
          S.Search.Active_Find_Stale := False;
          S.Search.Active_Find_Source_Buffer_Token := 0;
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
       elsif not Editor.Executor.Find_Replace_Commands.Has_Find_Target_Buffer (S) then
          --  Preserve the transient query, but do not manufacture an empty
          --  result set for a buffer that Find cannot search.  The next
@@ -633,15 +634,17 @@ package body Editor.Executor.Find_Replace_Input_Commands is
          S.Search.Active_Find_Match := Editor.Search.No_Match;
          S.Search.Active_Find_Stale := True;
          S.Search.Active_Find_Source_Buffer_Token := 0;
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
       else
          Recompute_Active_Find_Matches (S);
          Select_Active_Find_Nearest_Caret (S);
          Count := Natural (S.Search.Active_Find_Matches.Length);
          if Count = 0 then
-            Report_Info (S, "Find query set: no matches");
+            Report_Info (S, Localization.Text ("ui.find_query_set_no_matches"));
          else
-            Report_Info (S, "Find query set: " & Image_Of (Count) & " matches");
+            Report_Info (S, Localization.Text
+                              ("ui.tpl.find_query_set_matches", "count",
+                               Localization.Number (Count)));
          end if;
       end if;
    end Set_Active_Find_Query_And_Report;

@@ -1,6 +1,7 @@
 with Editor.Projection_Surface_File_Lifecycle_Audit.Adapters; use Editor.Projection_Surface_File_Lifecycle_Audit.Adapters;
 with Editor.Projection_Surface_File_Lifecycle_Audit.Registry; use Editor.Projection_Surface_File_Lifecycle_Audit.Registry;
 with Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks; use Editor.Projection_Surface_File_Lifecycle_Audit.Surface_Checks;
+with Editor.Localization;
 
 package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
 
@@ -170,7 +171,7 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
    begin
       case Event is
          when Project_Close_Event => return "project close";
-         when Project_Switch_Event => return "project switch";
+         when Project_Switch_Event => return Localization.Text ("ui.project_switch");
          when Project_Reset_Event => return "project reset";
          when Workspace_Reload_Event => return "workspace reload";
          when Settings_Load_Event => return "settings load";
@@ -494,7 +495,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
          Add_Failure (Result, Surface, Operation_Name (Operation) & " owns reopen candidates");
       end if;
       if not Expectation.Open_Buffer_Membership_Canonical then
-         Add_Failure (Result, Surface, Operation_Name (Operation) & " observes open-buffer membership outside canonical collection");
+         Add_Failure (Result, Surface, Operation_Name (Operation)
+                      & " observes open-buffer membership outside canonical collection");
       end if;
       if not Expectation.No_Reload_Revert_Surface_State then
          Add_Failure (Result, Surface, Operation_Name (Operation) & " creates reload/revert surface state");
@@ -529,15 +531,18 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
          Add_Failure (Result, Surface, Lifecycle_Event_Name (Event) & " preserves prompt-owned state");
       end if;
       if not Expectation.Canonical_Open_Buffer_Policy_Only then
-         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event) & " restores open buffers outside canonical policy");
+         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event)
+                      & " restores open buffers outside canonical policy");
       end if;
       if not Expectation.Retained_Surface_Persistence_Only
         or else not Surface_Persistence_Boundary_Remains_Canonical (Contract)
       then
-         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event) & " restores lifecycle state through surface persistence");
+         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event)
+                      & " restores lifecycle state through surface persistence");
       end if;
       if not Expectation.Failed_Transition_Does_Not_Create_State then
-         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event) & " creates state after failed lifecycle transition");
+         Add_Failure (Result, Surface, Lifecycle_Event_Name (Event)
+                      & " creates state after failed lifecycle transition");
       end if;
    end Validate_Surface_Lifecycle_Event;
 
@@ -580,7 +585,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
          Add_Failure (Result, Surface, Prefix & "adapter is not complete for shared reliability harness");
       end if;
       if not Expectation.Successful_Observation then
-         Add_Failure (Result, Surface, Prefix & "successful observation is not derived from retained canonical sources");
+         Add_Failure (Result, Surface, Prefix
+                      & "successful observation is not derived from retained canonical sources");
       end if;
       if not Expectation.Failure_Preservation then
          Add_Failure (Result, Surface, Prefix & "failed/blocked operations leak or mutate projection state");
@@ -598,7 +604,8 @@ package body Editor.Projection_Surface_File_Lifecycle_Audit.Persistence is
          Add_Failure (Result, Surface, Prefix & "co-visible surfaces can import projection truth");
       end if;
       if not Expectation.Snapshot_Freshness then
-         Add_Failure (Result, Surface, Prefix & "fresh snapshots do not remain canonical or stale snapshots are repaired");
+         Add_Failure (Result, Surface, Prefix
+                      & "fresh snapshots do not remain canonical or stale snapshots are repaired");
       end if;
       if not Expectation.Render_Reliability then
          Add_Failure (Result, Surface, Prefix & "render path has lifecycle side effects");

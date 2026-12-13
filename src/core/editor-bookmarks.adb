@@ -1,5 +1,6 @@
 with Ada.Containers; use Ada.Containers;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Bookmarks is
 
@@ -627,7 +628,7 @@ package body Editor.Bookmarks is
       Snapshot.Bookmark_Count := Natural (State.Entries.Length);
       Snapshot.Bookmark_Selected_Index := Selected;
       Snapshot.Bookmark_Rows.Clear;
-      Snapshot.Bookmark_Empty_Message := To_Unbounded_String ("No bookmarks");
+      Snapshot.Bookmark_Empty_Message := To_Unbounded_String (Localization.Text ("ui.no_bookmarks"));
       Snapshot.Bookmark_Has_Selected_Key := Selected /= 0;
       if Selected /= 0 then
          Snapshot.Bookmark_Selected_Key_File_Path := State.Entries (Selected).File_Path;

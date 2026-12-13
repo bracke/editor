@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Core_Audit is
 
@@ -29,8 +30,9 @@ package body Editor.Missing_Stale_Recovery.Core_Audit is
 
    function Assert_Stale_Search_Replace_Does_Not_Apply return Boolean is
    begin
-      return Validate_Search_Result_Target ("missing", 1, 1, Stale => True).State = Target_Stale
-        and then Validate_Replace_Preview_Target ("missing", 1, 1, Stale => True).State = Target_Preview_Stale;
+      return Validate_Search_Result_Target (Localization.Text ("ui.missing"), 1, 1, Stale => True).State = Target_Stale
+        and then Validate_Replace_Preview_Target (
+          Localization.Text ("ui.missing"), 1, 1, Stale => True).State = Target_Preview_Stale;
    end Assert_Stale_Search_Replace_Does_Not_Apply;
 
    function Assert_Stale_Outline_Does_Not_Navigate return Boolean is

@@ -6,6 +6,7 @@ with Editor.Build_UI;
 with Editor.Build_Working_Context;
 with Editor.External_Producers;
 with Editor.External_Producers.Build_Types;
+with Editor.Localization;
 
 package body Editor.Build_Candidate_Refresh is
 
@@ -213,7 +214,7 @@ package body Editor.Build_Candidate_Refresh is
          State.Candidate_Applied_To_Request := False;
          State.Candidate_Request_Preview := Null_Unbounded_String;
          State.Candidate_Selection_Message := To_Unbounded_String
-           ("No build candidate selected");
+           (Localization.Text ("ui.no_build_candidate_selected"));
          State.Selected_Candidate_Stale := False;
          State.Selected_Build_Tool := Editor.Build_UI.Build_UI_No_Tool;
          State.Structured_Arguments := Editor.Build_UI.Empty_Arguments;
@@ -255,7 +256,7 @@ package body Editor.Build_Candidate_Refresh is
          State.Build_Target_Label := Old_State.Build_Target_Label;
          State.Candidate_Request_Preview := Old_State.Candidate_Request_Preview;
          State.Candidate_Selection_Message := To_Unbounded_String
-           ("Selected build candidate preserved after refresh");
+           (Localization.Text ("ui.selected_build_candidate_preserved_after_refresh"));
          State.Consent_Acknowledged := Old_State.Consent_Acknowledged;
          State.Consent_Request_Identity := Old_State.Consent_Request_Identity;
          State.Pending_Public_Build_Request := Old_State.Pending_Public_Build_Request;
@@ -274,7 +275,7 @@ package body Editor.Build_Candidate_Refresh is
          State.Candidate_Applied_To_Request := False;
          State.Candidate_Request_Preview := Null_Unbounded_String;
          State.Candidate_Selection_Message := To_Unbounded_String
-           ("Selected build candidate is stale after refresh; select a build candidate and acknowledge consent again");
+           (Localization.Text ("ui.selected_build_candidate_is_stale_after_refresh_select_a"));
          State.Selected_Candidate_Stale := True;
          State.Selected_Candidate_Cleared_On_Refresh := True;
          Result.Selected_Candidate_Cleared := True;
@@ -356,7 +357,7 @@ package body Editor.Build_Candidate_Refresh is
    begin
       return Refresh_After_Successful_Project_Transition
         (State, Context, Transition_Succeeded,
-         "Project open failed; build candidates unchanged");
+         Localization.Text ("ui.project_open_failed_build_candidates_unchanged"));
    end Refresh_Build_Candidates_After_Project_Open;
 
    function Refresh_Build_Candidates_After_Project_Switch
@@ -368,7 +369,7 @@ package body Editor.Build_Candidate_Refresh is
    begin
       return Refresh_After_Successful_Project_Transition
         (State, Context, Transition_Succeeded,
-         "Project switch failed; build candidates unchanged");
+         Localization.Text ("ui.project_switch_failed_build_candidates_unchanged"));
    end Refresh_Build_Candidates_After_Project_Switch;
 
    function Refresh_Build_Candidates_After_Project_Reset
@@ -380,7 +381,7 @@ package body Editor.Build_Candidate_Refresh is
    begin
       return Refresh_After_Successful_Project_Transition
         (State, Context, Transition_Succeeded,
-         "Project reset failed; build candidates unchanged");
+         Localization.Text ("ui.project_reset_failed_build_candidates_unchanged"));
    end Refresh_Build_Candidates_After_Project_Reset;
 
    function Clear_Build_Candidates_After_Project_Close
@@ -395,7 +396,7 @@ package body Editor.Build_Candidate_Refresh is
    begin
       Result.Status := Editor.Build_UI.Build_Candidate_Refresh_No_Project_Context;
       Result.Message := To_Unbounded_String
-        ("Project closed; build candidates unavailable");
+        (Localization.Text ("ui.project_closed_build_candidates_unavailable"));
       Result.Candidate_Count := 0;
       Result.Selected_Candidate_Cleared := Had_Selection;
       Result.Consent_Invalidated := Had_Consent;
@@ -415,7 +416,7 @@ package body Editor.Build_Candidate_Refresh is
       State.Candidate_Applied_To_Request := False;
       State.Candidate_Request_Preview := Null_Unbounded_String;
       State.Candidate_Selection_Message := To_Unbounded_String
-        ("Project closed; selected build candidate cleared");
+        (Localization.Text ("ui.project_closed_selected_build_candidate_cleared"));
       State.Selected_Candidate_Stale := False;
       State.Selected_Candidate_Preserved_On_Refresh := False;
       State.Selected_Candidate_Cleared_On_Refresh := Had_Selection;
@@ -434,7 +435,7 @@ package body Editor.Build_Candidate_Refresh is
       State.Option_Force_Rebuild := False;
       State.Selected_Working_Context :=
         Editor.Build_Working_Context.Unavailable
-          ("No project open for build candidates");
+          (Localization.Text ("ui.no_project_open_for_build_candidates"));
       Editor.Build_UI.Clear_Consent (State);
       return Result;
    end Clear_Build_Candidates_After_Project_Close;

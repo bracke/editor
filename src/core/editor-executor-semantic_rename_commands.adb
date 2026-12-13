@@ -22,6 +22,7 @@ with Editor.Navigation;
 with Editor.Panel_Focus;
 with Editor.Panels;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Rename_Commands is
 
@@ -40,15 +41,15 @@ package body Editor.Executor.Semantic_Rename_Commands is
    begin
       case Status is
          when Editor.Ada_Language_Service.Service_Success =>
-            return "success";
+            return Localization.Text ("ui.success");
          when Editor.Ada_Language_Service.Service_Unavailable =>
-            return "unavailable";
+            return Localization.Text ("ui.unavailable_2");
          when Editor.Ada_Language_Service.Service_Ambiguous =>
             return "ambiguous";
          when Editor.Ada_Language_Service.Service_Overflow =>
             return "overflow";
          when Editor.Ada_Language_Service.Service_Stale =>
-            return "stale";
+            return Localization.Text ("ui.stale_2");
       end case;
    end Service_Status_Image;
 
@@ -202,23 +203,22 @@ package body Editor.Executor.Semantic_Rename_Commands is
          return False;
       elsif Preview.Conflict_Count > 0 then
          Reason := To_Unbounded_String
-           ("Rename apply blocked for " & Old_Name & ": conflicts.");
+           (Localization.Text ("ui.tpl.rename_apply_blocked_for_conflicts", "old_name", Old_Name));
          return False;
       elsif Preview.Edit_Count = 0 then
          Reason := To_Unbounded_String
-           ("Rename apply unavailable for " & Old_Name & ": no edits.");
+           (Localization.Text ("ui.tpl.rename_apply_unavailable_for_no_edits", "old_name", Old_Name));
          return False;
       elsif S.Buffer_Lifecycle.Active_Buffer_Token = 0 then
          Reason := To_Unbounded_String
-           ("Rename apply unavailable for " & Old_Name & ": no active buffer.");
+           (Localization.Text ("ui.tpl.rename_apply_unavailable_for_no_active_buffer", "old_name", Old_Name));
          return False;
       end if;
 
       for Target of Preview.Edits loop
          if not Target_State_Available (Target) then
             Reason := To_Unbounded_String
-              ("Rename apply unavailable for " & Old_Name &
-               ": target file unavailable.");
+              (Localization.Text ("ui.tpl.rename_apply_unavailable_for_target_file_unavailab", "old_name", Old_Name));
             return False;
          else
             declare
@@ -242,8 +242,7 @@ package body Editor.Executor.Semantic_Rename_Commands is
                     Target.Target.Line, Target.Target.Column)
                then
                   Reason := To_Unbounded_String
-                    ("Rename apply unavailable for " & Old_Name &
-                     ": stale edit target.");
+                    (Localization.Text ("ui.tpl.rename_apply_unavailable_for_stale_edit_target", "old_name", Old_Name));
                   return False;
                elsif (not Open_Target)
                  and then
@@ -256,8 +255,7 @@ package body Editor.Executor.Semantic_Rename_Commands is
                         (Target_State, Target.Target.Line - 1))
                then
                   Reason := To_Unbounded_String
-                    ("Rename apply unavailable for " & Old_Name &
-                     ": stale edit target.");
+                    (Localization.Text ("ui.tpl.rename_apply_unavailable_for_stale_edit_target", "old_name", Old_Name));
                   return False;
                elsif Target.Target.Column = 0
                  or else Target.Target.Column - 1 + Old_Name'Length >
@@ -265,8 +263,7 @@ package body Editor.Executor.Semantic_Rename_Commands is
                      (Target_State, Target.Target.Line - 1)
                then
                   Reason := To_Unbounded_String
-                    ("Rename apply unavailable for " & Old_Name &
-                     ": stale edit target.");
+                    (Localization.Text ("ui.tpl.rename_apply_unavailable_for_stale_edit_target", "old_name", Old_Name));
                   return False;
                else
                   declare
@@ -281,8 +278,9 @@ package body Editor.Executor.Semantic_Rename_Commands is
                   begin
                      if Current /= Old_Name and then Current /= New_Name then
                         Reason := To_Unbounded_String
-                          ("Rename apply unavailable for " & Old_Name &
-                           ": stale edit target.");
+                          (Localization.Text
+                             ("ui.tpl.rename_apply_unavailable_for_stale_edit_target", "old_name",
+                              Old_Name));
                         return False;
                      end if;
                   end;
@@ -314,8 +312,12 @@ package body Editor.Executor.Semantic_Rename_Commands is
                then
                   Editor.Feature_Search_Results.Begin_External_Result_Set
                     (S.Panel.Feature_Search_Results,
-                     Query        => "rename: " & Name & " -> " & Rename_To,
-                     Source_Label => "Ada semantic rename preview");
+                     Query        => Localization.Text
+                                       ("ui.tpl.rename",
+                                        Arguments =>
+                                          [Localization.Argument_Of ("name", Name),
+                                           Localization.Argument_Of ("rename_to", Rename_To)]),
+                     Source_Label => Localization.Text ("ui.ada_semantic_rename_preview"));
 
                   for Target of Result.Edits loop
                      declare
@@ -324,13 +326,18 @@ package body Editor.Executor.Semantic_Rename_Commands is
                         Line   : constant Natural := Target.Target.Line;
                         Column : constant Natural := Target.Target.Column;
                         Label  : constant String :=
-                          "edit " & Name & " -> " & Rename_To & " at " &
-                          Path & ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Line), Ada.Strings.Both) &
-                          ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Column), Ada.Strings.Both);
+                          Localization.Text
+                            ("ui.tpl.edit_at",
+                             Arguments =>
+                               [Localization.Argument_Of ("name", Name),
+                                Localization.Argument_Of ("rename_to", Rename_To),
+                                Localization.Argument_Of ("path", Path),
+                                Localization.Argument_Of
+                                  ("line",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Line), Ada.Strings.Both)),
+                                Localization.Argument_Of
+                                  ("column",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Column), Ada.Strings.Both))]);
                      begin
                         Editor.Feature_Search_Results.Add_Search_Result
                           (S.Panel.Feature_Search_Results,
@@ -356,12 +363,17 @@ package body Editor.Executor.Semantic_Rename_Commands is
                         Conflict_Name : constant String :=
                           To_String (Target.Name);
                         Label  : constant String :=
-                          "conflict " & Conflict_Name & " at " & Path & ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Line), Ada.Strings.Both) &
-                          ":" &
-                          Ada.Strings.Fixed.Trim
-                            (Natural'Image (Column), Ada.Strings.Both);
+                          Localization.Text
+                            ("ui.tpl.conflict_at",
+                             Arguments =>
+                               [Localization.Argument_Of ("conflict_name", Conflict_Name),
+                                Localization.Argument_Of ("path", Path),
+                                Localization.Argument_Of
+                                  ("line",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Line), Ada.Strings.Both)),
+                                Localization.Argument_Of
+                                  ("column",
+                                   Ada.Strings.Fixed.Trim (Natural'Image (Column), Ada.Strings.Both))]);
                      begin
                         Editor.Feature_Search_Results.Add_Search_Result
                           (S.Panel.Feature_Search_Results,
@@ -396,9 +408,12 @@ package body Editor.Executor.Semantic_Rename_Commands is
                   Editor.Panels.Set_Current (S.Panel.Panels);
                   Report_Info
                     (S,
-                     "Rename preview for " & Name & ":" &
-                     Natural'Image (Result.Edit_Count) & " edits," &
-                     Natural'Image (Result.Conflict_Count) & " conflicts.");
+                     Localization.Text
+                       ("ui.tpl.rename_preview_for_edits_conflicts",
+                        Arguments =>
+                          [Localization.Argument_Of ("name", Name),
+                           Localization.Argument_Of ("edit_count", Localization.Number (Result.Edit_Count)),
+                           Localization.Argument_Of ("conflict_count", Localization.Number (Result.Conflict_Count))]));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                end if;
@@ -592,7 +607,7 @@ package body Editor.Executor.Semantic_Rename_Commands is
 
                if Applied_Count = 0 then
                   Report_Info
-                    (S, "Rename apply for " & Name & ": no edits.");
+                    (S, Localization.Text ("ui.tpl.rename_apply_for_no_edits", "name", Name));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.No_Op (Id);
                end if;
@@ -601,8 +616,11 @@ package body Editor.Executor.Semantic_Rename_Commands is
 
                Report_Info
                  (S,
-                  "Rename applied for " & Name & ":" &
-                  Natural'Image (Applied_Count) & " edits.");
+                  Localization.Text
+                    ("ui.tpl.rename_applied_for_edits",
+                     Arguments =>
+                       [Localization.Argument_Of ("name", Name),
+                        Localization.Argument_Of ("applied_count", Localization.Number (Applied_Count))]));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Executed (Id);
             end;
@@ -647,7 +665,7 @@ package body Editor.Executor.Semantic_Rename_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported semantic rename command.");
+              (Localization.Text ("ui.unsupported_semantic_rename_command"));
       end case;
    end Semantic_Rename_Command_Availability;
 

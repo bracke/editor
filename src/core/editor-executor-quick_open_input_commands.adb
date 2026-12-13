@@ -12,6 +12,7 @@ use type Editor.Quick_Open.Quick_Open_File_Kind_Filter;
 use type Editor.Quick_Open.Quick_Open_Priority_Mode;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Quick_Open_Input_Commands is
 
@@ -54,14 +55,14 @@ package body Editor.Executor.Quick_Open_Input_Commands is
          Recompute_Quick_Open (S);
          if Editor.Quick_Open.Result_Count (S.Surface.Quick_Open) = 0 then
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               Report_Info (S, "No project open");
+               Report_Info (S, Localization.Text ("ui.no_project_open"));
             elsif Quick_Open_File_Count (S) = 0 then
-               Report_Info (S, "No project files");
+               Report_Info (S, Localization.Text ("ui.no_project_files"));
             else
-               Report_Info (S, "No Quick Open matches.");
+               Report_Info (S, Localization.Text ("ui.no_quick_open_matches"));
             end if;
          else
-            Report_Info (S, "Quick Open query set");
+            Report_Info (S, Localization.Text ("ui.quick_open_query_set"));
          end if;
       end if;
    end Execute_Quick_Open_Set_Query;
@@ -72,11 +73,11 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    begin
       if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
          if Editor.Quick_Open.Query_Text (S.Surface.Quick_Open)'Length = 0 then
-            Report_Info (S, "No Quick Open query to clear");
+            Report_Info (S, Localization.Text ("ui.no_quick_open_query_to_clear"));
          else
             Editor.Quick_Open.Set_Query_Text (S.Surface.Quick_Open, "");
             Recompute_Quick_Open (S);
-            Report_Info (S, "Quick Open query cleared");
+            Report_Info (S, Localization.Text ("ui.quick_open_query_cleared"));
          end if;
       end if;
    end Execute_Quick_Open_Clear_Query;
@@ -87,16 +88,16 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    begin
       if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Report_Info (S, "No project open");
+            Report_Info (S, Localization.Text ("ui.no_project_open"));
             Editor.Render_Cache.Invalidate_All;
             return;
          end if;
 
          Editor.Quick_Open.Cycle_File_Kind_Next (S.Surface.Quick_Open);
          Recompute_Quick_Open (S);
-         Report_Info (S, "Quick Open filter: " &
-           Editor.Quick_Open.File_Kind_Filter_Name
-             (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open)));
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.quick_open_filter", "file_kind_filter_name",
+                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open))));
       end if;
    end Execute_Quick_Open_Kind_Next;
 
@@ -106,16 +107,16 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    begin
       if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Report_Info (S, "No project open");
+            Report_Info (S, Localization.Text ("ui.no_project_open"));
             Editor.Render_Cache.Invalidate_All;
             return;
          end if;
 
          Editor.Quick_Open.Cycle_File_Kind_Previous (S.Surface.Quick_Open);
          Recompute_Quick_Open (S);
-         Report_Info (S, "Quick Open filter: " &
-           Editor.Quick_Open.File_Kind_Filter_Name
-             (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open)));
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.quick_open_filter", "file_kind_filter_name",
+                            Editor.Quick_Open.File_Kind_Filter_Name (Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open))));
       end if;
    end Execute_Quick_Open_Kind_Previous;
 
@@ -125,17 +126,17 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    begin
       if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Report_Info (S, "No project open");
+            Report_Info (S, Localization.Text ("ui.no_project_open"));
             Editor.Render_Cache.Invalidate_All;
             return;
          elsif Editor.Quick_Open.File_Kind_Filter (S.Surface.Quick_Open) =
            Editor.Quick_Open.All_Files
          then
-            Report_Info (S, "No Quick Open file-kind filter to clear");
+            Report_Info (S, Localization.Text ("ui.no_quick_open_file_kind_filter_to_clear"));
          else
             Editor.Quick_Open.Clear_File_Kind_Filter (S.Surface.Quick_Open);
             Recompute_Quick_Open (S);
-            Report_Info (S, "Quick Open filter: All");
+            Report_Info (S, Localization.Text ("ui.quick_open_filter_all"));
          end if;
       end if;
    end Execute_Quick_Open_Kind_Clear;
@@ -145,14 +146,14 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Overlay_Focus.Is_Active
         (S.Panel.Overlay_Focus, Editor.Overlay_Focus.Quick_Open_Overlay)
         or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
       then
-         Report_Info (S, "Quick Open is not visible");
+         Report_Info (S, Localization.Text ("ui.quick_open_is_not_visible"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -162,9 +163,9 @@ package body Editor.Executor.Quick_Open_Input_Commands is
 
       case Editor.Quick_Open.Priority_Mode (S.Surface.Quick_Open) is
          when Editor.Quick_Open.Open_Recent =>
-            Report_Info (S, "Quick Open priority: Open/Recent");
+            Report_Info (S, Localization.Text ("ui.quick_open_priority_open_recent"));
          when Editor.Quick_Open.Path =>
-            Report_Info (S, "Quick Open priority: Path");
+            Report_Info (S, Localization.Text ("ui.quick_open_priority_path"));
       end case;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Priority_Toggle;
@@ -174,27 +175,27 @@ package body Editor.Executor.Quick_Open_Input_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Overlay_Focus.Is_Active
         (S.Panel.Overlay_Focus, Editor.Overlay_Focus.Quick_Open_Overlay)
         or else not Editor.Quick_Open.Is_Open (S.Surface.Quick_Open)
       then
-         Report_Info (S, "Quick Open is not visible");
+         Report_Info (S, Localization.Text ("ui.quick_open_is_not_visible"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Quick_Open.Priority_Mode (S.Surface.Quick_Open) =
         Editor.Quick_Open.Path
       then
-         Report_Info (S, "Quick Open priority already Path");
+         Report_Info (S, Localization.Text ("ui.quick_open_priority_already_path"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
 
       Editor.Quick_Open.Clear_Priority_Mode (S.Surface.Quick_Open);
       Recompute_Quick_Open (S);
-      Report_Info (S, "Quick Open priority: Path");
+      Report_Info (S, Localization.Text ("ui.quick_open_priority_path"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Priority_Clear;
 

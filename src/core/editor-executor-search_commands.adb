@@ -43,6 +43,7 @@ with Editor.Search_Results;
 with Editor.Selection;
 with Editor.UTF8;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Search_Commands is
 
@@ -151,31 +152,35 @@ package body Editor.Executor.Search_Commands is
       case Id is
          when Command_Project_Search_From_Selection =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Project_Search_File_Count = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             elsif not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not Has_Selection then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No selected text");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_selected_text"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Project_Search_From_Active_Word
             | Command_Project_Search_Active_Directory =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Project_Search_File_Count = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             elsif not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Open_Project_Search_Bar
             | Command_Toggle_Project_Search_Bar =>
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -185,21 +190,24 @@ package body Editor.Executor.Search_Commands is
               or else not Editor.Project_Search_Bar.Is_Open
                 (S.Surface.Project_Search_Bar)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Project_Search_Bar.Query_Text
               (S.Surface.Project_Search_Bar)'Length = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search query");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_query"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Rerun_Project_Search | Command_Run_Project_Search =>
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Project_Search_File_Count = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_open_sentence"));
             elsif Editor.Project_Search.Query (S.Surface.Project_Search)'Length = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search query");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_query"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -209,21 +217,23 @@ package body Editor.Executor.Search_Commands is
               and then not Editor.Project_Search_Bar.Is_Open
                 (S.Surface.Project_Search_Bar)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_search"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Open_Selected_Project_Search_Result =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
                return Editor.Commands.Availability_Metadata.Unavailable
                  (Editor.Commands.Workflow_Messages.Reason_Project_Search_Result_Stale);
             elsif not Has_Selected_Search_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No search result selected.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_search_result_selected_sentence"));
             elsif not Selected_Project_Search_Result_Still_Known then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Search result target unavailable.");
+                 (Localization.Text ("ui.search_result_target_unavailable_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -232,7 +242,8 @@ package body Editor.Executor.Search_Commands is
             | Command_First_Project_Search_Result
             | Command_Last_Project_Search_Result =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
                return Editor.Commands.Availability_Metadata.Unavailable
                  (Editor.Commands.Workflow_Messages.Reason_Project_Search_Result_Stale);
@@ -241,23 +252,27 @@ package body Editor.Executor.Search_Commands is
 
          when Command_Reveal_Active_Project_Search_Result =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif Project_Search_File_Count = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project files.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_files_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Project_Search_Scope_Selected_Directory =>
             if not Has_Selected_Search_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No search result selected.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_search_result_selected_sentence"));
             elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
                return Editor.Commands.Availability_Metadata.Unavailable
                  (Editor.Commands.Workflow_Messages.Reason_Project_Search_Result_Stale);
             elsif not Selected_Project_Search_Result_Still_Known then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Search result target unavailable.");
+                 (Localization.Text ("ui.search_result_target_unavailable_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -274,31 +289,32 @@ package body Editor.Executor.Search_Commands is
             | Command_Project_Search_Include_Filter_Clear
             | Command_Project_Search_Exclude_Filter_Clear =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Project_Search_Scope_Set =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command requires explicit search scope text");
+              (Localization.Text ("ui.command_requires_explicit_search_scope_text"));
 
          when Command_Project_Search_Include_Filter_Set
             | Command_Project_Search_Exclude_Filter_Set =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command requires explicit search filter text");
+              (Localization.Text ("ui.command_requires_explicit_search_filter_text"));
 
          when Command_Project_Search_Replace_Preview =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_search_results"));
             elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Search results are stale");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.search_results_are_stale"));
             elsif not Editor.Project_Search.Replace_Text_Is_Valid
               (S.Surface.Project_Search)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Replacement text must be single-line");
+                 (Localization.Text ("ui.replacement_text_must_be_single_line"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -306,7 +322,8 @@ package body Editor.Executor.Search_Commands is
             if Editor.Project_Search.Replace_Preview_Count
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement preview");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_preview"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -318,11 +335,12 @@ package body Editor.Executor.Search_Commands is
             | Command_Project_Search_Replace_Include_All
             | Command_Project_Search_Replace_Exclude_All =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Project_Search.Replace_Preview_Count
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement preview");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_preview"));
             elsif Editor.Project_Search.Replace_Preview_Is_Stale
               (S.Surface.Project_Search)
             then
@@ -332,12 +350,13 @@ package body Editor.Executor.Search_Commands is
               (S.Surface.Project_Search)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Replacement text must be single-line");
+                 (Localization.Text ("ui.replacement_text_must_be_single_line"));
             elsif Id = Command_Project_Search_Replace_Include_All
               and then Editor.Project_Search.Eligible_Replacement_Count
                 (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No eligible replacements");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_eligible_replacements"));
             elsif Editor.Project_Search.Selected_Replace_Preview_Index
               (S.Surface.Project_Search) = 0
               and then (Id = Command_Project_Search_Replace_Toggle_Selected
@@ -346,7 +365,8 @@ package body Editor.Executor.Search_Commands is
                         or else Id = Command_Project_Search_Replace_Include_File
                         or else Id = Command_Project_Search_Replace_Exclude_File)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_selected"));
             elsif Id = Command_Project_Search_Replace_Toggle_Selected
               or else Id = Command_Project_Search_Replace_Include_Selected
               or else Id = Command_Project_Search_Replace_Exclude_Selected
@@ -365,13 +385,13 @@ package body Editor.Executor.Search_Commands is
                     Editor.Project_Search.No_Project_Search_Result
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("No replacement selected");
+                       (Localization.Text ("ui.no_replacement_selected"));
                   elsif Row.Stale then
                      return Editor.Commands.Availability_Metadata.Unavailable
                        (Editor.Commands.Workflow_Messages.Reason_Selected_Replacement_Stale);
                   elsif Row.Invalid then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected replacement is invalid");
+                       (Localization.Text ("ui.selected_replacement_is_invalid"));
                   end if;
                end;
             end if;
@@ -379,11 +399,12 @@ package body Editor.Executor.Search_Commands is
 
          when Command_Project_Search_Replace_Selected =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Project_Search.Replace_Preview_Count
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement preview");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_preview"));
             elsif Editor.Project_Search.Replace_Preview_Is_Stale
               (S.Surface.Project_Search)
             then
@@ -393,11 +414,12 @@ package body Editor.Executor.Search_Commands is
               (S.Surface.Project_Search)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Replacement text must be single-line");
+                 (Localization.Text ("ui.replacement_text_must_be_single_line"));
             elsif Editor.Project_Search.Selected_Replace_Preview_Index
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_selected"));
             else
                declare
                   Row : constant Editor.Project_Search.Project_Replace_Preview_Row :=
@@ -411,16 +433,16 @@ package body Editor.Executor.Search_Commands is
                     Editor.Project_Search.No_Project_Search_Result
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("No replacement selected");
+                       (Localization.Text ("ui.no_replacement_selected"));
                   elsif Row.Stale then
                      return Editor.Commands.Availability_Metadata.Unavailable
                        (Editor.Commands.Workflow_Messages.Reason_Selected_Replacement_Stale);
                   elsif Row.Invalid then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected replacement is invalid");
+                       (Localization.Text ("ui.selected_replacement_is_invalid"));
                   elsif not Row.Included then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected replacement is excluded");
+                       (Localization.Text ("ui.selected_replacement_is_excluded"));
                   end if;
                end;
             end if;
@@ -428,11 +450,12 @@ package body Editor.Executor.Search_Commands is
 
          when Command_Project_Search_Replace_All_Included =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             elsif Editor.Project_Search.Replace_Preview_Count
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No replacement preview");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_replacement_preview"));
             elsif Editor.Project_Search.Replace_Preview_Is_Stale
               (S.Surface.Project_Search)
             then
@@ -442,39 +465,44 @@ package body Editor.Executor.Search_Commands is
               (S.Surface.Project_Search)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Replacement text must be single-line");
+                 (Localization.Text ("ui.replacement_text_must_be_single_line"));
             elsif Editor.Project_Search.Included_Replacement_Count
               (S.Surface.Project_Search) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No included replacements");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_included_replacements"));
             elsif Editor.Project_Search.Included_Replacements_Overlap
               (S.Surface.Project_Search)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Replacement preview has overlapping matches");
+                 (Localization.Text ("ui.replacement_preview_has_overlapping_matches"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Search_Results_Open_Selected =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
                return Editor.Commands.Availability_Metadata.Unavailable
                  (Editor.Commands.Workflow_Messages.Reason_Project_Search_Result_Stale);
             elsif not Search_Results_Has_Focus then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             elsif not Has_Selected_Search_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No search result selected.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_search_result_selected_sentence"));
             elsif not Selected_Project_Search_Result_Still_Known then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Search result target unavailable.");
+                 (Localization.Text ("ui.search_result_target_unavailable_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Focus_Search_Results
             | Command_Show_Search_Results_Panel =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -483,9 +511,11 @@ package body Editor.Executor.Search_Commands is
             | Command_Search_Results_Page_Up
             | Command_Search_Results_Page_Down =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif not Search_Results_Has_Focus then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -495,22 +525,24 @@ package body Editor.Executor.Search_Commands is
               or else not Editor.Project_Search_Bar.Is_Open
                 (S.Surface.Project_Search_Bar)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Move_Project_Search_Selection_Up
             | Command_Move_Project_Search_Selection_Down =>
             if not Has_Search_Results then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project search results");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_project_search_results"));
             elsif not Has_Selected_Search_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No search result selected.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_search_result_selected_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a project-search command");
+              (Localization.Text ("ui.command_is_not_a_project_search_command"));
       end case;
    end Project_Search_Command_Availability;
 
@@ -677,7 +709,7 @@ package body Editor.Executor.Search_Commands is
       Valid : Boolean := False;
    begin
       if not Found then
-         Report_Warning (S, "No search result selected.");
+         Report_Warning (S, Localization.Text ("ui.no_search_result_selected_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -685,15 +717,15 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Set_Path_Scope (S.Surface.Project_Search, Scope, Valid);
       if Valid and then Scope'Length = 0 then
          Editor.Project_Search.Clear_Results_Preserve_Query (S.Surface.Project_Search);
-         Report_Info (S, "Project search scope cleared");
+         Report_Info (S, Localization.Text ("ui.project_search_scope_cleared"));
       elsif Valid then
          --  Set_Path_Scope applies the existing option-change cleanup when the
          --  scope changes. If the selected directory already matches the current
          --  scope, clear explicitly so this command never leaves stale results.
          Editor.Project_Search.Clear_Results_Preserve_Query (S.Surface.Project_Search);
-         Report_Info (S, "Project search scope: " & Scope);
+         Report_Info (S, Localization.Text ("ui.tpl.project_search_scope", "scope", Scope));
       else
-         Report_Warning (S, "Invalid Project Search scope.");
+         Report_Warning (S, Localization.Text ("ui.invalid_project_search_scope_sentence"));
       end if;
       Show_Search_Results_Panel (S);
       Editor.Render_Cache.Invalidate_All;
@@ -706,9 +738,9 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Cycle_File_Kind_Filter (S.Surface.Project_Search, True);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Project search kind: "
-         & Editor.Project_Search.File_Kind_Filter_Image
-           (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search)));
+        (S, Localization.Text
+              ("ui.tpl.project_search_kind", "file_kind_filter_image",
+               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search))));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Kind_Next;
 
@@ -719,9 +751,9 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Cycle_File_Kind_Filter (S.Surface.Project_Search, False);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Project search kind: "
-         & Editor.Project_Search.File_Kind_Filter_Image
-           (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search)));
+        (S, Localization.Text
+              ("ui.tpl.project_search_kind", "file_kind_filter_image",
+               Editor.Project_Search.File_Kind_Filter_Image (Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search))));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Kind_Previous;
 
@@ -732,11 +764,11 @@ package body Editor.Executor.Search_Commands is
       if Editor.Project_Search.File_Kind_Filter (S.Surface.Project_Search) =
         Editor.Project_Search.Project_Search_Kind_All
       then
-         Report_Info (S, "No Project Search kind filter to clear.");
+         Report_Info (S, Localization.Text ("ui.no_project_search_kind_filter_to_clear_sentence"));
       else
          Editor.Project_Search.Clear_File_Kind_Filter (S.Surface.Project_Search);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search kind: all");
+         Report_Info (S, Localization.Text ("ui.project_search_kind_all"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Kind_Clear;
@@ -751,13 +783,14 @@ package body Editor.Executor.Search_Commands is
       if Valid then
          Show_Search_Results_Panel (S);
          if Editor.Project_Search.Path_Scope (S.Surface.Project_Search)'Length = 0 then
-            Report_Info (S, "Project search scope cleared");
+            Report_Info (S, Localization.Text ("ui.project_search_scope_cleared"));
          else
-            Report_Info (S, "Project search scope: "
-              & Editor.Project_Search.Path_Scope (S.Surface.Project_Search));
+            Report_Info (S, Localization.Text
+                              ("ui.tpl.project_search_scope_2", "path_scope",
+                               Editor.Project_Search.Path_Scope (S.Surface.Project_Search)));
          end if;
       else
-         Report_Warning (S, "Invalid Project Search scope.");
+         Report_Warning (S, Localization.Text ("ui.invalid_project_search_scope_sentence"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Scope_Set;
@@ -767,11 +800,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if Editor.Project_Search.Path_Scope (S.Surface.Project_Search)'Length = 0 then
-         Report_Info (S, "No Project Search scope to clear.");
+         Report_Info (S, Localization.Text ("ui.no_project_search_scope_to_clear_sentence"));
       else
          Editor.Project_Search.Clear_Path_Scope (S.Surface.Project_Search);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search scope cleared");
+         Report_Info (S, Localization.Text ("ui.project_search_scope_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Scope_Clear;
@@ -783,9 +816,9 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Toggle_Case_Sensitive (S.Surface.Project_Search);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Project search case: "
-         & (if Editor.Project_Search.Case_Sensitive (S.Surface.Project_Search)
-            then "sensitive" else "insensitive"));
+        (S, Localization.Text
+              (if Editor.Project_Search.Case_Sensitive (S.Surface.Project_Search)
+               then "ui.project_search_case_sensitive" else "ui.project_search_case_insensitive"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Case_Toggle;
 
@@ -794,11 +827,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if not Editor.Project_Search.Case_Sensitive (S.Surface.Project_Search) then
-         Report_Info (S, "Project search case: insensitive");
+         Report_Info (S, Localization.Text ("ui.project_search_case_insensitive"));
       else
          Editor.Project_Search.Set_Case_Sensitive (S.Surface.Project_Search, False);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search case: insensitive");
+         Report_Info (S, Localization.Text ("ui.project_search_case_insensitive"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Case_Clear;
@@ -810,9 +843,9 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Toggle_Whole_Word (S.Surface.Project_Search);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Project search whole word: "
-         & (if Editor.Project_Search.Whole_Word (S.Surface.Project_Search)
-            then "on" else "off"));
+        (S, Localization.Text
+              (if Editor.Project_Search.Whole_Word (S.Surface.Project_Search)
+               then "ui.project_search_whole_word_on" else "ui.project_search_whole_word_off"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Whole_Word_Toggle;
 
@@ -821,11 +854,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if not Editor.Project_Search.Whole_Word (S.Surface.Project_Search) then
-         Report_Info (S, "Project search whole word: off");
+         Report_Info (S, Localization.Text ("ui.project_search_whole_word_off"));
       else
          Editor.Project_Search.Set_Whole_Word (S.Surface.Project_Search, False);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search whole word: off");
+         Report_Info (S, Localization.Text ("ui.project_search_whole_word_off"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Whole_Word_Clear;
@@ -837,9 +870,9 @@ package body Editor.Executor.Search_Commands is
       Editor.Project_Search.Toggle_Regex (S.Surface.Project_Search);
       Show_Search_Results_Panel (S);
       Report_Info
-        (S, "Project search regex: "
-         & (if Editor.Project_Search.Regex_Enabled (S.Surface.Project_Search)
-            then "on" else "off"));
+        (S, Localization.Text
+              (if Editor.Project_Search.Regex_Enabled (S.Surface.Project_Search)
+               then "ui.project_search_regex_on" else "ui.project_search_regex_off"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Regex_Toggle;
 
@@ -848,11 +881,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if not Editor.Project_Search.Regex_Enabled (S.Surface.Project_Search) then
-         Report_Info (S, "Project search regex: off");
+         Report_Info (S, Localization.Text ("ui.project_search_regex_off"));
       else
          Editor.Project_Search.Set_Regex_Enabled (S.Surface.Project_Search, False);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search regex: off");
+         Report_Info (S, Localization.Text ("ui.project_search_regex_off"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Regex_Clear;
@@ -870,14 +903,15 @@ package body Editor.Executor.Search_Commands is
       if Valid then
          Show_Search_Results_Panel (S);
          if Editor.Project_Search.Include_Path_Filter (S.Surface.Project_Search)'Length = 0 then
-            Report_Info (S, "Project search include filter cleared");
+            Report_Info (S, Localization.Text ("ui.project_search_include_filter_cleared"));
          else
             Report_Info
-              (S, "Project search include filter: "
-               & Editor.Project_Search.Include_Path_Filter (S.Surface.Project_Search));
+              (S, Localization.Text
+                    ("ui.tpl.project_search_include_filter", "include_path_filter",
+                     Editor.Project_Search.Include_Path_Filter (S.Surface.Project_Search)));
          end if;
       else
-         Report_Warning (S, "Invalid Project Search include filter.");
+         Report_Warning (S, Localization.Text ("ui.invalid_project_search_include_filter_sentence"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Include_Filter_Set;
@@ -893,14 +927,15 @@ package body Editor.Executor.Search_Commands is
       if Valid then
          Show_Search_Results_Panel (S);
          if Editor.Project_Search.Exclude_Path_Filter (S.Surface.Project_Search)'Length = 0 then
-            Report_Info (S, "Project search exclude filter cleared");
+            Report_Info (S, Localization.Text ("ui.project_search_exclude_filter_cleared"));
          else
             Report_Info
-              (S, "Project search exclude filter: "
-               & Editor.Project_Search.Exclude_Path_Filter (S.Surface.Project_Search));
+              (S, Localization.Text
+                    ("ui.tpl.project_search_exclude_filter", "exclude_path_filter",
+                     Editor.Project_Search.Exclude_Path_Filter (S.Surface.Project_Search)));
          end if;
       else
-         Report_Warning (S, "Invalid Project Search exclude filter.");
+         Report_Warning (S, Localization.Text ("ui.invalid_project_search_exclude_filter_sentence"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Exclude_Filter_Set;
@@ -910,11 +945,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if Editor.Project_Search.Include_Path_Filter (S.Surface.Project_Search)'Length = 0 then
-         Report_Info (S, "No Project Search include filter to clear.");
+         Report_Info (S, Localization.Text ("ui.no_project_search_include_filter_to_clear_sentence"));
       else
          Editor.Project_Search.Clear_Include_Path_Filter (S.Surface.Project_Search);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search include filter cleared");
+         Report_Info (S, Localization.Text ("ui.project_search_include_filter_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Include_Filter_Clear;
@@ -924,11 +959,11 @@ package body Editor.Executor.Search_Commands is
    is
    begin
       if Editor.Project_Search.Exclude_Path_Filter (S.Surface.Project_Search)'Length = 0 then
-         Report_Info (S, "No Project Search exclude filter to clear");
+         Report_Info (S, Localization.Text ("ui.no_project_search_exclude_filter_to_clear"));
       else
          Editor.Project_Search.Clear_Exclude_Path_Filter (S.Surface.Project_Search);
          Show_Search_Results_Panel (S);
-         Report_Info (S, "Project search exclude filter cleared");
+         Report_Info (S, Localization.Text ("ui.project_search_exclude_filter_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Exclude_Filter_Clear;

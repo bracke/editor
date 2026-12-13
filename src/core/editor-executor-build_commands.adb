@@ -18,6 +18,7 @@ with Editor.External_Producers.Build_Requests;
 with Editor.Project;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Build_Commands is
 
@@ -48,13 +49,13 @@ package body Editor.Executor.Build_Commands is
 
          when Editor.Command_Ids.Command_Build_Refresh_Candidates =>
             if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Build_Result_Focus =>
             if not S.Build.Latest_Result.Has_Result then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No build result");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_build_result"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -63,7 +64,8 @@ package body Editor.Executor.Build_Commands is
             | Editor.Command_Ids.Command_Build_Output_Details_Select_Stderr
             | Editor.Command_Ids.Command_Build_Output_Details_Select_Merged =>
             if not S.Build.Latest_Output_Details.Has_Output_Details then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No build output details");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_build_output_details"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -71,14 +73,14 @@ package body Editor.Executor.Build_Commands is
             | Editor.Command_Ids.Command_Build_Select_Next_Candidate
             | Editor.Command_Ids.Command_Build_Select_Previous_Candidate =>
             if Natural (S.Build.Build_UI.Build_Candidates.Length) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No build candidates");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_build_candidates"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Build_Clear_Selected_Candidate =>
             if To_String (S.Build.Build_UI.Selected_Build_Candidate_Id)'Length = 0 then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No build candidate selected");
+                 (Localization.Text ("ui.no_build_candidate_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -89,7 +91,7 @@ package body Editor.Executor.Build_Commands is
               or else not S.Build.Build_UI.Candidate_Applied_To_Request
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Build option not supported for selected candidate");
+                 (Localization.Text ("ui.build_option_not_supported_for_selected_candidate"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -114,11 +116,11 @@ package body Editor.Executor.Build_Commands is
 
          when Editor.Command_Ids.Command_Build_Run_User_Opt_In_Test_Seam =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Build: structured command context required");
+              (Localization.Text ("ui.build_structured_command_context_required"));
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a build command");
+              (Localization.Text ("ui.command_is_not_a_build_command"));
       end case;
    end Build_Command_Availability;
 
@@ -147,7 +149,7 @@ package body Editor.Executor.Build_Commands is
                  Editor.Build_Candidate_Refresh.Build_Candidate_Refresh_Succeeded
                then
                   Report_Info
-                    (S, "Build candidates refreshed:" & Count_Text);
+                    (S, Localization.Text ("ui.tpl.build_candidates_refreshed", "count_text", Count_Text));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Executed (Id);
                else
@@ -159,91 +161,91 @@ package body Editor.Executor.Build_Commands is
 
          when Editor.Command_Ids.Command_Build_Select_First_Candidate =>
             Editor.Build_UI_Actions.Build_UI_Select_First_Candidate (S);
-            Report_Info (S, "Build candidate selection changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_candidate_selection_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Select_Next_Candidate =>
             Editor.Build_UI_Actions.Build_UI_Select_Next_Candidate (S);
-            Report_Info (S, "Build candidate selection changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_candidate_selection_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Select_Previous_Candidate =>
             Editor.Build_UI_Actions.Build_UI_Select_Previous_Candidate (S);
-            Report_Info (S, "Build candidate selection changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_candidate_selection_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Clear_Selected_Candidate =>
             Editor.Build_UI_Actions.Build_UI_Clear_Selected_Candidate (S);
-            Report_Info (S, "Build candidate selection cleared");
+            Report_Info (S, Localization.Text ("ui.build_candidate_selection_cleared"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Set_Mode_Default =>
             Editor.Build_UI_Actions.Build_UI_Set_Mode_Default (S);
-            Report_Info (S, "Build mode set to default; consent required if request changed");
+            Report_Info (S, Localization.Text ("ui.build_mode_set_to_default_consent_required_if_request_ch"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Set_Mode_Debug =>
             Editor.Build_UI_Actions.Build_UI_Set_Mode_Debug (S);
-            Report_Info (S, "Build mode set to debug; consent required if request changed");
+            Report_Info (S, Localization.Text ("ui.build_mode_set_to_debug_consent_required_if_request_chan"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Set_Mode_Release =>
             Editor.Build_UI_Actions.Build_UI_Set_Mode_Release (S);
-            Report_Info (S, "Build mode set to release; consent required if request changed");
+            Report_Info (S, Localization.Text ("ui.build_mode_set_to_release_consent_required_if_request_ch"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Set_Mode_Validation =>
             Editor.Build_UI_Actions.Build_UI_Set_Mode_Validation (S);
-            Report_Info (S, "Build mode set to validation; consent required if request changed");
+            Report_Info (S, Localization.Text ("ui.build_mode_set_to_validation_consent_required_if_request"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Toggle_Diagnostics_Ingestion =>
             Editor.Build_UI_Actions.Build_UI_Toggle_Diagnostics_Ingestion (S);
-            Report_Info (S, "Build diagnostics ingestion option changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_diagnostics_ingestion_option_changed_consent_requi"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Cycle_Output_Limit =>
             Editor.Build_UI_Actions.Build_UI_Cycle_Output_Limit (S);
-            Report_Info (S, "Build output capture limit changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_output_capture_limit_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Toggle_Option_Verbose =>
             Editor.Build_UI_Actions.Build_UI_Toggle_Verbose_Output (S);
-            Report_Info (S, "Build verbose option changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_verbose_option_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Toggle_Option_Keep_Going =>
             Editor.Build_UI_Actions.Build_UI_Toggle_Keep_Going (S);
-            Report_Info (S, "Build keep-going option changed; consent required");
+            Report_Info (S, Localization.Text ("ui.build_keep_going_option_changed_consent_required"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
          when Editor.Command_Ids.Command_Build_Acknowledge_Consent =>
             Editor.Build_UI_Actions.Build_UI_Acknowledge_Consent (S);
             if S.Build.Build_UI.Consent_Acknowledged then
-               Report_Info (S, "Build request consent acknowledged");
+               Report_Info (S, Localization.Text ("ui.build_request_consent_acknowledged"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Executed (Id);
             else
-               Report_Info (S, "Build request is not ready for consent");
+               Report_Info (S, Localization.Text ("ui.build_request_is_not_ready_for_consent"));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end if;
 
          when Editor.Command_Ids.Command_Build_Clear_Consent =>
             Editor.Build_UI_Actions.Build_UI_Clear_Consent (S);
-            Report_Info (S, "Build request consent cleared");
+            Report_Info (S, Localization.Text ("ui.build_request_consent_cleared"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
@@ -293,7 +295,7 @@ package body Editor.Executor.Build_Commands is
             Editor.Build_Output_Details.Select_Output_Stream
               (S.Build.Latest_Output_Details,
                Editor.Build_Output_Details.Build_Output_Stream_Stdout);
-            Report_Info (S, "Build output stream set to stdout.");
+            Report_Info (S, Localization.Text ("ui.build_output_stream_set_to_stdout"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
@@ -301,7 +303,7 @@ package body Editor.Executor.Build_Commands is
             Editor.Build_Output_Details.Select_Output_Stream
               (S.Build.Latest_Output_Details,
                Editor.Build_Output_Details.Build_Output_Stream_Stderr);
-            Report_Info (S, "Build output stream set to stderr.");
+            Report_Info (S, Localization.Text ("ui.build_output_stream_set_to_stderr"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 
@@ -309,7 +311,7 @@ package body Editor.Executor.Build_Commands is
             Editor.Build_Output_Details.Select_Output_Stream
               (S.Build.Latest_Output_Details,
                Editor.Build_Output_Details.Build_Output_Stream_Merged);
-            Report_Info (S, "Build output stream set to merged.");
+            Report_Info (S, Localization.Text ("ui.build_output_stream_set_to_merged"));
             Editor.Render_Cache.Invalidate_All;
             return Editor.Command_Execution.Executed (Id);
 

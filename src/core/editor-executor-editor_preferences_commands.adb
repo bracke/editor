@@ -12,6 +12,7 @@ with Editor.Render_Cache;
 with Editor.Scrollbars;
 with Editor.Settings;
 with Editor.Theme;
+with Editor.Localization;
 
 package body Editor.Executor.Editor_Preferences_Commands is
 
@@ -57,7 +58,7 @@ package body Editor.Executor.Editor_Preferences_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not an editor preference command");
+              (Localization.Text ("ui.not_an_editor_preference_command"));
       end case;
    end Editor_Preferences_Command_Availability;
 
@@ -96,7 +97,7 @@ package body Editor.Executor.Editor_Preferences_Commands is
       case Id is
          when Editor.Command_Ids.Command_Toggle_Theme =>
             Editor.Theme.Toggle_Theme;
-            Report_Success (S, "Theme changed");
+            Report_Success (S, Localization.Text ("ui.theme_changed"));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 
@@ -106,9 +107,9 @@ package body Editor.Executor.Editor_Preferences_Commands is
             begin
                Editor.Theme.Set_Theme_By_Id ("light", Found);
                if Found then
-                  Report_Success (S, "Theme changed");
+                  Report_Success (S, Localization.Text ("ui.theme_changed"));
                else
-                  Report_Error (S, "Reload settings failed");
+                  Report_Error (S, Localization.Text ("ui.reload_settings_failed"));
                end if;
             end;
             Editor.Render_Cache.Invalidate_All;
@@ -120,9 +121,9 @@ package body Editor.Executor.Editor_Preferences_Commands is
             begin
                Editor.Theme.Set_Theme_By_Id ("dark", Found);
                if Found then
-                  Report_Success (S, "Theme changed");
+                  Report_Success (S, Localization.Text ("ui.theme_changed"));
                else
-                  Report_Error (S, "Reload settings failed");
+                  Report_Error (S, Localization.Text ("ui.reload_settings_failed"));
                end if;
             end;
             Editor.Render_Cache.Invalidate_All;
@@ -134,8 +135,8 @@ package body Editor.Executor.Editor_Preferences_Commands is
             Report_Info
               (S,
                (if Editor.Minimap.Enabled
-                then "Minimap shown"
-                else "Minimap hidden"));
+                then Localization.Text ("ui.minimap_shown")
+                else Localization.Text ("ui.minimap_hidden")));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 
@@ -144,8 +145,8 @@ package body Editor.Executor.Editor_Preferences_Commands is
             Report_Info
               (S,
                (if Editor.Scrollbars.Enabled
-                then "Scrollbars shown"
-                else "Scrollbars hidden"));
+                then Localization.Text ("ui.scrollbars_shown")
+                else Localization.Text ("ui.scrollbars_hidden")));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 
@@ -159,13 +160,13 @@ package body Editor.Executor.Editor_Preferences_Commands is
             Report_Info
               (S,
                (if Editor.Settings.Format_On_Save
-                then "Format on save enabled"
-                else "Format on save disabled"));
+                then Localization.Text ("ui.format_on_save_enabled")
+                else Localization.Text ("ui.format_on_save_disabled")));
             return Result_After_Command (Id);
 
          when Editor.Command_Ids.Command_Toggle_Line_Number_Mode =>
             Editor.Line_Numbers.Toggle_Mode;
-            Report_Info (S, "Line number mode changed");
+            Report_Info (S, Localization.Text ("ui.line_number_mode_changed"));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 
@@ -199,8 +200,8 @@ package body Editor.Executor.Editor_Preferences_Commands is
             Report_Info
               (S,
                (if Editor.Settings.Cursor_Blink_Enabled
-                then "Cursor blink enabled"
-                else "Cursor blink disabled"));
+                then Localization.Text ("ui.cursor_blink_enabled")
+                else Localization.Text ("ui.cursor_blink_disabled")));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 

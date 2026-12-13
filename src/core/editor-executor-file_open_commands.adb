@@ -56,6 +56,7 @@ use type Editor.State_Buffer.Dirty_Close_Scope;
 use type Editor.State_Buffer.File_Conflict_Kind;
 with Editor.View;
 with Editor.Build_UI;
+with Editor.Localization;
 
 package body Editor.Executor.File_Open_Commands is
 
@@ -72,19 +73,21 @@ package body Editor.Executor.File_Open_Commands is
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Open_File | Command_Switch_Buffer =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.command_not_available_here"));
 
          when Command_Reopen_Closed_Buffer =>
             if not S.Buffer_Lifecycle.Has_Reopen_Candidate
               or else Length (S.Buffer_Lifecycle.Reopen_Candidate_Path) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No closed buffer to reopen");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_closed_buffer_to_reopen"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a file open command");
+              (Localization.Text ("ui.command_is_not_a_file_open_command"));
       end case;
    end File_Open_Command_Availability;
 
@@ -200,8 +203,9 @@ package body Editor.Executor.File_Open_Commands is
          Editor.Recent_Buffers.Mark_Activated
            (S.Navigation.Recent_Buffers, Natural (Editor.Buffers.Global_Active_Buffer));
          Editor.Executor.Shared_Services.Report_Info_Append (S,
-            "Focused existing buffer " & To_String (S.Buffer_Lifecycle.File_Info.Display_Name)
-            & "; disk was not reloaded");
+            Localization.Text
+              ("ui.tpl.focused_existing_buffer_disk_was_not_reloaded", "display_name",
+               To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
          return;
       end if;
 
@@ -216,8 +220,9 @@ package body Editor.Executor.File_Open_Commands is
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
          Editor.Recent_Buffers.Mark_Activated (S.Navigation.Recent_Buffers, Natural (Id));
          Editor.Executor.Shared_Services.Report_Info_Append (S,
-            "Focused existing buffer " & To_String (S.Buffer_Lifecycle.File_Info.Display_Name)
-            & "; disk was not reloaded");
+            Localization.Text
+              ("ui.tpl.focused_existing_buffer_disk_was_not_reloaded", "display_name",
+               To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
          return;
       end if;
 
@@ -267,8 +272,9 @@ package body Editor.Executor.File_Open_Commands is
             Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
             Editor.Recent_Buffers.Mark_Activated (S.Navigation.Recent_Buffers, Natural (Id));
             Editor.Executor.Shared_Services.Report_Info_Append (S,
-               "Focused existing buffer " & To_String (S.Buffer_Lifecycle.File_Info.Display_Name)
-               & "; disk was not reloaded");
+               Localization.Text
+                 ("ui.tpl.focused_existing_buffer_disk_was_not_reloaded", "display_name",
+                  To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
             return;
          end if;
 
@@ -287,13 +293,17 @@ package body Editor.Executor.File_Open_Commands is
          Editor.Buffers.Sync_Global_Active_From_State (S);
          Editor.Executor.Semantic_Index_Commands.Rebuild_Language_Index_After_File_Lifecycle (S);
          Editor.Recent_Buffers.Mark_Activated (S.Navigation.Recent_Buffers, Natural (Id));
-         Editor.Executor.Shared_Services.Report_Success (S, "Opened " & To_String (Result.Display_Name));
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.opened", "display_name",
+                                                               To_String (Result.Display_Name)));
       else
-         Editor.Executor.Shared_Services.Report_Error (S, "Open failed: " & Editor.Files.Status_Message (Result));
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text
+                                                            ("ui.tpl.open_failed", "status_message",
+                                                             Editor.Files.Status_Message (Result)));
          Editor.Message_Producers.Post_Message
            (S,
             Editor.Feature_Messages.Error_Message,
-            "Could not open file — " & Path,
+            Localization.Text ("ui.tpl.could_not_open_file", "path", Path),
             Path,
             Editor.Feature_Messages.File_Source);
       end if;
@@ -344,7 +354,7 @@ package body Editor.Executor.File_Open_Commands is
       if Id /= Editor.Buffers.No_Buffer then
          Editor.Recent_Buffers.Mark_Activated (S.Navigation.Recent_Buffers, Natural (Id));
       end if;
-      Editor.Executor.Shared_Services.Report_Info (S, "New buffer");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.new_buffer"));
    end Execute_New_Buffer;
 
    procedure Execute_Switch_Buffer
@@ -366,7 +376,7 @@ package body Editor.Executor.File_Open_Commands is
    begin
       Editor.Buffers.Ensure_Global_Registry (S);
       if not Editor.Buffers.Global_Contains (Id) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Switch buffer failed: invalid buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.switch_buffer_failed_invalid_buffer"));
          return;
       end if;
 
@@ -422,7 +432,9 @@ package body Editor.Executor.File_Open_Commands is
          end;
       end if;
       if Emit_Feedback and then not Active_Message_Is_Non_Info then
-         Editor.Executor.Shared_Services.Report_Info (S, "Switched to " & To_String (S.Buffer_Lifecycle.File_Info.Display_Name));
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.switched_to", "display_name",
+                                                            To_String (S.Buffer_Lifecycle.File_Info.Display_Name)));
       end if;
    end Execute_Switch_Buffer;
 
@@ -538,12 +550,12 @@ package body Editor.Executor.File_Open_Commands is
       --  Undo/Redo, caret/selection, Find/Replace, Navigation, Text Feed_Item, or
       --  render state.
       if not S.Buffer_Lifecycle.Has_Reopen_Candidate or else Candidate_Path'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No closed buffer to reopen");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_closed_buffer_to_reopen"));
          return;
       end if;
 
       if not Ada.Directories.Exists (Candidate_Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not reopen closed buffer");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_reopen_closed_buffer"));
          return;
       end if;
 
@@ -552,11 +564,11 @@ package body Editor.Executor.File_Open_Commands is
 
       if Reopen_Target_Is_Active (S, Candidate_Path) then
          Pop_Reopen_Candidate (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Reopened " & Display);
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.tpl.reopened", "display", Display));
       else
          --  Failed canonical open/read attempts preserve the candidate so a
          --  later retry can succeed after the filesystem condition is fixed.
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not reopen closed file");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_reopen_closed_file"));
       end if;
    end Execute_Reopen_Closed_Buffer;
 

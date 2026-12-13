@@ -3,6 +3,7 @@ with Editor.Missing_Stale_Recovery.Configuration_Recovery_Policies;
 with Editor.Missing_Stale_Recovery.Recovery_Policies;
 with Editor.Missing_Stale_Recovery.Surface_Event_Policies;
 with Editor.Missing_Stale_Recovery.Target_Messages;
+with Editor.Localization;
 
 package body Editor.Missing_Stale_Recovery.Recovery_Lifecycle_Policies is
 
@@ -74,10 +75,10 @@ package body Editor.Missing_Stale_Recovery.Recovery_Lifecycle_Policies is
    is
    begin
       case Outcome is
-         when Recovery_Not_Attempted => return "Recovery not attempted.";
-         when Recovery_Succeeded     => return "Recovery completed.";
-         when Recovery_Failed        => return "Recovery failed; existing state preserved.";
-         when Recovery_Cancelled     => return "Recovery cancelled; existing state preserved.";
+         when Recovery_Not_Attempted => return Localization.Text ("ui.recovery_not_attempted");
+         when Recovery_Succeeded     => return Localization.Text ("ui.recovery_completed");
+         when Recovery_Failed        => return Localization.Text ("ui.recovery_failed_existing_state_preserved");
+         when Recovery_Cancelled     => return Localization.Text ("ui.recovery_cancelled_existing_state_preserved");
       end case;
    end Recovery_Attempt_Outcome_Label;
 
@@ -238,13 +239,13 @@ package body Editor.Missing_Stale_Recovery.Recovery_Lifecycle_Policies is
    begin
       case Postcondition is
          when Postcondition_Revalidate_Before_Use =>
-            return "Recovery completed; revalidate target before use.";
+            return Localization.Text ("ui.recovery_completed_revalidate_target_before_use");
          when Postcondition_Surface_Replaced =>
-            return "Recovery replaced the owning surface.";
+            return Localization.Text ("ui.recovery_replaced_the_owning_surface");
          when Postcondition_Surface_Cleared =>
-            return "Recovery cleared the owning surface.";
+            return Localization.Text ("ui.recovery_cleared_the_owning_surface");
          when Postcondition_No_Target_Use =>
-            return "Recovery did not authorize target use.";
+            return Localization.Text ("ui.recovery_did_not_authorize_target_use");
       end case;
    end Recovery_Postcondition_Label;
 
@@ -378,17 +379,17 @@ package body Editor.Missing_Stale_Recovery.Recovery_Lifecycle_Policies is
         + Summary.Out_Of_Range_Targets;
    begin
       if Invalid = 0 then
-         return "All target references validated.";
+         return Localization.Text ("ui.all_target_references_validated");
       elsif Summary.Stale_Targets > 0 then
-         return "Some targets are stale; refresh or rerun before applying.";
+         return Localization.Text ("ui.some_targets_are_stale_refresh_or_rerun_before_applying");
       elsif Summary.Missing_Targets > 0 then
-         return "Some targets no longer exist; command not applied.";
+         return Localization.Text ("ui.some_targets_no_longer_exist_command_not_applied");
       elsif Summary.Outside_Project > 0 then
-         return "Some targets are outside the current project; command not applied.";
+         return Localization.Text ("ui.some_targets_are_outside_the_current_project_command_not_app");
       elsif Summary.Unreadable_Targets > 0 then
-         return "Some target files are not readable; command not applied.";
+         return Localization.Text ("ui.some_target_files_are_not_readable_command_not_applied");
       else
-         return "Some target lines are unavailable; command not applied.";
+         return Localization.Text ("ui.some_target_lines_are_unavailable_command_not_applied");
       end if;
    end Multi_Target_Validation_Message;
 

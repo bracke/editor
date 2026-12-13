@@ -25,6 +25,7 @@ with Editor.Render_Cache;
 with Editor.State;
 with Editor.UTF8;
 with Editor.Executor.Project_Search_Replace_Preview_Commands;
+with Editor.Localization;
 
 package body Editor.Executor.Project_Search_Replace_Commands is
 
@@ -85,7 +86,7 @@ package body Editor.Executor.Project_Search_Replace_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Warning (S, "Command unavailable while confirmation is pending");
+      Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
       Editor.Render_Cache.Invalidate_All;
    end Report_Project_Search_Replace_Pending_Blocked;
 
@@ -343,44 +344,51 @@ package body Editor.Executor.Project_Search_Replace_Commands is
 
       if not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
          Failed := True;
-         Failure_Message := To_Unbounded_String ("Replacement text must be single-line.");
+         Failure_Message := To_Unbounded_String (
+           Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
          return;
       elsif Candidate_Count = 0 then
          return;
       elsif Length (Path) = 0 or else Path_Mismatch then
          Failed := True;
-         Failure_Message := To_Unbounded_String ("Replacement target changed; rerun search.");
+         Failure_Message := To_Unbounded_String (
+           Localization.Text ("ui.replacement_target_changed_rerun_search_sentence"));
          return;
       elsif not Editor.Project.Has_Project (S.Project_Runtime.Project)
         or else not Editor.Project.Is_Under_Project (S.Project_Runtime.Project, To_String (Path))
       then
          Failed := True;
-         Failure_Message := To_Unbounded_String ("Replacement target is outside project.");
+         Failure_Message := To_Unbounded_String (
+           Localization.Text ("ui.replacement_target_is_outside_project_sentence"));
          return;
       end if;
 
       begin
          if not Ada.Directories.Exists (To_String (Path)) then
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Replacement target no longer exists.");
+            Failure_Message := To_Unbounded_String (
+              Localization.Text ("ui.replacement_target_no_longer_exists_sentence"));
             return;
          elsif Ada.Directories.Kind (To_String (Path)) /= Ada.Directories.Ordinary_File then
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Replacement target is not a regular file.");
+            Failure_Message := To_Unbounded_String (
+              Localization.Text ("ui.replacement_target_is_not_a_regular_file_sentence"));
             return;
          elsif not Editor.Files.Existing_File_Is_Writable (To_String (Path)) then
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Replacement target is read-only.");
+            Failure_Message := To_Unbounded_String (Localization.Text ("ui.replacement_target_is_read_only_sentence"));
             return;
          end if;
       exception
          when Ada.Directories.Name_Error =>
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Replacement target path is invalid.");
+            Failure_Message := To_Unbounded_String (
+              Localization.Text ("ui.replacement_target_path_is_invalid_sentence"));
             return;
          when Ada.Directories.Use_Error =>
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Replacement target is unavailable.");
+            Failure_Message := To_Unbounded_String (
+              Localization.Text ("ui.replacement_target_is_unavailable_sentence"));
             return;
       end;
 
@@ -392,7 +400,7 @@ package body Editor.Executor.Project_Search_Replace_Commands is
          --  rather than relying on later text-span validation or accidentally
          --  editing unsaved user changes.
          Failed := True;
-         Failure_Message := To_Unbounded_String ("Search result is stale; rerun search.");
+         Failure_Message := To_Unbounded_String (Localization.Text ("ui.search_result_is_stale_rerun_search_sentence"));
          return;
       end if;
 
@@ -402,7 +410,8 @@ package body Editor.Executor.Project_Search_Replace_Commands is
          Focus_Project_Replace_Target_File (S, To_String (Path), Target_Opened);
          if not Target_Opened then
             Failed := True;
-            Failure_Message := To_Unbounded_String ("Could not open file for replacement.");
+            Failure_Message := To_Unbounded_String (
+              Localization.Text ("ui.could_not_open_file_for_replacement_sentence"));
             return;
          end if;
       end;
@@ -415,7 +424,8 @@ package body Editor.Executor.Project_Search_Replace_Commands is
          if Row_Is_Candidate (Row) then
             if Row.Row = 0 or else Row.End_Column < Row.Start_Column then
                Failed := True;
-               Failure_Message := To_Unbounded_String ("Search result is stale; rerun search.");
+               Failure_Message := To_Unbounded_String (
+                 Localization.Text ("ui.search_result_is_stale_rerun_search_sentence"));
                return;
             end if;
 
@@ -432,7 +442,8 @@ package body Editor.Executor.Project_Search_Replace_Commands is
             begin
                if not Start_OK or else not End_OK or else End_CP < Start_CP then
                   Failed := True;
-                  Failure_Message := To_Unbounded_String ("Search result is stale; rerun search.");
+                  Failure_Message := To_Unbounded_String (
+                    Localization.Text ("ui.search_result_is_stale_rerun_search_sentence"));
                   return;
                end if;
 
@@ -441,7 +452,8 @@ package body Editor.Executor.Project_Search_Replace_Commands is
                Current := Extract_Text (S.Buffer, Pos, Del);
                if To_String (Current) /= To_String (Row.Match_Text) then
                   Failed := True;
-                  Failure_Message := To_Unbounded_String ("Search result is stale; rerun search.");
+                  Failure_Message := To_Unbounded_String (
+                    Localization.Text ("ui.search_result_is_stale_rerun_search_sentence"));
                   return;
                end if;
 
@@ -486,7 +498,7 @@ package body Editor.Executor.Project_Search_Replace_Commands is
       Failure_Message : Unbounded_String := Null_Unbounded_String;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Project_Search_Replace_Pending_Blocked (S) then
@@ -497,34 +509,34 @@ package body Editor.Executor.Project_Search_Replace_Commands is
       if Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0
         or else Index = 0
       then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
 
       Row := Editor.Project_Search.Replace_Preview_Row_At (S.Surface.Project_Search, Positive'Max (1, Index));
       if Row.Search_Result_Id = Editor.Project_Search.No_Project_Search_Result then
-         Report_Warning (S, "No replacement selected");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_selected"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Row.Stale then
-         Report_Warning (S, "Selected replacement is stale");
+         Report_Warning (S, Localization.Text ("ui.selected_replacement_is_stale"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Row.Invalid then
-         Report_Warning (S, "Selected replacement is invalid");
+         Report_Warning (S, Localization.Text ("ui.selected_replacement_is_invalid"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Row.Included then
-         Report_Warning (S, "Selected replacement is excluded");
+         Report_Warning (S, Localization.Text ("ui.selected_replacement_is_excluded"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -545,14 +557,14 @@ package body Editor.Executor.Project_Search_Replace_Commands is
          if Length (Failure_Message) > 0 then
             Report_Warning (S, To_String (Failure_Message));
          else
-            Report_Warning (S, "Project replacement failed.");
+            Report_Warning (S, Localization.Text ("ui.project_replacement_failed"));
          end if;
       elsif Changed then
          Editor.Project_Search.Mark_Replace_Preview_Stale_For_File
            (S.Surface.Project_Search, To_String (Row.Relative_Path));
-         Report_Success (S, "Replaced selected project match");
+         Report_Success (S, Localization.Text ("ui.replaced_selected_project_match"));
       else
-         Report_Info (S, "Selected replacement made no text change");
+         Report_Info (S, Localization.Text ("ui.selected_replacement_made_no_text_change"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_Selected;
@@ -600,30 +612,30 @@ package body Editor.Executor.Project_Search_Replace_Commands is
       end Path_Seen_Before;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Warning (S, "No project open");
+         Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Project_Search_Replace_Pending_Blocked (S) then
          Report_Project_Search_Replace_Pending_Blocked (S);
          return;
       elsif Editor.Project_Search.Replace_Preview_Count (S.Surface.Project_Search) = 0 then
-         Report_Warning (S, "No replacement preview");
+         Report_Warning (S, Localization.Text ("ui.no_replacement_preview"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project_Search.Replace_Preview_Is_Stale (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview is stale; rerun search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_is_stale_rerun_search"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Project_Search.Replace_Text_Is_Valid (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement text must be single-line.");
+         Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project_Search.Included_Replacement_Count (S.Surface.Project_Search) = 0 then
-         Report_Info (S, "No included replacements");
+         Report_Info (S, Localization.Text ("ui.no_included_replacements"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Editor.Project_Search.Included_Replacements_Overlap (S.Surface.Project_Search) then
-         Report_Warning (S, "Replacement preview has overlapping matches; refine search.");
+         Report_Warning (S, Localization.Text ("ui.replacement_preview_has_overlapping_matches_refine_searc"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -647,7 +659,7 @@ package body Editor.Executor.Project_Search_Replace_Commands is
       end loop;
 
       if Candidate_Files = 0 then
-         Report_Info (S, "No included replacements");
+         Report_Info (S, Localization.Text ("ui.no_included_replacements"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -700,22 +712,28 @@ package body Editor.Executor.Project_Search_Replace_Commands is
       if Failed_Files > 0 and then Changed_Files > 0 then
          Report_Warning
            (S,
-            "Replaced " & Image_Of (Total_Replaced) & " matches in"
-            & Image_Of (Changed_Files) & " files;"
-            & Image_Of (Failed_Files) & " files failed.");
+            Localization.Text
+              ("ui.tpl.replaced_matches_in_files_files_failed",
+               Arguments =>
+                 [Localization.Argument_Of ("total_replaced", Localization.Number (Total_Replaced)),
+                  Localization.Argument_Of ("changed_files", Localization.Number (Changed_Files)),
+                  Localization.Argument_Of ("failed_files", Localization.Number (Failed_Files))]));
       elsif Failed_Files > 0 then
          if Failed_Files = 1 and then Length (Last_Failure_Message) > 0 then
             Report_Warning (S, To_String (Last_Failure_Message));
          else
-            Report_Warning (S, "Some replacements failed.");
+            Report_Warning (S, Localization.Text ("ui.some_replacements_failed"));
          end if;
       elsif Total_Replaced = 0 then
-         Report_Info (S, "Included replacements made no text changes");
+         Report_Info (S, Localization.Text ("ui.included_replacements_made_no_text_changes"));
       else
          Report_Success
            (S,
-            "Replaced " & Image_Of (Total_Replaced) & " matches in"
-            & Image_Of (Changed_Files) & " files");
+            Localization.Text
+              ("ui.tpl.replaced_matches_in_files",
+               Arguments =>
+                 [Localization.Argument_Of ("total_replaced", Localization.Number (Total_Replaced)),
+                  Localization.Argument_Of ("changed_files", Localization.Number (Changed_Files))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_All_Included;
@@ -725,7 +743,7 @@ package body Editor.Executor.Project_Search_Replace_Commands is
    is
    begin
       Editor.Project_Search.Clear_Replace_Preview (S.Surface.Project_Search);
-      Report_Info (S, "Replacement preview cleared");
+      Report_Info (S, Localization.Text ("ui.replacement_preview_cleared"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Project_Search_Replace_Clear_Preview;
 

@@ -10,6 +10,7 @@ with Editor.Executor.Buffer_Switcher_Shared;
 with Editor.Executor.Shared_Services;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
 
@@ -102,7 +103,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -114,11 +115,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
 
       if Dirty_Open = 0 then
-         Report_Info (S, "No dirty pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_pending_close_targets"));
       else
          Report_Info
-           (S, "Dirty pending close targets:" & Natural'Image (Dirty_Open)
-            & " of" & Natural'Image (Pending_Open));
+           (S, Localization.Text
+                 ("ui.tpl.dirty_pending_close_targets_of",
+                  Arguments =>
+                    [Localization.Argument_Of ("dirty_open", Localization.Number (Dirty_Open)),
+                     Localization.Argument_Of ("pending_open", Localization.Number (Pending_Open))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Summary;
@@ -130,12 +134,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
       elsif Editor.Buffer_Switcher.Select_Next_Dirty_Pending_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected next dirty pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_next_dirty_pending_close_target"));
       else
-         Report_Info (S, "No dirty pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_pending_close_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Next;
@@ -147,12 +151,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
       elsif Editor.Buffer_Switcher.Select_Previous_Dirty_Pending_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected previous dirty pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_previous_dirty_pending_close_target"));
       else
-         Report_Info (S, "No dirty pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_pending_close_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Previous;
@@ -172,7 +176,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -180,14 +184,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         or else Row.Id = Editor.Buffers.No_Buffer
         or else not Editor.Buffers.Global_Contains (Row.Id)
       then
-         Report_Info (S, "No selected dirty pending close target");
+         Report_Info (S, Localization.Text ("ui.no_selected_dirty_pending_close_target"));
          return;
       end if;
 
       if not Editor.Buffer_Switcher.Is_Pending_Marked_Close_Target
         (S.Surface.Buffer_Switcher, Row.Id)
       then
-         Report_Info (S, "Selected buffer is not a pending close target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_pending_close_target"));
          return;
       end if;
 
@@ -197,7 +201,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if not Editor.Buffers.Is_Dirty
         (Editor.Buffers.Global_Registry_For_UI, Row.Id)
       then
-         Report_Info (S, "Selected pending close target is not dirty");
+         Report_Info (S, Localization.Text ("ui.selected_pending_close_target_is_not_dirty"));
          return;
       end if;
 
@@ -210,7 +214,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
          Remaining);
 
       if not Removed then
-         Report_Info (S, "Selected buffer is not a pending close target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_pending_close_target"));
          return;
       end if;
 
@@ -218,14 +222,17 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S, Editor.Buffers.No_Buffer, Fallback);
 
       if Remaining = 0 then
-         Report_Info (S, "No pending marked targets remain");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_targets_remain"));
       else
          Dirty_Remaining := Editor.Buffer_Switcher.Pending_Marked_Open_Dirty_Count
            (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
          Report_Success
-           (S, "Removed dirty pending close target " & To_String (Name)
-            & "; pending close now has" & Natural'Image (Remaining)
-            & " targets; Dirty:" & Natural'Image (Dirty_Remaining));
+           (S, Localization.Text
+                 ("ui.tpl.removed_dirty_pending_close_target_pending_close_n",
+                  Arguments =>
+                    [Localization.Argument_Of ("name", To_String (Name)),
+                     Localization.Argument_Of ("remaining", Localization.Number (Remaining)),
+                     Localization.Argument_Of ("dirty_remaining", Localization.Number (Dirty_Remaining))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Remove_Selected;
@@ -239,7 +246,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -249,13 +256,16 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI, Count);
 
       if Count = 0 then
-         Report_Info (S, "No dirty pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_pending_close_targets"));
       else
          Pending_Open := Editor.Buffer_Switcher.Pending_Marked_Open_Count
            (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
          Report_Info
-           (S, "Dirty prune prepared:" & Natural'Image (Count)
-            & " of" & Natural'Image (Pending_Open) & " pending close targets");
+           (S, Localization.Text
+                 ("ui.tpl.dirty_prune_prepared_of_pending_close_targets",
+                  Arguments =>
+                    [Localization.Argument_Of ("count", Localization.Number (Count)),
+                     Localization.Argument_Of ("pending_open", Localization.Number (Pending_Open))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Preview;
@@ -267,7 +277,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Applicable : Natural := 0;
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -278,8 +288,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Applicable := Editor.Buffer_Switcher.Applicable_Dirty_Pending_Marked_Close_Prune_Target_Count
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Report_Info
-        (S, "Dirty prune preview targets:" & Natural'Image (Captured)
-         & ";" & Natural'Image (Applicable) & " still applicable");
+        (S, Localization.Text
+              ("ui.tpl.dirty_prune_preview_targets_still_applicable",
+               Arguments =>
+                 [Localization.Argument_Of ("captured", Localization.Number (Captured)),
+                  Localization.Argument_Of ("applicable", Localization.Number (Applicable))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Summary;
 
@@ -288,12 +301,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
    is
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
       elsif Editor.Buffer_Switcher.Select_Next_Dirty_Prune_Target (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected next dirty-prune preview target");
+         Report_Success (S, Localization.Text ("ui.selected_next_dirty_prune_preview_target"));
       else
-         Report_Info (S, "No dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_prune_preview_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Next;
@@ -303,12 +316,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
    is
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
       elsif Editor.Buffer_Switcher.Select_Previous_Dirty_Prune_Target (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected previous dirty-prune preview target");
+         Report_Success (S, Localization.Text ("ui.selected_previous_dirty_prune_preview_target"));
       else
-         Report_Info (S, "No dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_dirty_prune_preview_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Previous;
@@ -320,7 +333,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         Editor.Buffer_Switcher.Has_Dirty_Prune_Review (S.Surface.Buffer_Switcher);
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -329,9 +342,9 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Normalize_Switcher_Preview_Target (S);
 
       if Was_Active then
-         Report_Info (S, "Dirty-prune preview review already shown");
+         Report_Info (S, Localization.Text ("ui.dirty_prune_preview_review_already_shown"));
       else
-         Report_Success (S, "Dirty-prune preview review shown");
+         Report_Success (S, Localization.Text ("ui.dirty_prune_preview_review_shown"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Review_Show;
@@ -343,14 +356,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         Editor.Buffer_Switcher.Has_Dirty_Prune_Review (S.Surface.Buffer_Switcher);
    begin
       if not Was_Active then
-         Report_Info (S, "Dirty-prune preview review already hidden");
+         Report_Info (S, Localization.Text ("ui.dirty_prune_preview_review_already_hidden"));
          return;
       end if;
 
       Editor.Buffer_Switcher.Hide_Dirty_Prune_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher (S);
       Normalize_Switcher_Preview_Target (S);
-      Report_Success (S, "Dirty-prune preview review hidden");
+      Report_Success (S, Localization.Text ("ui.dirty_prune_preview_review_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Review_Hide;
 
@@ -359,7 +372,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
    is
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -375,14 +388,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
    is
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
       Editor.Buffer_Switcher.Cancel_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher (S);
       Normalize_Switcher_Preview_Target (S);
-      Report_Info (S, "Dirty prune cancelled");
+      Report_Info (S, Localization.Text ("ui.dirty_prune_cancelled"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Cancel;
 
@@ -398,20 +411,20 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Name       : Unbounded_String := Null_Unbounded_String;
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
       Row := Selected_Switcher_Buffer (S, Found);
       if not Found or else Row.Id = Editor.Buffers.No_Buffer then
-         Report_Info (S, "No selected dirty-prune preview target");
+         Report_Info (S, Localization.Text ("ui.no_selected_dirty_prune_preview_target"));
          return;
       end if;
 
       if not Editor.Buffer_Switcher.Is_Dirty_Pending_Marked_Close_Prune_Target
         (S.Surface.Buffer_Switcher, Row.Id)
       then
-         Report_Info (S, "Selected buffer is not a dirty-prune preview target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_dirty_prune_preview_target"));
          return;
       end if;
 
@@ -424,7 +437,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
          Row.Id, Removed, Remaining);
 
       if not Removed then
-         Report_Info (S, "Selected buffer is not a dirty-prune preview target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_dirty_prune_preview_target"));
          return;
       end if;
 
@@ -435,13 +448,17 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S, Editor.Buffers.No_Buffer, Fallback);
 
       if Remaining = 0 then
-         Report_Info (S, "Removed " & To_String (Name) & " from dirty-prune preview; no pending dirty-prune action");
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.removed_from_dirty_prune_preview_no_pending_dirty", "name",
+                            To_String (Name)));
       else
          Report_Success
-           (S, "Removed " & To_String (Name)
-            & " from dirty-prune preview; Dirty prune preview now has"
-            & Natural'Image (Remaining) & " targets;"
-            & Natural'Image (Applicable) & " still applicable");
+           (S, Localization.Text
+                 ("ui.tpl.removed_from_dirty_prune_preview_dirty_prune_previ",
+                  Arguments =>
+                    [Localization.Argument_Of ("name", To_String (Name)),
+                     Localization.Argument_Of ("remaining", Localization.Number (Remaining)),
+                     Localization.Argument_Of ("applicable", Localization.Number (Applicable))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Remove_Selected;
@@ -456,7 +473,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         and then not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
           (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -468,11 +485,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
 
       if Removed = 0 then
-         Report_Info (S, "No removed dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_removed_dirty_prune_preview_targets"));
       else
          Report_Info
-           (S, "Removed dirty-prune preview targets:" & Natural'Image (Removed)
-            & ";" & Natural'Image (Opened) & " still open");
+           (S, Localization.Text
+                 ("ui.tpl.removed_dirty_prune_preview_targets_still_open",
+                  Arguments =>
+                    [Localization.Argument_Of ("removed", Localization.Number (Removed)),
+                     Localization.Argument_Of ("opened", Localization.Number (Opened))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Summary;
@@ -485,11 +505,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         and then not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
           (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
       elsif Editor.Buffer_Switcher.Select_Next_Removed_Dirty_Prune_Target (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "Selected next removed dirty-prune preview target");
+         Report_Info (S, Localization.Text ("ui.selected_next_removed_dirty_prune_preview_target"));
       else
-         Report_Info (S, "No open removed dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_open_removed_dirty_prune_preview_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Next;
@@ -502,11 +522,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         and then not Editor.Buffer_Switcher.Has_Removed_Dirty_Pending_Marked_Close_Prune_Targets
           (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
       elsif Editor.Buffer_Switcher.Select_Previous_Removed_Dirty_Prune_Target (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "Selected previous removed dirty-prune preview target");
+         Report_Info (S, Localization.Text ("ui.selected_previous_removed_dirty_prune_preview_target"));
       else
-         Report_Info (S, "No open removed dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_open_removed_dirty_prune_preview_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Removed_Previous;
@@ -519,7 +539,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Fallback  : constant Natural := Editor.Buffer_Switcher.Selected_Row_Index (S.Surface.Buffer_Switcher);
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -529,7 +549,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       if not Editor.Buffer_Switcher.Has_Stale_Dirty_Pending_Marked_Close_Prune_Targets
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI)
       then
-         Report_Info (S, "No stale dirty-prune preview targets");
+         Report_Info (S, Localization.Text ("ui.no_stale_dirty_prune_preview_targets"));
          return;
       end if;
 
@@ -540,11 +560,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Normalize_Switcher_Preview_Target (S);
 
       if Remaining = 0 then
-         Report_Info (S, "Dirty-prune preview cleared");
+         Report_Info (S, Localization.Text ("ui.dirty_prune_preview_cleared"));
       else
          Report_Success
-           (S, "Cleared" & Natural'Image (Cleared)
-            & " stale dirty-prune preview targets");
+           (S, Localization.Text
+                 ("ui.tpl.cleared_stale_dirty_prune_preview_targets", "cleared",
+                  Localization.Number (Cleared)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Clear_Stale;
@@ -556,7 +577,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Stale    : Natural := 0;
    begin
       if not Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pending dirty-prune action");
+         Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          return;
       end if;
 
@@ -567,8 +588,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
       Stale := Editor.Buffer_Switcher.Dirty_Pending_Marked_Close_Prune_Stale_Target_Count
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Report_Info
-        (S, "Dirty-prune stale targets:" & Natural'Image (Stale)
-         & " of" & Natural'Image (Captured));
+        (S, Localization.Text
+              ("ui.tpl.dirty_prune_stale_targets_of",
+               Arguments =>
+                 [Localization.Argument_Of ("stale", Localization.Number (Stale)),
+                  Localization.Argument_Of ("captured", Localization.Number (Captured))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Stale_Summary;
 
@@ -585,9 +609,9 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
         (S.Surface.Buffer_Switcher)
       then
          if Editor.Buffer_Switcher.Has_Dirty_Pending_Marked_Close_Prune (S.Surface.Buffer_Switcher) then
-            Report_Info (S, "No removed dirty-prune preview targets");
+            Report_Info (S, Localization.Text ("ui.no_removed_dirty_prune_preview_targets"));
          else
-            Report_Info (S, "No pending dirty-prune action");
+            Report_Info (S, Localization.Text ("ui.no_pending_dirty_prune_action"));
          end if;
          return;
       end if;
@@ -599,13 +623,15 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Dirty_Commands is
          Restored, Target, Name, Remaining);
 
       if not Restored then
-         Report_Info (S, "Could not restore " & To_String (Name) & "; buffer is no longer open");
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.could_not_restore_buffer_is_no_longer_open", "name",
+                            To_String (Name)));
          return;
       end if;
 
       Recompute_Buffer_Switcher_After_Selected_Action
         (S, Target, Fallback);
-      Report_Success (S, "Restored " & To_String (Name) & " to dirty-prune preview");
+      Report_Success (S, Localization.Text ("ui.tpl.restored_to_dirty_prune_preview", "name", To_String (Name)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Dirty_Prune_Restore_Last_Removed;
 

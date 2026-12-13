@@ -6,6 +6,7 @@ with Ada.Text_IO;
 with Editor.Text_Helpers;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 package body Editor.Keybinding_Config is
 
@@ -55,19 +56,19 @@ package body Editor.Keybinding_Config is
    begin
       case Status is
          when Keybinding_Config_Ok =>
-            return "Keybindings loaded.";
+            return Localization.Text ("ui.keybindings_loaded");
          when Keybinding_Config_Not_Found =>
-            return "Keybindings file not found.";
+            return Localization.Text ("ui.keybindings_file_not_found");
          when Keybinding_Config_Invalid_Format =>
-            return "Keybindings file has an invalid format.";
+            return Localization.Text ("ui.keybindings_file_has_an_invalid_format_sentence");
          when Keybinding_Config_Unsupported_Version =>
-            return "Keybindings file version is not supported.";
+            return Localization.Text ("ui.keybindings_file_version_is_not_supported");
          when Keybinding_Config_Read_Error =>
-            return "Keybindings file could not be read.";
+            return Localization.Text ("ui.keybindings_file_could_not_be_read");
          when Keybinding_Config_Write_Error =>
-            return "Keybindings file could not be written.";
+            return Localization.Text ("ui.keybindings_file_could_not_be_written");
          when Keybinding_Config_Partial_Load =>
-            return "Keybindings loaded with ignored invalid entries.";
+            return Localization.Text ("ui.keybindings_loaded_with_ignored_invalid_entries_sentence");
       end case;
    end Status_Label;
 
@@ -77,23 +78,23 @@ package body Editor.Keybinding_Config is
    begin
       case Kind is
          when Malformed_Line =>
-            return "Keybinding entry is malformed.";
+            return Localization.Text ("ui.keybinding_entry_is_malformed_sentence");
          when Unknown_Section =>
-            return "Keybinding section is not supported.";
+            return Localization.Text ("ui.keybinding_section_is_not_supported");
          when Unknown_Command =>
-            return "Unknown command.";
+            return Localization.Text ("ui.unknown_command");
          when Invalid_Command_Name =>
-            return "Command is not bindable.";
+            return Localization.Text ("ui.command_is_not_bindable_sentence");
          when Invalid_Chord =>
-            return "Chord is invalid.";
+            return Localization.Text ("ui.chord_is_invalid");
          when Unsupported_Payload =>
-            return "Keybinding entry contains unsupported payload.";
+            return Localization.Text ("ui.keybinding_entry_contains_unsupported_payload");
          when Duplicate_Command =>
-            return "Command has more than one persisted binding.";
+            return Localization.Text ("ui.command_has_more_than_one_persisted_binding");
          when Duplicate_Chord =>
-            return "Chord conflicts with existing binding.";
+            return Localization.Text ("ui.chord_conflicts_with_existing_binding");
          when Unsupported_Version =>
-            return "Keybindings file version is not supported.";
+            return Localization.Text ("ui.keybindings_file_version_is_not_supported");
       end case;
    end Diagnostic_Label;
 
@@ -163,15 +164,19 @@ package body Editor.Keybinding_Config is
       Clear (Config);
 
       Add_Default (Config, Editor.Keybindings.Key_S, Editor.Command_Ids.Command_Save_File, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_S, Editor.Command_Ids.Command_Save_File_As, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_S, Editor.Command_Ids.Command_Save_File_As, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_F, Editor.Command_Ids.Command_Find_Show, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_G, Editor.Command_Ids.Command_Goto_Line, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_F, Editor.Command_Ids.Command_Open_Project_Search_Bar, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_F, Editor.Command_Ids.Command_Open_Project_Search_Bar, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_P, Editor.Command_Ids.Command_Open_Quick_Open, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_P, Editor.Command_Ids.Command_Open_Command_Palette, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_P, Editor.Command_Ids.Command_Open_Command_Palette, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_N, Editor.Command_Ids.Command_New_Buffer, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_W, Editor.Command_Ids.Command_Close_Active_Buffer, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_M, Editor.Command_Ids.Command_Toggle_Problems_Panel, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_M, Editor.Command_Ids.Command_Toggle_Problems_Panel, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_L, Editor.Command_Ids.Command_Select_Line, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_A, Editor.Command_Ids.Command_Select_All, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_C, Editor.Command_Ids.Command_Copy, Ctrl => True);
@@ -180,18 +185,22 @@ package body Editor.Keybinding_Config is
 
       Add_Default (Config, Editor.Keybindings.Key_F1, Editor.Command_Ids.Command_Palette_Show_Command_Help);
       Add_Default (Config, Editor.Keybindings.Key_O, Editor.Command_Ids.Command_Open_File, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_O, Editor.Command_Ids.Command_Open_Project, Ctrl => True, Alt => True);
-      Add_Default (Config, Editor.Keybindings.Key_M, Editor.Command_Ids.Command_Diagnostics_Show, Ctrl => True, Alt => True);
+      Add_Default (Config, Editor.Keybindings.Key_O, Editor.Command_Ids.Command_Open_Project, Ctrl => True,
+                   Alt => True);
+      Add_Default (Config, Editor.Keybindings.Key_M, Editor.Command_Ids.Command_Diagnostics_Show, Ctrl => True,
+                   Alt => True);
 
       Add_Default (Config, Editor.Keybindings.Key_F2, Editor.Command_Ids.Command_Next_Bookmark);
       Add_Default (Config, Editor.Keybindings.Key_F2, Editor.Command_Ids.Command_Previous_Bookmark, Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_F2, Editor.Command_Ids.Command_Toggle_Bookmark, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_F2, Editor.Command_Ids.Command_Clear_Bookmarks, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_F2, Editor.Command_Ids.Command_Clear_Bookmarks, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_F3, Editor.Command_Ids.Command_Active_Find_Next);
       Add_Default (Config, Editor.Keybindings.Key_F3, Editor.Command_Ids.Command_Active_Find_Previous, Shift => True);
 
       Add_Default (Config, Editor.Keybindings.Key_Tab, Editor.Command_Ids.Command_Previous_Recent_Buffer, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_Tab, Editor.Command_Ids.Command_Next_Recent_Buffer, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_Tab, Editor.Command_Ids.Command_Next_Recent_Buffer, Ctrl => True,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_Z, Editor.Command_Ids.Command_Undo, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Y, Editor.Command_Ids.Command_Redo, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Z, Editor.Command_Ids.Command_Redo, Ctrl => True, Shift => True);
@@ -208,12 +217,14 @@ package body Editor.Keybinding_Config is
       Add_Default (Config, Editor.Keybindings.Key_End, Editor.Command_Ids.Command_Move_Document_End, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Left, Editor.Command_Ids.Command_Move_Word_Left, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Right, Editor.Command_Ids.Command_Move_Word_Right, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_Backspace, Editor.Command_Ids.Command_Word_Delete_Previous, Ctrl => True);
+      Add_Default (Config, Editor.Keybindings.Key_Backspace, Editor.Command_Ids.Command_Word_Delete_Previous,
+                   Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Delete, Editor.Command_Ids.Command_Word_Delete_Next, Ctrl => True);
       Add_Default (Config, Editor.Keybindings.Key_Page_Up, Editor.Command_Ids.Command_Page_Up);
       Add_Default (Config, Editor.Keybindings.Key_Page_Down, Editor.Command_Ids.Command_Page_Down);
       Add_Default (Config, Editor.Keybindings.Key_Page_Up, Editor.Command_Ids.Command_Select_Page_Up, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_Page_Down, Editor.Command_Ids.Command_Select_Page_Down, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_Page_Down, Editor.Command_Ids.Command_Select_Page_Down,
+                   Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_Backspace, Editor.Command_Ids.Command_Char_Delete_Previous);
       Add_Default (Config, Editor.Keybindings.Key_Delete, Editor.Command_Ids.Command_Char_Delete_Next);
       Add_Default (Config, Editor.Keybindings.Key_Enter, Editor.Command_Ids.Command_Insert_Newline);
@@ -224,17 +235,25 @@ package body Editor.Keybinding_Config is
       Add_Default (Config, Editor.Keybindings.Key_Down, Editor.Command_Ids.Command_Select_Down, Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_Home, Editor.Command_Ids.Command_Select_Line_Start, Shift => True);
       Add_Default (Config, Editor.Keybindings.Key_End, Editor.Command_Ids.Command_Select_Line_End, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_Home, Editor.Command_Ids.Command_Select_Document_Start, Ctrl => True, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_End, Editor.Command_Ids.Command_Select_Document_End, Ctrl => True, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_Left, Editor.Command_Ids.Command_Select_Word_Left, Ctrl => True, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_Right, Editor.Command_Ids.Command_Select_Word_Right, Ctrl => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_Home, Editor.Command_Ids.Command_Select_Document_Start, Ctrl => True,
+                   Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_End, Editor.Command_Ids.Command_Select_Document_End, Ctrl => True,
+                   Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_Left, Editor.Command_Ids.Command_Select_Word_Left, Ctrl => True,
+                   Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_Right, Editor.Command_Ids.Command_Select_Word_Right, Ctrl => True,
+                   Shift => True);
 
       Add_Default (Config, Editor.Keybindings.Key_F12, Editor.Command_Ids.Command_Refresh_Outline, Ctrl => True);
-      Add_Default (Config, Editor.Keybindings.Key_Enter, Editor.Command_Ids.Command_Open_Selected_Outline_Item, Alt => True);
+      Add_Default (Config, Editor.Keybindings.Key_Enter, Editor.Command_Ids.Command_Open_Selected_Outline_Item,
+                   Alt => True);
       Add_Default (Config, Editor.Keybindings.Key_F3, Editor.Command_Ids.Command_Select_Next_Outline_Item, Alt => True);
-      Add_Default (Config, Editor.Keybindings.Key_F3, Editor.Command_Ids.Command_Select_Previous_Outline_Item, Alt => True, Shift => True);
-      Add_Default (Config, Editor.Keybindings.Key_F12, Editor.Command_Ids.Command_Select_Current_Outline_Symbol, Alt => True);
-      Add_Default (Config, Editor.Keybindings.Key_F12, Editor.Command_Ids.Command_Reveal_Current_Outline_Symbol, Alt => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_F3, Editor.Command_Ids.Command_Select_Previous_Outline_Item,
+                   Alt => True, Shift => True);
+      Add_Default (Config, Editor.Keybindings.Key_F12, Editor.Command_Ids.Command_Select_Current_Outline_Symbol,
+                   Alt => True);
+      Add_Default (Config, Editor.Keybindings.Key_F12, Editor.Command_Ids.Command_Reveal_Current_Outline_Symbol,
+                   Alt => True, Shift => True);
 
       Normalize (Config);
    end Populate_Built_In_Defaults;
@@ -551,7 +570,7 @@ package body Editor.Keybinding_Config is
                Ada.Text_IO.Put
                  (File, Editor.Commands.Name_Metadata.Stable_Command_Name (Id) & "=");
                if C.Entries (Id).State = Entry_Unbound then
-                  Ada.Text_IO.Put_Line (File, "none");
+                  Ada.Text_IO.Put_Line (File, Localization.Text ("ui.none_2"));
                else
                   Ada.Text_IO.Put_Line
                     (File, Editor.Keybindings.Format_Chord (C.Entries (Id).Chord));

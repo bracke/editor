@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
+with Editor.Localization;
 
 package body Editor.Pending_Transitions is
 
@@ -15,7 +16,7 @@ package body Editor.Pending_Transitions is
       if Summary.Dirty_Count = 1 then
          return "1 unsaved buffer";
       else
-         return Count_Text (Summary.Dirty_Count) & " unsaved buffers";
+         return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Text (Summary.Dirty_Count));
       end if;
    end Summary_Text;
 
@@ -124,9 +125,9 @@ package body Editor.Pending_Transitions is
          when Pending_Reload_Active_Buffer
             | Pending_Revert_Active_Buffer
             | Pending_Clear_Workspace_State =>
-            return "Retry or Cancel";
+            return Localization.Text ("ui.retry_or_cancel");
          when others =>
-            return "Save All, Discard, Close Clean, Retry, or Cancel";
+            return Localization.Text ("ui.save_all_discard_close_clean_retry_or_cancel");
       end case;
    end Confirmation_Action_Text;
 
@@ -254,47 +255,59 @@ package body Editor.Pending_Transitions is
          when Pending_Close_Buffer =>
             What := To_Unbounded_String ("buffer close");
          when Pending_Close_All_Buffers =>
-            What := To_Unbounded_String ("closing all buffers");
+            What := To_Unbounded_String (Localization.Text ("ui.closing_all_buffers"));
          when Pending_Close_Other_Buffers =>
-            What := To_Unbounded_String ("closing other buffers");
+            What := To_Unbounded_String (Localization.Text ("ui.closing_other_buffers"));
          when Pending_Reload_Active_Buffer =>
-            What := To_Unbounded_String ("reloading buffer from disk");
+            What := To_Unbounded_String (Localization.Text ("ui.reloading_buffer_from_disk"));
          when Pending_Revert_Active_Buffer =>
-            What := To_Unbounded_String ("reverting buffer");
+            What := To_Unbounded_String (Localization.Text ("ui.reverting_buffer"));
          when Pending_Close_Project =>
-            What := To_Unbounded_String ("closing project");
+            What := To_Unbounded_String (Localization.Text ("ui.closing_project"));
          when Pending_Clear_Project =>
-            What := To_Unbounded_String ("clearing project context");
+            What := To_Unbounded_String (Localization.Text ("ui.clearing_project_context"));
          when Pending_Clear_Workspace_State =>
             if Length (Target.Display) > 0 then
-               return "Clear " & To_String (Target.Display)
-                 & "? Retry to confirm or Cancel";
+               return Localization.Text
+                        ("ui.tpl.clear_retry_to_confirm_or_cancel", "display",
+                         To_String (Target.Display));
             elsif Target.Has_Path then
-               return "Clear workspace state: " & To_String (Target.Path)
-                 & "? Retry to confirm or Cancel";
+               return Localization.Text
+                        ("ui.tpl.clear_workspace_state_retry_to_confirm_or_cancel", "path",
+                         To_String (Target.Path));
             else
-               return "Clear workspace state? Retry to confirm or Cancel";
+               return Localization.Text ("ui.clear_workspace_state_retry_to_confirm_or_cancel");
             end if;
          when Pending_Open_Project | Pending_Switch_Project | Pending_Open_Recent_Project =>
-            What := To_Unbounded_String ("project switch");
+            What := To_Unbounded_String (Localization.Text ("ui.project_switch"));
          when Pending_Restore_Workspace =>
-            What := To_Unbounded_String ("workspace restore");
+            What := To_Unbounded_String (Localization.Text ("ui.workspace_restore"));
       end case;
 
       if Length (Target.Display) > 0 then
-         return "Unsaved changes block " & To_String (What)
-           & ": " & To_String (Target.Display)
-           & " (" & Summary_Text (State.Summary)
-           & ") — " & Actions;
+         return Localization.Text
+                  ("ui.tpl.unsaved_changes_block_3",
+                   Arguments =>
+                     [Localization.Argument_Of ("what", To_String (What)),
+                      Localization.Argument_Of ("display", To_String (Target.Display)),
+                      Localization.Argument_Of ("summary_text", Summary_Text (State.Summary)),
+                      Localization.Argument_Of ("actions", Actions)]);
       elsif Target.Has_Path then
-         return "Unsaved changes block " & To_String (What)
-           & ": " & To_String (Target.Path)
-           & " (" & Summary_Text (State.Summary)
-           & ") — " & Actions;
+         return Localization.Text
+                  ("ui.tpl.unsaved_changes_block_4",
+                   Arguments =>
+                     [Localization.Argument_Of ("what", To_String (What)),
+                      Localization.Argument_Of ("path", To_String (Target.Path)),
+                      Localization.Argument_Of ("summary_text", Summary_Text (State.Summary)),
+                      Localization.Argument_Of ("actions", Actions)]);
       end if;
 
-      return "Unsaved changes block " & To_String (What)
-        & " (" & Summary_Text (State.Summary) & ") — " & Actions;
+      return Localization.Text
+               ("ui.tpl.unsaved_changes_block_5",
+                Arguments =>
+                  [Localization.Argument_Of ("what", To_String (What)),
+                   Localization.Argument_Of ("summary_text", Summary_Text (State.Summary)),
+                   Localization.Argument_Of ("actions", Actions)]);
    end Display_Text;
 
 end Editor.Pending_Transitions;

@@ -10,6 +10,7 @@ with Editor.Panels;
 with Editor.Problems;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Diagnostics_Problems_Commands is
 
@@ -24,7 +25,7 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
    begin
       if Editor.Problems.Row_Count (Snapshot) = 0 then
          Editor.Problems.Ensure_Valid_Selection (S.Panel.Problems_View, Snapshot);
-         Editor.Executor.Shared_Services.Report_Info (S, "No problems");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_problems"));
       else
          Editor.Problems.Move_Selection
            (S.Panel.Problems_View, Snapshot, Editor.Problems.Previous_Row, True);
@@ -45,7 +46,7 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
    begin
       if Editor.Problems.Row_Count (Snapshot) = 0 then
          Editor.Problems.Ensure_Valid_Selection (S.Panel.Problems_View, Snapshot);
-         Editor.Executor.Shared_Services.Report_Info (S, "No problems");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_problems"));
       else
          Editor.Problems.Move_Selection
            (S.Panel.Problems_View, Snapshot, Editor.Problems.Next_Row, True);
@@ -90,7 +91,7 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
       Problem_Row : Editor.Problems.Problem_Row;
    begin
       if not Found or else Diagnostic_Index = Editor.Diagnostics.No_Diagnostic then
-         Editor.Executor.Shared_Services.Report_Info (S, "No diagnostic selected");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_diagnostic_selected"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -131,8 +132,9 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
       Editor.Focus_Management.Set_Focus_Owner
         (S, Editor.Focus_Management.Focus_Diagnostics);
       Editor.Executor.Shared_Services.Report_Info
-        (S, "Problems filter: "
-         & Editor.Problems.Severity_Filter_Label (Filter));
+        (S, Localization.Text
+              ("ui.tpl.problems_filter_2", "severity_filter_label",
+               Editor.Problems.Severity_Filter_Label (Filter)));
       Editor.Panels.Set_Current (S.Panel.Panels);
       Editor.Render_Cache.Invalidate_All;
    end Execute_Problems_Filter;
@@ -159,11 +161,11 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
         (S, Editor.Focus_Management.Focus_Diagnostics);
       case Sort is
          when Editor.Problems.Problems_Sort_By_Location =>
-            Editor.Executor.Shared_Services.Report_Info (S, "Problems sort: location");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.problems_sort_location"));
          when Editor.Problems.Problems_Sort_By_Severity =>
-            Editor.Executor.Shared_Services.Report_Info (S, "Problems sort: severity");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.problems_sort_severity"));
          when Editor.Problems.Problems_Sort_By_Source =>
-            Editor.Executor.Shared_Services.Report_Info (S, "Problems sort: source");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.problems_sort_source"));
       end case;
       Editor.Panels.Set_Current (S.Panel.Panels);
       Editor.Render_Cache.Invalidate_All;
@@ -191,9 +193,9 @@ package body Editor.Executor.Diagnostics_Problems_Commands is
         (S, Editor.Focus_Management.Focus_Diagnostics);
       case Group is
          when Editor.Problems.Problems_Group_By_Severity =>
-            Editor.Executor.Shared_Services.Report_Info (S, "Problems group: severity");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.problems_group_severity"));
          when Editor.Problems.Problems_Group_By_Source =>
-            Editor.Executor.Shared_Services.Report_Info (S, "Problems group: source");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.problems_group_source"));
       end case;
       Editor.Panels.Set_Current (S.Panel.Panels);
       Editor.Render_Cache.Invalidate_All;

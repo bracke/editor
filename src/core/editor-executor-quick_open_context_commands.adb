@@ -9,6 +9,7 @@ with Editor.Quick_Open;
 use type Editor.Quick_Open.Quick_Open_Priority_Mode;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Quick_Open_Context_Commands is
 
@@ -49,15 +50,16 @@ package body Editor.Executor.Quick_Open_Context_Commands is
       Selected   : Boolean := False;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.State.Has_Active_Buffer (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Found_Path then
-         Editor.Executor.Shared_Services.Report_Info (S, "Active buffer is not a known project file");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -72,9 +74,12 @@ package body Editor.Executor.Quick_Open_Context_Commands is
       Editor.Quick_Open.Select_Path (S.Surface.Quick_Open, Path, Selected);
 
       if Selected then
-         Editor.Executor.Shared_Services.Report_Info (S, "Quick Open selected active file: " & Path);
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.quick_open_selected_active_file", "path",
+                                                            Path));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "Active buffer is not a known project file");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Reveal_Active;
@@ -91,15 +96,16 @@ package body Editor.Executor.Quick_Open_Context_Commands is
       Scope      : constant String := Editor.Quick_Open.Directory_Scope_Of_Path (Path);
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_project_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.State.Has_Active_Buffer (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Found_Path then
-         Editor.Executor.Shared_Services.Report_Info (S, "Active buffer is not a known project file");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -119,11 +125,12 @@ package body Editor.Executor.Quick_Open_Context_Commands is
       Editor.Quick_Open.Select_Path (S.Surface.Quick_Open, Path, Selected);
 
       if not Selected then
-         Editor.Executor.Shared_Services.Report_Info (S, "Active buffer is not a known project file");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.active_buffer_is_not_a_known_project_file"));
       elsif Scope'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Quick Open scope cleared");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.quick_open_scope_cleared"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "Quick Open scope: " & Scope);
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.tpl.quick_open_scope", "scope", Scope));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Quick_Open_Scope_Active_Directory;

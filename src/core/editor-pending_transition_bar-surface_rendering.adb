@@ -12,6 +12,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.State;
 with Editor.Theme;
+with Editor.Localization;
 
 package body Editor.Pending_Transition_Bar.Surface_Rendering is
 
@@ -48,7 +49,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
       if Summary.Dirty_Count = 1 then
          return "1 unsaved buffer";
       else
-         return Count_Text (Summary.Dirty_Count) & " unsaved buffers";
+         return Localization.Text ("ui.tpl.unsaved_buffers", "count", Count_Text (Summary.Dirty_Count));
       end if;
    end Dirty_Count_Text;
 
@@ -60,27 +61,27 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
          when Editor.Pending_Transitions.No_Pending_Transition =>
             return "transition";
          when Editor.Pending_Transitions.Pending_Close_Buffer =>
-            return "closing buffer";
+            return Localization.Text ("ui.closing_buffer");
          when Editor.Pending_Transitions.Pending_Close_All_Buffers =>
-            return "closing all buffers";
+            return Localization.Text ("ui.closing_all_buffers");
          when Editor.Pending_Transitions.Pending_Close_Other_Buffers =>
-            return "closing other buffers";
+            return Localization.Text ("ui.closing_other_buffers");
          when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
-            return "reloading buffer from disk";
+            return Localization.Text ("ui.reloading_buffer_from_disk");
          when Editor.Pending_Transitions.Pending_Revert_Active_Buffer =>
-            return "reverting buffer";
+            return Localization.Text ("ui.reverting_buffer");
          when Editor.Pending_Transitions.Pending_Close_Project =>
-            return "closing project";
+            return Localization.Text ("ui.closing_project");
          when Editor.Pending_Transitions.Pending_Clear_Project =>
-            return "clearing project context";
+            return Localization.Text ("ui.clearing_project_context");
          when Editor.Pending_Transitions.Pending_Open_Project
             | Editor.Pending_Transitions.Pending_Switch_Project
             | Editor.Pending_Transitions.Pending_Open_Recent_Project =>
-            return "project switch";
+            return Localization.Text ("ui.project_switch");
          when Editor.Pending_Transitions.Pending_Restore_Workspace =>
-            return "workspace restore";
+            return Localization.Text ("ui.workspace_restore");
          when Editor.Pending_Transitions.Pending_Clear_Workspace_State =>
-            return "clearing workspace state";
+            return Localization.Text ("ui.clearing_workspace_state");
       end case;
    end Operation_Text;
 
@@ -90,24 +91,24 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
    begin
       case Target.Kind is
          when Editor.Pending_Transitions.Pending_Reload_Active_Buffer =>
-            return "Retry reload after saving, or cancel to keep editing";
+            return Localization.Text ("ui.retry_reload_after_saving_or_cancel_to_keep_editing");
          when Editor.Pending_Transitions.Pending_Revert_Active_Buffer =>
-            return "Discard editor changes only when you want the disk version";
+            return Localization.Text ("ui.discard_editor_changes_only_when_you_want_the_disk_versi");
          when Editor.Pending_Transitions.Pending_Open_Project
             | Editor.Pending_Transitions.Pending_Switch_Project
             | Editor.Pending_Transitions.Pending_Open_Recent_Project =>
-            return "Save changes before switching projects";
+            return Localization.Text ("ui.save_changes_before_switching_projects");
          when Editor.Pending_Transitions.Pending_Restore_Workspace =>
-            return "Save changes before restoring the workspace";
+            return Localization.Text ("ui.save_changes_before_restoring_the_workspace");
          when Editor.Pending_Transitions.Pending_Close_Project
             | Editor.Pending_Transitions.Pending_Clear_Project =>
-            return "Save or discard project changes before continuing";
+            return Localization.Text ("ui.save_or_discard_project_changes_before_continuing");
          when Editor.Pending_Transitions.Pending_Clear_Workspace_State =>
-            return "Confirm clear only after reviewing the workspace state";
+            return Localization.Text ("ui.confirm_clear_only_after_reviewing_the_workspace_state");
          when Editor.Pending_Transitions.Pending_Close_Buffer
             | Editor.Pending_Transitions.Pending_Close_All_Buffers
             | Editor.Pending_Transitions.Pending_Close_Other_Buffers =>
-            return "Save or discard buffer changes before closing";
+            return Localization.Text ("ui.save_or_discard_buffer_changes_before_closing");
          when Editor.Pending_Transitions.No_Pending_Transition =>
             return "";
       end case;

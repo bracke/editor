@@ -9,6 +9,7 @@ with Editor.Executor.Semantic_Service_Commands;
 with Editor.Executor.Semantic_Symbol_Selection;
 with Editor.Executor.Shared_Services;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Semantic_Language_Command_Surface is
 
@@ -46,7 +47,7 @@ package body Editor.Executor.Semantic_Language_Command_Surface is
    begin
       if not Symbol.Available then
          return Editor.Commands.Availability_Metadata.Unavailable
-           ("No semantic symbol at cursor or Outline selection.");
+           (Localization.Text ("ui.no_semantic_symbol_at_cursor_or_outline_selection"));
       end if;
 
       case Id is
@@ -65,7 +66,7 @@ package body Editor.Executor.Semantic_Language_Command_Surface is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported language command.");
+              (Localization.Text ("ui.unsupported_language_command"));
       end case;
    end Selected_Language_Command_Availability;
 
@@ -88,7 +89,7 @@ package body Editor.Executor.Semantic_Language_Command_Surface is
    begin
       Ensure_Current_Language_Service (S);
       if not Symbol.Available then
-         Report_Info (S, "No semantic symbol at cursor or Outline selection.");
+         Report_Info (S, Localization.Text ("ui.no_semantic_symbol_at_cursor_or_outline_selection"));
          Editor.Render_Cache.Invalidate_All;
          return Editor.Command_Execution.Unavailable (Id);
       end if;

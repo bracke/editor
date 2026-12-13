@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
 with Editor.Contextual_Help;
 with Editor.Input_Field;
+with Editor.Localization;
 
 package body Editor.Feature_Search_Results is
 
@@ -665,26 +666,39 @@ package body Editor.Feature_Search_Results is
         (if Results.Results_Stale then "stale - "
          elsif Results.Case_Sensitive then "case-sensitive - "
          else "");
-      Prefix : constant String := "Search Results: " & Mode;
+      Prefix : constant String := Localization.Text ("ui.tpl.search_results_2", "mode", Mode);
    begin
       if Results.Search_Input_Active then
          declare
             Input : constant String := Editor.Input_Field.Text (Results.Search_Input);
          begin
             if Input'Length = 0 then
-               return "Search Results: query input";
+               return Localization.Text ("ui.search_results_query_input");
             else
-               return "Search Results: query """ & Input & """";
+               return Localization.Text ("ui.tpl.search_results_query", "input", Input);
             end if;
          end;
       elsif not Results.Has_Query then
-         return "Search Results: no query";
+         return Localization.Text ("ui.search_results_no_query");
       elsif Results.Match_Count = 0 then
-         return Prefix & "no matches for """ & Query & """";
+         return Localization.Text
+                  ("ui.tpl.no_matches_for",
+                   Arguments =>
+                     [Localization.Argument_Of ("prefix", Prefix),
+                      Localization.Argument_Of ("query", Query)]);
       elsif Results.Match_Count = 1 then
-         return Prefix & "1 match for """ & Query & """";
+         return Localization.Text
+                  ("ui.tpl.1_match_for",
+                   Arguments =>
+                     [Localization.Argument_Of ("prefix", Prefix),
+                      Localization.Argument_Of ("query", Query)]);
       else
-         return Prefix & Editor.Image_Helpers.Trim_Image (Results.Match_Count) & " matches for """ & Query & """";
+         return Localization.Text
+                  ("ui.tpl.matches_for",
+                   Arguments =>
+                     [Localization.Argument_Of ("prefix", Prefix),
+                      Localization.Argument_Of ("match_count", Localization.Number (Results.Match_Count)),
+                      Localization.Argument_Of ("query", Query)]);
       end if;
    end Header_Text;
 
@@ -829,7 +843,8 @@ package body Editor.Feature_Search_Results is
          Editor.Feature_Panel.Append_Row
            (Panel,
             Kind        => Editor.Feature_Panel.Feature_Row_Empty_State,
-            Label       => (if Results.Has_Query or else Results.Search_Input_Active then Header_Text (Results) else "No search results."),
+            Label       => (if Results.Has_Query or else Results.Search_Input_Active then Header_Text (Results) else
+              Localization.Text ("ui.no_search_results_sentence")),
             Detail      => Editor.Contextual_Help.Empty_Search_Results_Detail (Results.Has_Query),
             Selectable  => False,
             Activatable => False,
@@ -1045,52 +1060,52 @@ package body Editor.Feature_Search_Results is
 
    function Message_Search_Results_Shown return String is
    begin
-      return "Search Results shown";
+      return Localization.Text ("ui.search_results_shown");
    end Message_Search_Results_Shown;
 
    function Message_Search_Results_Cleared return String is
    begin
-      return "Search Results cleared";
+      return Localization.Text ("ui.search_results_cleared");
    end Message_Search_Results_Cleared;
 
    function Message_No_Search_Results return String is
    begin
-      return "Search Results: no results";
+      return Localization.Text ("ui.search_results_no_results");
    end Message_No_Search_Results;
 
    function Message_No_Target return String is
    begin
-      return "Search Results: no selected result";
+      return Localization.Text ("ui.search_results_no_selected_result");
    end Message_No_Target;
 
    function Message_Target_Unavailable return String is
    begin
-      return "Search Results: target unavailable";
+      return Localization.Text ("ui.search_results_target_unavailable");
    end Message_Target_Unavailable;
 
    function Message_Stale_Result return String is
    begin
-      return "Search Results: stale result";
+      return Localization.Text ("ui.search_results_stale_result");
    end Message_Stale_Result;
 
    function Message_First_Result return String is
    begin
-      return "Search Results: first result";
+      return Localization.Text ("ui.search_results_first_result");
    end Message_First_Result;
 
    function Message_Last_Result return String is
    begin
-      return "Search Results: last result";
+      return Localization.Text ("ui.search_results_last_result");
    end Message_Last_Result;
 
    function Message_Search_Repeated return String is
    begin
-      return "Search Results: repeated search";
+      return Localization.Text ("ui.search_results_repeated_search");
    end Message_Search_Repeated;
 
    function Message_Search_Query_Input_Cancelled return String is
    begin
-      return "Search Results: query input cancelled";
+      return Localization.Text ("ui.search_results_query_input_cancelled");
    end Message_Search_Query_Input_Cancelled;
 
    function Message_Search_Active_Buffer_Completed
@@ -1098,32 +1113,34 @@ package body Editor.Feature_Search_Results is
    is
    begin
       if Results.Match_Count = 0 then
-         return "Search Results: no matches";
+         return Localization.Text ("ui.search_results_no_matches");
       elsif Results.Match_Count = 1 then
-         return "Search Results: 1 match";
+         return Localization.Text ("ui.search_results_1_match");
       else
-         return "Search Results: " & Editor.Image_Helpers.Trim_Image (Results.Match_Count) & " matches";
+         return Localization.Text
+                  ("ui.tpl.search_results_matches", "match_count",
+                   Localization.Number (Results.Match_Count));
       end if;
    end Message_Search_Active_Buffer_Completed;
 
    function Message_Search_Active_Buffer_Empty_Query return String is
    begin
-      return "Search Results: empty query";
+      return Localization.Text ("ui.search_results_empty_query");
    end Message_Search_Active_Buffer_Empty_Query;
 
    function Message_Search_Active_Buffer_No_Active_Buffer return String is
    begin
-      return "Search Results: no active buffer";
+      return Localization.Text ("ui.search_results_no_active_buffer");
    end Message_Search_Active_Buffer_No_Active_Buffer;
 
    function Message_Search_Query_Input_Focused return String is
    begin
-      return "Search Results: query input active";
+      return Localization.Text ("ui.search_results_query_input_active");
    end Message_Search_Query_Input_Focused;
 
    function Message_Search_Repeat_No_Query return String is
    begin
-      return "Search Results: no query";
+      return Localization.Text ("ui.search_results_no_query");
    end Message_Search_Repeat_No_Query;
 
 end Editor.Feature_Search_Results;

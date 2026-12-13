@@ -6,6 +6,7 @@ with Editor.Buffer_Switcher.Config;
 with Editor.Buffer_Switcher_Contextual_Hints;
 with Editor.Layout;
 with Guikit.Draw;
+with Editor.Localization;
 
 package body Editor.Buffer_Switcher.Surface_Projection is
 
@@ -105,8 +106,8 @@ package body Editor.Buffer_Switcher.Surface_Projection is
           (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Header_Text : constant String :=
         (if Header_Badge_Text'Length > 0
-         then "Open Buffers - " & Header_Badge_Text
-         else "Open Buffers");
+         then Localization.Text ("ui.tpl.open_buffers", "header_badge_text", Header_Badge_Text)
+         else Localization.Text ("ui.open_buffers"));
       Hint_Text : constant String :=
         Editor.Buffer_Switcher_Contextual_Hints.Contextual_Hint_Text (S);
       Preview_Target : constant Editor.Buffers.Buffer_Id :=
@@ -202,7 +203,8 @@ package body Editor.Buffer_Switcher.Surface_Projection is
             Result.Preview_Visible := True;
             Result.Preview_Header :=
               To_Unbounded_String
-                (Truncate_Right ("Preview: " & To_String (Display_Name), Result.Text_Columns));
+                (Truncate_Right (
+                  Localization.Text ("ui.tpl.preview", "display_name", To_String (Display_Name)), Result.Text_Columns));
 
             if Length (Text) = 0 then
                Result.Preview_Empty := To_Unbounded_String ("  <empty buffer>");
@@ -233,7 +235,7 @@ package body Editor.Buffer_Switcher.Surface_Projection is
             end if;
          else
             Result.Preview_Visible := True;
-            Result.Preview_Empty := To_Unbounded_String ("Preview: no selected buffer");
+            Result.Preview_Empty := To_Unbounded_String (Localization.Text ("ui.preview_no_selected_buffer"));
          end if;
       end if;
 

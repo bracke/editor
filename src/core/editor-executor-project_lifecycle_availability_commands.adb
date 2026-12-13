@@ -2,6 +2,7 @@ with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Commands.Availability_Metadata;
 with Editor.Project;
 with Editor.Recent_Projects;
+with Editor.Localization;
 
 package body Editor.Executor.Project_Lifecycle_Availability_Commands is
 
@@ -20,12 +21,13 @@ package body Editor.Executor.Project_Lifecycle_Availability_Commands is
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Switch_Project =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("No target project selected");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_target_project_selected"));
 
          when Editor.Command_Ids.Command_Close_Project
             | Editor.Command_Ids.Command_Clear_Project =>
             if not Has_Project then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No project open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_project_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -34,13 +36,14 @@ package body Editor.Executor.Project_Lifecycle_Availability_Commands is
 
          when Editor.Command_Ids.Command_Clear_Recent_Projects =>
             if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recent projects");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_recent_projects"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Open_Selected_Recent_Project =>
             if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recent project selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_recent_project_selected"));
             else
                declare
                   Total : constant Natural :=
@@ -54,7 +57,7 @@ package body Editor.Executor.Project_Lifecycle_Availability_Commands is
                begin
                   if not Editor.Recent_Projects.Is_Available (Item) then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Selected recent project is unavailable");
+                       (Localization.Text ("ui.selected_recent_project_is_unavailable"));
                   end if;
                end;
             end if;
@@ -62,13 +65,14 @@ package body Editor.Executor.Project_Lifecycle_Availability_Commands is
 
          when Editor.Command_Ids.Command_Remove_Selected_Recent_Project =>
             if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recent project selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_recent_project_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Remove_Missing_Recent_Projects =>
             if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recent projects");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_recent_projects"));
             end if;
             for Index in 1 .. Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) loop
                if not Editor.Recent_Projects.Is_Available
@@ -77,18 +81,19 @@ package body Editor.Executor.Project_Lifecycle_Availability_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
             end loop;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No unavailable recent projects");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_unavailable_recent_projects"));
 
          when Editor.Command_Ids.Command_Select_Next_Recent_Project
             | Editor.Command_Ids.Command_Select_Previous_Recent_Project =>
             if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No recent projects");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_recent_projects"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a project lifecycle command");
+              (Localization.Text ("ui.command_is_not_a_project_lifecycle_command"));
       end case;
    end Project_Lifecycle_Command_Availability;
 

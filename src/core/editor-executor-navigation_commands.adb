@@ -19,6 +19,7 @@ with Editor.Navigation_History;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Navigation_Commands is
 
@@ -49,14 +50,15 @@ package body Editor.Executor.Navigation_Commands is
             | Editor.Command_Ids.Command_Goto_Start
             | Editor.Command_Ids.Command_Goto_End =>
             if not Editor.State.Has_Active_Buffer (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Navigation_Back =>
             if not Editor.Navigation_History.Has_Back (S.Navigation.History) then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No previous navigation location");
+                 (Localization.Text ("ui.no_previous_navigation_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -65,7 +67,7 @@ package body Editor.Executor.Navigation_Commands is
               (S.Navigation.History)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No next navigation location");
+                 (Localization.Text ("ui.no_next_navigation_location"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -74,13 +76,14 @@ package body Editor.Executor.Navigation_Commands is
               and then not Editor.Navigation_History.Has_Forward
                 (S.Navigation.History)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No navigation history");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_navigation_history"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a navigation command");
+              (Localization.Text ("ui.command_is_not_a_navigation_command"));
       end case;
    end Navigation_Command_Availability;
 
@@ -337,7 +340,7 @@ package body Editor.Executor.Navigation_Commands is
         Editor.Executor.Navigation_Target_Missing;
    begin
       if not Editor.Navigation_History.Pop_Back (S.Navigation.History, Target) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No previous navigation location");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_previous_navigation_location"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -347,8 +350,11 @@ package body Editor.Executor.Navigation_Commands is
       then
          Restore_Navigation_Stacks (S, Old_Back, Old_Forward);
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Could not navigate to " & Navigation_Display (Target)
-            & ": " & Navigation_Failure_Detail (Status));
+           (S, Localization.Text
+                 ("ui.tpl.could_not_navigate_to",
+                  Arguments =>
+                    [Localization.Argument_Of ("navigation_display", Navigation_Display (Target)),
+                     Localization.Argument_Of ("navigation_failure_detail", Navigation_Failure_Detail (Status))]));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -357,13 +363,16 @@ package body Editor.Executor.Navigation_Commands is
         (S.Navigation.History, Current);
       if Status = Editor.Executor.Navigation_Target_Invalid_Location then
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Navigated back to " & Navigation_Display (Target)
-            & "; could not move to line "
-            & Ada.Strings.Fixed.Trim
-              (Natural'Image (Target.Line), Ada.Strings.Both));
+           (S, Localization.Text
+                 ("ui.tpl.navigated_back_to_could_not_move_to_line",
+                  Arguments =>
+                    [Localization.Argument_Of ("navigation_display", Navigation_Display (Target)),
+                     Localization.Argument_Of
+                       ("line",
+                        Ada.Strings.Fixed.Trim (Natural'Image (Target.Line), Ada.Strings.Both))]));
       else
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Navigated back to " & Navigation_Display (Target));
+           (S, Localization.Text ("ui.tpl.navigated_back_to", "navigation_display", Navigation_Display (Target)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Navigation_Back;
@@ -385,7 +394,7 @@ package body Editor.Executor.Navigation_Commands is
       if not Editor.Navigation_History.Pop_Forward
         (S.Navigation.History, Target)
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "No next navigation location");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_next_navigation_location"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -395,8 +404,11 @@ package body Editor.Executor.Navigation_Commands is
       then
          Restore_Navigation_Stacks (S, Old_Back, Old_Forward);
          Editor.Executor.Shared_Services.Report_Warning
-           (S, "Could not navigate to " & Navigation_Display (Target)
-            & ": " & Navigation_Failure_Detail (Status));
+           (S, Localization.Text
+                 ("ui.tpl.could_not_navigate_to",
+                  Arguments =>
+                    [Localization.Argument_Of ("navigation_display", Navigation_Display (Target)),
+                     Localization.Argument_Of ("navigation_failure_detail", Navigation_Failure_Detail (Status))]));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -405,13 +417,16 @@ package body Editor.Executor.Navigation_Commands is
         (S.Navigation.History, Current);
       if Status = Editor.Executor.Navigation_Target_Invalid_Location then
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Navigated forward to " & Navigation_Display (Target)
-            & "; could not move to line "
-            & Ada.Strings.Fixed.Trim
-              (Natural'Image (Target.Line), Ada.Strings.Both));
+           (S, Localization.Text
+                 ("ui.tpl.navigated_forward_to_could_not_move_to_line",
+                  Arguments =>
+                    [Localization.Argument_Of ("navigation_display", Navigation_Display (Target)),
+                     Localization.Argument_Of
+                       ("line",
+                        Ada.Strings.Fixed.Trim (Natural'Image (Target.Line), Ada.Strings.Both))]));
       else
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Navigated forward to " & Navigation_Display (Target));
+           (S, Localization.Text ("ui.tpl.navigated_forward_to", "navigation_display", Navigation_Display (Target)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Navigation_Forward;
@@ -423,10 +438,10 @@ package body Editor.Executor.Navigation_Commands is
       if not Editor.Navigation_History.Has_Back (S.Navigation.History)
         and then not Editor.Navigation_History.Has_Forward (S.Navigation.History)
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "No navigation history to clear");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_navigation_history_to_clear"));
       else
          Editor.Navigation_History.Clear (S.Navigation.History);
-         Editor.Executor.Shared_Services.Report_Info (S, "Navigation history cleared");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.navigation_history_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Navigation_History_Clear;
@@ -439,7 +454,7 @@ package body Editor.Executor.Navigation_Commands is
         (S, Editor.Overlay_Focus.Go_To_Line_Overlay);
       Editor.Go_To_Line.Open (S.Surface.Go_To_Line);
       Editor.Go_To_Line.Clear_Error (S.Surface.Go_To_Line);
-      Editor.Executor.Shared_Services.Report_Info (S, "Go To Line shown");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.go_to_line_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Open_Goto_Line;
 
@@ -469,10 +484,10 @@ package body Editor.Executor.Navigation_Commands is
       end Number_Image;
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       elsif S.Caret.Carets.Length = 0 or else Editor.State.Line_Count (S) = 0 then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No current caret location");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_current_caret_location"));
          return;
       end if;
 
@@ -482,7 +497,7 @@ package body Editor.Executor.Navigation_Commands is
       if not Editor.Navigation_History.Is_Recordable (Location)
         or else Location.Line = 0
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No current caret location");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_current_caret_location"));
          return;
       end if;
 
@@ -491,7 +506,9 @@ package body Editor.Executor.Navigation_Commands is
       Editor.Go_To_Line.Open (S.Surface.Go_To_Line);
       Editor.Go_To_Line.Set_Text (S.Surface.Go_To_Line, Number_Image (Location.Line));
       Editor.Executor.Shared_Services.Report_Info
-        (S, "Go To Line target: " & Number_Image (Location.Line));
+        (S, Localization.Text
+              ("ui.tpl.go_to_line_target", "line",
+               Localization.Number (Location.Line)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Prefill_Goto_Line_Current;
 
@@ -508,7 +525,7 @@ package body Editor.Executor.Navigation_Commands is
       else
          Editor.Go_To_Line.Clear (S.Surface.Go_To_Line);
       end if;
-      Editor.Executor.Shared_Services.Report_Info (S, "Go To Line hidden");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.go_to_line_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Close_Goto_Line;
 
@@ -565,19 +582,19 @@ package body Editor.Executor.Navigation_Commands is
       end Same_Goto_Target;
    begin
       if not Editor.Go_To_Line.Is_Open (S.Surface.Go_To_Line) then
-         Report_Goto_Line_Error ("No active overlay");
+         Report_Goto_Line_Error (Localization.Text ("ui.no_active_overlay"));
          return;
       end if;
 
       if Ada.Strings.Fixed.Trim
         (Editor.Go_To_Line.Text (S.Surface.Go_To_Line), Ada.Strings.Both)'Length = 0
       then
-         Report_Goto_Line_Error ("No go-to-line target");
+         Report_Goto_Line_Error (Localization.Text ("ui.no_go_to_line_target"));
          return;
       end if;
 
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Goto_Line_Error ("No active buffer.");
+         Report_Goto_Line_Error (Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
@@ -588,15 +605,16 @@ package body Editor.Executor.Navigation_Commands is
       begin
          case Result.Status is
             when Editor.Go_To_Line.Go_To_Line_Empty =>
-               Report_Goto_Line_Error ("No go-to-line target");
+               Report_Goto_Line_Error (Localization.Text ("ui.no_go_to_line_target"));
                return;
             when Editor.Go_To_Line.Go_To_Line_Invalid =>
-               Report_Goto_Line_Error ("Invalid go-to-line target");
+               Report_Goto_Line_Error (Localization.Text ("ui.invalid_go_to_line_target"));
                return;
             when Editor.Go_To_Line.Go_To_Line_Out_Of_Range =>
                Report_Goto_Line_Error
-                 ("Line " & Number_Image (Result.Line)
-                  & " is outside the active buffer");
+                 (Localization.Text
+                    ("ui.tpl.line_is_outside_the_active_buffer", "line",
+                     Localization.Number (Result.Line)));
                return;
             when Editor.Go_To_Line.Go_To_Line_Valid =>
                null;
@@ -632,7 +650,7 @@ package body Editor.Executor.Navigation_Commands is
             end if;
 
             Editor.Executor.Shared_Services.Report_Info
-              (S, "Already at line " & Target_Text (Result));
+              (S, Localization.Text ("ui.tpl.already_at_line", "target_text", Target_Text (Result)));
             Editor.Render_Cache.Invalidate_All;
             return;
          end if;
@@ -653,7 +671,7 @@ package body Editor.Executor.Navigation_Commands is
          end if;
 
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Went to line " & Target_Text (Result));
+           (S, Localization.Text ("ui.tpl.went_to_line", "target_text", Target_Text (Result)));
          Editor.Render_Cache.Invalidate_All;
       end;
    end Execute_Accept_Goto_Line;
@@ -678,10 +696,10 @@ package body Editor.Executor.Navigation_Commands is
            (Editor.Go_To_Line.Text (S.Surface.Go_To_Line), Ada.Strings.Both)'Length = 0
          then
             Editor.Go_To_Line.Clear_Error (S.Surface.Go_To_Line);
-            Editor.Executor.Shared_Services.Report_Info (S, "No go-to-line query to clear");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_go_to_line_query_to_clear"));
          else
             Editor.Go_To_Line.Set_Text (S.Surface.Go_To_Line, "");
-            Editor.Executor.Shared_Services.Report_Info (S, "Go To Line query cleared");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.go_to_line_query_cleared"));
          end if;
          Editor.Render_Cache.Invalidate_All;
       end if;

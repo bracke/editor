@@ -24,6 +24,7 @@ with Editor.Pending_Transitions;
 with Editor.Project;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.File_Lifecycle_Commands is
 
@@ -73,12 +74,13 @@ package body Editor.Executor.File_Lifecycle_Commands is
       if Editor.Buffers.Global_Count = 0
         or else Active_Id = Editor.Buffers.No_Buffer
       then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_buffer_sentence"));
       end if;
 
       if S.Buffer_Lifecycle.Active_Buffer_Token /= Natural (Active_Id) then
          if not Editor.Buffers.Global_Contains (Active_Id) then
-            return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_active_buffer_sentence"));
          end if;
 
          Effective_File :=
@@ -88,11 +90,12 @@ package body Editor.Executor.File_Lifecycle_Commands is
       end if;
 
       if not Effective_Has_Buffer then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_buffer_sentence"));
       elsif not Effective_File.Has_Path
         or else Length (Effective_File.Path) = 0
       then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No file path for active buffer");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.no_file_path_for_active_buffer"));
       elsif Effective_File.Dirty then
          return Editor.Commands.Availability_Metadata.Unavailable (Dirty_Message);
       end if;
@@ -138,7 +141,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
 
                      if Current.File_Backed_Count = 0 then
                         Result := Editor.Commands.Availability_Metadata.Unavailable
-                          ("Save As required before saving this buffer");
+                          (Localization.Text ("ui.save_as_required_before_saving_this_buffer"));
                         return;
                      end if;
                   end;
@@ -151,7 +154,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                        or else not Editor.Buffers.Global_Contains (Target)
                      then
                         Result := Editor.Commands.Availability_Metadata.Unavailable
-                          ("Selected buffer is no longer open");
+                          (Localization.Text ("ui.selected_buffer_is_no_longer_open"));
                         return;
                      else
                         declare
@@ -163,7 +166,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                               return;
                            elsif not Summary.Has_Path then
                               Result := Editor.Commands.Availability_Metadata.Unavailable
-                                ("Save As required before saving this buffer");
+                                (Localization.Text ("ui.save_as_required_before_saving_this_buffer"));
                               return;
                            end if;
                         end;
@@ -175,7 +178,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
             when Command_Confirm_Close_Discard =>
                if S.Buffer_Lifecycle.Dirty_Close_Prompt_All_Buffers then
                   if Editor.Buffers.Global_Count = 0 then
-                     Result := Editor.Commands.Availability_Metadata.Unavailable ("No buffers open");
+                     Result := Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_buffers_open"));
                      return;
                   elsif not Editor.Executor.Buffer_Close_Prompt_Commands.Dirty_Close_All_Buffer_Review_Current (S) then
                      if not Editor.Executor.Buffer_Close_Prompt_Commands.Dirty_Close_All_Buffer_Identity_Current (S)
@@ -195,7 +199,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                        or else not Editor.Buffers.Global_Contains (Target)
                      then
                         Result := Editor.Commands.Availability_Metadata.Unavailable
-                          ("Selected buffer is no longer open");
+                          (Localization.Text ("ui.selected_buffer_is_no_longer_open"));
                         return;
                      end if;
                   end;
@@ -206,11 +210,11 @@ package body Editor.Executor.File_Lifecycle_Commands is
                | Command_Cancel =>
                return;
             when No_Command =>
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No command");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_command"));
                return;
             when others =>
                Result := Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                return;
          end case;
       end if;
@@ -219,7 +223,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
          case Id is
             when Command_File_Conflict_Overwrite_Disk =>
                if not S.Buffer_Lifecycle.File_Conflict_Prompt_Dirty then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("Buffer is not dirty");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.buffer_is_not_dirty"));
                end if;
                return;
             when Command_File_Conflict_Keep_Buffer
@@ -228,11 +233,11 @@ package body Editor.Executor.File_Lifecycle_Commands is
                | Command_Cancel =>
                return;
             when No_Command =>
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No command");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_command"));
                return;
             when others =>
                Result := Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                return;
          end case;
       end if;
@@ -293,7 +298,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                   | Command_Replace_Current
                   | Command_Replace_All =>
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("Command unavailable while confirmation is pending");
+                    (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                   return;
                when others =>
                   null;
@@ -323,7 +328,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                | Command_Project_Search_Replace_Selected
                | Command_Project_Search_Replace_All_Included =>
                Result := Editor.Commands.Availability_Metadata.Unavailable
-                 ("Command unavailable while confirmation is pending");
+                 (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
                return;
             when others =>
                null;
@@ -338,7 +343,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                Result := Editor.Commands.Availability_Metadata.Available;
             else
                Result := Editor.Commands.Availability_Metadata.Unavailable
-                 ("No close confirmation pending");
+                 (Localization.Text ("ui.no_close_confirmation_pending"));
             end if;
             return;
 
@@ -359,7 +364,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
                       | Editor.Pending_Transitions.Pending_Revert_Active_Buffer
                   then
                      Result := Editor.Commands.Availability_Metadata.Unavailable
-                       ("Reload/revert requires its own explicit confirmation");
+                       (Localization.Text ("ui.reload_revert_requires_its_own_explicit_confirmation"));
                      return;
                   end if;
                end;
@@ -379,7 +384,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
                  and then S.Buffer_Lifecycle.Active_Buffer_Token /= Natural (Active_Id)
                then
                   if not Editor.Buffers.Global_Contains (Active_Id) then
-                     Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                     Result := Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_active_buffer_sentence"));
                      return;
                   end if;
 
@@ -390,12 +396,13 @@ package body Editor.Executor.File_Lifecycle_Commands is
                end if;
 
                if not Effective_Has_Buffer then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                elsif not Effective_File.Has_Path
                  or else Length (Effective_File.Path) = 0
                then
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("No file path for active buffer");
+                    (Localization.Text ("ui.no_file_path_for_active_buffer"));
                end if;
                return;
             end;
@@ -405,7 +412,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
             | Command_File_Conflict_Overwrite_Disk
             | Command_File_Conflict_Cancel =>
             if not S.Buffer_Lifecycle.File_Conflict_Prompt_Active then
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No active file conflict");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_file_conflict"));
             end if;
             return;
 
@@ -419,13 +427,15 @@ package body Editor.Executor.File_Lifecycle_Commands is
                if Editor.Buffers.Global_Count = 0
                  or else Active_Id = Editor.Buffers.No_Buffer
                then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                   return;
                end if;
 
                if S.Buffer_Lifecycle.Active_Buffer_Token /= Natural (Active_Id) then
                   if not Editor.Buffers.Global_Contains (Active_Id) then
-                     Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                     Result := Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_active_buffer_sentence"));
                      return;
                   end if;
 
@@ -436,15 +446,16 @@ package body Editor.Executor.File_Lifecycle_Commands is
                end if;
 
                if not Effective_Has_Buffer then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                elsif not Effective_File.Has_Path
                  or else Length (Effective_File.Path) = 0
                then
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("No file path for active buffer");
+                    (Localization.Text ("ui.no_file_path_for_active_buffer"));
                elsif Effective_File.Dirty then
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("Dirty buffer cannot be reloaded");
+                    (Localization.Text ("ui.dirty_buffer_cannot_be_reloaded"));
                end if;
                return;
             end;
@@ -459,13 +470,15 @@ package body Editor.Executor.File_Lifecycle_Commands is
                if Editor.Buffers.Global_Count = 0
                  or else Active_Id = Editor.Buffers.No_Buffer
                then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                   return;
                end if;
 
                if S.Buffer_Lifecycle.Active_Buffer_Token /= Natural (Active_Id) then
                   if not Editor.Buffers.Global_Contains (Active_Id) then
-                     Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                     Result := Editor.Commands.Availability_Metadata.Unavailable (
+                       Localization.Text ("ui.no_active_buffer_sentence"));
                      return;
                   end if;
 
@@ -476,44 +489,46 @@ package body Editor.Executor.File_Lifecycle_Commands is
                end if;
 
                if not Effective_Has_Buffer then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                elsif not Effective_File.Has_Path
                  or else Length (Effective_File.Path) = 0
                then
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("No file path for active buffer");
+                    (Localization.Text ("ui.no_file_path_for_active_buffer"));
                elsif not Effective_File.Dirty then
                   Result := Editor.Commands.Availability_Metadata.Unavailable
-                    ("No changes to revert");
+                    (Localization.Text ("ui.no_changes_to_revert"));
                end if;
                return;
             end;
 
          when Command_Rename_Buffer_File =>
             Result := Associated_File_Operation_Availability
-              (S, "Dirty buffer file cannot be renamed");
+              (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_renamed"));
             return;
 
          when Command_Delete_Buffer_File =>
             Result := Associated_File_Operation_Availability
-              (S, "Dirty buffer file cannot be deleted");
+              (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_deleted"));
             return;
 
          when Command_Copy_Buffer_File =>
             Result := Associated_File_Operation_Availability
-              (S, "Dirty buffer file cannot be copied");
+              (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_copied"));
             return;
 
          when Command_Move_Buffer_File =>
             Result := Associated_File_Operation_Availability
-              (S, "Dirty buffer file cannot be moved");
+              (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_moved"));
             return;
 
          when Command_Save_File_As =>
             if Editor.Buffers.Global_Count = 0
               or else Editor.Buffers.Global_Active_Buffer = Editor.Buffers.No_Buffer
             then
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return;
 
@@ -528,7 +543,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
 
          when Command_Close_All_Buffers =>
             if Editor.Buffers.Global_Count = 0 then
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No buffers to close");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_buffers_to_close"));
             end if;
             return;
 
@@ -543,7 +559,8 @@ package body Editor.Executor.File_Lifecycle_Commands is
             if S.Buffer_Lifecycle.Has_Reopen_Candidate and then Length (S.Buffer_Lifecycle.Reopen_Candidate_Path) > 0 then
                Result := Editor.Commands.Availability_Metadata.Available;
             else
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No closed buffer to reopen");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_closed_buffer_to_reopen"));
             end if;
             return;
 
@@ -555,17 +572,20 @@ package body Editor.Executor.File_Lifecycle_Commands is
                if Editor.Buffers.Global_Count = 0
                  or else Active_Id = Editor.Buffers.No_Buffer
                then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                   return;
                elsif S.Buffer_Lifecycle.Active_Buffer_Token /= Natural (Active_Id)
                  and then not Editor.Buffers.Global_Contains (Active_Id)
                then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                   return;
                elsif not Has_Buffer (S)
                  and then S.Buffer_Lifecycle.Active_Buffer_Token = Natural (Active_Id)
                then
-                  Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+                  Result := Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_active_buffer_sentence"));
                   return;
                end if;
             end;
@@ -573,9 +593,11 @@ package body Editor.Executor.File_Lifecycle_Commands is
 
          when Command_Close_Other_Buffers =>
             if Editor.Buffers.Global_Count = 0 then
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not Has_Buffer (S) then
-               Result := Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               Result := Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return;
 
@@ -599,7 +621,7 @@ package body Editor.Executor.File_Lifecycle_Commands is
          return Result;
       end if;
       return Editor.Commands.Availability_Metadata.Unavailable
-        ("Command is not a file lifecycle command");
+        (Localization.Text ("ui.command_is_not_a_file_lifecycle_command"));
    end Lifecycle_Command_Availability;
 
    function Execute_Lifecycle_Result_Command

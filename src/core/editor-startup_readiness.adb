@@ -8,6 +8,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
 with Editor.Commands.Name_Metadata;
 with Editor.Configuration_Recovery;
+with Editor.Localization;
 
 
 package body Editor.Startup_Readiness is
@@ -201,13 +202,13 @@ package body Editor.Startup_Readiness is
    function Status_Label (Status : Startup_Domain_Status) return String is
    begin
       case Status is
-         when Startup_Ok => return "ok";
+         when Startup_Ok => return Localization.Text ("ui.ok");
          when Startup_Defaulted => return "defaulted";
          when Startup_Missing_Optional_File => return "missing optional file";
          when Startup_Loaded_With_Warnings => return "loaded with warnings";
          when Startup_Partial_Restore => return "partial restore";
          when Startup_Restore_Failed => return "restore failed";
-         when Startup_Unavailable => return "unavailable";
+         when Startup_Unavailable => return Localization.Text ("ui.unavailable_2");
          when Startup_Not_Requested => return "not requested";
       end case;
    end Status_Label;
@@ -215,20 +216,20 @@ package body Editor.Startup_Readiness is
    function Readiness_Label (Readiness : Startup_Readiness_Label) return String is
    begin
       case Readiness is
-         when Startup_Ready => return "Ready";
-         when Startup_Ready_With_Warnings => return "Ready with warnings";
-         when Startup_First_Run_Ready => return "First-run ready";
-         when Startup_Project_Unavailable => return "Project unavailable";
-         when Startup_Workspace_Partial_Restore => return "Workspace partial restore";
+         when Startup_Ready => return Localization.Text ("ui.ready");
+         when Startup_Ready_With_Warnings => return Localization.Text ("ui.ready_with_warnings");
+         when Startup_First_Run_Ready => return Localization.Text ("ui.first_run_ready");
+         when Startup_Project_Unavailable => return Localization.Text ("ui.project_unavailable");
+         when Startup_Workspace_Partial_Restore => return Localization.Text ("ui.workspace_partial_restore_2");
       end case;
    end Readiness_Label;
 
    function Focus_Label (Focus : Startup_Focus_Owner) return String is
    begin
       case Focus is
-         when Startup_Focus_Editor => return "Editor";
-         when Startup_Focus_File_Tree => return "File Tree";
-         when Startup_Focus_None => return "No text target";
+         when Startup_Focus_Editor => return Localization.Text ("ui.editor");
+         when Startup_Focus_File_Tree => return Localization.Text ("ui.file_tree");
+         when Startup_Focus_None => return Localization.Text ("ui.no_text_target");
       end case;
    end Focus_Label;
 
@@ -333,14 +334,14 @@ package body Editor.Startup_Readiness is
    begin
       case Status is
          when Editor.Settings.Settings_Ok =>
-            return Domain_Row ("Settings", Startup_Ok);
+            return Domain_Row (Localization.Text ("ui.settings"), Startup_Ok);
          when Editor.Settings.Settings_Not_Found =>
             return Domain_Row
-              ("Settings", Startup_Missing_Optional_File,
+              (Localization.Text ("ui.settings"), Startup_Missing_Optional_File,
                Safe_Defaults_Active => True);
          when Editor.Settings.Settings_Partial_Load =>
             return Domain_Row
-              ("Settings", Startup_Loaded_With_Warnings,
+              (Localization.Text ("ui.settings"), Startup_Loaded_With_Warnings,
                Warning_Count => Natural'Max
                  (1, Editor.Settings.Last_Load_Ignored_Count
                      + Editor.Settings.Last_Load_Defaulted_Count),
@@ -351,13 +352,13 @@ package body Editor.Startup_Readiness is
          when Editor.Settings.Settings_Invalid_Format
             | Editor.Settings.Settings_Unsupported_Version =>
             return Domain_Row
-              ("Settings", Startup_Defaulted,
+              (Localization.Text ("ui.settings"), Startup_Defaulted,
                Warning_Count => 1,
                Safe_Defaults_Active => True);
          when Editor.Settings.Settings_Read_Error
             | Editor.Settings.Settings_Write_Error =>
             return Domain_Row
-              ("Settings", Startup_Defaulted,
+              (Localization.Text ("ui.settings"), Startup_Defaulted,
                Error_Count => 1,
                Safe_Defaults_Active => True);
       end case;
@@ -369,14 +370,14 @@ package body Editor.Startup_Readiness is
    begin
       case Status is
          when Editor.Keybinding_Config.Keybinding_Config_Ok =>
-            return Domain_Row ("Keybindings", Startup_Ok);
+            return Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok);
          when Editor.Keybinding_Config.Keybinding_Config_Not_Found =>
             return Domain_Row
-              ("Keybindings", Startup_Missing_Optional_File,
+              (Localization.Text ("ui.keybindings"), Startup_Missing_Optional_File,
                Safe_Defaults_Active => True);
          when Editor.Keybinding_Config.Keybinding_Config_Partial_Load =>
             return Domain_Row
-              ("Keybindings", Startup_Loaded_With_Warnings,
+              (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                Warning_Count => Natural'Max
                  (1, Editor.Keybinding_Config.Last_Load_Ignored_Count),
                Rejected_Entry_Count =>
@@ -389,14 +390,14 @@ package body Editor.Startup_Readiness is
          when Editor.Keybinding_Config.Keybinding_Config_Invalid_Format
             | Editor.Keybinding_Config.Keybinding_Config_Unsupported_Version =>
             return Domain_Row
-              ("Keybindings", Startup_Defaulted,
+              (Localization.Text ("ui.keybindings"), Startup_Defaulted,
                Warning_Count => 1,
                Invalid_Entry_Count => 1,
                Safe_Defaults_Active => True);
          when Editor.Keybinding_Config.Keybinding_Config_Read_Error
             | Editor.Keybinding_Config.Keybinding_Config_Write_Error =>
             return Domain_Row
-              ("Keybindings", Startup_Defaulted,
+              (Localization.Text ("ui.keybindings"), Startup_Defaulted,
                Error_Count => 1,
                Safe_Defaults_Active => True);
       end case;
@@ -408,28 +409,28 @@ package body Editor.Startup_Readiness is
    is
    begin
       if not Restore_Requested then
-         return Domain_Row ("Workspace", Startup_Not_Requested);
+         return Domain_Row (Localization.Text ("ui.workspace"), Startup_Not_Requested);
       end if;
 
       case Status is
          when Editor.Workspace_Persistence.Workspace_Persistence_Ok =>
-            return Domain_Row ("Workspace", Startup_Ok);
+            return Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok);
          when Editor.Workspace_Persistence.Workspace_Persistence_Not_Found =>
-            return Domain_Row ("Workspace", Startup_Missing_Optional_File);
+            return Domain_Row (Localization.Text ("ui.workspace"), Startup_Missing_Optional_File);
          when Editor.Workspace_Persistence.Workspace_Persistence_Partial_Restore =>
             return Domain_Row
-              ("Workspace", Startup_Partial_Restore,
+              (Localization.Text ("ui.workspace"), Startup_Partial_Restore,
                Warning_Count => 1);
          when Editor.Workspace_Persistence.Workspace_Persistence_Invalid_Format
             | Editor.Workspace_Persistence.Workspace_Persistence_Unsupported_Version =>
             return Domain_Row
-              ("Workspace", Startup_Restore_Failed,
+              (Localization.Text ("ui.workspace"), Startup_Restore_Failed,
                Warning_Count => 1,
                Safe_Defaults_Active => True);
          when Editor.Workspace_Persistence.Workspace_Persistence_Read_Error
             | Editor.Workspace_Persistence.Workspace_Persistence_Write_Error =>
             return Domain_Row
-              ("Workspace", Startup_Restore_Failed,
+              (Localization.Text ("ui.workspace"), Startup_Restore_Failed,
                Error_Count => 1,
                Safe_Defaults_Active => True);
       end case;
@@ -441,26 +442,26 @@ package body Editor.Startup_Readiness is
    begin
       case Status is
          when Editor.Recent_Projects.Recent_Project_Ok =>
-            return Domain_Row ("Recent Projects", Startup_Ok);
+            return Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok);
          when Editor.Recent_Projects.Recent_Project_Not_Found =>
-            return Domain_Row ("Recent Projects", Startup_Missing_Optional_File);
+            return Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Missing_Optional_File);
          when Editor.Recent_Projects.Recent_Project_Partial_Load =>
             return Domain_Row
-              ("Recent Projects", Startup_Loaded_With_Warnings,
+              (Localization.Text ("ui.recent_projects"), Startup_Loaded_With_Warnings,
                Warning_Count => Natural'Max
                  (1, Editor.Recent_Projects.Last_Load_Ignored_Count),
                Invalid_Entry_Count =>
                  Editor.Recent_Projects.Last_Load_Ignored_Count);
          when Editor.Recent_Projects.Recent_Project_Invalid_Format =>
             return Domain_Row
-              ("Recent Projects", Startup_Loaded_With_Warnings,
+              (Localization.Text ("ui.recent_projects"), Startup_Loaded_With_Warnings,
                Warning_Count => 1,
                Invalid_Entry_Count => 1,
                Safe_Defaults_Active => True);
          when Editor.Recent_Projects.Recent_Project_Read_Error
             | Editor.Recent_Projects.Recent_Project_Write_Error =>
             return Domain_Row
-              ("Recent Projects", Startup_Unavailable,
+              (Localization.Text ("ui.recent_projects"), Startup_Unavailable,
                Error_Count => 1,
                Safe_Defaults_Active => True);
       end case;
@@ -470,22 +471,22 @@ package body Editor.Startup_Readiness is
       Result : Startup_Summary;
    begin
       Append (Result, Domain_Row
-        ("Settings", Startup_Missing_Optional_File,
+        (Localization.Text ("ui.settings"), Startup_Missing_Optional_File,
          Safe_Defaults_Active => True));
       Append (Result, Domain_Row
-        ("Keybindings", Startup_Missing_Optional_File,
+        (Localization.Text ("ui.keybindings"), Startup_Missing_Optional_File,
          Safe_Defaults_Active => True));
-      Append (Result, Domain_Row ("Workspace", Startup_Missing_Optional_File));
-      Append (Result, Domain_Row ("Recent Projects", Startup_Missing_Optional_File));
-      Append (Result, Domain_Row ("Project Restore", Startup_Not_Requested));
-      Append (Result, Domain_Row ("Open File Restore", Startup_Not_Requested));
-      Append (Result, Domain_Row ("Panel/Layout Restore", Startup_Not_Requested));
+      Append (Result, Domain_Row (Localization.Text ("ui.workspace"), Startup_Missing_Optional_File));
+      Append (Result, Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Missing_Optional_File));
+      Append (Result, Domain_Row (Localization.Text ("ui.project_restore"), Startup_Not_Requested));
+      Append (Result, Domain_Row (Localization.Text ("ui.open_file_restore"), Startup_Not_Requested));
+      Append (Result, Domain_Row (Localization.Text ("ui.panel_layout_restore"), Startup_Not_Requested));
       Result.First_Run := True;
       Result.Readiness := Startup_First_Run_Ready;
       Result.Safe_Focus := Startup_Focus_None;
       Result.Primary_Message := To_Unbounded_String
         ("Ready. Default settings active. Default keybindings active. No workspace restored. No recent projects.");
-      Result.Action_Suggestion := To_Unbounded_String ("Open a project to begin.");
+      Result.Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.open_a_project_to_begin"));
       Normalize (Result);
       return Result;
    end Build_First_Run_Summary;
@@ -527,13 +528,13 @@ package body Editor.Startup_Readiness is
 
       if Project_Missing then
          Project_Row := Domain_Row
-           ("Project Restore", Startup_Unavailable,
+           (Localization.Text ("ui.project_restore"), Startup_Unavailable,
             Warning_Count => 1,
             Missing_File_Count => 1);
       elsif Project_Restored then
-         Project_Row := Domain_Row ("Project Restore", Startup_Ok);
+         Project_Row := Domain_Row (Localization.Text ("ui.project_restore"), Startup_Ok);
       else
-         Project_Row := Domain_Row ("Project Restore", Startup_Not_Requested);
+         Project_Row := Domain_Row (Localization.Text ("ui.project_restore"), Startup_Not_Requested);
       end if;
       Append (Result, Project_Row);
 
@@ -541,28 +542,28 @@ package body Editor.Startup_Readiness is
         or else (Files_Restored > 0 and then Files_Not_Attempted > 0)
       then
          File_Row := Domain_Row
-           ("Open File Restore", Startup_Partial_Restore,
+           (Localization.Text ("ui.open_file_restore"), Startup_Partial_Restore,
             Warning_Count => Natural'Max
               (1, Files_Missing + Files_Not_Attempted),
             Missing_File_Count => Files_Missing,
             Restored_File_Count => Files_Restored);
       elsif Files_Restored > 0 then
          File_Row := Domain_Row
-           ("Open File Restore", Startup_Ok,
+           (Localization.Text ("ui.open_file_restore"), Startup_Ok,
             Restored_File_Count => Files_Restored);
       else
-         File_Row := Domain_Row ("Open File Restore", Startup_Not_Requested);
+         File_Row := Domain_Row (Localization.Text ("ui.open_file_restore"), Startup_Not_Requested);
       end if;
       Append (Result, File_Row);
 
       if Panel_Layout_Warnings > 0 then
          Panel_Row := Domain_Row
-           ("Panel/Layout Restore", Startup_Loaded_With_Warnings,
+           (Localization.Text ("ui.panel_layout_restore"), Startup_Loaded_With_Warnings,
             Warning_Count => Panel_Layout_Warnings);
       elsif Panel_Layout_Restored then
-         Panel_Row := Domain_Row ("Panel/Layout Restore", Startup_Ok);
+         Panel_Row := Domain_Row (Localization.Text ("ui.panel_layout_restore"), Startup_Ok);
       else
-         Panel_Row := Domain_Row ("Panel/Layout Restore", Startup_Not_Requested);
+         Panel_Row := Domain_Row (Localization.Text ("ui.panel_layout_restore"), Startup_Not_Requested);
       end if;
       Append (Result, Panel_Row);
 
@@ -583,18 +584,21 @@ package body Editor.Startup_Readiness is
          Result.Readiness := Startup_First_Run_Ready;
          Result.Primary_Message := To_Unbounded_String
            ("Ready. Default settings active. Default keybindings active. No workspace restored. No recent projects.");
-         Result.Action_Suggestion := To_Unbounded_String ("Open a project to begin.");
+         Result.Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.open_a_project_to_begin"));
       elsif Project_Missing then
          Result.Readiness := Startup_Project_Unavailable;
-         Result.Primary_Message := To_Unbounded_String ("Editor ready with workspace project unavailable.");
-         Result.Action_Suggestion := To_Unbounded_String ("Open configuration recovery or choose another project.");
+         Result.Primary_Message := To_Unbounded_String (
+           Localization.Text ("ui.editor_ready_with_workspace_project_unavailable_sentence"));
+         Result.Action_Suggestion := To_Unbounded_String (
+           Localization.Text ("ui.open_configuration_recovery_or_choose_another_project"));
       elsif Files_Missing > 0
         or else Workspace_Row.Status = Startup_Partial_Restore
       then
          Result.Readiness := Startup_Workspace_Partial_Restore;
          Result.Primary_Message := To_Unbounded_String
-           ("Workspace restored with missing files skipped.");
-         Result.Action_Suggestion := To_Unbounded_String ("Open configuration recovery for details.");
+           (Localization.Text ("ui.workspace_restored_with_missing_files_skipped_sentence"));
+         Result.Action_Suggestion := To_Unbounded_String (
+           Localization.Text ("ui.open_configuration_recovery_for_details"));
       elsif Result.Warning_Count > 0 or else Result.Error_Count > 0
         or else Has_Status_Issue (Settings_Row)
         or else Has_Status_Issue (Keybindings_Row)
@@ -603,11 +607,11 @@ package body Editor.Startup_Readiness is
       then
          Result.Readiness := Startup_Ready_With_Warnings;
          Result.Primary_Message := To_Unbounded_String
-           ("Editor ready with configuration warnings.");
-         Result.Action_Suggestion := To_Unbounded_String ("Run configuration audit.");
+           (Localization.Text ("ui.editor_ready_with_configuration_warnings_sentence"));
+         Result.Action_Suggestion := To_Unbounded_String (Localization.Text ("ui.run_configuration_audit"));
       else
          Result.Readiness := Startup_Ready;
-         Result.Primary_Message := To_Unbounded_String ("Editor ready.");
+         Result.Primary_Message := To_Unbounded_String (Localization.Text ("ui.editor_ready_sentence"));
          Result.Action_Suggestion := Null_Unbounded_String;
       end if;
 
@@ -947,7 +951,7 @@ package body Editor.Startup_Readiness is
          Runtime_Status.Rejected_Entry_Count := Runtime_Rejected;
          Runtime_Status.Safe_Defaults_Active := Runtime_Defaults;
          Runtime_Status.User_Action_Suggestion :=
-           Bounded ("Startup restore details");
+           Bounded (Localization.Text ("ui.startup_restore_details"));
          if Runtime_Errors > 0 then
             Runtime_Status.Load_Status :=
               Editor.Configuration_Recovery.Domain_Malformed;
@@ -994,35 +998,35 @@ package body Editor.Startup_Readiness is
       case Summary.Readiness is
          when Startup_Ready =>
             if Summary.Safe_Default_Domain_Count > 0 then
-               return "Ready — defaults active";
+               return Localization.Text ("ui.ready_defaults_active");
             else
-               return "Ready";
+               return Localization.Text ("ui.ready");
             end if;
          when Startup_Ready_With_Warnings =>
             if Summary.Safe_Default_Domain_Count > 0 then
-               return "Ready with warnings — defaults active";
+               return Localization.Text ("ui.ready_with_warnings_defaults_active");
             else
-               return "Ready with warnings";
+               return Localization.Text ("ui.ready_with_warnings");
             end if;
          when Startup_First_Run_Ready =>
-            return "Ready — first run";
+            return Localization.Text ("ui.ready_first_run");
          when Startup_Project_Unavailable =>
             if Summary.Safe_Default_Domain_Count > 0
               and then Summary.Restored_File_Count > 0
             then
-               return "Project unavailable — files restored — defaults active";
+               return Localization.Text ("ui.project_unavailable_files_restored_defaults_active");
             elsif Summary.Safe_Default_Domain_Count > 0 then
-               return "Project unavailable — defaults active";
+               return Localization.Text ("ui.project_unavailable_defaults_active");
             elsif Summary.Restored_File_Count > 0 then
-               return "Project unavailable — files restored";
+               return Localization.Text ("ui.project_unavailable_files_restored");
             else
-               return "Project unavailable";
+               return Localization.Text ("ui.project_unavailable");
             end if;
          when Startup_Workspace_Partial_Restore =>
             if Summary.Safe_Default_Domain_Count > 0 then
-               return "Workspace partial restore — defaults active";
+               return Localization.Text ("ui.workspace_partial_restore_defaults_active");
             else
-               return "Workspace partial restore";
+               return Localization.Text ("ui.workspace_partial_restore_2");
             end if;
       end case;
    end Status_Bar_Label;
@@ -1082,13 +1086,13 @@ package body Editor.Startup_Readiness is
       Summary : Startup_Summary;
    begin
       Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Defaulted,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Defaulted,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Keybindings", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Rejected_Entry_Count => 2),
-         Domain_Row ("Workspace", Startup_Partial_Restore,
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Partial_Restore,
                      Warning_Count => 1),
-         Domain_Row ("Recent Projects", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Invalid_Entry_Count => 1),
          Files_Restored => 1,
          Files_Missing => 2,
@@ -1186,10 +1190,10 @@ package body Editor.Startup_Readiness is
 
    function Assert_Startup_Routes_Restore_Through_Lifecycle return Boolean is
       Summary : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Ok),
-         Domain_Row ("Recent Projects", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok),
          Project_Restored => True,
          Files_Restored => 2,
          Files_Missing => 0,
@@ -1197,18 +1201,18 @@ package body Editor.Startup_Readiness is
    begin
       return Summary.Project_Restore_Uses_Lifecycle
         and then Summary.File_Restore_Uses_Lifecycle
-        and then Summary.Rows (5).Label = To_Unbounded_String ("Project Restore")
-        and then Summary.Rows (6).Label = To_Unbounded_String ("Open File Restore")
+        and then Summary.Rows (5).Label = To_Unbounded_String (Localization.Text ("ui.project_restore"))
+        and then Summary.Rows (6).Label = To_Unbounded_String (Localization.Text ("ui.open_file_restore"))
         and then Summary.Rows (5).Status = Startup_Ok
         and then Summary.Rows (6).Status = Startup_Ok;
    end Assert_Startup_Routes_Restore_Through_Lifecycle;
 
    function Assert_Startup_Project_Surfaces_Initialized_Cleanly return Boolean is
       Summary : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Ok),
-         Domain_Row ("Recent Projects", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok),
          Project_Restored => True,
          Files_Restored => 0,
          Files_Missing => 0,
@@ -1216,7 +1220,7 @@ package body Editor.Startup_Readiness is
          Panel_Layout_Restored => False);
    begin
       return Summary.Project_Surfaces_Initialized
-        and then Summary.Rows (7).Label = To_Unbounded_String ("Panel/Layout Restore")
+        and then Summary.Rows (7).Label = To_Unbounded_String (Localization.Text ("ui.panel_layout_restore"))
         and then Summary.Rows (7).Status = Startup_Not_Requested
         and then Summary.Safe_Focus = Startup_Focus_File_Tree
         and then Summary.Restored_File_Count = 0
@@ -1225,10 +1229,10 @@ package body Editor.Startup_Readiness is
 
    function Assert_Startup_Restores_No_Pending_Confirmation return Boolean is
       Summary : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Partial_Restore, Warning_Count => 1),
-         Domain_Row ("Recent Projects", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Partial_Restore, Warning_Count => 1),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok),
          Project_Restored => True,
          Files_Restored => 1,
          Files_Missing => 1,
@@ -1243,12 +1247,12 @@ package body Editor.Startup_Readiness is
 
    function Assert_Startup_Recovery_View_Is_Bounded return Boolean is
       Summary : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Defaulted, Warning_Count => 1,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Defaulted, Warning_Count => 1,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Keybindings", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Rejected_Entry_Count => 2),
-         Domain_Row ("Workspace", Startup_Partial_Restore, Warning_Count => 1),
-         Domain_Row ("Recent Projects", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Partial_Restore, Warning_Count => 1),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Invalid_Entry_Count => 1),
          Project_Missing => True,
          Files_Restored => 1,
@@ -1270,16 +1274,16 @@ package body Editor.Startup_Readiness is
 
    function Assert_Startup_Aggregate_Counts_Match_Rows return Boolean is
       Summary : Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Defaulted,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Defaulted,
                      Warning_Count => 1,
                      Invalid_Entry_Count => 1,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Keybindings", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                      Warning_Count => 2, Rejected_Entry_Count => 2,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Workspace", Startup_Partial_Restore,
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Partial_Restore,
                      Warning_Count => 1, Missing_File_Count => 3),
-         Domain_Row ("Recent Projects", Startup_Loaded_With_Warnings,
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Invalid_Entry_Count => 4),
          Project_Restored => True,
          Files_Restored => 2,
@@ -1329,46 +1333,46 @@ package body Editor.Startup_Readiness is
    function Assert_Startup_Readiness_Coherent return Boolean is
       First : constant Startup_Summary := Build_First_Run_Summary;
       Partial : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Loaded_With_Warnings,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                      Warning_Count => 1, Rejected_Entry_Count => 1),
-         Domain_Row ("Workspace", Startup_Partial_Restore,
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Partial_Restore,
                      Warning_Count => 1),
-         Domain_Row ("Recent Projects", Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok),
          Project_Restored => True,
          Files_Restored => 1,
          Files_Missing => 1,
          Active_Buffer_Restored => True);
       Missing_Project : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Ok),
-         Domain_Row ("Recent Projects", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok),
          Project_Missing => True);
       Defaulted_Settings : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Defaulted, Warning_Count => 1,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Defaulted, Warning_Count => 1,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Ok),
-         Domain_Row ("Recent Projects", Startup_Ok));
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok));
       Partial_Keybindings : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Loaded_With_Warnings,
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Loaded_With_Warnings,
                      Warning_Count => 2,
                      Rejected_Entry_Count => 2,
                      Safe_Defaults_Active => True),
-         Domain_Row ("Workspace", Startup_Ok),
-         Domain_Row ("Recent Projects", Startup_Ok));
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok));
       Malformed_Workspace : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
          Status_From_Workspace
            (Editor.Workspace_Persistence.Workspace_Persistence_Invalid_Format),
-         Domain_Row ("Recent Projects", Startup_Ok));
+         Domain_Row (Localization.Text ("ui.recent_projects"), Startup_Ok));
       Malformed_Recent : constant Startup_Summary := Build_Startup_Summary
-        (Domain_Row ("Settings", Startup_Ok),
-         Domain_Row ("Keybindings", Startup_Ok),
-         Domain_Row ("Workspace", Startup_Ok),
+        (Domain_Row (Localization.Text ("ui.settings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.keybindings"), Startup_Ok),
+         Domain_Row (Localization.Text ("ui.workspace"), Startup_Ok),
          Status_From_Recent_Projects
            (Editor.Recent_Projects.Recent_Project_Invalid_Format));
    begin

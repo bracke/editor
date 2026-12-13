@@ -5,6 +5,7 @@ with Editor.Commands.Descriptors;
 with Editor.Commands.Name_Metadata;
 with Editor.Keybindings;
 with Editor.Text_Helpers;
+with Editor.Localization;
 
 package body Editor.Command_Palette.Help is
 
@@ -309,28 +310,29 @@ package body Editor.Command_Palette.Help is
       Result.Non_Bindable_Command := not D.Bindable;
       Result.Keybinding_Label :=
         (if not Config.Show_Keybindings
-         then To_Unbounded_String ("Keybindings hidden")
+         then To_Unbounded_String (Localization.Text ("ui.keybindings_hidden"))
          elsif Result.Has_Active_Keybinding
          then Active_Keybinding_Label
          elsif D.Bindable
          then To_Unbounded_String ("Unbound")
-         else To_Unbounded_String ("Non-bindable"));
+         else To_Unbounded_String (Localization.Text ("ui.non_bindable")));
       Result.Bindability_Label :=
-        To_Unbounded_String ((if D.Bindable then "Bindable" else "Non-bindable"));
+        To_Unbounded_String ((if D.Bindable then "Bindable" else Localization.Text ("ui.non_bindable")));
       Result.Visibility_Label :=
         To_Unbounded_String
           ((case D.Visibility is
-            when Editor.Commands.Descriptors.Palette_Command => "Visible in Command Palette",
+            when Editor.Commands.Descriptors.Palette_Command => Localization.Text ("ui.visible_in_command_palette"),
             when Editor.Commands.Descriptors.Hidden_Command => "Hidden"));
       Result.Classification_Label := To_Unbounded_String
         (Product_Facing_Classification_Label
            (Editor.Commands.Descriptors.Classification_Label (Candidate.Id)));
       Result.Availability_Label :=
-        To_Unbounded_String ((if Candidate.Available then "Available" else "Unavailable"));
+        To_Unbounded_String ((if Candidate.Available then Localization.Text ("ui.available") else
+          Localization.Text ("ui.unavailable")));
       Result.Unavailable_Reason :=
         (if Candidate.Available then Null_Unbounded_String
          elsif Length (Candidate.Reason) > 0 then Candidate.Reason
-         else To_Unbounded_String ("Command not available here"));
+         else To_Unbounded_String (Localization.Text ("ui.command_not_available_here")));
       Result.Surface_Relevance_Label := To_Unbounded_String
         (Editor.Commands.Descriptors.Surface_Relevance_Label (Candidate.Id));
       Result.State_Context_Label := Command_State_Contexts (Candidate.Id);

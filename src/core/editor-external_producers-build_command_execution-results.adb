@@ -26,6 +26,7 @@ with Editor.External_Producers.Build_Command_Execution.Feedback; use Editor.Exte
 with Editor.External_Producers.Build_Command_Execution.Preflight; use Editor.External_Producers.Build_Command_Execution.Preflight;
 with Editor.External_Producers.Build_Command_Execution.Fixture_Gates; use Editor.External_Producers.Build_Command_Execution.Fixture_Gates;
 with Editor.External_Producers.Build_Command_Execution.Real_Process; use Editor.External_Producers.Build_Command_Execution.Real_Process;
+with Editor.Localization;
 
 package body Editor.External_Producers.Build_Command_Execution.Results is
 
@@ -205,7 +206,7 @@ package body Editor.External_Producers.Build_Command_Execution.Results is
          return
            (Build_Result      => Build_Result,
             Diagnostic_Result => Diagnostic_Result,
-            Command_Message   => To_Unbounded_String ("Build: execution disabled"));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.build_execution_disabled")));
       end if;
 
       if Gate.Allow_Real_Build_Tool_Execution then
@@ -233,7 +234,7 @@ package body Editor.External_Producers.Build_Command_Execution.Results is
          Mode := Select_Process_Runner_Mode (Gate, Gate.Process_Policy);
          if Mode = Process_Execution_Disabled then
             Build_Result := Build_Build_Run_Result (Build_Run_Not_Available);
-            Message := To_Unbounded_String ("Build: execution disabled");
+            Message := To_Unbounded_String (Localization.Text ("ui.build_execution_disabled"));
          else
             Process_Result := Execute_Process_Request_Gated_With_State
               (S, Preflight.Process_Request, Gate.Process_Policy, Supplied_Result);
@@ -282,7 +283,7 @@ package body Editor.External_Producers.Build_Command_Execution.Results is
          return
            (Build_Result      => Build_Result,
             Diagnostic_Result => Diagnostic_Result,
-            Command_Message   => To_Unbounded_String ("Build: fixture execution disabled"));
+            Command_Message   => To_Unbounded_String (Localization.Text ("ui.build_fixture_execution_disabled")));
       end if;
 
       if Validate_Build_Run_Request_Status (Request) /= Build_Request_Valid then

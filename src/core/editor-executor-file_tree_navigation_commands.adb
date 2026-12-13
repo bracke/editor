@@ -16,6 +16,7 @@ with Editor.Project;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.Panels;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Navigation_Commands is
 
@@ -26,7 +27,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Editor.Executor.Clear_Restore_Feedback_Current (S);
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          Editor.Focus_Management.Restore_Focus_To_Editor (S);
          Editor.Render_Cache.Invalidate_All;
          return;
@@ -65,7 +66,8 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
    is
    begin
       Editor.File_Tree_View.Move_Selection_By
-        (S.Surface.File_Tree_View, S.Surface.File_Tree, -Integer (Editor.Executor.File_Tree_Visible_Row_Count_For_View));
+        (S.Surface.File_Tree_View, S.Surface.File_Tree,
+         -Integer (Editor.Executor.File_Tree_Visible_Row_Count_For_View));
       Editor.Executor.Validate_File_Tree_View (S);
       Editor.Render_Cache.Invalidate_All;
    end Execute_File_Tree_Page_Up;
@@ -88,10 +90,10 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Summary : Editor.File_Tree.File_Tree_Node_Summary;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No File Tree node selected");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       end if;
 
@@ -101,7 +103,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
          --  only.  Directory activation remains explicit through
          --  expand/collapse/toggle commands, so status/directory rows cannot
          --  masquerade as file opens.
-         Editor.Executor.Shared_Services.Report_Warning (S, "Selected row is not a file");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.selected_row_is_not_a_file"));
       elsif not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
@@ -111,7 +113,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
          --  the Executor.  Opening a selected File Tree row must not become an
          --  escape hatch to a recent-project or absolute path outside the
          --  active project root.
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
       else
          --  Use the canonical explicit open/focus route rather than a
          --  File-Tree-specific filesystem preflight.  Existing buffers,
@@ -161,7 +163,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
                    (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
                then
                   Editor.Executor.Shared_Services.Report_Error
-                    (S, "Target path is outside the project");
+                    (S, Localization.Text ("ui.target_path_is_outside_the_project"));
                else
                   Editor.File_Tree.Toggle_Expanded (S.Surface.File_Tree, Node);
                end if;
@@ -178,7 +180,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
                    (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
                then
                   Editor.Executor.Shared_Services.Report_Error
-                    (S, "Target path is outside the project");
+                    (S, Localization.Text ("ui.target_path_is_outside_the_project"));
                else
                   Editor.Executor.File_Open_Commands.Execute_Open_File
                     (S, To_String (Summary.Absolute_Path));
@@ -200,7 +202,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
          --  before the same project-context and boundary checks used by the
          --  actual row action.
          if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-            Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+            Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
             return;
          elsif not Editor.File_Tree.Contains (S.Surface.File_Tree, Hit.Node_Id) then
             return;
@@ -213,7 +215,7 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
                  (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
                then
                   Editor.Executor.Shared_Services.Report_Error
-                    (S, "Target path is outside the project");
+                    (S, Localization.Text ("ui.target_path_is_outside_the_project"));
                   return;
                end if;
             end;
@@ -236,10 +238,10 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Summary : Editor.File_Tree.File_Tree_Node_Summary;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No File Tree node selected");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       end if;
 
@@ -247,19 +249,19 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       if not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Summary.Kind /= Editor.File_Tree.Directory_Node then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Selected row is not a directory");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.selected_row_is_not_a_directory"));
          return;
       end if;
 
       if Summary.Is_Expanded then
-         Editor.Executor.Shared_Services.Report_Info (S, "File Tree directory already expanded");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.file_tree_directory_already_expanded"));
       else
          Editor.File_Tree.Set_Expanded (S.Surface.File_Tree, Node, True);
          Editor.Executor.Select_File_Tree_Node (S, Node);
-         Editor.Executor.Shared_Services.Report_Success (S, "File Tree directory expanded");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_directory_expanded"));
       end if;
 
       Editor.Executor.Validate_File_Tree_View (S);
@@ -274,10 +276,10 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Summary : Editor.File_Tree.File_Tree_Node_Summary;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No File Tree node selected");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       end if;
 
@@ -285,20 +287,21 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       if not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Summary.Kind /= Editor.File_Tree.Directory_Node then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Selected row is not a directory");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.selected_row_is_not_a_directory"));
          return;
       elsif not Summary.Is_Expanded then
-         Editor.Executor.Shared_Services.Report_Info (S, "File Tree directory already collapsed");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.file_tree_directory_already_collapsed"));
          return;
       end if;
 
       Editor.File_Tree.Set_Expanded (S.Surface.File_Tree, Node, False);
       Editor.Executor.Select_File_Tree_Node (S, Node);
       Editor.Executor.Validate_File_Tree_View (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "File Tree directory collapsed");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_directory_collapsed"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_File_Tree_Collapse_Selected;
 
@@ -310,10 +313,10 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Summary : Editor.File_Tree.File_Tree_Node_Summary;
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif not Found then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No File Tree node selected");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_file_tree_node_selected"));
          return;
       end if;
 
@@ -321,10 +324,10 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       if not Editor.Project.Is_Under_Project
         (S.Project_Runtime.Project, To_String (Summary.Absolute_Path))
       then
-         Editor.Executor.Shared_Services.Report_Error (S, "Target path is outside the project");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.target_path_is_outside_the_project"));
          return;
       elsif Summary.Kind /= Editor.File_Tree.Directory_Node then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Selected row is not a directory");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.selected_row_is_not_a_directory"));
          return;
       end if;
 
@@ -332,9 +335,9 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
       Editor.Executor.Select_File_Tree_Node (S, Node);
       Editor.Executor.Validate_File_Tree_View (S);
       if Summary.Is_Expanded then
-         Editor.Executor.Shared_Services.Report_Success (S, "File Tree directory collapsed");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_directory_collapsed"));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "File Tree directory expanded");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_directory_expanded"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_File_Tree_Toggle_Selected;
@@ -346,17 +349,17 @@ package body Editor.Executor.File_Tree_Navigation_Commands is
    is
    begin
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "No project open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.no_project_open"));
          return;
       elsif Editor.File_Tree.Is_Empty (S.Surface.File_Tree) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "File Tree unavailable");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.file_tree_unavailable"));
          return;
       end if;
 
       Editor.File_Tree.Collapse_All (S.Surface.File_Tree);
       Editor.File_Tree_View.Set_Selected_Row_Index (S.Surface.File_Tree_View, 1);
       Editor.Executor.Validate_File_Tree_View (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "File Tree collapsed");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.file_tree_collapsed"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_File_Tree_Collapse_All;
 

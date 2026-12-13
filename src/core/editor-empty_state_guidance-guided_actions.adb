@@ -10,6 +10,7 @@ with Editor.Empty_State_Guidance.Surfaces;
 with Editor.Messages;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 package body Editor.Empty_State_Guidance.Guided_Actions is
@@ -35,15 +36,15 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
         Editor.Commands.Descriptors.Descriptor (Command);
    begin
       if Command = Editor.Command_Ids.Command_Build_Acknowledge_Consent then
-         return "Consent required";
+         return Localization.Text ("ui.consent_required");
       elsif D.Target_Prompt_Capable or else D.Requires_Explicit_Target then
-         return "Requires input";
+         return Localization.Text ("ui.requires_input");
       elsif D.Destructive then
-         return "Requires confirmation";
+         return Localization.Text ("ui.requires_confirmation");
       elsif D.Lifecycle then
-         return "Project/file safety check";
+         return Localization.Text ("ui.project_file_safety_check");
       elsif D.Configuration then
-         return "Configuration safety check";
+         return Localization.Text ("ui.configuration_safety_check");
       else
          return "";
       end if;
@@ -136,7 +137,8 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
          R.Availability_Label :=
            To_Unbounded_String
              (Suggested_Action_Label_With_Guard
-                ((if R.Available then "Available" else "Unavailable"), Command));
+                ((if R.Available then Localization.Text ("ui.available") else
+                  Localization.Text ("ui.unavailable")), Command));
          if not R.Available then
             R.Unavailable_Reason :=
               To_Unbounded_String (Editor.Commands.Availability_Metadata.Unavailable_Reason (A));
@@ -144,7 +146,7 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
                R.Availability_Label :=
                  To_Unbounded_String
                    (Suggested_Action_Label_With_Guard
-                      ("Unavailable: " & To_String (R.Unavailable_Reason),
+                      (Localization.Text ("ui.tpl.unavailable_reason", "reason", To_String (R.Unavailable_Reason)),
                        Command));
             end if;
          end if;
@@ -215,13 +217,13 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
       if Length (Suggestion.Availability_Label) > 0 then
          return To_String (Suggestion.Availability_Label);
       elsif Suggestion.Available then
-         return Suggested_Action_Label_With_Guard ("Available", Suggestion.Command);
+         return Suggested_Action_Label_With_Guard (Localization.Text ("ui.available"), Suggestion.Command);
       elsif Length (Suggestion.Unavailable_Reason) > 0 then
          return Suggested_Action_Label_With_Guard
-           ("Unavailable: " & To_String (Suggestion.Unavailable_Reason),
+           (Localization.Text ("ui.tpl.unavailable_reason", "reason", To_String (Suggestion.Unavailable_Reason)),
             Suggestion.Command);
       else
-         return Suggested_Action_Label_With_Guard ("Unavailable", Suggestion.Command);
+         return Suggested_Action_Label_With_Guard (Localization.Text ("ui.unavailable"), Suggestion.Command);
       end if;
    end Suggested_Action_Availability_Label;
 
@@ -414,7 +416,7 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
 
       if Pending_Confirmation_Blocks_Suggestion (Resolved) then
          Editor.Messages.Push_Info
-           (S.Panel.Messages, "Finish the pending confirmation before using guided actions");
+           (S.Panel.Messages, Localization.Text ("ui.finish_the_pending_confirmation_before_using_guided_acti"));
          return Editor.Command_Execution.Unavailable (Resolved);
       end if;
 
@@ -449,7 +451,7 @@ package body Editor.Empty_State_Guidance.Guided_Actions is
 
       if Pending_Confirmation_Blocks_Suggestion (Suggestion.Command) then
          Editor.Messages.Push_Info
-           (S.Panel.Messages, "Finish the pending confirmation before using guided actions");
+           (S.Panel.Messages, Localization.Text ("ui.finish_the_pending_confirmation_before_using_guided_acti"));
          return Editor.Command_Execution.Unavailable (Suggestion.Command);
       end if;
 

@@ -15,6 +15,7 @@ with Editor.Command_Palette.Rows;
 with Editor.Command_Palette.State;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Localization;
 
 
 
@@ -1189,7 +1190,7 @@ package body Editor.Command_Palette is
          elsif Length (C.Reason) > 0 then
             return C.Reason;
          else
-            return To_Unbounded_String ("Command not available here");
+            return To_Unbounded_String (Localization.Text ("ui.command_not_available_here"));
          end if;
       end Reason_For;
 
@@ -1251,11 +1252,11 @@ package body Editor.Command_Palette is
                 ((if Has_Filtered_Candidate and then not Config.Show_Unavailable_Commands
                   then
                     (if Query_Is_Empty
-                     then "No available commands"
-                     else "No available commands match " & '"' & Query_Text & '"')
+                     then Localization.Text ("ui.no_available_commands")
+                     else Localization.Text ("ui.tpl.no_available_commands_match", "query_text", Query_Text))
                   elsif Query_Is_Empty
-                  then "No commands"
-                  else "No commands match " & '"' & Query_Text & '"'));
+                  then Localization.Text ("ui.no_commands")
+                  else Localization.Text ("ui.tpl.no_commands_match", "query_text", Query_Text)));
          begin
             Result.Rows.Append
               (Command_Palette_Row'
@@ -1282,7 +1283,7 @@ package body Editor.Command_Palette is
       then
          declare
             Help_Text : constant Unbounded_String :=
-              To_Unbounded_String ("Type to search commands");
+              To_Unbounded_String (Localization.Text ("ui.type_to_search_commands"));
          begin
             Result.Rows.Append
               (Command_Palette_Row'
@@ -1352,7 +1353,7 @@ package body Editor.Command_Palette is
                      Keybinding_Text : constant Unbounded_String :=
                        (if Config.Show_Keybindings
                         then Help.Keybinding_Label
-                        else To_Unbounded_String ("Keybindings hidden"));
+                        else To_Unbounded_String (Localization.Text ("ui.keybindings_hidden")));
                      Help_Text : constant Unbounded_String :=
                        Help.Stable_Name & " | "
                        & Help.Category_Label & " | "
@@ -1404,8 +1405,8 @@ package body Editor.Command_Palette is
             Empty_Text : constant Unbounded_String :=
               To_Unbounded_String
                 ((if Query_Is_Empty
-                  then "No available commands"
-                  else "No available commands match " & '"' & Query_Text & '"'));
+                  then Localization.Text ("ui.no_available_commands")
+                  else Localization.Text ("ui.tpl.no_available_commands_match", "query_text", Query_Text)));
          begin
             Result.Rows.Append
               (Command_Palette_Row'

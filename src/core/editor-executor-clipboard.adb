@@ -10,6 +10,7 @@ with Editor.Cursors; use Editor.Cursors;
 with Editor.Clipboard;
 with Editor.History;
 with Editor.Selection;
+with Editor.Localization;
 use type Editor.Selection.Selection_Validation_Status;
 
 package body Editor.Executor.Clipboard is
@@ -28,12 +29,13 @@ package body Editor.Executor.Clipboard is
    begin
       case Status is
          when Editor.Selection.Selection_No_Active_Buffer =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+            return Editor.Commands.Availability_Metadata.Unavailable (
+              Localization.Text ("ui.no_active_buffer_sentence"));
          when Editor.Selection.Selection_No_Caret
             | Editor.Selection.Selection_Empty =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("No selected text");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_selected_text"));
          when Editor.Selection.Selection_Invalid =>
-            return Editor.Commands.Availability_Metadata.Unavailable ("Invalid selection");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.invalid_selection"));
          when Editor.Selection.Selection_Ok =>
             return Editor.Commands.Availability_Metadata.Available;
       end case;

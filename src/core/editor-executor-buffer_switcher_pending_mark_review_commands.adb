@@ -8,6 +8,7 @@ with Editor.Executor.Buffer_Switcher_Shared;
 with Editor.Executor.Shared_Services;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
 
@@ -48,16 +49,16 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
       Editor.Buffer_Switcher.Show_Pending_Marked_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher_After_Selected_Action
         (S, Editor.Buffers.No_Buffer, 1);
       if Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-         Report_Info (S, "No pending marked targets remain open");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_targets_remain_open"));
       else
-         Report_Success (S, "Pending marked review shown");
+         Report_Success (S, Localization.Text ("ui.pending_marked_review_shown"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Review_Show;
@@ -71,7 +72,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
         (S,
          Editor.Buffers.No_Buffer,
          Editor.Buffer_Switcher.Selected_Row_Index (S.Surface.Buffer_Switcher));
-      Report_Success (S, "Pending marked review hidden");
+      Report_Success (S, Localization.Text ("ui.pending_marked_review_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Review_Hide;
 
@@ -95,7 +96,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets
         (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_pruned_pending_close_targets"));
          return;
       end if;
 
@@ -105,8 +106,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       Open_Count := Editor.Buffer_Switcher.Open_Pruned_Pending_Marked_Close_Target_Count
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Report_Info
-        (S, "Pruned pending close targets:" & Natural'Image (Pruned_Count)
-         & ";" & Natural'Image (Open_Count) & " still open");
+        (S, Localization.Text
+              ("ui.tpl.pruned_pending_close_targets_still_open",
+               Arguments =>
+                 [Localization.Argument_Of ("pruned_count", Localization.Number (Pruned_Count)),
+                  Localization.Argument_Of ("open_count", Localization.Number (Open_Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Pruned_Summary;
 
@@ -117,13 +121,13 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets
         (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_pruned_pending_close_targets"));
       elsif Editor.Buffer_Switcher.Select_Next_Pruned_Pending_Marked_Buffer
         (S.Surface.Buffer_Switcher)
       then
-         Report_Success (S, "Selected next pruned pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_next_pruned_pending_close_target"));
       else
-         Report_Info (S, "No open pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_open_pruned_pending_close_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Pruned_Next;
@@ -135,13 +139,13 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets
         (S.Surface.Buffer_Switcher)
       then
-         Report_Info (S, "No pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_pruned_pending_close_targets"));
       elsif Editor.Buffer_Switcher.Select_Previous_Pruned_Pending_Marked_Buffer
         (S.Surface.Buffer_Switcher)
       then
-         Report_Success (S, "Selected previous pruned pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_previous_pruned_pending_close_target"));
       else
-         Report_Info (S, "No open pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_open_pruned_pending_close_targets"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Pruned_Previous;
@@ -153,7 +157,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       Editor.Buffer_Switcher.Show_Pruned_Pending_Marked_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher (S);
       Normalize_Switcher_Preview_Target (S);
-      Report_Success (S, "Pruned pending review shown");
+      Report_Success (S, Localization.Text ("ui.pruned_pending_review_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Pruned_Review_Show;
 
@@ -164,7 +168,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       Editor.Buffer_Switcher.Hide_Pruned_Pending_Marked_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher (S);
       Normalize_Switcher_Preview_Target (S);
-      Report_Success (S, "Pruned pending review hidden");
+      Report_Success (S, Localization.Text ("ui.pruned_pending_review_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Pruned_Review_Hide;
 
@@ -191,7 +195,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
@@ -199,8 +203,11 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       Open_Count := Editor.Buffer_Switcher.Pending_Marked_Open_Count
         (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI);
       Report_Info
-        (S, "Pending marked close:" & Natural'Image (Captured_Count)
-         & " targets;" & Natural'Image (Open_Count) & " still open");
+        (S, Localization.Text
+              ("ui.tpl.pending_marked_close_targets_still_open",
+               Arguments =>
+                 [Localization.Argument_Of ("captured_count", Localization.Number (Captured_Count)),
+                  Localization.Argument_Of ("open_count", Localization.Number (Open_Count))]));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Summary;
 
@@ -211,12 +218,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
       elsif Editor.Buffer_Switcher.Select_Next_Pending_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected next pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_next_pending_close_target"));
       else
-         Report_Info (S, "No pending marked targets remain open");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_targets_remain_open"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Next;
@@ -228,12 +235,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
       elsif Editor.Buffer_Switcher.Select_Previous_Pending_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Report_Success (S, "Selected previous pending close target");
+         Report_Success (S, Localization.Text ("ui.selected_previous_pending_close_target"));
       else
-         Report_Info (S, "No pending marked targets remain open");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_targets_remain_open"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Previous;
@@ -252,7 +259,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -260,14 +267,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
         or else Row.Id = Editor.Buffers.No_Buffer
         or else not Editor.Buffers.Global_Contains (Row.Id)
       then
-         Report_Info (S, "No selected pending close target");
+         Report_Info (S, Localization.Text ("ui.no_selected_pending_close_target"));
          return;
       end if;
 
       if not Editor.Buffer_Switcher.Is_Pending_Marked_Close_Target
         (S.Surface.Buffer_Switcher, Row.Id)
       then
-         Report_Info (S, "Selected buffer is not a pending close target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_pending_close_target"));
          return;
       end if;
 
@@ -282,18 +289,21 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
          Remaining);
 
       if not Removed then
-         Report_Info (S, "Selected buffer is not a pending close target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_pending_close_target"));
          return;
       end if;
 
       Recompute_Buffer_Switcher_After_Selected_Action
         (S, Editor.Buffers.No_Buffer, Fallback);
       if Remaining = 0 then
-         Report_Info (S, "No pending marked targets remain");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_targets_remain"));
       else
          Report_Success
-           (S, "Removed " & To_String (Name) & " from pending close; pending close now has"
-            & Natural'Image (Remaining) & " targets");
+           (S, Localization.Text
+                 ("ui.tpl.removed_from_pending_close_pending_close_now_has_t",
+                  Arguments =>
+                    [Localization.Argument_Of ("name", To_String (Name)),
+                     Localization.Argument_Of ("remaining", Localization.Number (Remaining))]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Remove_Selected;
@@ -310,12 +320,12 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
       if not Editor.Buffer_Switcher.Has_Pruned_Pending_Marked_Close_Targets (S.Surface.Buffer_Switcher) then
-         Report_Info (S, "No pruned pending close targets");
+         Report_Info (S, Localization.Text ("ui.no_pruned_pending_close_targets"));
          return;
       end if;
 
@@ -334,15 +344,17 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
             Name := To_Unbounded_String
               (Editor.Buffer_Switcher.Last_Pruned_Pending_Marked_Close_Target_Name (S.Surface.Buffer_Switcher));
          end if;
-         Report_Info (S, "Could not restore " & To_String (Name) & "; buffer is no longer open");
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.could_not_restore_buffer_is_no_longer_open", "name",
+                            To_String (Name)));
          return;
       end if;
 
       Recompute_Buffer_Switcher_After_Selected_Action (S, Target, Fallback);
       if Remaining = 1 then
-         Report_Success (S, "Restored 1 pending close target");
+         Report_Success (S, Localization.Text ("ui.restored_1_pending_close_target"));
       else
-         Report_Success (S, "Restored " & To_String (Name) & " to pending close");
+         Report_Success (S, Localization.Text ("ui.tpl.restored_to_pending_close", "name", To_String (Name)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Restore_Last_Pruned;
@@ -361,7 +373,7 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Report_Info (S, "No pending marked action");
+         Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -369,14 +381,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
         or else Row.Id = Editor.Buffers.No_Buffer
         or else not Editor.Buffers.Global_Contains (Row.Id)
       then
-         Report_Info (S, "No selected pending close target");
+         Report_Info (S, Localization.Text ("ui.no_selected_pending_close_target"));
          return;
       end if;
 
       if not Editor.Buffer_Switcher.Is_Pruned_Pending_Marked_Close_Target
         (S.Surface.Buffer_Switcher, Row.Id)
       then
-         Report_Info (S, "Selected buffer is not a pruned pending close target");
+         Report_Info (S, Localization.Text ("ui.selected_buffer_is_not_a_pruned_pending_close_target"));
          return;
       end if;
 
@@ -392,12 +404,14 @@ package body Editor.Executor.Buffer_Switcher_Pending_Mark_Review_Commands is
          Remaining);
 
       if not Restored then
-         Report_Info (S, "Could not restore " & To_String (Name) & "; buffer is no longer open");
+         Report_Info (S, Localization.Text
+                           ("ui.tpl.could_not_restore_buffer_is_no_longer_open", "name",
+                            To_String (Name)));
          return;
       end if;
 
       Recompute_Buffer_Switcher_After_Selected_Action (S, Row.Id, Fallback);
-      Report_Success (S, "Restored " & To_String (Name) & " to pending close");
+      Report_Success (S, Localization.Text ("ui.tpl.restored_to_pending_close", "name", To_String (Name)));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Pending_Mark_Restore_Selected_Pruned;
 

@@ -18,6 +18,7 @@ with Editor.Render_Cache;
 with Editor.Search;
 with Editor.Selection;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Find_Replace_Commands is
 
@@ -56,15 +57,17 @@ package body Editor.Executor.Find_Replace_Commands is
 
          when Command_Find_From_Selection =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif not Has_Selection then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No selected text");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_selected_text"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Find_From_Active_Word =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -73,30 +76,30 @@ package body Editor.Executor.Find_Replace_Commands is
               (S, Editor.Overlay_Focus.Active_Find_Prompt_Overlay)
               or else not S.Search.Active_Find_Prompt
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Replace_Hide =>
             if not S.Search.Active_Replace_Prompt then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Replace_Text_Set =>
             if not S.Search.Active_Replace_Prompt then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Replace_Text_Clear =>
             if not S.Search.Active_Replace_Prompt then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Length (S.Search.Active_Replace_Text) = 0
               and then Length (S.Search.Active_Replace_Error_Message) = 0
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No replacement text to clear");
+                 (Localization.Text ("ui.no_replacement_text_to_clear"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -105,7 +108,7 @@ package body Editor.Executor.Find_Replace_Commands is
               (S, Editor.Overlay_Focus.Active_Find_Prompt_Overlay)
               or else not S.Search.Active_Find_Prompt
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -114,9 +117,9 @@ package body Editor.Executor.Find_Replace_Commands is
               (S, Editor.Overlay_Focus.Active_Find_Prompt_Overlay)
               or else not S.Search.Active_Find_Prompt
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Length (S.Search.Active_Find_Query) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No find query");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_find_query"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -130,15 +133,16 @@ package body Editor.Executor.Find_Replace_Commands is
             if not Editor.Executor.Active_Find_Commands.Has_Find_Target_Buffer
               (S)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif Length (S.Search.Active_Find_Query) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No find query");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_find_query"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a find/replace command");
+              (Localization.Text ("ui.command_is_not_a_find_replace_command"));
       end case;
    end Find_Replace_Command_Availability;
 
@@ -296,9 +300,9 @@ package body Editor.Executor.Find_Replace_Commands is
      (S : in out Editor.State.State_Type) is
    begin
       S.Search.Active_Replace_Error_Message :=
-        To_Unbounded_String ("Replacement text must be single-line");
+        To_Unbounded_String (Localization.Text ("ui.replacement_text_must_be_single_line"));
       Editor.Executor.Shared_Services.Report_Warning
-        (S, "Replacement text must be single-line");
+        (S, Localization.Text ("ui.replacement_text_must_be_single_line"));
       Editor.Render_Cache.Invalidate_All;
    end Report_Invalid_Replace_Text;
 
@@ -428,11 +432,11 @@ package body Editor.Executor.Find_Replace_Commands is
       Before := S;
 
       if not Editor.Executor.Active_Find_Commands.Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Length (S.Search.Active_Replace_Error_Message) > 0 then
@@ -448,7 +452,7 @@ package body Editor.Executor.Find_Replace_Commands is
         and then S.Search.Active_Find_Source_Buffer_Token =
           Editor.Executor.Active_Feature_Buffer_Token (S)
       then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -456,7 +460,7 @@ package body Editor.Executor.Find_Replace_Commands is
       Editor.Executor.Active_Find_Commands.Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -471,7 +475,7 @@ package body Editor.Executor.Find_Replace_Commands is
       Match := Editor.Executor.Active_Find_Commands.Find_Match_By_Ordinal
         (S, Ordinal);
       if not Editor.Search.Has_Match (Match) then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -493,9 +497,9 @@ package body Editor.Executor.Find_Replace_Commands is
          Select_Active_Find_At_Or_After_Index (S, Edit_Origin);
       end if;
       if S.Search.Active_Find_Matches.Is_Empty then
-         Report_Success (S, "Replaced current match; no more matches");
+         Report_Success (S, Localization.Text ("ui.replaced_current_match_no_more_matches"));
       else
-         Report_Success (S, "Replaced current match");
+         Report_Success (S, Localization.Text ("ui.replaced_current_match"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_Current;
@@ -514,11 +518,11 @@ package body Editor.Executor.Find_Replace_Commands is
       Before := S;
 
       if not Editor.Executor.Active_Find_Commands.Has_Find_Target_Buffer (S) then
-         Report_Warning (S, "No active buffer.");
+         Report_Warning (S, Localization.Text ("ui.no_active_buffer_sentence"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Query'Length = 0 then
-         Report_Info (S, "No find query");
+         Report_Info (S, Localization.Text ("ui.no_find_query"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif Length (S.Search.Active_Replace_Error_Message) > 0 then
@@ -532,7 +536,7 @@ package body Editor.Executor.Find_Replace_Commands is
       Editor.Executor.Active_Find_Commands.Recompute_Active_Find_Matches (S);
       Count := Natural (S.Search.Active_Find_Matches.Length);
       if Count = 0 then
-         Report_Info (S, "No matches");
+         Report_Info (S, Localization.Text ("ui.no_matches"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -552,9 +556,11 @@ package body Editor.Executor.Find_Replace_Commands is
       S.Search.Active_Replace_Error_Message := Null_Unbounded_String;
       Recompute_Find_After_Replace (S, Edit_Origin);
       if Count = 1 then
-         Report_Success (S, "Replaced 1 match");
+         Report_Success (S, Localization.Text ("ui.replaced_1_match"));
       else
-         Report_Success (S, "Replaced " & Image_Of (Count) & " matches");
+         Report_Success (S, Localization.Text
+                              ("ui.tpl.replaced_matches", "count",
+                               Localization.Number (Count)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_All;

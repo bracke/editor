@@ -12,6 +12,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.List_Panel;
 with Guikit.Widgets;
+with Editor.Localization;
 
 package body Editor.Quick_Open.Surface_Rendering is
 
@@ -39,16 +40,16 @@ package body Editor.Quick_Open.Surface_Rendering is
       if Length (Snapshot.Empty_Message) > 0 then
          return To_String (Snapshot.Empty_Message);
       elsif not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         return "No project open";
+         return Localization.Text ("ui.no_project_open");
       elsif Editor.Project.Known_File_Count (S.Project_Runtime.Project) = 0 then
-         return "No project files";
+         return Localization.Text ("ui.no_project_files");
       elsif Length (Snapshot.Query) > 0
         or else Snapshot.File_Kind_Filter /= Editor.Quick_Open.All_Files
         or else Length (Snapshot.Path_Scope) > 0
       then
-         return "No Quick Open matches.";
+         return Localization.Text ("ui.no_quick_open_matches");
       else
-         return "No project files";
+         return Localization.Text ("ui.no_project_files");
       end if;
    end Empty_Text;
 
@@ -67,16 +68,16 @@ package body Editor.Quick_Open.Surface_Rendering is
       end Append_Marker;
    begin
       if Candidate.Is_Open then
-         Append_Marker (Shown ("open"));
+         Append_Marker (Shown (Localization.Text ("ui.open")));
       end if;
       if Candidate.Is_Active then
-         Append_Marker (Shown ("active"));
+         Append_Marker (Shown (Localization.Text ("ui.active")));
       end if;
       if Candidate.Is_Dirty then
-         Append_Marker (Shown ("dirty"));
+         Append_Marker (Shown (Localization.Text ("ui.dirty")));
       end if;
       if Candidate.Is_Recent then
-         Append_Marker (Shown ("recent"));
+         Append_Marker (Shown (Localization.Text ("ui.recent")));
       end if;
       return To_String (Result);
    end Marker_Text;
@@ -203,8 +204,8 @@ package body Editor.Quick_Open.Surface_Rendering is
             Height => 0,
             Text => To_Unbounded_String
               ((if Length (Snapshot.Header_Text) > 0
-                then Shown ("Quick Open") & "  " & Shown_Parts (To_String (Snapshot.Header_Text))
-                else Shown ("Quick Open"))),
+                then Shown (Localization.Text ("ui.quick_open")) & "  " & Shown_Parts (To_String (Snapshot.Header_Text))
+                else Shown (Localization.Text ("ui.quick_open")))),
             Color => Guikit.Draw.Text_Color,
             others => <>));
 

@@ -26,6 +26,7 @@ with Editor.External_Producers.Build_Command_Execution.Preflight; use Editor.Ext
 with Editor.External_Producers.Build_Command_Execution.Fixture_Gates; use Editor.External_Producers.Build_Command_Execution.Fixture_Gates;
 with Editor.External_Producers.Build_Command_Execution.Real_Process; use Editor.External_Producers.Build_Command_Execution.Real_Process;
 with Editor.External_Producers.Build_Command_Execution.Results; use Editor.External_Producers.Build_Command_Execution.Results;
+with Editor.Localization;
 
 package body Editor.External_Producers.Build_Command_Execution.Feedback is
 
@@ -38,23 +39,23 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
    begin
       case Status is
          when Build_Run_Succeeded =>
-            return "Build: succeeded";
+            return Localization.Text ("ui.build_succeeded");
          when Build_Run_Failed =>
-            return "Build: failed";
+            return Localization.Text ("ui.build_failed");
          when Build_Run_Not_Available =>
-            return "Build: not available";
+            return Localization.Text ("ui.build_not_available");
          when Build_Run_Rejected =>
-            return "Build: rejected";
+            return Localization.Text ("ui.build_rejected");
          when Build_Run_Execution_Error =>
-            return "Build: execution error";
+            return Localization.Text ("ui.build_execution_error");
          when Build_Run_Timed_Out =>
-            return "Build: timed out";
+            return Localization.Text ("ui.build_timed_out_2");
          when Build_Run_Cancelled =>
-            return "Build: cancelled";
+            return Localization.Text ("ui.build_cancelled_2");
          when Build_Run_Cancellation_Unsupported =>
-            return "Build: cancellation unsupported";
+            return Localization.Text ("ui.build_cancellation_unsupported");
          when Build_Run_Output_Truncated =>
-            return "Build: output truncated";
+            return Localization.Text ("ui.build_output_truncated_2");
       end case;
    end Build_Status_Label;
 
@@ -63,24 +64,24 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
    begin
       case Status is
          when Real_Build_Fixture_Valid =>
-            return "Build: build fixture accepted";
+            return Localization.Text ("ui.build_build_fixture_accepted");
          when Real_Build_Fixture_Rejected_Disabled =>
-            return "Build: real build fixture disabled";
+            return Localization.Text ("ui.build_real_build_fixture_disabled");
          when Real_Build_Fixture_Rejected_Implicit_Source =>
-            return "Build: explicit build request required";
+            return Localization.Text ("ui.build_explicit_build_request_required");
          when Real_Build_Fixture_Rejected_Working_Context =>
-            return "Build: working directory unsupported";
+            return Localization.Text ("ui.build_working_directory_unsupported");
          when Real_Build_Fixture_Rejected_Shell =>
-            return "Build: shell execution disabled";
+            return Localization.Text ("ui.build_shell_execution_disabled");
          when Real_Build_Fixture_Rejected_Opaque_Arguments =>
-            return "Build: structured arguments required";
+            return Localization.Text ("ui.build_structured_arguments_required");
          when Real_Build_Fixture_Not_Available =>
-            return "Build: build fixture unavailable";
+            return Localization.Text ("ui.build_build_fixture_unavailable");
          when Real_Build_Fixture_Rejected_Unknown_Fixture
             | Real_Build_Fixture_Rejected_Provenance
             | Real_Build_Fixture_Rejected_Custom_Tool
             | Real_Build_Fixture_Rejected_Ambiguous_Gate =>
-            return "Build: build fixture rejected";
+            return Localization.Text ("ui.build_build_fixture_rejected");
       end case;
    end Real_Build_Tool_Fixture_Rejection_Feedback;
 
@@ -99,11 +100,11 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
         To_Unbounded_String
           (case Build_Result.Status is
               when Build_Run_Timed_Out =>
-                 "Build failed: timed out",
+                 Localization.Text ("ui.build_failed_timed_out"),
               when Build_Run_Cancelled =>
-                 "Build cancelled",
+                 Localization.Text ("ui.build_cancelled"),
               when Build_Run_Cancellation_Unsupported =>
-                 "Build unavailable: cancellation unsupported",
+                 Localization.Text ("ui.build_unavailable_cancellation_unsupported"),
               when others =>
                  Build_Status_Label (Build_Result.Status));
    begin
@@ -113,9 +114,9 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
          Append
            (Source => Message,
             New_Item => To_Unbounded_String
-              (", ingested "
-               & Editor.Image_Helpers.Trim_Image (Accepted)
-               & " diagnostics"));
+              (Localization.Text
+                 ("ui.tpl.ingested_diagnostics", "accepted",
+                  Localization.Number (Accepted))));
       elsif Build_Result.Status in Build_Run_Succeeded | Build_Run_Failed
         and then Diagnostic_Result.Ingestion.Parse_Input_Count > 0
       then
@@ -126,9 +127,9 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
             Append
               (Source => Message,
                New_Item => To_Unbounded_String
-                 (", ignored "
-                  & Editor.Image_Helpers.Trim_Image (Ignored)
-                  & " lines"));
+                 (Localization.Text
+                    ("ui.tpl.ignored_lines", "ignored",
+                     Localization.Number (Ignored))));
          end if;
       end if;
 
@@ -136,9 +137,9 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
          Append
            (Source => Message,
             New_Item => To_Unbounded_String
-              (", rejected "
-               & Editor.Image_Helpers.Trim_Image (Rejected)
-               & " malformed lines"));
+              (Localization.Text
+                 ("ui.tpl.rejected_malformed_lines", "rejected",
+                  Localization.Number (Rejected))));
       end if;
 
       return To_String (Message);
@@ -156,17 +157,18 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
    begin
       if not Diagnostics_Ingestion_Allowed then
          if Build_Result.Status in Build_Run_Succeeded | Build_Run_Failed then
-            return Build_Status_Label (Build_Result.Status)
-              & ", diagnostics ingestion disabled";
+            return Localization.Text
+                     ("ui.tpl.diagnostics_ingestion_disabled", "build_status_label",
+                      Build_Status_Label (Build_Result.Status));
          else
-            return "Build: diagnostics ingestion disabled";
+            return Localization.Text ("ui.build_diagnostics_ingestion_disabled");
          end if;
       end if;
 
       if Build_Result.Status = Build_Run_Not_Available
         and then Diagnostic_Result.Ingestion.Parse_Input_Count = 0
       then
-         return "Build: real execution unavailable";
+         return Localization.Text ("ui.build_real_execution_unavailable");
       end if;
 
       return To_String (Message);
@@ -180,19 +182,19 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
          if Result.Build_Request_Status = Build_Request_Rejected_Provenance
            or else Result.Build_Request_Status = Build_Request_Rejected_Unknown_Provenance
          then
-            return "Build: user opt-in required";
+            return Localization.Text ("ui.build_user_opt_in_required");
          else
             return Build_Request_Rejection_Feedback (Result.Build_Request_Status);
          end if;
       elsif Result.Process_Request_Status /= Process_Request_Valid then
          if Result.Process_Request_Status = Process_Request_Rejected_Execution_Disabled then
-            return "Build: real build execution disabled";
+            return Localization.Text ("ui.build_real_build_execution_disabled");
          else
             return Process_Request_Rejection_Feedback
               (Result.Process_Request_Status);
          end if;
       else
-         return "Build: accepted";
+         return Localization.Text ("ui.build_accepted");
       end if;
    end Build_User_Opt_In_Build_Feedback;
 
@@ -208,53 +210,55 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
             case Result.Build_Result.Status is
                when Build_Run_Succeeded =>
                   if Ingested > 0 then
-                     return "Build: succeeded, ingested"
-                       & Natural'Image (Ingested) & " diagnostics";
+                     return Localization.Text
+                              ("ui.tpl.build_succeeded_ingested_diagnostics", "ingested",
+                               Localization.Number (Ingested));
                   else
-                     return "Build: succeeded";
+                     return Localization.Text ("ui.build_succeeded");
                   end if;
                when Build_Run_Failed =>
                   if Ingested > 0 then
-                     return "Build: failed, ingested"
-                       & Natural'Image (Ingested) & " diagnostics";
+                     return Localization.Text
+                              ("ui.tpl.build_failed_ingested_diagnostics", "ingested",
+                               Localization.Number (Ingested));
                   else
-                     return "Build: failed";
+                     return Localization.Text ("ui.build_failed");
                   end if;
                when Build_Run_Not_Available =>
-                  return "Build: real execution unavailable";
+                  return Localization.Text ("ui.build_real_execution_unavailable");
                when Build_Run_Rejected =>
-                  return "Build: rejected";
+                  return Localization.Text ("ui.build_rejected");
                when Build_Run_Execution_Error =>
-                  return "Build: execution error";
+                  return Localization.Text ("ui.build_execution_error");
                when Build_Run_Timed_Out =>
-                  return "Build failed: timed out";
+                  return Localization.Text ("ui.build_failed_timed_out");
                when Build_Run_Cancelled =>
-                  return "Build cancelled";
+                  return Localization.Text ("ui.build_cancelled");
                when Build_Run_Cancellation_Unsupported =>
-                  return "Build unavailable: cancellation unsupported";
+                  return Localization.Text ("ui.build_unavailable_cancellation_unsupported");
                when Build_Run_Output_Truncated =>
-                  return "Build: output truncated";
+                  return Localization.Text ("ui.build_output_truncated_2");
             end case;
          when User_Build_Context_Rejected_Missing_Context
             | User_Build_Context_Rejected_Missing_Request
             | User_Build_Context_Rejected_Provenance =>
-            return "Build: user opt-in required";
+            return Localization.Text ("ui.build_user_opt_in_required");
          when User_Build_Context_Rejected_Missing_Gate =>
-            return "Build: real build execution disabled";
+            return Localization.Text ("ui.build_real_build_execution_disabled");
          when User_Build_Context_Rejected_Missing_Consent =>
-            return "Build: execution consent required";
+            return Localization.Text ("ui.build_execution_consent_required");
          when User_Build_Context_Rejected_Implicit_Source =>
-            return "Build: explicit build request required";
+            return Localization.Text ("ui.build_explicit_build_request_required");
          when User_Build_Context_Rejected_Custom_Tool =>
-            return "Build: custom build tool not supported";
+            return Localization.Text ("ui.build_custom_build_tool_not_supported");
          when User_Build_Context_Rejected_Opaque_Arguments =>
-            return "Build: structured arguments required";
+            return Localization.Text ("ui.build_structured_arguments_required");
          when User_Build_Context_Rejected_Shell =>
-            return "Build: shell execution disabled";
+            return Localization.Text ("ui.build_shell_execution_disabled");
          when User_Build_Context_Rejected_Working_Context =>
-            return "Build: working directory unsupported";
+            return Localization.Text ("ui.build_working_directory_unsupported");
          when User_Build_Context_Rejected_Ambiguous_Execution_Path =>
-            return "Build: invalid build command context";
+            return Localization.Text ("ui.build_invalid_build_command_context");
       end case;
    end Build_User_Opt_In_Command_Feedback;
 
@@ -264,15 +268,16 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
    is
    begin
       if Build_Result.Status = Build_Run_Not_Available then
-         return "Build: build fixture unavailable";
+         return Localization.Text ("ui.build_build_fixture_unavailable");
       elsif Build_Result.Status = Build_Run_Rejected then
-         return "Build: build fixture rejected";
+         return Localization.Text ("ui.build_build_fixture_rejected");
       elsif Build_Result.Status in Build_Run_Succeeded | Build_Run_Failed
         and then Diagnostic_Result.Ingestion.Parse_Input_Count > 0
         and then Diagnostic_Result.Ingestion.Ingestion_Result.Accepted_Count = 0
       then
-         return Build_Status_Label (Build_Result.Status)
-           & ", no diagnostics parsed";
+         return Localization.Text
+                  ("ui.tpl.no_diagnostics_parsed", "build_status_label",
+                   Build_Status_Label (Build_Result.Status));
       else
          return Build_Build_Command_Feedback (Build_Result, Diagnostic_Result);
       end if;
@@ -284,17 +289,17 @@ package body Editor.External_Producers.Build_Command_Execution.Feedback is
    begin
       case Status is
          when Fixture_Request_Valid =>
-            return "Build: fixture accepted";
+            return Localization.Text ("ui.build_fixture_accepted");
          when Fixture_Request_Rejected_Disabled =>
-            return "Build: fixture execution disabled";
+            return Localization.Text ("ui.build_fixture_execution_disabled");
          when Fixture_Request_Not_Available =>
-            return "Build: fixture unavailable";
+            return Localization.Text ("ui.build_fixture_unavailable");
          when Fixture_Request_Rejected_Unknown_Fixture
             | Fixture_Request_Rejected_Shell
             | Fixture_Request_Rejected_Opaque_Arguments
             | Fixture_Request_Rejected_Invalid_Argument
             | Fixture_Request_Rejected_Output_Limit =>
-            return "Build: fixture rejected";
+            return Localization.Text ("ui.build_fixture_rejected");
       end case;
    end Process_Fixture_Rejection_Feedback;
 

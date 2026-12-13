@@ -10,6 +10,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.List_Panel;
+with Editor.Localization;
 
 package body Editor.Problems.Surface_Rendering is
 
@@ -156,11 +157,15 @@ package body Editor.Problems.Surface_Rendering is
                   Editor.Problems.Severity_Filter (View)))
             & " | "
             & Shown
-                ("filter: "
-                 & Editor.Problems.Severity_Filter_Label
-                     (Editor.Problems.Severity_Filter (View)))
-            & " | " & Shown ("sort: " & Editor.Problems.Sort_Mode_Label (View.Sort_Mode))
-            & " | " & Shown ("group: " & Editor.Problems.Group_Mode_Label (View.Group_Mode))
+                (Localization.Text
+                   ("ui.tpl.problems_filter", "mode",
+                    Editor.Problems.Severity_Filter_Label (Editor.Problems.Severity_Filter (View))))
+            & " | " & Shown (Localization.Text
+                               ("ui.tpl.problems_sort", "mode",
+                                Editor.Problems.Sort_Mode_Label (View.Sort_Mode)))
+            & " | " & Shown (Localization.Text
+                               ("ui.tpl.problems_group", "mode",
+                                Editor.Problems.Group_Mode_Label (View.Group_Mode)))
             & " | " & Shown (Editor.Problems.Header_Action_Hint (View)),
             Float (Geometry.X + Cell_W),
             Float (Geometry.Y),

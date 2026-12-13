@@ -18,6 +18,7 @@ with Editor.Executor.Buffer_Switcher_Shared;
 with Editor.Messages;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Mark_Commands is
 
@@ -73,17 +74,19 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Row   : Editor.Buffer_Switcher.Rows.Buffer_Switcher_Row;
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       end if;
 
       Row := Editor.Executor.Buffer_Switcher_Shared.Selected_Switcher_Buffer
         (S, Found);
       if not Found then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
       elsif Row.Id = Editor.Buffers.No_Buffer then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected row is not a buffer");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_row_is_not_a_buffer"));
       elsif not Editor.Buffers.Global_Contains (Row.Id) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected buffer is no longer open");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_buffer_is_no_longer_open"));
       end if;
 
       return Editor.Commands.Availability_Metadata.Available;
@@ -121,9 +124,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Note_Set
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Note_Clear =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Has_Marked_Open_Buffers (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No marked buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_marked_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -132,7 +135,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Review_Hide
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Summary =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -140,12 +143,13 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
             if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             elsif Editor.Buffer_Switcher.Pending_Marked_Open_Count
               (S.Surface.Buffer_Switcher, Editor.Buffers.Global_Registry_For_UI) = 0
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No pending marked buffers remain open");
+                 (Localization.Text ("ui.no_pending_marked_buffers_remain_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -153,16 +157,17 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
             if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
               Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No pending marked action");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_pending_marked_action"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Next
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Previous =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No marked buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_marked_buffers"));
             end if;
             for I in 1 .. Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) loop
                if Editor.Buffer_Switcher.Row_At (S.Surface.Buffer_Switcher, I).Is_Marked
@@ -170,69 +175,69 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
             end loop;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No marked buffers");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_marked_buffers"));
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Invert_Visible
             | Editor.Command_Ids.Command_Buffer_Switcher_Mark_Visible =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No visible buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_visible_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Clear_Visible =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No visible buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_visible_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Pinned =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             for I in 1 .. Editor.Buffers.Global_Count loop
                if Editor.Buffers.Global_Summary_At (I).Is_Pinned then
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
             end loop;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No pinned buffers");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_pinned_buffers"));
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Group =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif not Editor.Buffers.Global_Has_Buffer_Groups then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer groups");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_groups"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Label =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             for I in 1 .. Editor.Buffers.Global_Count loop
                if Editor.Buffers.Global_Summary_At (I).Has_Label then
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
             end loop;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No buffer labels");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_labels"));
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Noted =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             for I in 1 .. Editor.Buffers.Global_Count loop
                if Editor.Buffers.Global_Summary_At (I).Has_Note then
                   return Editor.Commands.Availability_Metadata.Available;
                end if;
             end loop;
-            return Editor.Commands.Availability_Metadata.Unavailable ("No noted buffers");
+            return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_noted_buffers"));
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a buffer switcher mark command");
+              (Localization.Text ("ui.not_a_buffer_switcher_mark_command"));
       end case;
    end Buffer_Switcher_Mark_Command_Availability;
 
@@ -298,9 +303,13 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       end if;
       Editor.Buffer_Switcher.Toggle_Mark (S.Surface.Buffer_Switcher, Row.Id);
       if Editor.Buffer_Switcher.Is_Marked (S.Surface.Buffer_Switcher, Row.Id) then
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & To_String (Row.Display_Label));
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_2", "display_label",
+                                                               To_String (Row.Display_Label)));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "Unmarked " & To_String (Row.Display_Label));
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.unmarked", "display_label",
+                                                               To_String (Row.Display_Label)));
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
@@ -318,7 +327,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
          return;
       end if;
       Editor.Buffer_Switcher.Set_Mark (S.Surface.Buffer_Switcher, Row.Id);
-      Editor.Executor.Shared_Services.Report_Success (S, "Marked " & To_String (Row.Display_Label));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.marked_2", "display_label",
+                                                            To_String (Row.Display_Label)));
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Set;
@@ -335,7 +346,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
          return;
       end if;
       Editor.Buffer_Switcher.Clear_Mark (S.Surface.Buffer_Switcher, Row.Id);
-      Editor.Executor.Shared_Services.Report_Success (S, "Unmarked " & To_String (Row.Display_Label));
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.unmarked", "display_label",
+                                                            To_String (Row.Display_Label)));
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Clear;
@@ -346,10 +359,12 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Count : constant Natural := Editor.Buffer_Switcher.Marked_Count (S.Surface.Buffer_Switcher);
    begin
       if Count = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
       else
          Editor.Buffer_Switcher.Clear_All_Marks (S.Surface.Buffer_Switcher);
-         Editor.Executor.Shared_Services.Report_Success (S, "Cleared " & Switcher_Image (Count) & " marks");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.cleared_marks", "count",
+                                                               Localization.Number (Count)));
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
@@ -362,12 +377,15 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Unmarked : Natural := 0;
    begin
       if Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No visible buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_visible_buffers"));
       else
          Editor.Buffer_Switcher.Invert_Visible_Marks (S.Surface.Buffer_Switcher, Marked, Unmarked);
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Marked " & Switcher_Image (Marked) & " visible buffers; unmarked "
-            & Switcher_Image (Unmarked) & " visible buffers");
+           (S, Localization.Text
+                 ("ui.tpl.marked_visible_buffers_unmarked_visible_buffers",
+                  Arguments =>
+                    [Localization.Argument_Of ("marked", Localization.Number (Marked)),
+                     Localization.Argument_Of ("unmarked", Localization.Number (Unmarked))]));
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
@@ -380,10 +398,12 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Count : Natural := 0;
    begin
       if Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No visible buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_visible_buffers"));
       else
          Editor.Buffer_Switcher.Mark_Visible_Marks (S.Surface.Buffer_Switcher, Count);
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & Switcher_Image (Count) & " visible buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_visible_buffers", "count",
+                                                               Localization.Number (Count)));
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       Editor.Render_Cache.Invalidate_All;
@@ -395,13 +415,15 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Count : Natural := 0;
    begin
       if Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No visible buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_visible_buffers"));
       else
          Editor.Buffer_Switcher.Clear_Visible_Marks (S.Surface.Buffer_Switcher, Count);
          if Count = 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "No visible marked buffers");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_visible_marked_buffers"));
          else
-            Editor.Executor.Shared_Services.Report_Success (S, "Cleared marks from " & Switcher_Image (Count) & " visible buffers");
+            Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                                 ("ui.tpl.cleared_marks_from_visible_buffers", "count",
+                                                                  Localization.Number (Count)));
          end if;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
@@ -415,9 +437,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Editor.Buffer_Switcher.Show_Marked_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       if Editor.Buffer_Switcher.Marked_Count (S.Surface.Buffer_Switcher) = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked review shown");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.marked_review_shown"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Review_Show;
@@ -428,7 +450,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
    begin
       Editor.Buffer_Switcher.Hide_Marked_Review (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Marked review hidden");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.marked_review_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Review_Hide;
 
@@ -449,9 +471,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
    begin
       if Editor.Buffer_Switcher.Select_Next_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Selected next marked buffer");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.selected_next_marked_buffer"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Next;
@@ -462,9 +484,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
    begin
       if Editor.Buffer_Switcher.Select_Previous_Marked_Buffer (S.Surface.Buffer_Switcher) then
          Normalize_Switcher_Preview_Target (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Selected previous marked buffer");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.selected_previous_marked_buffer"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Previous;
@@ -478,9 +500,11 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "Marked buffers:" & Natural'Image (Count));
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.marked_buffers", "count",
+                                                            Localization.Number (Count)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Summary;
@@ -608,15 +632,20 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
          Count,
          Dirty_Count);
       if Count = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       if Dirty_Count = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Confirm close " & Switcher_Image (Count) & " marked buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.confirm_close_marked_buffers", "count",
+                                                            Localization.Number (Count)));
       else
          Editor.Executor.Shared_Services.Report_Info
-           (S, "Confirm close " & Switcher_Image (Count) & " marked buffers; "
-            & Switcher_Image (Dirty_Count) & " dirty buffer may be blocked");
+           (S, Localization.Text
+                 ("ui.tpl.confirm_close_marked_buffers_dirty_buffer_may_be_b",
+                  Arguments =>
+                    [Localization.Argument_Of ("count", Localization.Number (Count)),
+                     Localization.Argument_Of ("dirty_count", Localization.Number (Dirty_Count))]));
       end if;
    end Execute_Buffer_Switcher_Mark_Close_Marked;
 
@@ -627,12 +656,12 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) =
         Editor.Buffer_Switcher.Reviews.No_Pending_Marked_Action
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "No pending marked action");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
       Editor.Buffer_Switcher.Clear_Pending_Marked_Action (S.Surface.Buffer_Switcher);
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "Marked close cancelled");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.marked_close_cancelled"));
    end Execute_Buffer_Switcher_Mark_Cancel;
 
    procedure Execute_Buffer_Switcher_Mark_Confirm
@@ -649,7 +678,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
       if Editor.Buffer_Switcher.Pending_Marked_Action (S.Surface.Buffer_Switcher) /=
         Editor.Buffer_Switcher.Reviews.Pending_Marked_Close
       then
-         Editor.Executor.Shared_Services.Report_Info (S, "No pending marked action");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_pending_marked_action"));
          return;
       end if;
 
@@ -694,19 +723,27 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
 
       if Seen_Open_Count = 0 then
          Recompute_Buffer_Switcher_After_Selected_Action (S, Preferred, Fallback);
-         Editor.Executor.Shared_Services.Report_Info (S, "No pending marked buffers remain open");
+         Editor.Executor.Shared_Services.Report_Info (S,
+           Localization.Text ("ui.no_pending_marked_buffers_remain_open"));
          return;
       end if;
 
       Recompute_Buffer_Switcher_After_Selected_Action (S, Preferred, Fallback);
       if Closed_Count = 0 and then Kept_Count > 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Close blocked for " & Switcher_Image (Kept_Count) & " dirty buffers");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.close_blocked_for_dirty_buffers", "kept_count",
+                                                            Localization.Number (Kept_Count)));
       elsif Kept_Count = 0 then
-         Editor.Executor.Shared_Services.Report_Success (S, "Closed " & Switcher_Image (Closed_Count) & " marked buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.closed_marked_buffers", "closed_count",
+                                                               Localization.Number (Closed_Count)));
       else
          Editor.Executor.Shared_Services.Report_Success
-           (S, "Closed " & Switcher_Image (Closed_Count) & " marked buffers; "
-            & Switcher_Image (Kept_Count) & " dirty buffer kept");
+           (S, Localization.Text
+                 ("ui.tpl.closed_marked_buffers_dirty_buffer_kept",
+                  Arguments =>
+                    [Localization.Argument_Of ("closed_count", Localization.Number (Closed_Count)),
+                     Localization.Argument_Of ("kept_count", Localization.Number (Kept_Count))]));
       end if;
    end Execute_Buffer_Switcher_Mark_Confirm;
 
@@ -760,9 +797,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Pinned =>
             Execute_Buffer_Switcher_Mark_Pinned (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Group =>
-            Report_Info (S, "No group name");
+            Report_Info (S, Localization.Text ("ui.no_group_name"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Label =>
-            Report_Info (S, "No label text");
+            Report_Info (S, Localization.Text ("ui.no_label_text"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Noted =>
             Execute_Buffer_Switcher_Mark_Noted (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Close_Marked =>
@@ -774,15 +811,15 @@ package body Editor.Executor.Buffer_Switcher_Mark_Commands is
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Clear_Metadata =>
             Execute_Buffer_Switcher_Mark_Clear_Metadata (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Group_Assign =>
-            Report_Info (S, "No group name");
+            Report_Info (S, Localization.Text ("ui.no_group_name"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Group_Clear =>
             Execute_Buffer_Switcher_Mark_Group_Clear (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Label_Set =>
-            Report_Info (S, "No label text");
+            Report_Info (S, Localization.Text ("ui.no_label_text"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Label_Clear =>
             Execute_Buffer_Switcher_Mark_Label_Clear (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Note_Set =>
-            Report_Info (S, "No note text");
+            Report_Info (S, Localization.Text ("ui.no_note_text"));
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Note_Clear =>
             Execute_Buffer_Switcher_Mark_Note_Clear (S);
          when Editor.Command_Ids.Command_Buffer_Switcher_Mark_Review_Toggle =>

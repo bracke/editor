@@ -5,6 +5,7 @@ with Editor.External_Producers.Public_Build_Command_Surface_Audits;
 with Editor.External_Producers.Public_Build_Input_Validation;
 
 with Editor.External_Producers.Public_Build_Types;
+with Editor.Localization;
 package body Editor.External_Producers.Public_Build_Guardrail_Audits is
 
    package Surface_Audits renames
@@ -397,7 +398,7 @@ package body Editor.External_Producers.Public_Build_Guardrail_Audits is
    is
    begin
       if Health.Healthy then
-         return "Build: public build guardrail healthy";
+         return Localization.Text ("ui.build_public_build_guardrail_healthy");
       elsif Health.Guardrail_Result.Status = Public_Build_Guardrail_Exposure_Detected
         or else not Health.Guardrail_Result.No_Public_Command
         or else not Health.Guardrail_Result.No_Public_Keybinding
@@ -406,21 +407,21 @@ package body Editor.External_Producers.Public_Build_Guardrail_Audits is
         or else not Health.Guardrail_Result.No_Public_Invocation_Path
         or else not Health.Guardrail_Result.No_Public_Bindable_Command
       then
-         return "Build: public build exposure detected";
+         return Localization.Text ("ui.build_public_build_exposure_detected");
       elsif not Health.Surface_Id_Scan.Passed then
-         return "Build: public build public id exposure detected";
+         return Localization.Text ("ui.build_public_build_public_id_exposure_detected");
       elsif not Public_Build_Guardrail_Audit_Trace_Complete (Health.Audit_Trace)
         or else not Health.Guardrail_Result.Audits_Consistent
       then
-         return "Build: public build audit trace incomplete";
+         return Localization.Text ("ui.build_public_build_audit_trace_incomplete");
       elsif Health.Snapshot_Mismatch.Any_Mismatch then
-         return "Build: public build contract mismatch detected";
+         return Localization.Text ("ui.build_public_build_contract_mismatch_detected");
       elsif Health.Guardrail_Result.Status = Public_Build_Guardrail_Drift_Detected then
-         return "Build: public build drift detected";
+         return Localization.Text ("ui.build_public_build_drift_detected");
       elsif Health.Guardrail_Result.Status = Public_Build_Guardrail_Not_Ready_But_Safe then
-         return "Build: public build command not ready but safe";
+         return Localization.Text ("ui.build_public_build_command_not_ready_but_safe");
       else
-         return "Build: public build guardrail unhealthy";
+         return Localization.Text ("ui.build_public_build_guardrail_unhealthy");
       end if;
    end Build_Public_Build_Guardrail_Health_Feedback;
 
@@ -556,31 +557,31 @@ package body Editor.External_Producers.Public_Build_Guardrail_Audits is
    is
    begin
       if Manifest.Manifest_Healthy then
-         return "Build: public build regression manifest healthy";
+         return Localization.Text ("ui.build_public_build_regression_manifest_healthy");
       elsif not Manifest.Health.Healthy then
-         return "Build: public build guardrail health failed";
+         return Localization.Text ("ui.build_public_build_guardrail_health_failed");
       elsif not Manifest.Default_Contract_Matches then
-         return "Build: public build default contract mismatch";
+         return Localization.Text ("ui.build_public_build_default_contract_mismatch");
       elsif not Manifest.Trace_Surface_Complete then
-         return "Build: public build audit trace incomplete";
+         return Localization.Text ("ui.build_public_build_audit_trace_incomplete");
       elsif not Manifest.Public_Command_Surface_Complete then
-         return "Build: public build public-id domain coverage incomplete";
+         return Localization.Text ("ui.build_public_build_public_id_domain_coverage_incomplete");
       elsif not Manifest.Persistence_Exclusion_Clean then
-         return "Build: public build persistence exclusion failed";
+         return Localization.Text ("ui.build_public_build_persistence_exclusion_failed");
       elsif not Manifest.Lifecycle_Stable then
-         return "Build: public build lifecycle stability failed";
+         return Localization.Text ("ui.build_public_build_lifecycle_stability_failed");
       elsif not Manifest.Public_Surface_Present then
-         return "Build: public build public surface detected";
+         return Localization.Text ("ui.build_public_build_public_surface_detected");
       elsif not Manifest.Execution_Surface_Present then
-         return "Build: public build execution surface detected";
+         return Localization.Text ("ui.build_public_build_execution_surface_detected");
       elsif not Manifest.Surface_Command_Executable then
-         return "Build: public build surface entry executable";
+         return Localization.Text ("ui.build_public_build_surface_entry_executable");
       elsif Manifest.Promotion_Blocked then
-         return "Build: public build promotion blocker failed";
+         return Localization.Text ("ui.build_public_build_promotion_blocker_failed");
       elsif Manifest.Dependency_Blockers_Active then
-         return "Build: public build dependency blocker failed";
+         return Localization.Text ("ui.build_public_build_dependency_blocker_failed");
       else
-         return "Build: public build audit trace incomplete";
+         return Localization.Text ("ui.build_public_build_audit_trace_incomplete");
       end if;
    end Build_Public_Build_Guardrail_Regression_Manifest_Feedback;
 

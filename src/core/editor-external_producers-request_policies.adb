@@ -5,6 +5,7 @@ with Editor.Build_Working_Context;
 with Editor.External_Producers.Public_Build_Input_Validation;
 
 with Editor.External_Producers.Build_Types; use Editor.External_Producers.Build_Types;
+with Editor.Localization;
 
 package body Editor.External_Producers.Request_Policies is
 
@@ -87,19 +88,19 @@ package body Editor.External_Producers.Request_Policies is
    begin
       case Status is
          when Build_Request_Valid =>
-            return "Build: accepted";
+            return Localization.Text ("ui.build_accepted");
          when Build_Request_Rejected_Unknown_Provenance
             | Build_Request_Rejected_Provenance =>
-            return "Build: request provenance rejected";
+            return Localization.Text ("ui.build_request_provenance_rejected");
          when Build_Request_Rejected_Implicit_Source =>
-            return "Build: explicit build request required";
+            return Localization.Text ("ui.build_explicit_build_request_required");
          when Build_Request_Rejected_Consent =>
-            return "Build: execution consent required";
+            return Localization.Text ("ui.build_execution_consent_required");
          when Build_Request_Rejected_Unsupported_Tool =>
-            return "Build: custom build tool not supported";
+            return Localization.Text ("ui.build_custom_build_tool_not_supported");
          when Build_Request_Rejected_No_Tool
             | Build_Request_Rejected_Empty_Command =>
-            return "Build: rejected";
+            return Localization.Text ("ui.build_rejected");
       end case;
    end Build_Request_Rejection_Feedback;
 
@@ -426,19 +427,19 @@ package body Editor.External_Producers.Request_Policies is
    begin
       case Status is
          when Process_Request_Valid =>
-            return "Build: accepted";
+            return Localization.Text ("ui.build_accepted");
          when Process_Request_Rejected_Execution_Disabled =>
-            return "Build: execution disabled";
+            return Localization.Text ("ui.build_execution_disabled");
          when Process_Request_Rejected_Shell_Disallowed =>
-            return "Build: shell execution disabled";
+            return Localization.Text ("ui.build_shell_execution_disabled");
          when Process_Request_Rejected_Opaque_Arguments =>
-            return "Build: structured arguments required";
+            return Localization.Text ("ui.build_structured_arguments_required");
          when Process_Request_Rejected_Unsupported_Working_Directory =>
-            return "Build: working directory unsupported";
+            return Localization.Text ("ui.build_working_directory_unsupported");
          when Process_Request_Rejected_Empty_Program
             | Process_Request_Rejected_Invalid_Argument
             | Process_Request_Rejected_Relative_Program =>
-            return "Build: invalid process request";
+            return Localization.Text ("ui.build_invalid_process_request");
       end case;
    end Process_Request_Rejection_Feedback;
 

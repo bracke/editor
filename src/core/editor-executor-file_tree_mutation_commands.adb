@@ -32,6 +32,7 @@ with Editor.Quick_Open;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.Syntax_Semantics;
+with Editor.Localization;
 
 package body Editor.Executor.File_Tree_Mutation_Commands is
 
@@ -348,7 +349,7 @@ package body Editor.Executor.File_Tree_Mutation_Commands is
       --  project.  Keep direct Executor revalidation aligned with that input
       --  model: any absolute or drive-qualified create target is rejected as
       --  non project-relative before path composition or mutation.
-      return "Target path must be project-relative";
+      return Localization.Text ("ui.target_path_must_be_project_relative");
    end Absolute_File_Tree_Input_Message;
 
    function File_Tree_Input_Has_Explicit_Directory
@@ -441,7 +442,7 @@ package body Editor.Executor.File_Tree_Mutation_Commands is
          when Editor.File_Tree.Directory_Node =>
             return "Directory";
          when Editor.File_Tree.File_Node =>
-            return "File";
+            return Localization.Text ("ui.file");
       end case;
    end File_Tree_Outcome_Kind_Label;
 
@@ -990,9 +991,9 @@ package body Editor.Executor.File_Tree_Mutation_Commands is
          S.Build.Build_UI.Candidate_Refresh_Status :=
            Editor.Build_UI.Build_Candidate_Refresh_Not_Requested;
          S.Build.Build_UI.Candidate_Refresh_Message := To_Unbounded_String
-           ("Build candidates are stale after File Tree mutation");
+           (Localization.Text ("ui.build_candidates_are_stale_after_file_tree_mutation"));
          S.Build.Build_UI.Candidate_Discovery_Message := To_Unbounded_String
-           ("Build candidates are stale after File Tree mutation");
+           (Localization.Text ("ui.build_candidates_are_stale_after_file_tree_mutation"));
          S.Build.Build_UI.Last_Refresh_Candidate_Count := 0;
          S.Build.Build_UI.Selected_Candidate_Preserved_On_Refresh := False;
          S.Build.Build_UI.Selected_Candidate_Cleared_On_Refresh := False;
@@ -1005,7 +1006,7 @@ package body Editor.Executor.File_Tree_Mutation_Commands is
          S.Build.Build_UI.Consent_Acknowledged := False;
          S.Build.Build_UI.Pending_Public_Build_Request := False;
          S.Build.Build_UI.Candidate_Selection_Message := To_Unbounded_String
-           ("Selected build candidate is stale after File Tree mutation");
+           (Localization.Text ("ui.selected_build_candidate_is_stale_after_file_tree_mutation"));
          S.Build.Build_UI.Validation_Status :=
            Editor.Build_UI.Build_UI_Rejected_Selected_Candidate_Stale;
          S.Build.Build_UI.Validation_Message := To_Unbounded_String

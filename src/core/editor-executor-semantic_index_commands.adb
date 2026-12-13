@@ -24,6 +24,7 @@ with Editor.Project;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.Syntax_Semantics;
+with Editor.Localization;
 
 
 package body Editor.Executor.Semantic_Index_Commands is
@@ -426,7 +427,7 @@ package body Editor.Executor.Semantic_Index_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Unsupported semantic index command.");
+              (Localization.Text ("ui.unsupported_semantic_index_command"));
       end case;
    end Semantic_Index_Command_Availability;
 
@@ -459,11 +460,13 @@ package body Editor.Executor.Semantic_Index_Commands is
                   Read_Error_Count   => Read_Errors);
                Report_Info
                  (S,
-                  "Language project index refreshed: " &
-                  Natural'Image (Indexed_Files) & " files, " &
-                  Natural'Image (Indexed_Symbols) & " symbols, " &
-                  Natural'Image (Skipped_Files) & " skipped, " &
-                  Natural'Image (Read_Errors) & " read errors.");
+                  Localization.Text
+                    ("ui.tpl.language_project_index_refreshed_files_symbols_ski",
+                     Arguments =>
+                       [Localization.Argument_Of ("indexed_files", Localization.Number (Indexed_Files)),
+                        Localization.Argument_Of ("indexed_symbols", Localization.Number (Indexed_Symbols)),
+                        Localization.Argument_Of ("skipped_files", Localization.Number (Skipped_Files)),
+                        Localization.Argument_Of ("read_errors", Localization.Number (Read_Errors))]));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end;
@@ -512,10 +515,9 @@ package body Editor.Executor.Semantic_Index_Commands is
                end if;
                Report_Info
                  (S,
-                  "Semantic colouring refreshed for active buffer: " &
-                  Natural'Image
-                    (Editor.Syntax_Semantics.Symbol_Count (S.Syntax.Symbols)) &
-                  " symbols.");
+                  Localization.Text
+                    ("ui.tpl.semantic_colouring_refreshed_for_active_buffer_sym", "symbol_count",
+                     Localization.Number (Editor.Syntax_Semantics.Symbol_Count (S.Syntax.Symbols))));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end;
@@ -536,11 +538,13 @@ package body Editor.Executor.Semantic_Index_Commands is
                   Read_Error_Count   => Read_Errors);
                Report_Info
                  (S,
-                  "Semantic project index refreshed: " &
-                  Natural'Image (Indexed_Files) & " files, " &
-                  Natural'Image (Indexed_Symbols) & " symbols, " &
-                  Natural'Image (Skipped_Files) & " skipped, " &
-                  Natural'Image (Read_Errors) & " read errors.");
+                  Localization.Text
+                    ("ui.tpl.semantic_project_index_refreshed_files_symbols_ski",
+                     Arguments =>
+                       [Localization.Argument_Of ("indexed_files", Localization.Number (Indexed_Files)),
+                        Localization.Argument_Of ("indexed_symbols", Localization.Number (Indexed_Symbols)),
+                        Localization.Argument_Of ("skipped_files", Localization.Number (Skipped_Files)),
+                        Localization.Argument_Of ("read_errors", Localization.Number (Read_Errors))]));
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
             end;
@@ -549,7 +553,7 @@ package body Editor.Executor.Semantic_Index_Commands is
             Clear_Service_Semantic_Diagnostics_From_Feature (S);
             Editor.Ada_Project_Index.Clear (S.Semantic.Language_Index);
             Editor.Ada_Language_Service.Clear (S.Semantic.Language_Service);
-            Report_Info (S, "Language index cleared.");
+            Report_Info (S, Localization.Text ("ui.language_index_cleared"));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
 
@@ -611,7 +615,7 @@ package body Editor.Executor.Semantic_Index_Commands is
                begin
                   case Kind is
                      when Editor.Ada_Language_Service.Semantic_Request_None =>
-                        return "none";
+                        return Localization.Text ("ui.none_2");
                      when Editor.Ada_Language_Service.Semantic_Request_Goto_Declaration =>
                         return "declaration";
                      when Editor.Ada_Language_Service.Semantic_Request_Goto_Body =>
@@ -639,17 +643,17 @@ package body Editor.Executor.Semantic_Index_Commands is
                begin
                   case Status is
                      when Editor.Ada_Language_Service.Semantic_Request_No_Request =>
-                        return "none";
+                        return Localization.Text ("ui.none_2");
                      when Editor.Ada_Language_Service.Semantic_Request_Pending =>
-                        return "pending";
+                        return Localization.Text ("ui.pending");
                      when Editor.Ada_Language_Service.Semantic_Request_Completed =>
                         return "completed";
                      when Editor.Ada_Language_Service.Semantic_Request_Cancelled =>
-                        return "cancelled";
+                        return Localization.Text ("ui.cancelled");
                      when Editor.Ada_Language_Service.Semantic_Request_Superseded =>
                         return "superseded";
                      when Editor.Ada_Language_Service.Semantic_Request_Stale =>
-                        return "stale";
+                        return Localization.Text ("ui.stale_2");
                   end case;
                end Request_Status_Label;
             begin
@@ -669,14 +673,14 @@ package body Editor.Executor.Semantic_Index_Commands is
                   " d=" &
                   (if Current_File.Has_Path
                    then Img (Active_Compiler.Diagnostic_Count)
-                   else "none") &
+                   else Localization.Text ("ui.none_2")) &
                   " semantic=" &
                   Img (Semantic.Diagnostic_Count) &
                   (if Semantic.Overflowed then " overflow" else "") &
                   " sd=" &
                   (if Current_File.Has_Path
                    then Img (Active_Semantic.Diagnostic_Count)
-                   else "none") &
+                   else Localization.Text ("ui.none_2")) &
                   " rq=" &
                   Request_Kind_Label (Backend.Active_Request_Kind) &
                   "/" &

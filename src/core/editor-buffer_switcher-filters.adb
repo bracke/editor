@@ -1,6 +1,7 @@
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Buffer_Switcher.Filters is
 
@@ -107,9 +108,9 @@ package body Editor.Buffer_Switcher.Filters is
          when Pinned_Filter =>
             return "pinned";
          when Group_Filter =>
-            return "group " & To_String (State.Active_Filter.Text);
+            return Localization.Text ("ui.tpl.group", "text", To_String (State.Active_Filter.Text));
          when Label_Filter =>
-            return "label " & To_String (State.Active_Filter.Text);
+            return Localization.Text ("ui.tpl.label", "text", To_String (State.Active_Filter.Text));
          when Noted_Filter =>
             return "noted";
          when Dirty_Filter =>
@@ -174,7 +175,7 @@ package body Editor.Buffer_Switcher.Filters is
          when Default_Sort =>
             return "default";
          when Recent_Sort =>
-            return "recent";
+            return Localization.Text ("ui.recent");
          when Name_Sort =>
             return "name";
          when Pinned_Sort =>

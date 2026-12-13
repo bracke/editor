@@ -27,6 +27,7 @@ with Editor.Project;
 with Editor.Project_Search;
 with Editor.Quick_Open;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.File_Operation_Commands is
    procedure File_Lifecycle_Invalidate_Derived_State
@@ -249,28 +250,29 @@ package body Editor.Executor.File_Operation_Commands is
         or else (Editor.Executor.File_Lifecycle_Confirmation_Pending (S)
                  and then not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
       if not Resolve_Active_Buffer_Associated_File_Operation_Source (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
       Previous_File := S.Buffer_Lifecycle.File_Info;
 
       if not Validate_Active_Buffer_Associated_Path_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif not Require_Clean_Active_Associated_Buffer_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "Dirty buffer file cannot be renamed");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_renamed"));
          return;
       elsif not Validate_Associated_File_Operation_Target_Path (Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid rename target");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_rename_target"));
          return;
       elsif Validate_Associated_File_Operation_Target_Collision (S, Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Rename target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.rename_target_already_exists"));
          return;
       end if;
 
@@ -288,7 +290,7 @@ package body Editor.Executor.File_Operation_Commands is
               (S.Semantic.Language_Index, To_String (Previous_File.Path));
          end if;
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after rename");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_rename"));
          Refresh_Project_File_State_If_Required
            (S, To_String (Previous_File.Path), Path);
          Editor.Executor.Project_Search_Result_Commands
@@ -298,17 +300,17 @@ package body Editor.Executor.File_Operation_Commands is
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
             Editor.Executor.Recompute_Quick_Open (S);
          end if;
-         Editor.Executor.Shared_Services.Report_Success (S, "Buffer file renamed");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_file_renamed"));
       else
          S.Buffer_Lifecycle.File_Info := Previous_File;
          Editor.Buffers.Sync_Global_Active_From_State (S);
 
          if Result.Status = Editor.Files.File_Rename_Invalid_Target then
-            Editor.Executor.Shared_Services.Report_Error (S, "Invalid rename target");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_rename_target"));
          elsif Result.Status = Editor.Files.File_Rename_Target_Exists then
-            Editor.Executor.Shared_Services.Report_Error (S, "Rename target already exists");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.rename_target_already_exists"));
          else
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not rename buffer file");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_rename_buffer_file"));
          end if;
       end if;
    end Execute_Rename_Buffer_File;
@@ -333,7 +335,7 @@ package body Editor.Executor.File_Operation_Commands is
       --  observe the retained no-associated-file policy.
       S.Buffer_Lifecycle.File_Info.Has_Path := False;
       S.Buffer_Lifecycle.File_Info.Path := Null_Unbounded_String;
-      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String ("Untitled");
+      S.Buffer_Lifecycle.File_Info.Display_Name := To_Unbounded_String (Localization.Text ("ui.untitled"));
       S.Buffer_Lifecycle.File_Info.Dirty := True;
       S.Buffer_Lifecycle.File_Info.Baseline_Valid := False;
       S.Buffer_Lifecycle.File_Info.Saved_Generation := 0;
@@ -359,22 +361,23 @@ package body Editor.Executor.File_Operation_Commands is
         or else (Editor.Executor.File_Lifecycle_Confirmation_Pending (S)
                  and then not S.Buffer_Lifecycle.Dirty_Close_Prompt_Active)
       then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
       if not Resolve_Active_Buffer_Associated_File_Operation_Source (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
       Previous_File := S.Buffer_Lifecycle.File_Info;
 
       if not Validate_Active_Buffer_Associated_Path_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif not Require_Clean_Active_Associated_Buffer_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "Dirty buffer file cannot be deleted");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_deleted"));
          return;
       end if;
 
@@ -390,7 +393,7 @@ package body Editor.Executor.File_Operation_Commands is
               (S.Semantic.Language_Index, To_String (Previous_File.Path));
          end if;
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after delete");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_delete"));
          Refresh_Project_File_State_If_Required
            (S, To_String (Previous_File.Path));
          Editor.Executor.Project_Search_Result_Commands
@@ -400,11 +403,11 @@ package body Editor.Executor.File_Operation_Commands is
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
             Editor.Executor.Recompute_Quick_Open (S);
          end if;
-         Editor.Executor.Shared_Services.Report_Success (S, "Buffer file deleted");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_file_deleted"));
       else
          S.Buffer_Lifecycle.File_Info := Previous_File;
          Editor.Buffers.Sync_Global_Active_From_State (S);
-         Editor.Executor.Shared_Services.Report_Error (S, "Could not delete buffer file");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_delete_buffer_file"));
       end if;
    end Execute_Delete_Buffer_File;
 
@@ -430,28 +433,29 @@ package body Editor.Executor.File_Operation_Commands is
       Result        : Editor.Files.File_Copy_Result;
    begin
       if Editor.Executor.File_Lifecycle_Confirmation_Pending (S) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
       if not Resolve_Active_Buffer_Associated_File_Operation_Source (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
       Previous_File := S.Buffer_Lifecycle.File_Info;
 
       if not Validate_Active_Buffer_Associated_Path_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif not Require_Clean_Active_Associated_Buffer_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "Dirty buffer file cannot be copied");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_copied"));
          return;
       elsif not Validate_Associated_File_Operation_Target_Path (Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid copy target");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_copy_target"));
          return;
       elsif Validate_Associated_File_Operation_Target_Collision (S, Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Copy target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.copy_target_already_exists"));
          return;
       end if;
 
@@ -471,17 +475,17 @@ package body Editor.Executor.File_Operation_Commands is
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
             Editor.Executor.Recompute_Quick_Open (S);
          end if;
-         Editor.Executor.Shared_Services.Report_Success (S, "Buffer file copied");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_file_copied"));
       else
          S.Buffer_Lifecycle.File_Info := Previous_File;
          Editor.Buffers.Sync_Global_Active_From_State (S);
 
          if Result.Status = Editor.Files.File_Copy_Invalid_Target then
-            Editor.Executor.Shared_Services.Report_Error (S, "Invalid copy target");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_copy_target"));
          elsif Result.Status = Editor.Files.File_Copy_Target_Exists then
-            Editor.Executor.Shared_Services.Report_Error (S, "Copy target already exists");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.copy_target_already_exists"));
          else
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not copy buffer file");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_copy_buffer_file"));
          end if;
       end if;
    end Execute_Copy_Buffer_File;
@@ -527,28 +531,29 @@ package body Editor.Executor.File_Operation_Commands is
       Result        : Editor.Files.File_Move_Result;
    begin
       if Editor.Executor.File_Lifecycle_Confirmation_Pending (S) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Command unavailable while confirmation is pending");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
          return;
       end if;
 
       if not Resolve_Active_Buffer_Associated_File_Operation_Source (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No active buffer.");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
          return;
       end if;
 
       Previous_File := S.Buffer_Lifecycle.File_Info;
 
       if not Validate_Active_Buffer_Associated_Path_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "No file path for active buffer");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_file_path_for_active_buffer"));
          return;
       elsif not Require_Clean_Active_Associated_Buffer_For_File_Operation (S) then
-         Editor.Executor.Shared_Services.Report_Info (S, "Dirty buffer file cannot be moved");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.dirty_buffer_file_cannot_be_moved"));
          return;
       elsif not Validate_Associated_File_Operation_Target_Path (Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Invalid move target");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_move_target"));
          return;
       elsif Validate_Associated_File_Operation_Target_Collision (S, Path) then
-         Editor.Executor.Shared_Services.Report_Error (S, "Move target already exists");
+         Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.move_target_already_exists"));
          return;
       end if;
 
@@ -565,7 +570,7 @@ package body Editor.Executor.File_Operation_Commands is
               (S.Semantic.Language_Index, To_String (Previous_File.Path));
          end if;
          File_Lifecycle_Invalidate_Derived_State
-           (S, "Derived state is stale after move");
+           (S, Localization.Text ("ui.derived_state_is_stale_after_move"));
          Refresh_Project_File_State_If_Required
            (S, To_String (Previous_File.Path), Path);
          Editor.Executor.Project_Search_Result_Commands
@@ -575,17 +580,17 @@ package body Editor.Executor.File_Operation_Commands is
          if Editor.Quick_Open.Is_Open (S.Surface.Quick_Open) then
             Editor.Executor.Recompute_Quick_Open (S);
          end if;
-         Editor.Executor.Shared_Services.Report_Success (S, "Buffer file moved");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.buffer_file_moved"));
       else
          S.Buffer_Lifecycle.File_Info := Previous_File;
          Editor.Buffers.Sync_Global_Active_From_State (S);
 
          if Result.Status = Editor.Files.File_Move_Invalid_Target then
-            Editor.Executor.Shared_Services.Report_Error (S, "Invalid move target");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.invalid_move_target"));
          elsif Result.Status = Editor.Files.File_Move_Target_Exists then
-            Editor.Executor.Shared_Services.Report_Error (S, "Move target already exists");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.move_target_already_exists"));
          else
-            Editor.Executor.Shared_Services.Report_Error (S, "Could not move buffer file");
+            Editor.Executor.Shared_Services.Report_Error (S, Localization.Text ("ui.could_not_move_buffer_file"));
          end if;
       end if;
    end Execute_Move_Buffer_File;

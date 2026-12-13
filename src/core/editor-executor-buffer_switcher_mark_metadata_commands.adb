@@ -13,6 +13,7 @@ use Editor.Executor.Shared_Services;
 with Editor.Messages;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
 
@@ -129,10 +130,12 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end;
       end loop;
       if Count = 0 then
-         Report_Info (S, "No pinned buffers");
+         Report_Info (S, Localization.Text ("ui.no_pinned_buffers"));
       else
          Recompute_Buffer_Switcher_After_Marked_Action (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & Switcher_Image (Count) & " pinned buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_pinned_buffers", "count",
+                                                               Localization.Number (Count)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Pinned;
@@ -146,7 +149,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Count : Natural := 0;
    begin
       if Group'Length = 0 then
-         Report_Info (S, "No group name");
+         Report_Info (S, Localization.Text ("ui.no_group_name"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
@@ -165,12 +168,18 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end;
       end loop;
       if not Has_Groups then
-         Report_Info (S, "No buffer groups");
+         Report_Info (S, Localization.Text ("ui.no_buffer_groups"));
       elsif Count = 0 then
-         Report_Info (S, "No matching open buffers");
+         Report_Info (S, Localization.Text ("ui.no_matching_open_buffers"));
       else
          Recompute_Buffer_Switcher_After_Marked_Action (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & Switcher_Image (Count) & " buffers in group " & Group);
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_buffers_in_group",
+                                                               Arguments =>
+                                                                 [Localization.Argument_Of
+                                                                    ("count",
+                                                                     Localization.Number (Count)),
+                                                                  Localization.Argument_Of ("group", Group)]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Group;
@@ -184,7 +193,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Count : Natural := 0;
    begin
       if Text'Length = 0 then
-         Report_Info (S, "No label text");
+         Report_Info (S, Localization.Text ("ui.no_label_text"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
@@ -203,12 +212,18 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end;
       end loop;
       if not Has_Labels then
-         Report_Info (S, "No buffer labels");
+         Report_Info (S, Localization.Text ("ui.no_buffer_labels"));
       elsif Count = 0 then
-         Report_Info (S, "No matching open buffers");
+         Report_Info (S, Localization.Text ("ui.no_matching_open_buffers"));
       else
          Recompute_Buffer_Switcher_After_Marked_Action (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & Switcher_Image (Count) & " buffers with label " & Text);
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_buffers_with_label",
+                                                               Arguments =>
+                                                                 [Localization.Argument_Of
+                                                                    ("count",
+                                                                     Localization.Number (Count)),
+                                                                  Localization.Argument_Of ("text", Text)]));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Label;
@@ -231,10 +246,12 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end;
       end loop;
       if Count = 0 then
-         Report_Info (S, "No noted buffers");
+         Report_Info (S, Localization.Text ("ui.no_noted_buffers"));
       else
          Recompute_Buffer_Switcher_After_Marked_Action (S);
-         Editor.Executor.Shared_Services.Report_Success (S, "Marked " & Switcher_Image (Count) & " noted buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.marked_noted_buffers", "count",
+                                                               Localization.Number (Count)));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Buffer_Switcher_Mark_Noted;
@@ -248,14 +265,16 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       for I in 1 .. Count loop
          Editor.Buffers.Global_Pin_Buffer (Marked_Open_Id_At (S, I));
       end loop;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Pinned " & Switcher_Image (Count) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.pinned_marked_buffers", "count",
+                                                            Localization.Number (Count)));
    end Execute_Buffer_Switcher_Mark_Pin_Marked;
 
    procedure Execute_Buffer_Switcher_Mark_Unpin_Marked
@@ -267,14 +286,16 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       for I in 1 .. Count loop
          Editor.Buffers.Global_Unpin_Buffer (Marked_Open_Id_At (S, I));
       end loop;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Unpinned " & Switcher_Image (Count) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.unpinned_marked_buffers", "count",
+                                                            Localization.Number (Count)));
    end Execute_Buffer_Switcher_Mark_Unpin_Marked;
 
    procedure Execute_Buffer_Switcher_Mark_Clear_Metadata
@@ -286,7 +307,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       for I in 1 .. Count loop
@@ -299,7 +320,9 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end;
       end loop;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Cleared metadata for " & Switcher_Image (Count) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.cleared_metadata_for_marked_buffers", "count",
+                                                            Localization.Number (Count)));
    end Execute_Buffer_Switcher_Mark_Clear_Metadata;
 
    procedure Execute_Buffer_Switcher_Mark_Group_Assign
@@ -311,14 +334,14 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Applied : Natural := 0;
    begin
       if Group'Length = 0 then
-         Report_Info (S, "No group name");
+         Report_Info (S, Localization.Text ("ui.no_group_name"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -336,11 +359,17 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Assigned " & Switcher_Image (Applied) & " marked buffers to group " & Group);
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.assigned_marked_buffers_to_group",
+                                                            Arguments =>
+                                                              [Localization.Argument_Of
+                                                                 ("applied",
+                                                                  Localization.Number (Applied)),
+                                                               Localization.Argument_Of ("group", Group)]));
    end Execute_Buffer_Switcher_Mark_Group_Assign;
 
    procedure Execute_Buffer_Switcher_Mark_Group_Clear
@@ -353,7 +382,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -371,11 +400,13 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Cleared group from " & Switcher_Image (Applied) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.cleared_group_from_marked_buffers", "applied",
+                                                            Localization.Number (Applied)));
    end Execute_Buffer_Switcher_Mark_Group_Clear;
 
    procedure Execute_Buffer_Switcher_Mark_Label_Set
@@ -387,17 +418,17 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Applied : Natural := 0;
    begin
       if Text'Length > Editor.Buffers.Max_Buffer_Label_Length then
-         Report_Info (S, "Label too long");
+         Report_Info (S, Localization.Text ("ui.label_too_long"));
          return;
       elsif not Editor.Executor.Valid_Buffer_Label_Text (Text) then
-         Report_Info (S, "Invalid label");
+         Report_Info (S, Localization.Text ("ui.invalid_label"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -419,14 +450,22 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       if Text'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Success (S, "Cleared label from " & Switcher_Image (Applied) & " marked buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.cleared_label_from_marked_buffers", "applied",
+                                                               Localization.Number (Applied)));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "Label set on " & Switcher_Image (Applied) & " marked buffers: " & Text);
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.label_set_on_marked_buffers",
+                                                               Arguments =>
+                                                                 [Localization.Argument_Of
+                                                                    ("applied",
+                                                                     Localization.Number (Applied)),
+                                                                  Localization.Argument_Of ("text", Text)]));
       end if;
    end Execute_Buffer_Switcher_Mark_Label_Set;
 
@@ -440,7 +479,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -458,11 +497,13 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Cleared label from " & Switcher_Image (Applied) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.cleared_label_from_marked_buffers", "applied",
+                                                            Localization.Number (Applied)));
    end Execute_Buffer_Switcher_Mark_Label_Clear;
 
    procedure Execute_Buffer_Switcher_Mark_Note_Set
@@ -474,14 +515,14 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Applied : Natural := 0;
    begin
       if Text'Length > Editor.Buffers.Max_Buffer_Note_Length then
-         Report_Info (S, "Note too long");
+         Report_Info (S, Localization.Text ("ui.note_too_long"));
          return;
       end if;
       Editor.Buffers.Ensure_Global_Registry (S);
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -503,14 +544,18 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
       if Text'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Success (S, "Cleared note from " & Switcher_Image (Applied) & " marked buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.cleared_note_from_marked_buffers", "applied",
+                                                               Localization.Number (Applied)));
       else
-         Editor.Executor.Shared_Services.Report_Success (S, "Note set on " & Switcher_Image (Applied) & " marked buffers");
+         Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                              ("ui.tpl.note_set_on_marked_buffers", "applied",
+                                                               Localization.Number (Applied)));
       end if;
    end Execute_Buffer_Switcher_Mark_Note_Set;
 
@@ -524,7 +569,7 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
       Editor.Buffers.Sync_Global_Active_From_State (S);
       Count := Marked_Open_Count (S);
       if Count = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       declare
@@ -542,11 +587,13 @@ package body Editor.Executor.Buffer_Switcher_Mark_Metadata_Commands is
          end loop;
       end;
       if Applied = 0 then
-         Report_Info (S, "No marked buffers");
+         Report_Info (S, Localization.Text ("ui.no_marked_buffers"));
          return;
       end if;
       Recompute_Buffer_Switcher_After_Marked_Action (S);
-      Editor.Executor.Shared_Services.Report_Success (S, "Cleared note from " & Switcher_Image (Applied) & " marked buffers");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text
+                                                           ("ui.tpl.cleared_note_from_marked_buffers", "applied",
+                                                            Localization.Number (Applied)));
    end Execute_Buffer_Switcher_Mark_Note_Clear;
 
    procedure Execute_Buffer_Switcher_Mark_Metadata_Kind

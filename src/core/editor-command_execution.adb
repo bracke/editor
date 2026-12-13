@@ -1,4 +1,5 @@
 with Editor.Command_Ids; use Editor.Command_Ids;
+with Editor.Localization;
 
 package body Editor.Command_Execution is
 
@@ -87,11 +88,11 @@ package body Editor.Command_Execution is
          when Command_Executed =>
             return "executed";
          when Command_Unavailable =>
-            return "unavailable";
+            return Localization.Text ("ui.unavailable_2");
          when Command_Failed =>
-            return "failed";
+            return Localization.Text ("ui.failed");
          when Command_Cancelled =>
-            return "cancelled";
+            return Localization.Text ("ui.cancelled");
          when Command_No_Op =>
             return "no-op";
       end case;

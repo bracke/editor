@@ -6,6 +6,7 @@ with Editor.Buffer_Switcher.Pending_Close_Operations;
 with Editor.Buffer_Switcher.Dirty_Prune_Operations;
 with Editor.Buffers;
 with Editor.Input_Field;
+with Editor.Localization;
 package body Editor.Buffer_Switcher.Review_Operations is
    use Editor.Buffer_Switcher.Reviews;
    use Editor.Buffer_Switcher.Rows;
@@ -601,23 +602,23 @@ package body Editor.Buffer_Switcher.Review_Operations is
    begin
       case Mode is
          when No_Review =>
-            return "No matching buffers";
+            return Localization.Text ("ui.no_matching_buffers");
          when Marked_Review =>
-            return "No marked buffers";
+            return Localization.Text ("ui.no_marked_buffers");
          when Pending_Marked_Close_Review =>
-            return "No pending close targets";
+            return Localization.Text ("ui.no_pending_close_targets");
          when Pruned_Pending_Close_Review =>
-            return "No pruned pending close targets";
+            return Localization.Text ("ui.no_pruned_pending_close_targets");
          when Dirty_Pending_Close_Review =>
-            return "No dirty pending close targets";
+            return Localization.Text ("ui.no_dirty_pending_close_targets");
          when Dirty_Prune_Preview_Review =>
-            return "No dirty-prune preview targets";
+            return Localization.Text ("ui.no_dirty_prune_preview_targets");
          when Removed_Dirty_Prune_Preview_Review =>
-            return "No removed dirty-prune preview targets";
+            return Localization.Text ("ui.no_removed_dirty_prune_preview_targets");
          when Dirty_Prune_Apply_Review =>
-            return "No dirty-prune apply targets";
+            return Localization.Text ("ui.no_dirty_prune_apply_targets");
          when Removed_Dirty_Prune_Apply_Review =>
-            return "No removed dirty-prune apply targets";
+            return Localization.Text ("ui.no_removed_dirty_prune_apply_targets");
       end case;
    end Review_Empty_Message;
 
@@ -632,37 +633,57 @@ package body Editor.Buffer_Switcher.Review_Operations is
       end Add;
    begin
       if Snapshot.Marked_Count > 0 then
-         Add ("Marked: " & Image_No_Leading (Snapshot.Marked_Count));
+         Add (Localization.Text
+                ("ui.tpl.marked", "marked_count",
+                 Localization.Number (Snapshot.Marked_Count)));
       end if;
 
       if Snapshot.Has_Pending_Marked_Close then
-         Add ("Pending close: " & Image_No_Leading (Snapshot.Pending_Close_Count));
+         Add (Localization.Text
+                ("ui.tpl.pending_close", "pending_close_count",
+                 Localization.Number (Snapshot.Pending_Close_Count)));
       end if;
 
       if Snapshot.Dirty_Pending_Close_Count > 0 then
-         Add ("Dirty: " & Image_No_Leading (Snapshot.Dirty_Pending_Close_Count));
+         Add (Localization.Text
+                ("ui.tpl.dirty", "dirty_pending_close_count",
+                 Localization.Number (Snapshot.Dirty_Pending_Close_Count)));
       end if;
 
       if Snapshot.Pruned_Pending_Close_Count > 0 then
-         Add ("Pruned: " & Image_No_Leading (Snapshot.Pruned_Pending_Close_Count));
+         Add (Localization.Text
+                ("ui.tpl.pruned", "pruned_pending_close_count",
+                 Localization.Number (Snapshot.Pruned_Pending_Close_Count)));
       end if;
 
       if Snapshot.Has_Dirty_Prune_Preview then
-         Add ("Dirty prune: " & Image_No_Leading (Snapshot.Dirty_Prune_Preview_Count));
-         Add ("Applicable: " & Image_No_Leading (Snapshot.Applicable_Dirty_Prune_Preview_Count));
+         Add (Localization.Text
+                ("ui.tpl.dirty_prune", "dirty_prune_preview_count",
+                 Localization.Number (Snapshot.Dirty_Prune_Preview_Count)));
+         Add (Localization.Text
+                ("ui.tpl.applicable", "applicable_dirty_prune_preview",
+                 Localization.Number (Snapshot.Applicable_Dirty_Prune_Preview_Count)));
       end if;
 
       if Snapshot.Removed_Dirty_Prune_Preview_Count > 0 then
-         Add ("Removed: " & Image_No_Leading (Snapshot.Removed_Dirty_Prune_Preview_Count));
+         Add (Localization.Text
+                ("ui.tpl.removed", "removed_dirty_prune_preview_co",
+                 Localization.Number (Snapshot.Removed_Dirty_Prune_Preview_Count)));
       end if;
 
       if Snapshot.Has_Dirty_Prune_Apply_Confirmation then
-         Add ("Apply: " & Image_No_Leading (Snapshot.Dirty_Prune_Apply_Count));
-         Add ("Apply applicable: " & Image_No_Leading (Snapshot.Applicable_Dirty_Prune_Apply_Count));
+         Add (Localization.Text
+                ("ui.tpl.apply", "dirty_prune_apply_count",
+                 Localization.Number (Snapshot.Dirty_Prune_Apply_Count)));
+         Add (Localization.Text
+                ("ui.tpl.apply_applicable", "applicable_dirty_prune_apply_c",
+                 Localization.Number (Snapshot.Applicable_Dirty_Prune_Apply_Count)));
       end if;
 
       if Snapshot.Removed_Dirty_Prune_Apply_Count > 0 then
-         Add ("Apply removed: " & Image_No_Leading (Snapshot.Removed_Dirty_Prune_Apply_Count));
+         Add (Localization.Text
+                ("ui.tpl.apply_removed", "removed_dirty_prune_apply_coun",
+                 Localization.Number (Snapshot.Removed_Dirty_Prune_Apply_Count)));
       end if;
 
       return To_String (Text);
@@ -680,21 +701,23 @@ package body Editor.Buffer_Switcher.Review_Operations is
       end Add;
    begin
       if Snapshot.Active_Review_Mode /= No_Review then
-         Add ("Review: " & To_String (Snapshot.Review_Display_Name));
+         Add (Localization.Text ("ui.tpl.review", "review_display_name", To_String (Snapshot.Review_Display_Name)));
       end if;
 
       if Editor.Buffer_Switcher.Filters.Has_Metadata_Filter (State) then
-         Add ("Filter: " &
-              Editor.Buffer_Switcher.Filters.Metadata_Filter_Description (State));
+         Add (Localization.Text
+                ("ui.tpl.filter", "metadata_filter_description",
+                 Editor.Buffer_Switcher.Filters.Metadata_Filter_Description (State)));
       end if;
 
       if Editor.Input_Field.Text (State.Field)'Length > 0 then
-         Add ("Query: " & Editor.Input_Field.Text (State.Field));
+         Add (Localization.Text ("ui.tpl.query", "text", Editor.Input_Field.Text (State.Field)));
       end if;
 
       if State.Active_Sort /= Editor.Buffer_Switcher.Filters.Default_Sort then
-         Add ("Sort: " &
-              Editor.Buffer_Switcher.Filters.Sort_Mode_Description (State));
+         Add (Localization.Text
+                ("ui.tpl.sort", "sort_mode_description",
+                 Editor.Buffer_Switcher.Filters.Sort_Mode_Description (State)));
       end if;
 
       declare

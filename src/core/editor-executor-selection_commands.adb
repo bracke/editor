@@ -23,6 +23,7 @@ with Editor.Search;
 with Editor.Selection;
 use type Editor.Selection.Selection_Validation_Status;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Selection_Commands is
 
@@ -57,25 +58,27 @@ package body Editor.Executor.Selection_Commands is
             | Editor.Command_Ids.Command_Select_Page_Down
             | Editor.Command_Ids.Command_Select_All =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Selection_Clear =>
             if not Has_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active buffer.");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_active_buffer_sentence"));
             elsif S.Caret.Carets.Length = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No caret location");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_caret_location"));
             elsif not Editor.Selection.Has_Selection (S)
               and then not S.Caret.Rect_Select_Active
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No selection");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_selection"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a selection command");
+              (Localization.Text ("ui.command_is_not_a_selection_command"));
       end case;
    end Selection_Command_Availability;
 
@@ -231,19 +234,19 @@ package body Editor.Executor.Selection_Commands is
         Editor.Selection.Select_All_Range_For_Buffer (S);
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
       elsif Selection_Range.High = 0 then
          Keep_Only_Primary_Selection_Caret (S);
          Set_Primary_Caret (S, 0);
          S.Caret.Rect_Select_Active := False;
-         Report_Info (S, "Nothing to select");
+         Report_Info (S, Localization.Text ("ui.nothing_to_select"));
       else
          Keep_Only_Primary_Selection_Caret (S);
          Editor.Selection.Apply_Active_Buffer_Selection
            (S, Selection_Range.Low, Selection_Range.High);
          S.Caret.Rect_Select_Active := False;
          S.Caret.Preferred_Column := 0;
-         Report_Success (S, "Selected all");
+         Report_Success (S, Localization.Text ("ui.selected_all"));
       end if;
 
       Editor.State.Normalize_Carets (S);
@@ -251,7 +254,7 @@ package body Editor.Executor.Selection_Commands is
       Editor.Invariants.Check (S);
    exception
       when others =>
-         Report_Error (S, "Could not update selection");
+         Report_Error (S, Localization.Text ("ui.could_not_update_selection"));
    end Execute_Select_All_Selection_Command;
 
    procedure Execute_Clear_Selection_Command
@@ -260,17 +263,17 @@ package body Editor.Executor.Selection_Commands is
       Caret : Cursor_Index := Safe_Caret (S);
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
       elsif S.Caret.Carets.Length = 0 then
-         Report_Info (S, "No caret location");
+         Report_Info (S, Localization.Text ("ui.no_caret_location"));
       elsif not Primary_Selection_Is_Valid (S) and then not S.Caret.Rect_Select_Active then
-         Report_Info (S, "No selection");
+         Report_Info (S, Localization.Text ("ui.no_selection"));
       else
          Caret := Safe_Caret (S);
          Keep_Only_Primary_Selection_Caret (S);
          Set_Primary_Caret (S, Caret);
          S.Caret.Rect_Select_Active := False;
-         Report_Success (S, "Selection cleared");
+         Report_Success (S, Localization.Text ("ui.selection_cleared"));
       end if;
 
       Editor.State.Normalize_Carets (S);
@@ -278,7 +281,7 @@ package body Editor.Executor.Selection_Commands is
       Editor.Invariants.Check (S);
    exception
       when others =>
-         Report_Error (S, "Could not update selection");
+         Report_Error (S, Localization.Text ("ui.could_not_update_selection"));
    end Execute_Clear_Selection_Command;
 
    procedure Execute_Select_Current_Word_Command
@@ -288,16 +291,16 @@ package body Editor.Executor.Selection_Commands is
       Selection_Range : Editor.Selection.Active_Selection_Range := (Low => 0, High => 0);
    begin
       if not Editor.State.Has_Active_Buffer (S) then
-         Report_Info (S, "No active buffer.");
+         Report_Info (S, Localization.Text ("ui.no_active_buffer_sentence"));
       elsif S.Caret.Carets.Length = 0 then
-         Report_Info (S, "No caret location");
+         Report_Info (S, Localization.Text ("ui.no_caret_location"));
       elsif Text_Buffer.Length (S.Buffer) = 0 then
-         Report_Info (S, "No selectable word at cursor");
+         Report_Info (S, Localization.Text ("ui.no_selectable_word_at_cursor"));
       else
          Selection_Range := Editor.Selection.Current_Word_Range_At_Caret (S, Found);
          if not Found then
             --  Preserve an existing useful selection on contextual failure.
-            Report_Info (S, "No selectable word at cursor");
+            Report_Info (S, Localization.Text ("ui.no_selectable_word_at_cursor"));
             Editor.State.Normalize_Carets (S);
             Editor.Render_Cache.Invalidate_All;
             Editor.Invariants.Check (S);
@@ -309,7 +312,7 @@ package body Editor.Executor.Selection_Commands is
            (S, Selection_Range.Low, Selection_Range.High);
          S.Caret.Rect_Select_Active := False;
          S.Caret.Preferred_Column := Natural (Selection_Range.High - Selection_Range.Low);
-         Report_Success (S, "Selected current word");
+         Report_Success (S, Localization.Text ("ui.selected_current_word"));
       end if;
 
       Editor.State.Normalize_Carets (S);
@@ -317,7 +320,7 @@ package body Editor.Executor.Selection_Commands is
       Editor.Invariants.Check (S);
    exception
       when others =>
-      Report_Error (S, "Could not update selection");
+      Report_Error (S, Localization.Text ("ui.could_not_update_selection"));
    end Execute_Select_Current_Word_Command;
 
    function Execute_Selection_Result_Command

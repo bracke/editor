@@ -7,6 +7,7 @@ with Editor.Input_Field;
 with Editor.Overlay_Focus;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Active_Replace_Commands is
 
@@ -34,8 +35,8 @@ package body Editor.Executor.Active_Replace_Commands is
    is
    begin
       S.Search.Active_Replace_Error_Message :=
-        To_Unbounded_String ("Replacement text must be single-line");
-      Report_Warning (S, "Replacement text must be single-line");
+        To_Unbounded_String (Localization.Text ("ui.replacement_text_must_be_single_line"));
+      Report_Warning (S, Localization.Text ("ui.replacement_text_must_be_single_line"));
       Editor.Render_Cache.Invalidate_All;
    end Report_Invalid_Replace_Text;
 
@@ -49,7 +50,7 @@ package body Editor.Executor.Active_Replace_Commands is
       S.Search.Active_Replace_Prompt := True;
       S.Search.Active_Replace_Error_Message := Null_Unbounded_String;
       Editor.Input_Field.Set_Text (S.Search.Active_Find_Input, To_String (S.Search.Active_Find_Query));
-      Report_Info (S, "Replace shown");
+      Report_Info (S, Localization.Text ("ui.replace_shown"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_Show;
 
@@ -58,7 +59,7 @@ package body Editor.Executor.Active_Replace_Commands is
    is
    begin
       Clear_Active_Replace_State (S);
-      Report_Info (S, "Replace hidden");
+      Report_Info (S, Localization.Text ("ui.replace_hidden"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_Hide;
 
@@ -90,7 +91,7 @@ package body Editor.Executor.Active_Replace_Commands is
 
       S.Search.Active_Replace_Text := To_Unbounded_String (Text);
       S.Search.Active_Replace_Error_Message := Null_Unbounded_String;
-      Report_Info (S, "Replace text set");
+      Report_Info (S, Localization.Text ("ui.replace_text_set"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_Set_Text;
 
@@ -101,11 +102,11 @@ package body Editor.Executor.Active_Replace_Commands is
       if Length (S.Search.Active_Replace_Text) = 0
         and then Length (S.Search.Active_Replace_Error_Message) = 0
       then
-         Report_Info (S, "No replacement text to clear");
+         Report_Info (S, Localization.Text ("ui.no_replacement_text_to_clear"));
       else
          S.Search.Active_Replace_Text := Null_Unbounded_String;
          S.Search.Active_Replace_Error_Message := Null_Unbounded_String;
-         Report_Info (S, "Replace text cleared");
+         Report_Info (S, Localization.Text ("ui.replace_text_cleared"));
       end if;
       Editor.Render_Cache.Invalidate_All;
    end Execute_Replace_Clear_Text;

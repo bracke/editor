@@ -1,4 +1,5 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Command_Palette.Rows is
 
@@ -125,7 +126,7 @@ package body Editor.Command_Palette.Rows is
         (if Is_Selected and then not Candidate.Available
          then (if Length (Candidate.Reason) > 0
                then To_String (Candidate.Reason)
-               else "Command not available here")
+               else Localization.Text ("ui.command_not_available_here"))
          elsif Is_Selected and then Candidate.Available
             and then Length (Candidate.Description) > 0
          then To_String (Candidate.Description)

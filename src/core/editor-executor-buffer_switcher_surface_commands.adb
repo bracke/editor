@@ -14,6 +14,7 @@ with Editor.Focus_Management;
 with Editor.Render_Cache;
 with Editor.Overlay_Focus;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Switcher_Surface_Commands is
 
@@ -90,16 +91,18 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
       Row   : Editor.Buffer_Switcher.Rows.Buffer_Switcher_Row;
    begin
       if not Active_Buffer_Switcher_Overlay (S) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
       end if;
 
       Row := Selected_Row (S, Found);
       if not Found then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
       elsif Row.Id = Editor.Buffers.No_Buffer then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected row is not a buffer");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_row_is_not_a_buffer"));
       elsif not Editor.Buffers.Global_Contains (Row.Id) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("Selected buffer is no longer open");
+         return Editor.Commands.Availability_Metadata.Unavailable (
+           Localization.Text ("ui.selected_buffer_is_no_longer_open"));
       end if;
 
       return Editor.Commands.Availability_Metadata.Available;
@@ -117,7 +120,7 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
 
          when Editor.Command_Ids.Command_Close_Buffer_Switcher =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -127,9 +130,9 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
          when Editor.Command_Ids.Command_Buffer_Switcher_Next_Result
             | Editor.Command_Ids.Command_Buffer_Switcher_Previous_Result =>
             if not Active_Buffer_Switcher_Overlay (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No active overlay");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_active_overlay"));
             elsif Editor.Buffer_Switcher.Row_Count (S.Surface.Buffer_Switcher) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -138,25 +141,27 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Filter_Pinned =>
             if not Any_Pinned_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No matching open buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_matching_open_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Filter_Group =>
             if not Editor.Buffers.Global_Has_Buffer_Groups then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer groups");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_groups"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Filter_Label =>
             if not Any_Labelled_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer labels");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_labels"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Editor.Command_Ids.Command_Buffer_Switcher_Filter_Noted =>
             if not Any_Noted_Buffer then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No matching open buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_matching_open_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -171,13 +176,13 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
             if Editor.Buffers.Global_Count = 0
               and then not Editor.State.Has_Active_Buffer (S)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No open buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_open_buffers"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Not a buffer switcher surface command");
+              (Localization.Text ("ui.not_a_buffer_switcher_surface_command"));
       end case;
    end Buffer_Switcher_Surface_Command_Availability;
 
@@ -193,20 +198,26 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
    begin
       if Count = 0 then
          if Metadata_Filter'Length > 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "No matching open buffers");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_matching_open_buffers"));
          elsif Filter'Length = 0 then
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffers: 0 open");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffers_0_open"));
          else
-            Editor.Executor.Shared_Services.Report_Info (S, "Buffers: no matches");
+            Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffers_no_matches"));
          end if;
       elsif Metadata_Filter'Length > 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Switcher filter: " & Metadata_Filter);
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.switcher_filter", "metadata_filter",
+                                                            Metadata_Filter));
       elsif Filter'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Buffers:" & Natural'Image (Count) & " open");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.buffers_open", "count",
+                                                            Localization.Number (Count)));
       elsif Count = 1 then
-         Editor.Executor.Shared_Services.Report_Info (S, "Buffers: 1 match");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffers_1_match"));
       else
-         Editor.Executor.Shared_Services.Report_Info (S, "Buffers:" & Natural'Image (Count) & " matches");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text
+                                                           ("ui.tpl.buffers_matches", "count",
+                                                            Localization.Number (Count)));
       end if;
    end Report_Buffer_Switcher_Count;
 
@@ -244,11 +255,12 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
    begin
       Editor.Executor.Clear_Restore_Feedback_Current (S);
       if not Found or else Row.Id = Editor.Buffers.No_Buffer then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Buffer switcher: no buffer selected");
+         Editor.Executor.Shared_Services.Report_Warning (S,
+           Localization.Text ("ui.buffer_switcher_no_buffer_selected"));
          Editor.Render_Cache.Invalidate_All;
          return;
       elsif not Editor.Buffers.Global_Contains (Row.Id) then
-         Editor.Executor.Shared_Services.Report_Warning (S, "Selected buffer is no longer open");
+         Editor.Executor.Shared_Services.Report_Warning (S, Localization.Text ("ui.selected_buffer_is_no_longer_open"));
          Editor.Render_Cache.Invalidate_All;
          return;
       end if;
@@ -263,7 +275,7 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
       end if;
       Editor.Executor.File_Open_Commands.Execute_Switch_Buffer (S, Row.Id, Emit_Feedback => False);
       Editor.Focus_Management.Restore_Focus_To_Editor (S);
-      Editor.Executor.Shared_Services.Report_Info (S, "Buffer switched");
+      Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.buffer_switched"));
       Editor.Render_Cache.Invalidate_All;
    end Execute_Accept_Buffer_Switcher;
 
@@ -345,7 +357,7 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
       else
          Editor.Render_Cache.Invalidate_All;
       end if;
-      Editor.Executor.Shared_Services.Report_Success (S, "Switcher filter cleared");
+      Editor.Executor.Shared_Services.Report_Success (S, Localization.Text ("ui.switcher_filter_cleared"));
    end Execute_Buffer_Switcher_Filter_Clear;
 
    procedure Execute_Buffer_Switcher_Filter_Pinned
@@ -369,9 +381,9 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
    begin
       Editor.Buffers.Ensure_Global_Registry (S);
       if not Editor.Buffers.Global_Has_Buffer_Groups then
-         Editor.Executor.Shared_Services.Report_Info (S, "No buffer groups");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffer_groups"));
       elsif Group'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No group name");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_group_name"));
       else
          Editor.Buffer_Switcher.Set_Group_Filter (S.Surface.Buffer_Switcher, Group);
          if not Editor.Buffer_Switcher.Is_Open (S.Surface.Buffer_Switcher) then
@@ -402,9 +414,9 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
    begin
       Editor.Buffers.Ensure_Global_Registry (S);
       if not Any_Labelled_Buffer then
-         Editor.Executor.Shared_Services.Report_Info (S, "No buffer labels");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffer_labels"));
       elsif Text'Length = 0 then
-         Editor.Executor.Shared_Services.Report_Info (S, "No buffer label");
+         Editor.Executor.Shared_Services.Report_Info (S, Localization.Text ("ui.no_buffer_label"));
       else
          Editor.Buffer_Switcher.Set_Label_Filter (S.Surface.Buffer_Switcher, Text);
          if not Editor.Buffer_Switcher.Is_Open (S.Surface.Buffer_Switcher) then
@@ -434,8 +446,9 @@ package body Editor.Executor.Buffer_Switcher_Surface_Commands is
    is
    begin
       Editor.Executor.Shared_Services.Report_Info
-        (S, "Switcher sort: " &
-         Editor.Buffer_Switcher.Sort_Mode_Description (S.Surface.Buffer_Switcher));
+        (S, Localization.Text
+              ("ui.tpl.switcher_sort", "sort_mode_description",
+               Editor.Buffer_Switcher.Sort_Mode_Description (S.Surface.Buffer_Switcher)));
    end Report_Buffer_Switcher_Sort;
 
    procedure Execute_Buffer_Switcher_Sort

@@ -11,6 +11,7 @@ with Editor.State;
 with Editor.Theme;
 with Guikit.Draw;
 with Guikit.Widgets;
+with Editor.Localization;
 
 package body Editor.Project_Search_Bar.Surface_Rendering is
 
@@ -95,32 +96,36 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
         and then Editor.Project_Search_Bar.Query_Text (S.Surface.Project_Search_Bar)
           /= Editor.Project_Search.Last_Run_Query (S.Surface.Project_Search)
       then
-         return "Query changed - press Enter to search";
+         return Localization.Text ("ui.query_changed_press_enter_to_search");
       elsif Editor.Project_Search.Is_Stale (S.Surface.Project_Search) then
-         return "Results may be stale";
+         return Localization.Text ("ui.results_may_be_stale");
       elsif Editor.Project_Search.Was_Truncated (S.Surface.Project_Search) then
-         return "Results truncated";
+         return Localization.Text ("ui.results_truncated");
       end if;
 
       case Editor.Project_Search.Status (S.Surface.Project_Search) is
          when Editor.Project_Search.Project_Search_No_Project =>
-            return "No project open";
+            return Localization.Text ("ui.no_project_open");
          when Editor.Project_Search.Project_Search_No_Files =>
-            return "No project files";
+            return Localization.Text ("ui.no_project_files");
          when Editor.Project_Search.Project_Search_Empty_Query =>
-            return "Project search query is empty";
+            return Localization.Text ("ui.project_search_query_is_empty");
          when Editor.Project_Search.Project_Search_Ok =>
             if Count = 0 then
-               return "No matches";
+               return Localization.Text ("ui.no_matches");
             else
-               return Natural'Image (Count) & " matches in" & Natural'Image (Files) & " files";
+               return " " & Localization.Text
+                              ("ui.tpl.matches_in_files",
+                               Arguments =>
+                                 [Localization.Argument_Of ("count", Localization.Number (Count)),
+                                  Localization.Argument_Of ("files", Localization.Number (Files))]);
             end if;
          when Editor.Project_Search.Project_Search_Read_Error =>
-            return "Project search read error";
+            return Localization.Text ("ui.project_search_read_error");
          when Editor.Project_Search.Project_Search_Invalid_Regex =>
-            return "Invalid regex";
+            return Localization.Text ("ui.invalid_regex");
          when others =>
-            return "Idle";
+            return Localization.Text ("ui.idle");
       end case;
    end Status_Text;
 
@@ -195,7 +200,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
       end;
 
       Push_Text
-        (Text, Shown ("Search Project"), Text_X, Y, Guikit.Draw.Text_Color);
+        (Text, Shown (Localization.Text ("ui.search_project")), Text_X, Y, Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -221,7 +226,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
         (Text, To_String (Q_Snap.Visible_Text), Field_X + Float (Cell_W), Y,
          Guikit.Draw.Text_Color);
       Push_Text
-        (Text, Shown ("Replace"), Text_X, Replace_Y,
+        (Text, Shown (Localization.Text ("ui.replace")), Text_X, Replace_Y,
          Guikit.Draw.Text_Color);
 
       declare
@@ -271,13 +276,15 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
 
       if Total_Cols > 24 then
          Push_Text
-           (Text, Head (Shown ("Run"), 6), Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
+           (Text, Head (Shown (Localization.Text ("ui.run")), 6), Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, Head (Shown ("Clear"), 7), Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
+           (Text, Head (Shown (
+             Localization.Text ("ui.clear")), 7), Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, Head (Shown ("Close"), 6), Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
+           (Text, Head (Shown (
+             Localization.Text ("ui.close")), 6), Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
       end if;
 

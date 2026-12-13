@@ -1,5 +1,6 @@
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Feature_Panel is
 
@@ -503,7 +504,7 @@ package body Editor.Feature_Panel is
       Panel.Focused := False;
       Panel.Active_Feature_Id := Outline_Feature;
       Clear_Rows (Panel);
-      Assert_Invariant (Panel, "Clear");
+      Assert_Invariant (Panel, Localization.Text ("ui.clear"));
    end Clear;
 
    procedure Reset_For_Project_Close
@@ -980,7 +981,7 @@ package body Editor.Feature_Panel is
    is
       pragma Unreferenced (Panel);
    begin
-      return "No feature rows";
+      return Localization.Text ("ui.no_feature_rows");
    end Empty_Message;
 
    function Row_Kind
@@ -1375,52 +1376,52 @@ package body Editor.Feature_Panel is
 
    function Message_Feature_Panel_Shown return String is
    begin
-      return "Feature panel shown";
+      return Localization.Text ("ui.feature_panel_shown");
    end Message_Feature_Panel_Shown;
 
    function Message_Feature_Panel_Hidden return String is
    begin
-      return "Feature panel hidden";
+      return Localization.Text ("ui.feature_panel_hidden");
    end Message_Feature_Panel_Hidden;
 
    function Message_Feature_Panel_Focused return String is
    begin
-      return "Feature panel focused";
+      return Localization.Text ("ui.feature_panel_focused");
    end Message_Feature_Panel_Focused;
 
    function Message_Feature_Panel_Cleared return String is
    begin
-      return "Feature panel: active feature cleared";
+      return Localization.Text ("ui.feature_panel_active_feature_cleared");
    end Message_Feature_Panel_Cleared;
 
    function Message_Feature_Panel_Row_Has_No_Target return String is
    begin
-      return "Feature panel: target unavailable";
+      return Localization.Text ("ui.feature_panel_target_unavailable");
    end Message_Feature_Panel_Row_Has_No_Target;
 
    function Reason_Feature_Panel_Hidden return String is
    begin
-      return "Feature panel hidden";
+      return Localization.Text ("ui.feature_panel_hidden");
    end Reason_Feature_Panel_Hidden;
 
    function Reason_Feature_Panel_Already_Shown return String is
    begin
-      return "Feature panel already shown";
+      return Localization.Text ("ui.feature_panel_already_shown");
    end Reason_Feature_Panel_Already_Shown;
 
    function Reason_Feature_Panel_Already_Focused return String is
    begin
-      return "Feature panel already focused";
+      return Localization.Text ("ui.feature_panel_already_focused");
    end Reason_Feature_Panel_Already_Focused;
 
    function Reason_No_Feature_Panel_Rows return String is
    begin
-      return "Feature panel: no selectable row";
+      return Localization.Text ("ui.feature_panel_no_selectable_row");
    end Reason_No_Feature_Panel_Rows;
 
    function Reason_No_Feature_Panel_Row_Selected return String is
    begin
-      return "No feature panel row selected";
+      return Localization.Text ("ui.no_feature_panel_row_selected");
    end Reason_No_Feature_Panel_Row_Selected;
 
 end Editor.Feature_Panel;

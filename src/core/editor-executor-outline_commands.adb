@@ -17,6 +17,7 @@ with Editor.Outline;
 with Editor.Outline_Extractor;
 with Editor.Render_Cache;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Outline_Commands is
 
@@ -246,7 +247,7 @@ package body Editor.Executor.Outline_Commands is
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not an outline command");
+              (Localization.Text ("ui.command_is_not_an_outline_command"));
       end case;
    end Outline_Command_Availability;
 
@@ -298,7 +299,7 @@ package body Editor.Executor.Outline_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "Navigation target unavailable.");
+      Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
    end Report_Target_Unavailable;
 
    function Execute_Refresh_Outline
@@ -412,11 +413,13 @@ package body Editor.Executor.Outline_Commands is
          Read_Error_Count   => Read_Errors);
       Report_Info
         (S,
-         "Language project index refreshed: " &
-         Natural'Image (Indexed_Files) & " files, " &
-         Natural'Image (Indexed_Symbols) & " symbols, " &
-         Natural'Image (Skipped_Files) & " skipped, " &
-         Natural'Image (Read_Errors) & " read errors.");
+         Localization.Text
+           ("ui.tpl.language_project_index_refreshed_files_symbols_ski",
+            Arguments =>
+              [Localization.Argument_Of ("indexed_files", Localization.Number (Indexed_Files)),
+               Localization.Argument_Of ("indexed_symbols", Localization.Number (Indexed_Symbols)),
+               Localization.Argument_Of ("skipped_files", Localization.Number (Skipped_Files)),
+               Localization.Argument_Of ("read_errors", Localization.Number (Read_Errors))]));
       Editor.Render_Cache.Invalidate_All;
       return Executed (Id);
    end Execute_Refresh_Outline_Project_Index;

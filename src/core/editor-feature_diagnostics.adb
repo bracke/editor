@@ -13,6 +13,7 @@ with Editor.Feature_Diagnostics.Item_Queries;
 with Editor.Feature_Diagnostics.Item_Accessors;
 with Editor.Feature_Diagnostics.Selection;
 with Editor.Feature_Diagnostics.Maintenance;
+with Editor.Localization;
 
 package body Editor.Feature_Diagnostics is
 
@@ -946,13 +947,13 @@ package body Editor.Feature_Diagnostics is
         Item_Quick_Fix_Action_Count (Diagnostics, Index);
    begin
       if Count = 0 then
-         return "Selected diagnostic has no quick fix";
+         return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
       elsif Action_Index = 0 or else Action_Index > Count then
-         return "Quick fix action unavailable";
+         return Localization.Text ("ui.quick_fix_action_unavailable");
       elsif not Quick_Fix_Action_Is_Intrinsically_Available
         (Diagnostics, Index, Action_Index)
       then
-         return "Quick fix action has no valid edit or command";
+         return Localization.Text ("ui.quick_fix_action_has_no_valid_edit_or_command");
       else
          return "";
       end if;
@@ -966,7 +967,7 @@ package body Editor.Feature_Diagnostics is
       if Item_Quick_Fix_Action_Count (Diagnostics, Index) > 0 then
          return Item_Quick_Fix_Action_Label_For_Display (Diagnostics, Index, 1);
       end if;
-      return "Apply quick fix";
+      return Localization.Text ("ui.apply_quick_fix");
    end Item_Quick_Fix_Label_For_Display;
 
    function Item_Quick_Fix_Detail_For_Display
@@ -977,7 +978,7 @@ package body Editor.Feature_Diagnostics is
       if Item_Quick_Fix_Action_Count (Diagnostics, Index) > 0 then
          return Item_Quick_Fix_Action_Detail_For_Display (Diagnostics, Index, 1);
       end if;
-      return "Selected diagnostic has no quick fix";
+      return Localization.Text ("ui.selected_diagnostic_has_no_quick_fix");
    end Item_Quick_Fix_Detail_For_Display;
 
    procedure Project_Rows

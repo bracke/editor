@@ -12,6 +12,7 @@ with Editor.External_Producers.Public_Build;
 with Editor.Feature_Diagnostics;
 with Editor.Feature_Panel;
 with Editor.Feature_Panel_Audit;
+with Editor.Localization;
 
 package body Editor.Diagnostics_Audit is
 
@@ -40,7 +41,7 @@ package body Editor.Diagnostics_Audit is
          Editor.Feature_Diagnostics.Add_Diagnostic
            (D,
             Editor.Feature_Diagnostics.Diagnostic_Warning,
-            "retention check" & Natural'Image (I),
+            Localization.Text ("ui.tpl.retention_check", "i", Localization.Number (I)),
             "review",
             Source_Kind => Editor.Feature_Diagnostics.External_Diagnostic_Source);
       end loop;
@@ -88,10 +89,10 @@ package body Editor.Diagnostics_Audit is
         (D, Editor.Feature_Diagnostics.Diagnostic_Info, "style note", "editor",
          Source_Kind => Editor.Feature_Diagnostics.Editor_Diagnostic_Source);
       Editor.Feature_Diagnostics.Add_Diagnostic
-        (D, Editor.Feature_Diagnostics.Diagnostic_Warning, "warning", "file",
+        (D, Editor.Feature_Diagnostics.Diagnostic_Warning, Localization.Text ("ui.warning_2"), "file",
          Source_Kind => Editor.Feature_Diagnostics.File_Diagnostic_Source);
       Editor.Feature_Diagnostics.Add_Diagnostic
-        (D, Editor.Feature_Diagnostics.Diagnostic_Error, "error", "external",
+        (D, Editor.Feature_Diagnostics.Diagnostic_Error, Localization.Text ("ui.error_2"), "external",
          Source_Kind => Editor.Feature_Diagnostics.External_Diagnostic_Source);
       Original_Count := Editor.Feature_Diagnostics.Row_Count (D);
 
@@ -389,37 +390,37 @@ package body Editor.Diagnostics_Audit is
    is
    begin
       if Review.Review_Passed then
-         return "Diagnostics: contract healthy";
+         return Localization.Text ("ui.diagnostics_contract_healthy");
       elsif not Review.Session_Local then
-         return "Diagnostics: session-local scope failed";
+         return Localization.Text ("ui.diagnostics_session_local_scope_failed");
       elsif not Review.Retention_Bounded then
-         return "Diagnostics: retention bound failed";
+         return Localization.Text ("ui.diagnostics_retention_bound_failed");
       elsif not Review.Projection_Side_Effect_Free then
-         return "Diagnostics: projection mutation detected";
+         return Localization.Text ("ui.diagnostics_projection_mutation_detected");
       elsif not Review.Filters_Compose then
-         return "Diagnostics: filter composition failed";
+         return Localization.Text ("ui.diagnostics_filter_composition_failed");
       elsif not Review.Severity_Source_Stable then
-         return "Diagnostics: severity/source instability detected";
+         return Localization.Text ("ui.diagnostics_severity_source_instability_detected");
       elsif not Review.Row_Identity_Stable then
-         return "Diagnostics: row identity instability detected";
+         return Localization.Text ("ui.diagnostics_row_identity_instability_detected");
       elsif not Review.Targets_Validated then
-         return "Diagnostics: target validation failed";
+         return Localization.Text ("ui.diagnostics_target_validation_failed");
       elsif not Review.Actions_Routed then
-         return "Diagnostics: action route invalid";
+         return Localization.Text ("ui.diagnostics_action_route_invalid");
       elsif not Review.Editable_Actions_Visible then
-         return "Diagnostics: editable action projection missing";
+         return Localization.Text ("ui.diagnostics_editable_action_projection_missing");
       elsif not Review.Lifecycle_Reset_Stable then
-         return "Diagnostics: lifecycle reset unstable";
+         return Localization.Text ("ui.diagnostics_lifecycle_reset_unstable");
       elsif not Review.Persistence_Clean then
-         return "Diagnostics: persistence boundary failed";
+         return Localization.Text ("ui.diagnostics_persistence_boundary_failed");
       elsif not Review.Feature_Panel_Intact then
-         return "Diagnostics: Feature Panel contract failed";
+         return Localization.Text ("ui.diagnostics_feature_panel_contract_failed");
       elsif not Review.Command_Surface_Intact then
-         return "Diagnostics: command surface review failed";
+         return Localization.Text ("ui.diagnostics_command_surface_review_failed");
       elsif not Review.Public_Build_Guardrail_Intact then
-         return "Diagnostics: public build guardrail failed";
+         return Localization.Text ("ui.diagnostics_public_build_guardrail_failed");
       else
-         return "Diagnostics: contract review failed";
+         return Localization.Text ("ui.diagnostics_contract_review_failed");
       end if;
    end Build_Diagnostics_Contract_Review_Feedback;
 

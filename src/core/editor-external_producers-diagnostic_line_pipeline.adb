@@ -11,6 +11,7 @@ with Editor.External_Producers.Diagnostics_Types;
 with Editor.External_Producers.Diagnostics;
 with Editor.External_Producers.Diagnostic_Normalization;
 with Editor.External_Producers.Source_Metadata;
+with Editor.Localization;
 
 package body Editor.External_Producers.Diagnostic_Line_Pipeline is
 
@@ -792,55 +793,56 @@ package body Editor.External_Producers.Diagnostic_Line_Pipeline is
       case Classify_Diagnostic_Line_Command_Outcome (Result) is
          when Diagnostic_Line_Command_Succeeded =>
             Message := To_Unbounded_String
-              ("Diagnostics: ingested "
-               & Editor.Image_Helpers.Trim_Image (Result.Ingestion_Result.Accepted_Count)
-               & " diagnostics");
+              (Localization.Text
+                 ("ui.tpl.diagnostics_ingested_diagnostics", "accepted_count",
+                  Localization.Number (Result.Ingestion_Result.Accepted_Count)));
 
             if Ignored_Total > 0 then
                Append
-                 (Message, ", ignored "
-                  & Editor.Image_Helpers.Trim_Image (Ignored_Total)
-                  & " lines");
+                 (Message, Localization.Text
+                             ("ui.tpl.ignored_lines_2", "ignored_total",
+                              Localization.Number (Ignored_Total)));
             end if;
 
             if Result.Parse_Rejected_Malformed_Count > 0 then
                Append
-                 (Message, ", rejected "
-                  & Editor.Image_Helpers.Trim_Image (Result.Parse_Rejected_Malformed_Count)
-                  & " malformed lines");
+                 (Message, Localization.Text
+                             ("ui.tpl.rejected_malformed_lines_2", "parse_rejected_malformed_count",
+                              Localization.Number (Result.Parse_Rejected_Malformed_Count)));
             end if;
 
             if Result.Ingestion_Result.Evicted_Count > 0 then
                Append
-                 (Message, ", limit reached, evicted "
-                  & Editor.Image_Helpers.Trim_Image (Result.Ingestion_Result.Evicted_Count)
-                  & " older diagnostics");
+                 (Message, Localization.Text
+                             ("ui.tpl.limit_reached_evicted_older_diagnostics", "evicted_count",
+                              Localization.Number (Result.Ingestion_Result.Evicted_Count)));
             end if;
 
             return To_String (Message);
 
          when Diagnostic_Line_Command_No_Input =>
-            return "Diagnostics: no diagnostic input";
+            return Localization.Text ("ui.diagnostics_no_diagnostic_input");
 
          when Diagnostic_Line_Command_Malformed_Only =>
             if Result.Parse_Rejected_Malformed_Count = 1 then
-               return "Diagnostics: 1 malformed diagnostic line";
+               return Localization.Text ("ui.diagnostics_1_malformed_diagnostic_line");
             else
-               return "Diagnostics: "
-                 & Editor.Image_Helpers.Trim_Image (Result.Parse_Rejected_Malformed_Count)
-                 & " malformed diagnostic lines";
+               return Localization.Text
+                        ("ui.tpl.diagnostics_malformed_diagnostic_lines", "parse_rejected_malformed_count",
+                         Localization.Number (Result.Parse_Rejected_Malformed_Count));
             end if;
 
          when Diagnostic_Line_Command_No_Diagnostics =>
             if Ignored_Total > 0 then
-               return "Diagnostics: no diagnostics parsed, ignored "
-                 & Editor.Image_Helpers.Trim_Image (Ignored_Total) & " lines";
+               return Localization.Text
+                        ("ui.tpl.diagnostics_no_diagnostics_parsed_ignored_lines", "ignored_total",
+                         Localization.Number (Ignored_Total));
             elsif Result.Parse_Rejected_Malformed_Count > 0 then
-               return "Diagnostics: no diagnostics parsed, rejected "
-                 & Editor.Image_Helpers.Trim_Image (Result.Parse_Rejected_Malformed_Count)
-                 & " malformed lines";
+               return Localization.Text
+                        ("ui.tpl.diagnostics_no_diagnostics_parsed_rejected_malform", "parse_rejected_malformed_count",
+                         Localization.Number (Result.Parse_Rejected_Malformed_Count));
             else
-               return "Diagnostics: no diagnostics parsed";
+               return Localization.Text ("ui.diagnostics_no_diagnostics_parsed");
             end if;
       end case;
    end Build_Diagnostic_Line_Command_Feedback;

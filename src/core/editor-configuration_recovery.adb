@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Editor.Image_Helpers;
+with Editor.Localization;
 
 package body Editor.Configuration_Recovery is
 
@@ -27,20 +28,20 @@ package body Editor.Configuration_Recovery is
    function Domain_Label (Domain : Configuration_Domain) return String is
    begin
       case Domain is
-         when Settings_Domain => return "Settings";
-         when Keybindings_Domain => return "Keybindings";
-         when Workspace_Domain => return "Workspace";
-         when Recent_Projects_Domain => return "Recent Projects";
-         when Command_Routes_Domain => return "Command Routes";
-         when Runtime_Defaults_Domain => return "Runtime Defaults";
+         when Settings_Domain => return Localization.Text ("ui.settings");
+         when Keybindings_Domain => return Localization.Text ("ui.keybindings");
+         when Workspace_Domain => return Localization.Text ("ui.workspace");
+         when Recent_Projects_Domain => return Localization.Text ("ui.recent_projects");
+         when Command_Routes_Domain => return Localization.Text ("ui.command_routes");
+         when Runtime_Defaults_Domain => return Localization.Text ("ui.runtime_defaults");
       end case;
    end Domain_Label;
 
    function Load_Status_Label (Status : Domain_Load_Status) return String is
    begin
       case Status is
-         when Domain_Ok => return "ok";
-         when Domain_Missing => return "missing";
+         when Domain_Ok => return Localization.Text ("ui.ok");
+         when Domain_Missing => return Localization.Text ("ui.missing");
          when Domain_Unreadable => return "unreadable";
          when Domain_Malformed => return "malformed";
          when Domain_Loaded_With_Warnings => return "loaded with warnings";
@@ -57,16 +58,16 @@ package body Editor.Configuration_Recovery is
 
 
       case Action is
-         when No_Recovery_Action => return "No recovery action required.";
-         when Use_Safe_Defaults => return "Safe defaults are active.";
-         when Keep_Valid_Entries => return "Valid entries were kept.";
-         when Ignore_Invalid_Entries => return "Invalid entries were ignored.";
-         when Ignore_Unsupported_Fields => return "Unsupported fields were ignored.";
-         when Clear_Structural_State => return "Workspace structural state was cleared.";
-         when Clear_Recent_Project_List => return "Recent Projects list was cleared.";
-         when Reset_Domain_Available => return "Reset this domain to defaults if needed.";
-         when Save_Clean_Available => return "Save a clean file for this domain if desired.";
-         when Explicit_Reset_All_Required => return "Reset all requires explicit confirmation.";
+         when No_Recovery_Action => return Localization.Text ("ui.no_recovery_action_required");
+         when Use_Safe_Defaults => return Localization.Text ("ui.safe_defaults_are_active");
+         when Keep_Valid_Entries => return Localization.Text ("ui.valid_entries_were_kept");
+         when Ignore_Invalid_Entries => return Localization.Text ("ui.invalid_entries_were_ignored");
+         when Ignore_Unsupported_Fields => return Localization.Text ("ui.unsupported_fields_were_ignored");
+         when Clear_Structural_State => return Localization.Text ("ui.workspace_structural_state_was_cleared");
+         when Clear_Recent_Project_List => return Localization.Text ("ui.recent_projects_list_was_cleared");
+         when Reset_Domain_Available => return Localization.Text ("ui.reset_this_domain_to_defaults_if_needed");
+         when Save_Clean_Available => return Localization.Text ("ui.save_a_clean_file_for_this_domain_if_desired");
+         when Explicit_Reset_All_Required => return Localization.Text ("ui.reset_all_requires_explicit_confirmation");
       end case;
    end Recovery_Action_Label;
 
@@ -139,7 +140,7 @@ package body Editor.Configuration_Recovery is
       then
          Result.Available := False;
          Result.Reason :=
-           To_Unbounded_String ("Command unavailable while confirmation is pending.");
+           To_Unbounded_String (Localization.Text ("ui.command_unavailable_while_confirmation_is_pending_sentence"));
          return Result;
       end if;
 
@@ -147,65 +148,66 @@ package body Editor.Configuration_Recovery is
          when Recovery_Action_Show =>
             Result.Available := Summary.Domain_Count > 0;
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("No configuration audit results.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.no_configuration_audit_results_sentence"));
             end if;
          when Recovery_Action_Audit =>
             Result.Available := True;
          when Recovery_Action_Reset_Settings =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Settings_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Reset_Keybindings =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Keybindings_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Reset_Workspace =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Workspace_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Reset_Recent_Projects =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Recent_Projects_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Save_Clean_Settings =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Settings_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Save_Clean_Keybindings =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Keybindings_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Save_Clean_Workspace =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Workspace_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Save_Clean_Recent_Projects =>
             Result.Available := Summary_Has_Domain_Issue (Summary, Recent_Projects_Domain);
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("Domain already clean.");
+               Result.Reason := To_Unbounded_String (Localization.Text ("ui.domain_already_clean"));
             end if;
          when Recovery_Action_Reset_All =>
             Result.Available := Summary_Has_Any_Domain_Issue (Summary)
               and then not Reset_All_Confirmation;
             if not Result.Available then
                if Reset_All_Confirmation then
-                  Result.Reason := To_Unbounded_String ("Reset requires confirmation.");
+                  Result.Reason := To_Unbounded_String (Localization.Text ("ui.reset_requires_confirmation_sentence"));
                else
-                  Result.Reason := To_Unbounded_String ("No recovery issues.");
+                  Result.Reason := To_Unbounded_String (Localization.Text ("ui.no_recovery_issues"));
                end if;
             end if;
          when Recovery_Action_Confirm_Reset_All
             | Recovery_Action_Cancel_Reset_All =>
             Result.Available := Reset_All_Confirmation;
             if not Result.Available then
-               Result.Reason := To_Unbounded_String ("No pending reset-all confirmation.");
+               Result.Reason := To_Unbounded_String (
+                 Localization.Text ("ui.no_pending_reset_all_confirmation_sentence"));
             end if;
       end case;
       return Result;
@@ -279,43 +281,46 @@ package body Editor.Configuration_Recovery is
       end Append;
    begin
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Show, "Show Configuration Recovery", Settings_Domain,
+        (Recovery_Action_Show, Localization.Text ("ui.show_configuration_recovery"), Settings_Domain,
          Domain_Specific => False));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Audit, "Review Configuration", Command_Routes_Domain,
+        (Recovery_Action_Audit, Localization.Text ("ui.review_configuration"), Command_Routes_Domain,
          Domain_Specific => False));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Reset_Settings, "Reset Settings", Settings_Domain,
+        (Recovery_Action_Reset_Settings, Localization.Text ("ui.reset_settings"), Settings_Domain,
          Reset_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Reset_Keybindings, "Reset Keybindings", Keybindings_Domain,
+        (Recovery_Action_Reset_Keybindings, Localization.Text ("ui.reset_keybindings"), Keybindings_Domain,
          Reset_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Reset_Workspace, "Reset Workspace", Workspace_Domain,
+        (Recovery_Action_Reset_Workspace, Localization.Text ("ui.reset_workspace"), Workspace_Domain,
          Reset_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Reset_Recent_Projects, "Reset Recent Projects", Recent_Projects_Domain,
+        (Recovery_Action_Reset_Recent_Projects, Localization.Text ("ui.reset_recent_projects"), Recent_Projects_Domain,
          Reset_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Reset_All, "Reset All Configuration Domains", Runtime_Defaults_Domain,
+        (Recovery_Action_Reset_All, Localization.Text ("ui.reset_all_configuration_domains"), Runtime_Defaults_Domain,
          Domain_Specific => False, Requires_Confirmation => True, Reset_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Confirm_Reset_All, "Confirm Reset All Configuration Domains", Runtime_Defaults_Domain,
+        (Recovery_Action_Confirm_Reset_All,
+          Localization.Text ("ui.confirm_reset_all_configuration_domains"), Runtime_Defaults_Domain,
          Domain_Specific => False, Confirmation_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Cancel_Reset_All, "Cancel Reset All Configuration Domains", Runtime_Defaults_Domain,
+        (Recovery_Action_Cancel_Reset_All,
+          Localization.Text ("ui.cancel_reset_all_configuration_domains"), Runtime_Defaults_Domain,
          Domain_Specific => False, Confirmation_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Save_Clean_Settings, "Save Clean Settings", Settings_Domain,
+        (Recovery_Action_Save_Clean_Settings, Localization.Text ("ui.save_clean_settings"), Settings_Domain,
          Save_Clean_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Save_Clean_Keybindings, "Save Clean Keybindings", Keybindings_Domain,
+        (Recovery_Action_Save_Clean_Keybindings, Localization.Text ("ui.save_clean_keybindings"), Keybindings_Domain,
          Save_Clean_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Save_Clean_Workspace, "Save Clean Workspace", Workspace_Domain,
+        (Recovery_Action_Save_Clean_Workspace, Localization.Text ("ui.save_clean_workspace"), Workspace_Domain,
          Save_Clean_Action => True));
       Append (Recovery_Command_Row_For
-        (Recovery_Action_Save_Clean_Recent_Projects, "Save Clean Recent Projects", Recent_Projects_Domain,
+        (Recovery_Action_Save_Clean_Recent_Projects,
+          Localization.Text ("ui.save_clean_recent_projects"), Recent_Projects_Domain,
          Save_Clean_Action => True));
       return Result;
    end Build_Recovery_Command_Catalog;
@@ -355,31 +360,31 @@ package body Editor.Configuration_Recovery is
          when Editor.Settings.Settings_Ok =>
             Result := Issue_Row
               (Settings_Domain, Domain_Ok, No_Recovery_Action,
-               "Settings are valid.");
+               Localization.Text ("ui.settings_are_valid"));
          when Editor.Settings.Settings_Not_Found =>
             Result := Issue_Row
               (Settings_Domain, Domain_Missing, Use_Safe_Defaults,
-               "Settings defaults active.", Warnings => 1);
+               Localization.Text ("ui.settings_defaults_active"), Warnings => 1);
             Result.Defaulted_Value_Count := 1;
          when Editor.Settings.Settings_Invalid_Format
             | Editor.Settings.Settings_Unsupported_Version =>
             Result := Issue_Row
               (Settings_Domain, Domain_Malformed, Use_Safe_Defaults,
-               "Settings file malformed; using defaults.", Errors => 1);
+               Localization.Text ("ui.settings_file_malformed_using_defaults_sentence"), Errors => 1);
             Result.Defaulted_Value_Count := 1;
          when Editor.Settings.Settings_Read_Error =>
             Result := Issue_Row
               (Settings_Domain, Domain_Unreadable, Use_Safe_Defaults,
-               "Settings file unreadable; using defaults.", Errors => 1);
+               Localization.Text ("ui.settings_file_unreadable_using_defaults"), Errors => 1);
             Result.Defaulted_Value_Count := 1;
          when Editor.Settings.Settings_Write_Error =>
             Result := Issue_Row
               (Settings_Domain, Domain_Reset_Available, Save_Clean_Available,
-               "Settings could not be written; save clean settings is available.", Errors => 1);
+               Localization.Text ("ui.settings_could_not_be_written_save_clean_settings_is_availab"), Errors => 1);
          when Editor.Settings.Settings_Partial_Load =>
             Result := Issue_Row
               (Settings_Domain, Domain_Loaded_With_Defaults, Save_Clean_Available,
-               "Settings loaded with invalid values reset to defaults.", Warnings => 1);
+               Localization.Text ("ui.settings_loaded_with_invalid_values_reset_to_defaults_sentence"), Warnings => 1);
             Result.Defaulted_Value_Count := Editor.Settings.Last_Load_Defaulted_Count;
             Result.Ignored_Field_Count := Editor.Settings.Last_Load_Ignored_Count;
             if Result.Defaulted_Value_Count = 0
@@ -401,28 +406,28 @@ package body Editor.Configuration_Recovery is
          when Editor.Keybinding_Config.Keybinding_Config_Ok =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Ok, No_Recovery_Action,
-               "Keybindings are valid.");
+               Localization.Text ("ui.keybindings_are_valid"));
          when Editor.Keybinding_Config.Keybinding_Config_Not_Found =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Missing, Use_Safe_Defaults,
-               "Default keybindings active.", Warnings => 1);
+               Localization.Text ("ui.default_keybindings_active"), Warnings => 1);
          when Editor.Keybinding_Config.Keybinding_Config_Invalid_Format
             | Editor.Keybinding_Config.Keybinding_Config_Unsupported_Version =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Malformed, Use_Safe_Defaults,
-               "Keybindings file malformed; default keybindings active.", Errors => 1);
+               Localization.Text ("ui.keybindings_file_malformed_default_keybindings_active_sentence"), Errors => 1);
          when Editor.Keybinding_Config.Keybinding_Config_Read_Error =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Unreadable, Use_Safe_Defaults,
-               "Keybindings file unreadable; default keybindings active.", Errors => 1);
+               Localization.Text ("ui.keybindings_file_unreadable_default_keybindings_active"), Errors => 1);
          when Editor.Keybinding_Config.Keybinding_Config_Write_Error =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Reset_Available, Save_Clean_Available,
-               "Keybindings could not be written; save clean keybindings is available.", Errors => 1);
+               Localization.Text ("ui.keybindings_could_not_be_written_save_clean_keybindings_is_a"), Errors => 1);
          when Editor.Keybinding_Config.Keybinding_Config_Partial_Load =>
             Result := Issue_Row
               (Keybindings_Domain, Domain_Partially_Loaded, Keep_Valid_Entries,
-               "Keybindings loaded with rejected invalid bindings.", Warnings => 1);
+               Localization.Text ("ui.keybindings_loaded_with_rejected_invalid_bindings_sentence"), Warnings => 1);
             Result.Rejected_Entry_Count := Rejected;
             Result.Invalid_Entry_Count := Rejected;
             Result.Ignored_Field_Count :=
@@ -442,31 +447,32 @@ package body Editor.Configuration_Recovery is
          when Editor.Workspace_Persistence.Workspace_Persistence_Ok =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Ok, No_Recovery_Action,
-               "Workspace session is valid.");
+               Localization.Text ("ui.workspace_session_is_valid"));
          when Editor.Workspace_Persistence.Workspace_Persistence_Not_Found =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Missing, Clear_Structural_State,
-               "No workspace session restored.", Warnings => 1);
+               Localization.Text ("ui.no_workspace_session_restored_sentence"), Warnings => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Workspace_Persistence.Workspace_Persistence_Invalid_Format
             | Editor.Workspace_Persistence.Workspace_Persistence_Unsupported_Version =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Malformed, Clear_Structural_State,
-               "Workspace session malformed; no session restored.", Errors => 1);
+               Localization.Text ("ui.workspace_session_malformed_no_session_restored_sentence"), Errors => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Workspace_Persistence.Workspace_Persistence_Read_Error =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Unreadable, Clear_Structural_State,
-               "Workspace session unreadable; no session restored.", Errors => 1);
+               Localization.Text ("ui.workspace_session_unreadable_no_session_restored_sentence"), Errors => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Workspace_Persistence.Workspace_Persistence_Write_Error =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Reset_Available, Save_Clean_Available,
-               "Workspace session could not be written; save clean workspace is available.", Errors => 1);
+               Localization.Text ("ui.workspace_session_could_not_be_written_save_clean_workspace"), Errors => 1);
          when Editor.Workspace_Persistence.Workspace_Persistence_Partial_Restore =>
             Result := Issue_Row
               (Workspace_Domain, Domain_Partially_Loaded, Ignore_Invalid_Entries,
-               "Workspace loaded with stale or unsupported structural entries ignored.", Warnings => 1);
+               Localization.Text ("ui.workspace_loaded_with_stale_or_unsupported_structural_en_sentence"),
+                 Warnings => 1);
             Result.Ignored_Field_Count := Diagnostics;
             Result.Invalid_Entry_Count := Diagnostics;
       end case;
@@ -482,30 +488,31 @@ package body Editor.Configuration_Recovery is
          when Editor.Recent_Projects.Recent_Project_Ok =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Ok, No_Recovery_Action,
-               "Recent Projects list is valid.");
+               Localization.Text ("ui.recent_projects_list_is_valid"));
          when Editor.Recent_Projects.Recent_Project_Not_Found =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Missing, Clear_Recent_Project_List,
-               "Recent Projects list empty.", Warnings => 1);
+               Localization.Text ("ui.recent_projects_list_empty_sentence"), Warnings => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Recent_Projects.Recent_Project_Invalid_Format =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Malformed, Clear_Recent_Project_List,
-               "Recent Projects file malformed; list cleared.", Errors => 1);
+               Localization.Text ("ui.recent_projects_file_malformed_list_cleared"), Errors => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Recent_Projects.Recent_Project_Read_Error =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Unreadable, Clear_Recent_Project_List,
-               "Recent Projects file unreadable; list cleared.", Errors => 1);
+               Localization.Text ("ui.recent_projects_file_unreadable_list_cleared"), Errors => 1);
             Result.Safe_Defaults_Active := True;
          when Editor.Recent_Projects.Recent_Project_Write_Error =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Reset_Available, Save_Clean_Available,
-               "Recent Projects could not be written; save clean recent projects is available.", Errors => 1);
+               Localization.Text ("ui.recent_projects_could_not_be_written_save_clean_recent_proje"), Errors => 1);
          when Editor.Recent_Projects.Recent_Project_Partial_Load =>
             Result := Issue_Row
               (Recent_Projects_Domain, Domain_Partially_Loaded, Ignore_Invalid_Entries,
-               "Recent Projects loaded with invalid lightweight entries ignored.", Warnings => 1);
+               Localization.Text ("ui.recent_projects_loaded_with_invalid_lightweight_entries_sentence"),
+                 Warnings => 1);
             Result.Invalid_Entry_Count := Editor.Recent_Projects.Last_Load_Ignored_Count;
             Result.Ignored_Field_Count := Editor.Recent_Projects.Last_Load_Ignored_Count;
       end case;
@@ -572,14 +579,15 @@ package body Editor.Configuration_Recovery is
    is
    begin
       if Summary.Error_Count = 0 and then Summary.Warning_Count = 0 then
-         return "Configuration recovery clean";
+         return Localization.Text ("ui.configuration_recovery_clean");
       elsif Summary.Error_Count > 0 then
-         return "Configuration recovery: "
-           & Editor.Image_Helpers.Trim_Image (Summary.Domains_With_Issues_Count)
-           & " domains need attention";
+         return Localization.Text
+                  ("ui.tpl.configuration_recovery_domains_need_attention", "domains_with_issues_count",
+                   Localization.Number (Summary.Domains_With_Issues_Count));
       else
-         return "Configuration recovery: "
-           & Editor.Image_Helpers.Trim_Image (Summary.Warning_Count) & " warnings";
+         return Localization.Text
+                  ("ui.tpl.configuration_recovery_warnings", "warning_count",
+                   Localization.Number (Summary.Warning_Count));
       end if;
    end Summary_Label;
 
@@ -615,10 +623,10 @@ package body Editor.Configuration_Recovery is
       Append (Result, Recent_Row);
       Append (Result, Issue_Row
         (Command_Routes_Domain, Domain_Ok, No_Recovery_Action,
-         "Command descriptors and routes remain audit-only."));
+         Localization.Text ("ui.command_descriptors_and_routes_remain_audit_only")));
       Append (Result, Issue_Row
         (Runtime_Defaults_Domain, Domain_Ok, No_Recovery_Action,
-         "Runtime safe defaults are available."));
+         Localization.Text ("ui.runtime_safe_defaults_are_available")));
       return Result;
    end Build_Startup_Recovery_Summary;
 
@@ -816,10 +824,10 @@ package body Editor.Configuration_Recovery is
 
       Append (Summary, Issue_Row
         (Command_Routes_Domain, Domain_Ok, No_Recovery_Action,
-         "Command descriptors and routes remain audit-only."));
+         Localization.Text ("ui.command_descriptors_and_routes_remain_audit_only")));
       Append (Summary, Issue_Row
         (Runtime_Defaults_Domain, Domain_Ok, No_Recovery_Action,
-         "Runtime safe defaults are available."));
+         Localization.Text ("ui.runtime_safe_defaults_are_available")));
       Record_Recovery_Summary (Summary);
    end Load_All_Domains_Safely;
 
@@ -831,7 +839,7 @@ package body Editor.Configuration_Recovery is
       Editor.Settings.Set_Defaults (Settings);
       Status := Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings reset to defaults.");
+         Localization.Text ("ui.settings_reset_to_defaults_sentence"));
       Status.Defaulted_Value_Count := 1;
    end Reset_Settings_Domain;
 
@@ -843,7 +851,7 @@ package body Editor.Configuration_Recovery is
       Editor.Keybinding_Config.Set_Defaults (Keybindings);
       Status := Issue_Row
         (Keybindings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Keybindings reset to defaults.");
+         Localization.Text ("ui.keybindings_reset_to_defaults_sentence"));
    end Reset_Keybindings_Domain;
 
    procedure Reset_Workspace_Domain
@@ -854,7 +862,7 @@ package body Editor.Configuration_Recovery is
       Editor.Workspace_Persistence.Clear (Workspace);
       Status := Issue_Row
         (Workspace_Domain, Domain_Loaded_With_Defaults, Clear_Structural_State,
-         "Workspace cleared.");
+         Localization.Text ("ui.workspace_cleared_sentence"));
       Status.Safe_Defaults_Active := True;
    end Reset_Workspace_Domain;
 
@@ -866,7 +874,7 @@ package body Editor.Configuration_Recovery is
       Editor.Recent_Projects.Clear (Recent);
       Status := Issue_Row
         (Recent_Projects_Domain, Domain_Loaded_With_Defaults, Clear_Recent_Project_List,
-         "Recent Projects cleared.");
+         Localization.Text ("ui.recent_projects_cleared"));
       Status.Safe_Defaults_Active := True;
    end Reset_Recent_Projects_Domain;
 
@@ -885,7 +893,7 @@ package body Editor.Configuration_Recovery is
       if not Confirmed then
          Append (Summary, Issue_Row
            (Runtime_Defaults_Domain, Domain_Reset_Required, Explicit_Reset_All_Required,
-            "Reset all requires explicit confirmation.", Warnings => 1));
+            Localization.Text ("ui.reset_all_requires_explicit_confirmation"), Warnings => 1));
          Record_Recovery_Summary (Summary);
          return;
       end if;
@@ -900,7 +908,7 @@ package body Editor.Configuration_Recovery is
       Append (Summary, Row);
       Append (Summary, Issue_Row
         (Runtime_Defaults_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "All configuration domains reset after explicit confirmation."));
+         Localization.Text ("ui.all_configuration_domains_reset_after_explicit_confirmat_sentence")));
       Record_Recovery_Summary (Summary);
    end Reset_All_Domains;
 
@@ -918,13 +926,13 @@ package body Editor.Configuration_Recovery is
          Status := Status_From_Settings (Write_Status);
          if Write_Status = Editor.Settings.Settings_Ok then
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean settings saved with supported fields only.");
+              (Localization.Text ("ui.clean_settings_saved_with_supported_fields_only"));
          end if;
       exception
          when others =>
             Status := Status_From_Settings (Editor.Settings.Settings_Write_Error);
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean settings save failed; settings runtime state was left unchanged.");
+              (Localization.Text ("ui.clean_settings_save_failed_settings_runtime_state_was_left_u"));
       end;
    end Save_Clean_Settings;
 
@@ -942,14 +950,14 @@ package body Editor.Configuration_Recovery is
          Status := Status_From_Keybindings (Write_Status);
          if Write_Status = Editor.Keybinding_Config.Keybinding_Config_Ok then
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean keybindings saved as normalized chords only.");
+              (Localization.Text ("ui.clean_keybindings_saved_as_normalized_chords_only"));
          end if;
       exception
          when others =>
             Status := Status_From_Keybindings
               (Editor.Keybinding_Config.Keybinding_Config_Write_Error);
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean keybindings save failed; keybinding runtime state was left unchanged.");
+              (Localization.Text ("ui.clean_keybindings_save_failed_keybinding_runtime_state_was_l"));
       end;
    end Save_Clean_Keybindings;
 
@@ -968,14 +976,14 @@ package body Editor.Configuration_Recovery is
          Status := Status_From_Workspace (Write_Status);
          if Write_Status = Editor.Workspace_Persistence.Workspace_Persistence_Ok then
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean workspace saved with structural fields only.");
+              (Localization.Text ("ui.clean_workspace_saved_with_structural_fields_only"));
          end if;
       exception
          when others =>
             Status := Status_From_Workspace
               (Editor.Workspace_Persistence.Workspace_Persistence_Write_Error);
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean workspace save failed; workspace runtime state was left unchanged.");
+              (Localization.Text ("ui.clean_workspace_save_failed_workspace_runtime_state_was_left"));
       end;
    end Save_Clean_Workspace;
 
@@ -993,14 +1001,14 @@ package body Editor.Configuration_Recovery is
          Status := Status_From_Recent_Projects (Write_Status);
          if Write_Status = Editor.Recent_Projects.Recent_Project_Ok then
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean recent projects saved with lightweight entries only.");
+              (Localization.Text ("ui.clean_recent_projects_saved_with_lightweight_entries_only"));
          end if;
       exception
          when others =>
             Status := Status_From_Recent_Projects
               (Editor.Recent_Projects.Recent_Project_Write_Error);
             Status.User_Action_Suggestion := To_Unbounded_String
-              ("Clean recent projects save failed; recent-project runtime state was left unchanged.");
+              (Localization.Text ("ui.clean_recent_projects_save_failed_recent_project_runtime_sta"));
       end;
    end Save_Clean_Recent_Projects;
 
@@ -1084,7 +1092,7 @@ package body Editor.Configuration_Recovery is
    begin
       Row := Issue_Row
         (Keybindings_Domain, Domain_Partially_Loaded, Keep_Valid_Entries,
-         "Keybindings loaded with rejected invalid bindings.", Warnings => 1);
+         Localization.Text ("ui.keybindings_loaded_with_rejected_invalid_bindings_sentence"), Warnings => 1);
       Row.Rejected_Entry_Count := 3;
       Row.Invalid_Entry_Count := 3;
       Append (Summary, Row);
@@ -1128,10 +1136,10 @@ package body Editor.Configuration_Recovery is
    begin
       Append (Summary, Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings defaults active.", Warnings => 1));
+         Localization.Text ("ui.settings_defaults_active"), Warnings => 1));
       Append (Summary, Issue_Row
         (Keybindings_Domain, Domain_Ok, No_Recovery_Action,
-         "Keybindings are valid."));
+         Localization.Text ("ui.keybindings_are_valid")));
 
       Settings_Reset := Recovery_Command_Availability_For
         (Recovery_Action_Reset_Settings, Summary);
@@ -1159,7 +1167,7 @@ package body Editor.Configuration_Recovery is
       for I in 1 .. Max_Recovery_Domains + 2 loop
          Append (Summary, Issue_Row
            (Runtime_Defaults_Domain, Domain_Ok, No_Recovery_Action,
-            "Synthetic boundedness row."));
+            Localization.Text ("ui.synthetic_boundedness_row")));
       end loop;
       Surface := Build_Surface_Snapshot (Summary);
       return Summary.Domain_Count = Max_Recovery_Domains
@@ -1197,7 +1205,7 @@ package body Editor.Configuration_Recovery is
       Summary := (others => <>);
       Append (Summary, Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings defaults active.", Warnings => 1));
+         Localization.Text ("ui.settings_defaults_active"), Warnings => 1));
       Before := Summary;
       Surface := Build_Surface_Snapshot (Summary, 1);
       return Surface.Row_Count = 1
@@ -1406,7 +1414,7 @@ package body Editor.Configuration_Recovery is
    begin
       Append (Summary, Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings defaults active.", Warnings => 1));
+         Localization.Text ("ui.settings_defaults_active"), Warnings => 1));
       Record_Recovery_Summary (Summary);
       Request_Reset_All_Confirmation;
 
@@ -1430,10 +1438,10 @@ package body Editor.Configuration_Recovery is
    begin
       Append (Summary, Issue_Row
         (Settings_Domain, Domain_Ok, No_Recovery_Action,
-         "Settings are valid."));
+         Localization.Text ("ui.settings_are_valid")));
       Append (Summary, Issue_Row
         (Keybindings_Domain, Domain_Ok, No_Recovery_Action,
-         "Keybindings are valid."));
+         Localization.Text ("ui.keybindings_are_valid")));
 
       Reset_Settings := Recovery_Command_Availability_For
         (Recovery_Action_Reset_Settings, Summary);
@@ -1458,10 +1466,10 @@ package body Editor.Configuration_Recovery is
    begin
       Runtime_Row := Issue_Row
         (Runtime_Defaults_Domain, Domain_Ok, No_Recovery_Action,
-         "Runtime defaults available.");
+         Localization.Text ("ui.runtime_defaults_available"));
       Settings_Row := Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings reset to defaults.", Warnings => 1);
+         Localization.Text ("ui.settings_reset_to_defaults_sentence"), Warnings => 1);
 
       Append_Domain_Local_Status (Summary, Runtime_Row);
       Append_Domain_Local_Status (Summary, Settings_Row);
@@ -1506,7 +1514,7 @@ package body Editor.Configuration_Recovery is
    begin
       Append (Summary, Issue_Row
         (Settings_Domain, Domain_Loaded_With_Defaults, Use_Safe_Defaults,
-         "Settings defaults active.", Warnings => 1));
+         Localization.Text ("ui.settings_defaults_active"), Warnings => 1));
 
       Reset_Settings := Recovery_Command_Availability_For
         (Recovery_Action_Reset_Settings, Summary, Reset_All_Confirmation => True);
@@ -1533,7 +1541,7 @@ package body Editor.Configuration_Recovery is
         (Editor.Keybinding_Config.Keybinding_Config_Write_Error);
    begin
       Row.User_Action_Suggestion := To_Unbounded_String
-        ("Keybindings reset failed during reset-all confirmation; keybinding runtime state was left unchanged.");
+        (Localization.Text ("ui.keybindings_reset_failed_during_reset_all_confirmation_keybi"));
 
       return Row.Domain = Keybindings_Domain
         and then Row.Load_Status = Domain_Reset_Available

@@ -2,6 +2,7 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Hostkit.Host;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Buffers.Path_And_Labeling is
 
@@ -193,15 +194,15 @@ package body Editor.Buffers.Path_And_Labeling is
    begin
       case Kind is
          when Buffer_Project_Owned =>
-            return "Project file";
+            return Localization.Text ("ui.project_file");
          when Buffer_Outside_Project =>
-            return "Outside project";
+            return Localization.Text ("ui.outside_project_2");
          when Buffer_Scratch_Unbacked =>
-            return "No backing file";
+            return Localization.Text ("ui.no_backing_file");
          when Buffer_Missing_Project_Context =>
-            return "No project open.";
+            return Localization.Text ("ui.no_project_open_sentence");
          when Buffer_Unknown_File_Backed =>
-            return "Unknown file";
+            return Localization.Text ("ui.unknown_file");
       end case;
    end Ownership_Label;
 
@@ -209,19 +210,19 @@ package body Editor.Buffers.Path_And_Labeling is
    begin
       case Kind is
          when Buffer_Not_Dirty =>
-            return "Clean";
+            return Localization.Text ("ui.clean");
          when Buffer_Dirty_Project_File =>
-            return "Modified project file";
+            return Localization.Text ("ui.modified_project_file");
          when Buffer_Dirty_Outside_Project_File =>
-            return "Modified outside-project file";
+            return Localization.Text ("ui.modified_outside_project_file");
          when Buffer_Dirty_Scratch =>
-            return "Unsaved scratch buffer";
+            return Localization.Text ("ui.unsaved_scratch_buffer");
          when Buffer_Dirty_Missing_File =>
-            return "Modified missing file";
+            return Localization.Text ("ui.modified_missing_file");
          when Buffer_Dirty_Conflicted_File =>
-            return "Modified conflicted file";
+            return Localization.Text ("ui.modified_conflicted_file");
          when Buffer_Dirty_Unwritable_File =>
-            return "Modified unwritable file";
+            return Localization.Text ("ui.modified_unwritable_file");
       end case;
    end Dirty_Category_Label;
 
@@ -231,15 +232,15 @@ package body Editor.Buffers.Path_And_Labeling is
          when Buffer_Closable_Clean =>
             return "Closable";
          when Buffer_Requires_Dirty_Confirmation =>
-            return "Requires dirty confirmation";
+            return Localization.Text ("ui.requires_dirty_confirmation");
          when Buffer_Requires_Save_As_Or_Discard =>
-            return "Requires save-as or discard";
+            return Localization.Text ("ui.requires_save_as_or_discard");
          when Buffer_Requires_Conflict_Resolution_Or_Discard =>
-            return "Requires conflict resolution or discard";
+            return Localization.Text ("ui.requires_conflict_resolution_or_discard");
          when Buffer_Blocked_By_Pending_Confirmation =>
-            return "Blocked by pending confirmation";
+            return Localization.Text ("ui.blocked_by_pending_confirmation");
          when Buffer_Not_A_Real_Row =>
-            return "Not a buffer row";
+            return Localization.Text ("ui.not_a_buffer_row");
       end case;
    end Close_Eligibility_Label;
 
@@ -249,15 +250,15 @@ package body Editor.Buffers.Path_And_Labeling is
    begin
       case Kind is
          when Buffer_Persistable_File_Reference =>
-            return "Persistable file reference";
+            return Localization.Text ("ui.persistable_file_reference");
          when Buffer_Not_Persistable_Scratch =>
-            return "Not persistable scratch buffer";
+            return Localization.Text ("ui.not_persistable_scratch_buffer");
          when Buffer_Not_Persistable_Invalid_Path =>
-            return "Not persistable invalid path";
+            return Localization.Text ("ui.not_persistable_invalid_path");
          when Buffer_Not_Persistable_Runtime_Only_Id =>
-            return "Not persistable runtime buffer id";
+            return Localization.Text ("ui.not_persistable_runtime_buffer_id");
          when Buffer_Not_Persistable_Dirty_Text =>
-            return "Not persistable dirty text";
+            return Localization.Text ("ui.not_persistable_dirty_text");
       end case;
    end Workspace_Persistability_Label;
 
@@ -266,24 +267,24 @@ package body Editor.Buffers.Path_And_Labeling is
    is
    begin
       if File.Missing_Target_Surfaced then
-         return "Missing on disk";
+         return Localization.Text ("ui.missing_on_disk");
       elsif File.External_Change_Surfaced and then File.Dirty then
-         return "Conflict pending";
+         return Localization.Text ("ui.conflict_pending");
       elsif File.External_Change_Surfaced then
-         return "Changed on disk";
+         return Localization.Text ("ui.changed_on_disk");
       elsif File.Unreadable_Target_Surfaced
         or else File.Last_Reload_Failed
         or else File.Last_Revert_Failed
       then
-         return "Unreadable";
+         return Localization.Text ("ui.unreadable");
       elsif File.Unwritable_Target_Surfaced then
          return "Unwritable";
       elsif not File.Has_Path then
-         return "Scratch";
+         return Localization.Text ("ui.scratch");
       elsif File.Dirty then
-         return "Modified";
+         return Localization.Text ("ui.modified");
       else
-         return "Clean";
+         return Localization.Text ("ui.clean");
       end if;
    end Lifecycle_Status_Label_For;
 

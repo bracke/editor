@@ -7,6 +7,7 @@ use Editor.Executor.Shared_Services;
 with Editor.Executor.File_Open_Commands;
 with Editor.Recent_Buffers;
 with Editor.State;
+with Editor.Localization;
 
 package body Editor.Executor.Buffer_Navigation_Commands is
 
@@ -23,40 +24,40 @@ package body Editor.Executor.Buffer_Navigation_Commands is
          when Command_Next_Buffer_Group
             | Command_Previous_Buffer_Group =>
             if not Editor.Buffers.Global_Has_Buffer_Groups then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No buffer groups");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_buffer_groups"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Next_Buffer | Command_Previous_Buffer =>
             if Editor.Buffers.Global_Count = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No open buffers");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_open_buffers"));
             elsif Editor.Buffers.Global_Count = 1 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Only one buffer open");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.only_one_buffer_open"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Previous_Recent_Buffer =>
             if Editor.Buffers.Global_Count < 2 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No previous buffer");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_previous_buffer"));
             elsif not Editor.Recent_Buffers.Has_Previous
               (S.Navigation.Recent_Buffers,
                Natural (Editor.Buffers.Global_Active_Buffer))
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No previous buffer");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_previous_buffer"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Next_Recent_Buffer =>
             if Editor.Buffers.Global_Count < 2 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No next buffer");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_next_buffer"));
             elsif not Editor.Recent_Buffers.Has_Next (S.Navigation.Recent_Buffers) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No next buffer");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_next_buffer"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a buffer navigation command");
+              (Localization.Text ("ui.command_is_not_a_buffer_navigation_command"));
       end case;
    end Buffer_Navigation_Command_Availability;
 
@@ -100,12 +101,14 @@ package body Editor.Executor.Buffer_Navigation_Commands is
    begin
       Editor.Buffers.Ensure_Global_Registry (S);
       if not Editor.Buffers.Global_Has_Buffer_Groups then
-         Report_Info (S, "No buffer groups");
+         Report_Info (S, Localization.Text ("ui.no_buffer_groups"));
       else
          Editor.Buffers.Sync_Global_Active_From_State (S);
          Editor.Buffers.Global_Cycle_Active_Buffer_Group (True);
          Activate_First_Buffer_In_Active_Group (S);
-         Report_Success (S, "Active group: " & Editor.Buffers.Global_Active_Buffer_Group);
+         Report_Success (S, Localization.Text
+                              ("ui.tpl.active_group_2", "global_active_buffer_group",
+                               Editor.Buffers.Global_Active_Buffer_Group));
       end if;
    end Execute_Next_Buffer_Group;
 
@@ -115,12 +118,14 @@ package body Editor.Executor.Buffer_Navigation_Commands is
    begin
       Editor.Buffers.Ensure_Global_Registry (S);
       if not Editor.Buffers.Global_Has_Buffer_Groups then
-         Report_Info (S, "No buffer groups");
+         Report_Info (S, Localization.Text ("ui.no_buffer_groups"));
       else
          Editor.Buffers.Sync_Global_Active_From_State (S);
          Editor.Buffers.Global_Cycle_Active_Buffer_Group (False);
          Activate_First_Buffer_In_Active_Group (S);
-         Report_Success (S, "Active group: " & Editor.Buffers.Global_Active_Buffer_Group);
+         Report_Success (S, Localization.Text
+                              ("ui.tpl.active_group_2", "global_active_buffer_group",
+                               Editor.Buffers.Global_Active_Buffer_Group));
       end if;
    end Execute_Previous_Buffer_Group;
 
@@ -133,10 +138,10 @@ package body Editor.Executor.Buffer_Navigation_Commands is
       Clear_Restore_Feedback_Current (S);
       Editor.Buffers.Ensure_Global_Registry (S);
       if Editor.Buffers.Global_Count = 0 then
-         Report_Info (S, "No open buffers");
+         Report_Info (S, Localization.Text ("ui.no_open_buffers"));
          return;
       elsif Editor.Buffers.Global_Count = 1 then
-         Report_Info (S, "Only one buffer open");
+         Report_Info (S, Localization.Text ("ui.only_one_buffer_open"));
          return;
       end if;
       Id := Editor.Buffers.Global_Next_Buffer;
@@ -154,10 +159,10 @@ package body Editor.Executor.Buffer_Navigation_Commands is
       Clear_Restore_Feedback_Current (S);
       Editor.Buffers.Ensure_Global_Registry (S);
       if Editor.Buffers.Global_Count = 0 then
-         Report_Info (S, "No open buffers");
+         Report_Info (S, Localization.Text ("ui.no_open_buffers"));
          return;
       elsif Editor.Buffers.Global_Count = 1 then
-         Report_Info (S, "Only one buffer open");
+         Report_Info (S, Localization.Text ("ui.only_one_buffer_open"));
          return;
       end if;
       Id := Editor.Buffers.Global_Previous_Buffer;
@@ -181,7 +186,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
       Limit := Editor.Buffers.Global_Count + Editor.Recent_Buffers.Count (S.Navigation.Recent_Buffers) + 1;
 
       if Editor.Buffers.Global_Count < 2 then
-         Report_Info (S, "Buffer: no previous buffer");
+         Report_Info (S, Localization.Text ("ui.buffer_no_previous_buffer"));
          return;
       end if;
 
@@ -200,7 +205,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
         or else not Editor.Buffers.Global_Contains (Editor.Buffers.Buffer_Id (Target))
         or else Editor.Buffers.Buffer_Id (Target) = Active
       then
-         Report_Info (S, "Buffer: no previous buffer");
+         Report_Info (S, Localization.Text ("ui.buffer_no_previous_buffer"));
          return;
       end if;
 
@@ -208,7 +213,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
         (S, Editor.Buffers.Buffer_Id (Target),
          Recent_Traversal => True,
          Emit_Feedback    => False);
-      Report_Info (S, "Buffer: previous");
+      Report_Info (S, Localization.Text ("ui.buffer_previous"));
    end Execute_Previous_Recent_Buffer;
 
    procedure Execute_Next_Recent_Buffer
@@ -226,7 +231,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
       Limit := Editor.Buffers.Global_Count + Editor.Recent_Buffers.Count (S.Navigation.Recent_Buffers) + 1;
 
       if Editor.Buffers.Global_Count < 2 then
-         Report_Info (S, "Buffer: no next buffer");
+         Report_Info (S, Localization.Text ("ui.buffer_no_next_buffer"));
          return;
       end if;
 
@@ -244,7 +249,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
         or else not Editor.Buffers.Global_Contains (Editor.Buffers.Buffer_Id (Target))
         or else Editor.Buffers.Buffer_Id (Target) = Active
       then
-         Report_Info (S, "Buffer: no next buffer");
+         Report_Info (S, Localization.Text ("ui.buffer_no_next_buffer"));
          return;
       end if;
 
@@ -252,7 +257,7 @@ package body Editor.Executor.Buffer_Navigation_Commands is
         (S, Editor.Buffers.Buffer_Id (Target),
          Recent_Traversal => True,
          Emit_Feedback    => False);
-      Report_Info (S, "Buffer: next");
+      Report_Info (S, Localization.Text ("ui.buffer_next"));
    end Execute_Next_Recent_Buffer;
 
 end Editor.Executor.Buffer_Navigation_Commands;

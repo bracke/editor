@@ -1,5 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Localization;
 
 package body Editor.Project_Lifecycle is
 
@@ -78,24 +79,25 @@ package body Editor.Project_Lifecycle is
       Parts : Unbounded_String := Null_Unbounded_String;
    begin
       if Result.Dirty_Buffers_Blocked > 0 then
-         return "Project lifecycle blocked: "
-           & Count_Text
-               (Result.Dirty_Buffers_Blocked,
-                "unsaved buffer",
-                "unsaved buffers");
+         return Localization.Counted
+           ("ui.tpl.project_lifecycle_blocked_unsaved_buffer",
+            "ui.tpl.project_lifecycle_blocked_unsaved_buffers",
+            Result.Dirty_Buffers_Blocked);
       end if;
 
       if Result.Project_Closed then
-         Append_Part (Parts, "Project closed");
+         Append_Part (Parts, Localization.Text ("ui.project_closed"));
       elsif Result.Project_Changed then
-         Append_Part (Parts, "Project changed");
+         Append_Part (Parts, Localization.Text ("ui.project_changed"));
       end if;
 
       if Result.Buffers_Closed > 0 then
          Append_Part
            (Parts,
-            Count_Text
-              (Result.Buffers_Closed, "buffer closed", "buffers closed"));
+            Localization.Counted
+              ("ui.tpl.n_buffer_closed",
+               "ui.tpl.n_buffers_closed",
+               Result.Buffers_Closed));
       end if;
 
       if Result.Project_State_Reset then
@@ -111,7 +113,7 @@ package body Editor.Project_Lifecycle is
       end if;
 
       if Length (Parts) = 0 then
-         return "No project lifecycle changes";
+         return Localization.Text ("ui.no_project_lifecycle_changes");
       end if;
 
       return To_String (Parts);

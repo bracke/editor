@@ -4,6 +4,7 @@ with Editor.Feature_Panel;
 with Editor.Outline.Activation; use Editor.Outline.Activation;
 with Editor.Outline.Filtering; use Editor.Outline.Filtering;
 with Editor.Outline.Projection; use Editor.Outline.Projection;
+with Editor.Localization;
 
 package body Editor.Outline.Selection is
 
@@ -249,38 +250,45 @@ package body Editor.Outline.Selection is
       case Outline.Source is
          when Extracted_Outline =>
             if Outline.Last_Extraction_Source = Stale_Extracted_Outline then
-               return "Outline: stale";
+               return Localization.Text ("ui.outline_stale");
             elsif Outline.Filter_Active or else Outline.Filter_Input_Active then
                if Filtered_Count = 0 and then Outline.Filter_Active then
-                  return "Outline: filter """ & Filter_Text (Outline) & """ -- no matches";
+                  return Localization.Text ("ui.tpl.outline_filter_no_matches", "filter_text", Filter_Text (Outline));
                elsif Outline.Filter_Active then
-                  return "Outline: filter """ & Filter_Text (Outline) & """ --" &
-                    Natural'Image (Filtered_Count) &
-                    " of" & Natural'Image (Count) & " symbols";
+                  return Localization.Text
+                           ("ui.tpl.outline_filter_of_symbols",
+                            Arguments =>
+                              [Localization.Argument_Of ("filter_text", Filter_Text (Outline)),
+                               Localization.Argument_Of ("filtered_count", Localization.Number (Filtered_Count)),
+                               Localization.Argument_Of ("count", Localization.Number (Count))]);
                else
-                  return "Outline: filter --" & Natural'Image (Count) & " symbols";
+                  return Localization.Text
+                           ("ui.tpl.outline_filter_symbols", "count",
+                            Localization.Number (Count));
                end if;
             elsif Has_Current_Symbol (Outline) then
-               return "Outline: " & Current_Symbol_Label (Outline);
+               return Localization.Text ("ui.tpl.outline_status", "status", Current_Symbol_Label (Outline));
             elsif Count = 0 then
-               return "Outline: no items";
+               return Localization.Text ("ui.outline_no_items");
             elsif Count = 1 then
-               return "Outline: 1 symbol";
+               return Localization.Text ("ui.outline_1_symbol");
             else
-               return "Outline:" & Natural'Image (Count) & " symbols";
+               return Localization.Text
+                        ("ui.tpl.outline_symbols", "count",
+                         Localization.Number (Count));
             end if;
          when Unsupported_Content =>
             if To_String (Outline.Last_Extraction_Message) = Message_Outline_No_Symbols then
-               return "Outline: no items";
+               return Localization.Text ("ui.outline_no_items");
             else
-               return "Outline: unavailable";
+               return Localization.Text ("ui.outline_unavailable");
             end if;
          when Extraction_Failed =>
-            return "Outline: refresh failed";
+            return Localization.Text ("ui.outline_refresh_failed_2");
          when Stale_Extracted_Outline =>
-            return "Outline: may be stale";
+            return Localization.Text ("ui.outline_may_be_stale_2");
          when No_Outline =>
-            return "Outline: not refreshed";
+            return Localization.Text ("ui.outline_not_refreshed_3");
       end case;
    end Outline_Header_Text;
 
@@ -292,20 +300,20 @@ package body Editor.Outline.Selection is
       case Outline.Source is
          when No_Outline =>
             if To_String (Outline.Last_Extraction_Message) = Message_Outline_No_Active_Buffer then
-               return "No active buffer.";
+               return Localization.Text ("ui.no_active_buffer_sentence");
             else
-               return "Outline not refreshed.";
+               return Localization.Text ("ui.outline_not_refreshed_sentence");
             end if;
          when Unsupported_Content =>
             if To_String (Outline.Last_Extraction_Message) = Message_Outline_No_Symbols then
-               return "No outline items found.";
+               return Localization.Text ("ui.no_outline_items_found");
             else
                declare
                   Message : constant String :=
                     To_String (Outline.Last_Extraction_Message);
                begin
                   if Message'Length = 0 then
-                     return "Outline unavailable for this buffer.";
+                     return Localization.Text ("ui.outline_unavailable_for_this_buffer_sentence");
                   elsif Message (Message'Last) = '.' then
                      return Message;
                   else
@@ -314,11 +322,11 @@ package body Editor.Outline.Selection is
                end;
             end if;
          when Extraction_Failed =>
-            return "Outline refresh failed.";
+            return Localization.Text ("ui.outline_refresh_failed");
          when Stale_Extracted_Outline =>
-            return "Outline may be stale.";
+            return Localization.Text ("ui.outline_may_be_stale");
          when Extracted_Outline =>
-            return "No outline items found.";
+            return Localization.Text ("ui.no_outline_items_found");
       end case;
    end Outline_Empty_State_Label;
 

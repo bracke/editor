@@ -28,6 +28,7 @@ with Editor.Problems;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Diagnostics_Action_Commands is
 
@@ -71,7 +72,7 @@ package body Editor.Executor.Diagnostics_Action_Commands is
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Representation =>
             return "review representation";
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_None =>
-            return "none";
+            return Localization.Text ("ui.none_2");
       end case;
    end Diagnostic_Action_Effect_Label;
 
@@ -122,7 +123,7 @@ package body Editor.Executor.Diagnostics_Action_Commands is
               (S.Panel.Feature_Search_Results,
                Query        =>
                  Editor.Feature_Diagnostics.Diagnostic_Quick_Fix_Picker_Query_Text,
-               Source_Label => "Diagnostics",
+               Source_Label => Localization.Text ("ui.diagnostics"),
                Kind         =>
                  Editor.Feature_Search_Results.Diagnostic_Quick_Fix_Action_List);
             for Action_Index in 1 ..
@@ -169,7 +170,7 @@ package body Editor.Executor.Diagnostics_Action_Commands is
                  (S,
                   (if Length (First_Unavailable_Reason) > 0
                    then To_String (First_Unavailable_Reason)
-                   else "No available diagnostic quick fixes"));
+                   else Localization.Text ("ui.no_available_diagnostic_quick_fixes")));
                Editor.Render_Cache.Invalidate_All;
                return Editor.Command_Execution.Unavailable (Id);
             end if;
@@ -182,7 +183,7 @@ package body Editor.Executor.Diagnostics_Action_Commands is
               (S.Panel.Panels, Editor.Panels.Bottom_Panel, True);
             Editor.Feature_Panel.Select_Row (S.Panel.Feature_Panel, 1);
             Shared_Services.Report_Info
-              (S, "Choose a diagnostic quick fix");
+              (S, Localization.Text ("ui.choose_a_diagnostic_quick_fix"));
             Editor.Render_Cache.Invalidate_All;
             return Result_After_Command (Id);
          end;
@@ -249,9 +250,10 @@ package body Editor.Executor.Diagnostics_Action_Commands is
               To_Unbounded_String
                 (if Id = Command_Diagnostic_Apply_Quick_Fix
                  then Effective_Quick_Fix_Label
-                 else "Diagnostic action: " &
-                   Editor.Feature_Diagnostics.Item_Display_Label
-                     (S.Panel.Feature_Diagnostics, Positive (Item_Index)));
+                 else Localization.Text
+                        ("ui.tpl.diagnostic_action", "item_display_label",
+                         Editor.Feature_Diagnostics.Item_Display_Label (S.Panel.Feature_Diagnostics,
+                                                                        Positive (Item_Index))));
             Descriptor.Detail :=
               To_Unbounded_String
                 (if Id = Command_Diagnostic_Apply_Quick_Fix
@@ -383,7 +385,7 @@ package body Editor.Executor.Diagnostics_Action_Commands is
                     (Target_Id);
                else
                   Shared_Services.Report_Info
-                    (S, "Diagnostic edit unavailable: target buffer is not open");
+                    (S, Localization.Text ("ui.diagnostic_edit_unavailable_target_buffer_is_not_open"));
                   Editor.Render_Cache.Invalidate_All;
                   return Editor.Command_Execution.Unavailable (Id);
                end if;
@@ -480,10 +482,13 @@ package body Editor.Executor.Diagnostics_Action_Commands is
                   Shared_Services.Report_Info (S, To_String (Action_Result.Message));
                else
                   Shared_Services.Report_Info
-                    (S, To_String (Action_Result.Message) & " in " &
-                     Editor.Feature_Diagnostics.Item_Source_Display_Label
-                       (S.Panel.Feature_Diagnostics, Positive (Item_Index)) &
-                     "; use Open Buffer Switcher to open the changed buffer");
+                    (S, Localization.Text
+                          ("ui.tpl.in_use_open_buffer_switcher_to_open_the_changed_bu",
+                           Arguments =>
+                             [Localization.Argument_Of ("message", To_String (Action_Result.Message)),
+                              Localization.Argument_Of
+                                ("item_source_display_label",
+                                 Editor.Feature_Diagnostics.Item_Source_Display_Label (S.Panel.Feature_Diagnostics, Positive (Item_Index)))]));
                end if;
                Editor.Render_Cache.Invalidate_All;
                return Result_After_Command (Id);
@@ -500,9 +505,10 @@ package body Editor.Executor.Diagnostics_Action_Commands is
             begin
                Editor.Feature_Search_Results.Begin_External_Result_Set
                  (S.Panel.Feature_Search_Results,
-                  Query        => "diagnostic action: " &
-                    Diagnostic_Action_Effect_Label (Action_Result.Effect),
-                  Source_Label => "Ada diagnostic action");
+                  Query        => Localization.Text
+                                    ("ui.tpl.diagnostic_action_2", "diagnostic_action_effect_label",
+                                     Diagnostic_Action_Effect_Label (Action_Result.Effect)),
+                  Source_Label => Localization.Text ("ui.ada_diagnostic_action"));
                Editor.Feature_Search_Results.Add_Search_Result
                  (S.Panel.Feature_Search_Results,
                   Label         => To_String (Action_Result.Message),

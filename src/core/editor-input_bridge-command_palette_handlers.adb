@@ -14,6 +14,7 @@ with Editor.Overlay_Focus;
 with Editor.Render_Cache;
 with Editor.Theme;
 with Editor.View;
+with Editor.Localization;
 
 
 package body Editor.Input_Bridge.Command_Palette_Handlers is
@@ -51,7 +52,7 @@ package body Editor.Input_Bridge.Command_Palette_Handlers is
          end if;
 
          if not Still_Visible then
-            Report_Warning ("Selected command is no longer visible");
+            Report_Warning (Localization.Text ("ui.selected_command_is_no_longer_visible"));
             Editor.Command_Palette.Reconcile_Selection (Visible_Candidates);
             Editor.Render_Cache.Invalidate_All;
             return;
@@ -66,7 +67,7 @@ package body Editor.Input_Bridge.Command_Palette_Handlers is
             if Visible_Candidates.Length = 0
               or else Selected_Index >= Natural (Visible_Candidates.Length)
             then
-               Report_Warning ("No command selected");
+               Report_Warning (Localization.Text ("ui.no_command_selected"));
                Editor.Render_Cache.Invalidate_All;
                return;
             end if;
@@ -80,7 +81,7 @@ package body Editor.Input_Bridge.Command_Palette_Handlers is
                      Reason : constant String :=
                        (if Length (Candidate.Reason) > 0
                         then To_String (Candidate.Reason)
-                        else "Command not available here");
+                        else Localization.Text ("ui.command_not_available_here"));
                   begin
                      Report_Info (Reason);
                   end;

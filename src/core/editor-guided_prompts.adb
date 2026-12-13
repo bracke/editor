@@ -3,6 +3,7 @@ with Ada.Directories;
 with Editor.Commands.Name_Metadata;
 with Editor.Keybindings;
 with Editor.Text_Helpers;
+with Editor.Localization;
 use type Editor.Command_Ids.Command_Id;
 package body Editor.Guided_Prompts is
    use type Ada.Directories.File_Kind;
@@ -181,7 +182,7 @@ package body Editor.Guided_Prompts is
 
       if Natural (Prompt.File_Picker_Rows.Length) = 0 then
          Prompt.File_Picker_Selected_Index := 0;
-         Prompt.File_Picker_Status := To_Unbounded_String ("No directories");
+         Prompt.File_Picker_Status := To_Unbounded_String (Localization.Text ("ui.no_directories"));
       else
          if Prompt.File_Picker_Selected_Index < Prompt.File_Picker_Rows.First_Index
            or else Prompt.File_Picker_Selected_Index > Prompt.File_Picker_Rows.Last_Index
@@ -189,7 +190,9 @@ package body Editor.Guided_Prompts is
             Prompt.File_Picker_Selected_Index := Prompt.File_Picker_Rows.First_Index;
          end if;
          Prompt.File_Picker_Status :=
-           To_Unbounded_String (Natural'Image (Natural (Prompt.File_Picker_Rows.Length)) & " directories");
+           To_Unbounded_String (" " & Localization.Text
+                                  ("ui.tpl.directories", "file_picker_rows",
+                                   Localization.Number (Natural (Prompt.File_Picker_Rows.Length))));
       end if;
    exception
       when others =>
@@ -197,7 +200,7 @@ package body Editor.Guided_Prompts is
          Prompt.File_Picker_Active := True;
          Prompt.File_Picker_Rows.Clear;
          Prompt.File_Picker_Selected_Index := 0;
-         Prompt.File_Picker_Status := To_Unbounded_String ("Cannot read directory");
+         Prompt.File_Picker_Status := To_Unbounded_String (Localization.Text ("ui.cannot_read_directory"));
    end Refresh_File_Picker;
 
    function Contains_Path_Escape (S : String) return Boolean is
@@ -351,13 +354,13 @@ package body Editor.Guided_Prompts is
    begin
       case Kind is
          when File_Tree_Create_File_Prompt =>
-            return "Invalid file name";
+            return Localization.Text ("ui.invalid_file_name");
          when File_Tree_Create_Directory_Prompt =>
-            return "Invalid directory name";
+            return Localization.Text ("ui.invalid_directory_name");
          when File_Tree_Rename_Prompt =>
-            return "Invalid rename target";
+            return Localization.Text ("ui.invalid_rename_target");
          when others =>
-            return "Invalid File Tree target";
+            return Localization.Text ("ui.invalid_file_tree_target");
       end case;
    end File_Tree_Invalid_Syntax_Message;
 
@@ -513,16 +516,16 @@ package body Editor.Guided_Prompts is
 
       if Prompt.Kind = Confirmation_Prompt or else Prompt.Kind = Configuration_Reset_Prompt then
          Prompt.Validation := Validation_Requires_Confirmation;
-         Prompt.Validation_Message := To_Unbounded_String ("Confirmation required");
+         Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.confirmation_required"));
          Prompt.Lifecycle := Prompt_Ready_To_Confirm;
       elsif Prompt.Kind = Keybinding_Capture_Prompt then
          if not Prompt.Has_Captured_Chord then
             Prompt.Validation := Validation_Empty_Input;
-            Prompt.Validation_Message := To_Unbounded_String ("Capture one key chord");
+            Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.capture_one_key_chord"));
             Prompt.Lifecycle := Prompt_Blocked;
          else
             Prompt.Validation := Validation_Ready;
-            Prompt.Validation_Message := To_Unbounded_String ("Ready");
+            Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.ready"));
             Prompt.Lifecycle := Prompt_Ready_To_Confirm;
          end if;
       elsif Text = ""
@@ -534,14 +537,14 @@ package body Editor.Guided_Prompts is
          --  Tree target and must tell the user to enter a name while remaining
          --  side-effect-free and transient.
          Prompt.Validation := Validation_Empty_Input;
-         Prompt.Validation_Message := To_Unbounded_String ("Enter a name.");
+         Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.enter_a_name"));
          Prompt.Lifecycle := Prompt_Blocked;
       elsif Text = ""
         and then Prompt.Kind /= Replace_Text_Prompt
         and then Prompt.Kind /= Workspace_Save_Prompt
       then
          Prompt.Validation := Validation_Empty_Input;
-         Prompt.Validation_Message := To_Unbounded_String ("Prompt requires input");
+         Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.prompt_requires_input"));
          Prompt.Lifecycle := Prompt_Blocked;
       elsif Is_File_Tree_Name_Kind (Prompt.Kind)
         and then Looks_Like_Absolute_Path (Text)
@@ -554,7 +557,7 @@ package body Editor.Guided_Prompts is
          --  side-effect-free and without probing the active project root from
          --  prompt validation.
          Prompt.Validation_Message := To_Unbounded_String
-           ("Target path must be project-relative");
+           (Localization.Text ("ui.target_path_must_be_project_relative"));
          Prompt.Lifecycle := Prompt_Blocked;
       elsif Prompt.Kind = File_Tree_Rename_Prompt
         and then Contains_Path_Separator (Text)
@@ -565,14 +568,14 @@ package body Editor.Guided_Prompts is
          --  the rename-specific validation message shown by the prompt UI.
          Prompt.Validation := Validation_Invalid_Syntax;
          Prompt.Validation_Message := To_Unbounded_String
-           ("Rename expects a single new name");
+           (Localization.Text ("ui.rename_expects_a_single_new_name"));
          Prompt.Lifecycle := Prompt_Blocked;
       elsif Prompt.Kind = Semantic_Rename_Prompt
         and then not Is_Ada_Identifier (Text)
       then
          Prompt.Validation := Validation_Invalid_Syntax;
          Prompt.Validation_Message := To_Unbounded_String
-           ("Rename target must be an Ada identifier");
+           (Localization.Text ("ui.rename_target_must_be_an_ada_identifier"));
          Prompt.Lifecycle := Prompt_Blocked;
       elsif Is_File_Tree_Name_Kind (Prompt.Kind)
         and then
@@ -594,11 +597,11 @@ package body Editor.Guided_Prompts is
          Prompt.Lifecycle := Prompt_Blocked;
       elsif (for some I in Text'Range => Text (I) = ASCII.NUL) then
          Prompt.Validation := Validation_Invalid_Syntax;
-         Prompt.Validation_Message := To_Unbounded_String ("Invalid input syntax");
+         Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.invalid_input_syntax"));
          Prompt.Lifecycle := Prompt_Blocked;
       else
          Prompt.Validation := Validation_Ready;
-         Prompt.Validation_Message := To_Unbounded_String ("Ready");
+         Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.ready"));
          Prompt.Lifecycle := Prompt_Ready_To_Confirm;
       end if;
 
@@ -646,9 +649,9 @@ package body Editor.Guided_Prompts is
       Editor.Input_Field.Clear (Prompt.Input);
       Prompt.Has_Captured_Chord := False;
       Prompt.Validation := Validation_Empty_Input;
-      Prompt.Validation_Message := To_Unbounded_String ("Prompt requires input");
-      Prompt.Confirm_Label := To_Unbounded_String ("Confirm");
-      Prompt.Cancel_Label := To_Unbounded_String ("Cancel");
+      Prompt.Validation_Message := To_Unbounded_String (Localization.Text ("ui.prompt_requires_input"));
+      Prompt.Confirm_Label := To_Unbounded_String (Localization.Text ("ui.confirm"));
+      Prompt.Cancel_Label := To_Unbounded_String (Localization.Text ("ui.cancel"));
       Prompt.Previous_Focus_Label := Null_Unbounded_String;
       Prompt.Target_Domain_Label := Null_Unbounded_String;
       Prompt.Requires_Confirmation := False;
@@ -681,34 +684,34 @@ package body Editor.Guided_Prompts is
    function Validation_Label (State : Prompt_Validation_State) return String is
    begin
       case State is
-         when Validation_Empty_Input => return "Prompt requires input";
-         when Validation_Invalid_Syntax => return "Invalid syntax";
-         when Validation_Target_Unavailable => return "Prompt target unavailable";
-         when Validation_Target_Stale => return "Prompt target stale";
-         when Validation_Outside_Project => return "Target outside project";
-         when Validation_Requires_Confirmation => return "Confirmation required";
-         when Validation_Ready => return "Ready";
+         when Validation_Empty_Input => return Localization.Text ("ui.prompt_requires_input");
+         when Validation_Invalid_Syntax => return Localization.Text ("ui.invalid_syntax");
+         when Validation_Target_Unavailable => return Localization.Text ("ui.prompt_target_unavailable");
+         when Validation_Target_Stale => return Localization.Text ("ui.prompt_target_stale");
+         when Validation_Outside_Project => return Localization.Text ("ui.target_outside_project");
+         when Validation_Requires_Confirmation => return Localization.Text ("ui.confirmation_required");
+         when Validation_Ready => return Localization.Text ("ui.ready");
       end case;
    end Validation_Label;
 
    function Kind_Label (Kind : Prompt_Kind) return String is
    begin
       case Kind is
-         when No_Prompt => return "No prompt";
-         when Project_Open_Prompt => return "Open Project";
-         when Project_Switch_Prompt => return "Switch Project";
-         when Workspace_Load_Prompt => return "Restore Workspace";
-         when Workspace_Save_Prompt => return "Save Workspace";
-         when Search_Query_Prompt => return "Search Project";
-         when Replace_Text_Prompt => return "Replace Text";
-         when Settings_Value_Prompt => return "Change Setting";
-         when Keybinding_Capture_Prompt => return "Assign Keybinding";
-         when File_Tree_Create_File_Prompt => return "Create File";
-         when File_Tree_Create_Directory_Prompt => return "Create Directory";
-         when File_Tree_Rename_Prompt => return "Rename File or Directory";
-         when Semantic_Rename_Prompt => return "Rename Symbol";
-         when Confirmation_Prompt => return "Confirmation";
-         when Configuration_Reset_Prompt => return "Reset Configuration";
+         when No_Prompt => return Localization.Text ("ui.no_prompt");
+         when Project_Open_Prompt => return Localization.Text ("ui.open_project");
+         when Project_Switch_Prompt => return Localization.Text ("ui.switch_project");
+         when Workspace_Load_Prompt => return Localization.Text ("ui.restore_workspace");
+         when Workspace_Save_Prompt => return Localization.Text ("ui.save_workspace");
+         when Search_Query_Prompt => return Localization.Text ("ui.search_project");
+         when Replace_Text_Prompt => return Localization.Text ("ui.replace_text");
+         when Settings_Value_Prompt => return Localization.Text ("ui.change_setting");
+         when Keybinding_Capture_Prompt => return Localization.Text ("ui.assign_keybinding");
+         when File_Tree_Create_File_Prompt => return Localization.Text ("ui.create_file");
+         when File_Tree_Create_Directory_Prompt => return Localization.Text ("ui.create_directory");
+         when File_Tree_Rename_Prompt => return Localization.Text ("ui.rename_file_or_directory");
+         when Semantic_Rename_Prompt => return Localization.Text ("ui.rename_symbol");
+         when Confirmation_Prompt => return Localization.Text ("ui.confirmation");
+         when Configuration_Reset_Prompt => return Localization.Text ("ui.reset_configuration");
       end case;
    end Kind_Label;
 

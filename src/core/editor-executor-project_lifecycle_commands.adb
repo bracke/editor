@@ -45,6 +45,7 @@ with Editor.Render_Cache;
 with Editor.State;
 with Editor.Terminal_Tasks;
 with Editor.Workspace_Persistence;
+with Editor.Localization;
 use type Editor.Workspace_Persistence.Workspace_Persistence_Status;
 
 package body Editor.Executor.Project_Lifecycle_Commands is
@@ -155,7 +156,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
          when Editor.Workspace_Persistence.Session_File_Missing =>
             return;
          when Editor.Workspace_Persistence.Session_File_Unreadable =>
-            Report_Error (S, "Workspace could not be restored.");
+            Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
             return;
          when Editor.Workspace_Persistence.Session_File_Present =>
             null;
@@ -175,7 +176,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
                  and then Editor.Workspace_Persistence.Project_Root (Snapshot) /=
                    Editor.Project.Root_Path (S.Project_Runtime.Project)
                then
-                  Report_Error (S, "Workspace could not be restored.");
+                  Report_Error (S, Localization.Text ("ui.workspace_could_not_be_restored_sentence"));
                   return;
                end if;
 
@@ -195,7 +196,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
                Report_Workspace_Load_Status (S, Load_Status);
          end case;
       elsif Config.Report_Available_Session_On_Project_Open then
-         Report_Info (S, "Workspace available. Run Restore Workspace.");
+         Report_Info (S, Localization.Text ("ui.workspace_available_run_restore_workspace"));
       end if;
    end Apply_Project_Open_Workspace_Policy;
 
@@ -209,7 +210,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
          Editor.Recent_Projects.Recent_Projects_File_Path,
          Status);
       if Status /= Editor.Recent_Projects.Recent_Project_Ok then
-         Report_Warning (S, "Save recent projects failed");
+         Report_Warning (S, Localization.Text ("ui.save_recent_projects_failed"));
       end if;
    end Save_Recent_Projects_Best_Effort;
 
@@ -260,7 +261,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       Item : Editor.Recent_Projects.Recent_Project_Entry;
    begin
       if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-         Report_Info (S, "No recent projects");
+         Report_Info (S, Localization.Text ("ui.no_recent_projects"));
          return;
       end if;
 
@@ -308,7 +309,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       Guard  : Editor.Dirty_Guards.Dirty_Transition_Result;
    begin
       if Editor.Recent_Projects.Count (S.Project_Runtime.Recent_Projects) = 0 then
-         Report_Info (S, "No recent project selected");
+         Report_Info (S, Localization.Text ("ui.no_recent_project_selected"));
          return;
       end if;
 
@@ -324,7 +325,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       Path := Item.Root_Path;
 
       if not Editor.Recent_Projects.Is_Available (Item) then
-         Report_Warning (S, "Project path no longer exists");
+         Report_Warning (S, Localization.Text ("ui.project_path_no_longer_exists"));
          return;
       end if;
 
@@ -350,7 +351,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       Editor.Focus_Management.Restore_Focus_To_Editor (S);
    exception
       when others =>
-         Report_Error (S, "Could not open recent project");
+         Report_Error (S, Localization.Text ("ui.could_not_open_recent_project"));
    end Execute_Open_Selected_Recent_Project;
 
    procedure Execute_Clear_Recent_Projects
@@ -481,7 +482,8 @@ package body Editor.Executor.Project_Lifecycle_Commands is
         and then S.Buffer_Lifecycle.File_Info.Dirty
         and then S.Buffer_Lifecycle.File_Info.Has_Path
         and then Editor.Buffers.Classify_Buffer_Ownership
-          (S.Buffer_Lifecycle.File_Info.Has_Path, To_String (S.Buffer_Lifecycle.File_Info.Path), S.Project_Runtime.Project)
+          (S.Buffer_Lifecycle.File_Info.Has_Path, To_String (S.Buffer_Lifecycle.File_Info.Path),
+           S.Project_Runtime.Project)
             = Editor.Buffers.Buffer_Project_Owned
       then
          Result.Dirty_Count := 1;
@@ -663,7 +665,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
 
       if Editor.Pending_Transitions.Has_Pending (S.Workflow.Pending_Transitions) then
          if not Pending_Project_Close_Command_Matches (S) then
-            Report_Warning (S, "Command unavailable while confirmation is pending");
+            Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             return;
          elsif not Pending_Transition_Is_Still_Valid (S) then
             Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
@@ -674,11 +676,11 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       end if;
 
       if not Editor.Project.Has_Project (S.Project_Runtime.Project) then
-         Report_Info (S, "No project open");
+         Report_Info (S, Localization.Text ("ui.no_project_open"));
          return;
       end if;
 
-      if Request_Build_Shutdown_For_Lifecycle (S, "closing project") then
+      if Request_Build_Shutdown_For_Lifecycle (S, Localization.Text ("ui.closing_project")) then
          return;
       end if;
 
@@ -725,11 +727,11 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       --  buffers under the selected policy, so their undo/redo stacks must remain
       --  intact.  Navigation history is still project-scoped and is cleared below.
       Editor.Navigation_History.Clear (S.Navigation.History);
-      Report_Info (S, "Project closed");
+      Report_Info (S, Localization.Text ("ui.project_closed"));
       Editor.Message_Producers.Post_Message
         (S,
          Editor.Feature_Messages.Info_Message,
-         "Project closed",
+         Localization.Text ("ui.project_closed"),
          "project",
          Editor.Feature_Messages.Project_Source);
    end Execute_Guarded_Close_Project;
@@ -806,7 +808,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
          if not Pending_Project_Open_Command_Matches
            (S, Path, Recent_Project_Open, Explicit_Switch)
          then
-            Report_Warning (S, "Command unavailable while confirmation is pending");
+            Report_Warning (S, Localization.Text ("ui.command_unavailable_while_confirmation_is_pending"));
             return;
          elsif not Pending_Transition_Is_Still_Valid (S) then
             Editor.Pending_Transitions.Clear (S.Workflow.Pending_Transitions);
@@ -830,7 +832,7 @@ package body Editor.Executor.Project_Lifecycle_Commands is
          --  not fabricate an open-project transition, update Recent Projects,
          --  or clear project-scoped state.  Use project.open for first open.
          if not Old_Had_Project then
-            Report_Info (S, "No project open");
+            Report_Info (S, Localization.Text ("ui.no_project_open"));
             return;
          end if;
 
@@ -844,11 +846,11 @@ package body Editor.Executor.Project_Lifecycle_Commands is
              (Old_Project_Root) = Editor.Recent_Projects.Normalized_Root_Path
                (Path)
          then
-            Report_Info (S, "Project already open");
+            Report_Info (S, Localization.Text ("ui.project_already_open"));
             Editor.Message_Producers.Post_Message
               (S,
                Editor.Feature_Messages.Info_Message,
-               "Project already open",
+               Localization.Text ("ui.project_already_open"),
                Editor.Project.Display_Name (S.Project_Runtime.Project),
                Editor.Feature_Messages.Project_Source);
             return;
@@ -856,11 +858,11 @@ package body Editor.Executor.Project_Lifecycle_Commands is
 
          Result := Editor.Project.Open_Project (Path);
          if not Editor.Project.Is_Success (Result) then
-            Report_Error (S, "Target project unavailable");
+            Report_Error (S, Localization.Text ("ui.target_project_unavailable"));
             Editor.Message_Producers.Post_Message
               (S,
                Editor.Feature_Messages.Error_Message,
-               "Could not switch project — " & Path,
+               Localization.Text ("ui.tpl.could_not_switch_project", "path", Path),
                Path,
                Editor.Feature_Messages.Project_Source);
             return;
@@ -873,11 +875,11 @@ package body Editor.Executor.Project_Lifecycle_Commands is
          Tree := Editor.File_Tree.Scan_Project (To_String (Result.Root_Path));
          Tree_Result := Editor.File_Tree.Scan_Status (Tree);
          if Tree_Result.Status /= Editor.File_Tree.File_Tree_Scan_Ok then
-            Report_Error (S, "Target project unavailable");
+            Report_Error (S, Localization.Text ("ui.target_project_unavailable"));
             Editor.Message_Producers.Post_Message
               (S,
                Editor.Feature_Messages.Error_Message,
-               "Could not switch project — " & Path,
+               Localization.Text ("ui.tpl.could_not_switch_project", "path", Path),
                File_Tree_Status_Message (Tree_Result),
                Editor.Feature_Messages.Project_Source);
             return;
@@ -984,15 +986,15 @@ package body Editor.Executor.Project_Lifecycle_Commands is
             end if;
             Report_Success
               (S,
-               (if Recent_Project_Open then "Recent project opened"
-                elsif Explicit_Switch then "Project switched"
-                else "Opened project " & To_String (Result.Display_Name)));
+               (if Recent_Project_Open then Localization.Text ("ui.recent_project_opened_2")
+                elsif Explicit_Switch then Localization.Text ("ui.project_switched")
+                else Localization.Text ("ui.tpl.opened_project", "display_name", To_String (Result.Display_Name))));
             Editor.Message_Producers.Post_Message
               (S,
                Editor.Feature_Messages.Info_Message,
-               (if Recent_Project_Open then "Recent project opened"
-                elsif Explicit_Switch then "Project switched"
-                else "Opened project " & To_String (Result.Display_Name)),
+               (if Recent_Project_Open then Localization.Text ("ui.recent_project_opened_2")
+                elsif Explicit_Switch then Localization.Text ("ui.project_switched")
+                else Localization.Text ("ui.tpl.opened_project", "display_name", To_String (Result.Display_Name))),
                To_String (Result.Display_Name),
                Editor.Feature_Messages.Project_Source);
             if Apply_Workspace_Policy then
@@ -1008,10 +1010,10 @@ package body Editor.Executor.Project_Lifecycle_Commands is
             end if;
             Report_Warning
               (S,
-               (if Explicit_Switch then "Project switched"
-                else "Opened project " & To_String (Result.Display_Name))
-               & "; file tree refresh failed: "
-               & File_Tree_Status_Message (Tree_Result));
+               (if Explicit_Switch then Localization.Text ("ui.project_switched")
+                else Localization.Text ("ui.tpl.opened_project", "display_name", To_String (Result.Display_Name)))
+               & Localization.Text
+                   ("ui.tpl.file_tree_refresh_failed_suffix", "reason", File_Tree_Status_Message (Tree_Result)));
             if Apply_Workspace_Policy then
                Apply_Project_Open_Workspace_Policy (S);
             end if;
@@ -1019,15 +1021,19 @@ package body Editor.Executor.Project_Lifecycle_Commands is
       else
          Report_Error
            (S,
-            (if Recent_Project_Open then "Could not open recent project"
-             elsif Explicit_Switch then "Could not switch project: " & Editor.Project.Status_Message (Result)
-             else "Open project failed: " & Editor.Project.Status_Message (Result)));
+            (if Recent_Project_Open then Localization.Text ("ui.could_not_open_recent_project")
+             elsif Explicit_Switch then Localization.Text
+                                          ("ui.tpl.could_not_switch_project_2", "status_message",
+                                           Editor.Project.Status_Message (Result))
+             else Localization.Text
+                    ("ui.tpl.open_project_failed", "status_message",
+                     Editor.Project.Status_Message (Result))));
          Editor.Message_Producers.Post_Message
            (S,
             Editor.Feature_Messages.Error_Message,
-            (if Recent_Project_Open then "Could not open recent project — " & Path
-             elsif Explicit_Switch then "Could not switch project — " & Path
-             else "Could not open project — " & Path),
+            (if Recent_Project_Open then Localization.Text ("ui.tpl.could_not_open_recent_project", "path", Path)
+             elsif Explicit_Switch then Localization.Text ("ui.tpl.could_not_switch_project", "path", Path)
+             else Localization.Text ("ui.tpl.could_not_open_project", "path", Path)),
             Path,
             Editor.Feature_Messages.Project_Source);
       end if;

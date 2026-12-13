@@ -36,6 +36,7 @@ with Editor.Problems;
 with Editor.Render_Cache;
 with Editor.State;
 with Editor.View;
+with Editor.Localization;
 
 package body Editor.Executor.Diagnostics_Commands is
 
@@ -69,7 +70,7 @@ package body Editor.Executor.Diagnostics_Commands is
          when Command_Next_Diagnostic
             | Command_Previous_Diagnostic =>
             if Editor.Diagnostics.Diagnostic_Count (S.Panel.Diagnostics) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -78,19 +79,22 @@ package body Editor.Executor.Diagnostics_Commands is
             | Command_Problems_Page_Up
             | Command_Problems_Page_Down =>
             if Editor.Diagnostics.Diagnostic_Count (S.Panel.Diagnostics) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Problems_Has_Focus (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Problems_Open_Selected =>
             if Editor.Diagnostics.Diagnostic_Count (S.Panel.Diagnostics) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No problems");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_problems"));
             elsif not Problems_Has_Focus (S) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("Command not available here");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.command_not_available_here"));
             elsif Editor.Problems.Selected_Row_Index (S.Panel.Problems_View) = 0 then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             end if;
             declare
                Snapshot : constant Editor.Problems.Problems_Snapshot :=
@@ -104,7 +108,8 @@ package body Editor.Executor.Diagnostics_Commands is
                if Selected = 0
                  or else Selected > Editor.Problems.Row_Count (Snapshot)
                then
-                  return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+                  return Editor.Commands.Availability_Metadata.Unavailable (
+                    Localization.Text ("ui.no_diagnostic_selected"));
                end if;
 
                Row := Editor.Problems.Row (Snapshot, Positive (Selected));
@@ -143,7 +148,7 @@ package body Editor.Executor.Diagnostics_Commands is
             | Command_Diagnostics_Execute_Selected_Action
             | Command_Diagnostic_Apply_Quick_Fix =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif Id = Command_Diagnostic_Apply_Quick_Fix
               and then Editor.State.Has_Pending_Quick_Fix_Workflow (S)
             then
@@ -161,7 +166,8 @@ package body Editor.Executor.Diagnostics_Commands is
             elsif not Editor.Feature_Diagnostics.Has_Selected_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             elsif not Editor.Feature_Diagnostics.Selected_Diagnostic_Has_Target
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
@@ -214,7 +220,7 @@ package body Editor.Executor.Diagnostics_Commands is
                         Editor.Ada_Diagnostic_Command_Projection.Diagnostic_Command_None
                   then
                      return Editor.Commands.Availability_Metadata.Unavailable
-                       ("Diagnostic action unavailable");
+                       (Localization.Text ("ui.diagnostic_action_unavailable"));
                   elsif (Id = Command_Diagnostics_Execute_Selected_Action
                          or else Id = Command_Diagnostic_Apply_Quick_Fix)
                     and then Editor.Feature_Diagnostics.Item_Has_Edit
@@ -242,11 +248,12 @@ package body Editor.Executor.Diagnostics_Commands is
 
          when Command_Diagnostic_Suppress_Selected =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Selected_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -257,62 +264,67 @@ package body Editor.Executor.Diagnostics_Commands is
             if Editor.Feature_Diagnostics.Suppressed_Diagnostic_Count
               (S.Panel.Feature_Diagnostics) = 0
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No suppressed diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_suppressed_diagnostics"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Clear_Selected
             | Command_Diagnostics_Copy_Selected_Text =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Selected_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Select_Next
             | Command_Diagnostics_Select_Previous =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Visible_Diagnostic
               (S.Panel.Feature_Diagnostics)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No visible diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_visible_diagnostics"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Clear_Info =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Info_Or_Note_Diagnostic
               (S.Panel.Feature_Diagnostics)
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("No info or note diagnostics");
+                 (Localization.Text ("ui.no_info_or_note_diagnostics_2"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Clear_Warnings =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Diagnostic_With_Severity
               (S.Panel.Feature_Diagnostics,
                Editor.Feature_Diagnostics.Diagnostic_Warning)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No warning diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_warning_diagnostics_2"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Clear_Errors =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Diagnostic_With_Severity
               (S.Panel.Feature_Diagnostics,
                Editor.Feature_Diagnostics.Diagnostic_Error)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No error diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_error_diagnostics_2"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -320,7 +332,7 @@ package body Editor.Executor.Diagnostics_Commands is
             if not Editor.Feature_Diagnostics.Filter_Active
               (S.Panel.Feature_Diagnostics)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No filter is active");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_filter_is_active"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -328,36 +340,39 @@ package body Editor.Executor.Diagnostics_Commands is
             | Command_Diagnostics_Filter_Warnings
             | Command_Diagnostics_Filter_Info_Notes =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Filter_Build =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Build_Diagnostic
               (S.Panel.Feature_Diagnostics)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No build diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_build_diagnostics_3"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when Command_Diagnostics_Filter_Source =>
             if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Visible_Diagnostic
               (S.Panel.Feature_Diagnostics)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No visible diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_visible_diagnostics"));
             elsif not Editor.Feature_Diagnostics.Has_Selected_Diagnostic
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostic selected");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_diagnostic_selected"));
             elsif Editor.Feature_Diagnostics.Selected_Diagnostic_Source_Filter_Label
               (S.Panel.Feature_Diagnostics, S.Panel.Feature_Panel)'Length = 0
             then
                return Editor.Commands.Availability_Metadata.Unavailable
-                 ("Selected diagnostic has no source label");
+                 (Localization.Text ("ui.selected_diagnostic_has_no_source_label"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
@@ -365,13 +380,14 @@ package body Editor.Executor.Diagnostics_Commands is
             if not Editor.Feature_Diagnostics.Has_Build_Diagnostic
               (S.Panel.Feature_Diagnostics)
             then
-               return Editor.Commands.Availability_Metadata.Unavailable ("No build diagnostics");
+               return Editor.Commands.Availability_Metadata.Unavailable (
+                 Localization.Text ("ui.no_build_diagnostics_3"));
             end if;
             return Editor.Commands.Availability_Metadata.Available;
 
          when others =>
             return Editor.Commands.Availability_Metadata.Unavailable
-              ("Command is not a diagnostics command");
+              (Localization.Text ("ui.command_is_not_a_diagnostics_command"));
       end case;
    end Diagnostics_Command_Availability;
 
@@ -379,14 +395,14 @@ package body Editor.Executor.Diagnostics_Commands is
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "Navigation target unavailable.");
+      Report_Info (S, Localization.Text ("ui.navigation_target_unavailable_sentence"));
    end Report_Target_Unavailable;
 
    procedure Report_No_Selection
      (S : in out Editor.State.State_Type)
    is
    begin
-      Report_Info (S, "No selection");
+      Report_Info (S, Localization.Text ("ui.no_selection"));
    end Report_No_Selection;
 
    function Feature_Target_Buffer_Is_Current
@@ -475,11 +491,11 @@ package body Editor.Executor.Diagnostics_Commands is
         Feature_Target_Line_Count (S, Target_Buffer);
    begin
       if Mapped = 0 then
-         return "Selected diagnostic is no longer available.";
+         return Localization.Text ("ui.selected_diagnostic_is_no_longer_available");
       elsif not Editor.Feature_Diagnostics.Item_Has_Target
         (S.Panel.Feature_Diagnostics, Positive (Mapped))
       then
-         return "Selected diagnostic has no source target.";
+         return Localization.Text ("ui.selected_diagnostic_has_no_source_target_sentence");
       elsif Target_Buffer = 0
         or else not Feature_Target_Buffer_Exists (S, Target_Buffer)
       then
@@ -507,7 +523,7 @@ package body Editor.Executor.Diagnostics_Commands is
               & ".";
          end if;
       else
-         return "Navigation target unavailable.";
+         return Localization.Text ("ui.navigation_target_unavailable_sentence");
       end if;
    end Diagnostic_Target_Failure_Label;
 
@@ -548,7 +564,7 @@ package body Editor.Executor.Diagnostics_Commands is
       Label : constant String := Diagnostic_Target_Failure_Label
         (S, Mapped, Target_Buffer, Line, Column);
    begin
-      if Label = "Target no longer exists." then
+      if Localization.English_Of (Label) = "Target no longer exists." then
          return Label;
       elsif Label'Length > 0 and then Label (Label'Last) = '.' then
          return Label (Label'First .. Label'Last - 1);
@@ -587,13 +603,13 @@ package body Editor.Executor.Diagnostics_Commands is
                  (S.Panel.Feature_Diagnostics, Positive (Diagnostic_Index))));
    begin
       if Editor.Feature_Diagnostics.Is_Empty (S.Panel.Feature_Diagnostics) then
-         return Editor.Commands.Availability_Metadata.Unavailable ("No diagnostics");
+         return Editor.Commands.Availability_Metadata.Unavailable (Localization.Text ("ui.no_diagnostics"));
       elsif Diagnostic_Index = 0
         or else Diagnostic_Index >
           Editor.Feature_Diagnostics.Row_Count (S.Panel.Feature_Diagnostics)
       then
          return Editor.Commands.Availability_Metadata.Unavailable
-           ("Diagnostic quick fix is no longer available");
+           (Localization.Text ("ui.diagnostic_quick_fix_is_no_longer_available"));
       elsif Action_Index = 0
         or else Action_Index >
           Editor.Feature_Diagnostics.Item_Quick_Fix_Action_Count
@@ -656,7 +672,7 @@ package body Editor.Executor.Diagnostics_Commands is
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_Review_Representation =>
             return "review representation";
          when Editor.Ada_Diagnostic_Action_Execution.Diagnostic_Action_Effect_None =>
-            return "none";
+            return Localization.Text ("ui.none_2");
       end case;
    end Diagnostic_Action_Effect_Label;
 
