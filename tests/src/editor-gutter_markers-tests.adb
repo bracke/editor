@@ -547,6 +547,29 @@ package body Editor.Gutter_Markers.Tests is
          "Hover outside marker zone must clear marker hover state");
    end Test_Hover_State_Cleared_Outside_Marker_Zone;
 
+   procedure Test_Hover_State_Cleared_When_Pointer_Leaves
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      S    : Editor.State.State_Type;
+      Snap : Editor.Render_Model.Render_Snapshot;
+   begin
+      Editor.State.Init (S);
+      Editor.State.Load_Text (S, "a" & ASCII.LF & "b");
+      Add_Marker (S.Gutter.Markers, 1, Bookmark_Marker);
+      Editor.Input_Bridge.Set_State_For_Test (S);
+      Editor.View.Set_Viewport (800, 200);
+      Editor.Scrollbars.Reset;
+
+      Hover (Marker_X, Row_Y (1));
+      Editor.Input_Bridge.Pointer_Left;
+      Editor.Input_Bridge.Get_Render_Snapshot (Snap);
+
+      Assert
+        (not Snap.Gutter_Marker_Hover.Active,
+         "The pointer leaving the window must clear marker hover state");
+   end Test_Hover_State_Cleared_When_Pointer_Leaves;
+
    procedure Test_Hover_State_Cleared_On_Row_Without_Marker
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -1265,6 +1288,9 @@ package body Editor.Gutter_Markers.Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Hover_State_Cleared_Outside_Marker_Zone'Access,
          "Hover State Cleared Outside Marker Zone");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Hover_State_Cleared_When_Pointer_Leaves'Access,
+         "Hover State Cleared When Pointer Leaves");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Hover_State_Cleared_On_Row_Without_Marker'Access,
          "Hover State Cleared On Row Without Marker");

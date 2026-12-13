@@ -36,7 +36,8 @@ package Editor.Bridge is
       Key_Tab,
       Key_F2,
       Key_F3,
-      Mouse_Wheel);
+      Mouse_Wheel,
+      Mouse_Leave);
    pragma Convention (C, Event_Kind);
 
    for Event_Kind use
@@ -65,7 +66,8 @@ package Editor.Bridge is
       Key_Tab             => 22,
       Key_F2              => 23,
       Key_F3              => 24,
-      Mouse_Wheel         => 25);
+      Mouse_Wheel         => 25,
+      Mouse_Leave         => 26);
 
    type Platform_Event is record
       Kind  : Event_Kind := Char_Input;

@@ -1451,6 +1451,12 @@ use type Editor.Guided_Prompts.Prompt_Kind;
    end Handle_Key_Chord;
 
 
+   procedure Pointer_Left is
+   begin
+      Editor.State.Clear_Gutter_Marker_Hover (The_Editor.State);
+      Editor.Render_Cache.Invalidate_All;
+   end Pointer_Left;
+
    procedure Handle_Wheel
      (X       : Natural;
       Y       : Natural;

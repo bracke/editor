@@ -180,6 +180,11 @@ package body Runtime_GLFW is
      (Object : not null access Editor_Window;
       X, Y   : Glfw.Input.Mouse.Coordinate);
 
+   --  The pointer left the window: the editor drops its hover.
+   overriding procedure Mouse_Entered
+     (Object : not null access Editor_Window;
+      Action : Glfw.Input.Mouse.Enter_Action);
+
    overriding procedure Mouse_Button_Changed
      (Object : not null access Editor_Window;
       Button : Glfw.Input.Mouse.Button;
@@ -290,6 +295,27 @@ package body Runtime_GLFW is
           Wheel_X => 0,
           Wheel_Y => 0));
    end Mouse_Position_Changed;
+
+   overriding procedure Mouse_Entered
+     (Object : not null access Editor_Window;
+      Action : Glfw.Input.Mouse.Enter_Action)
+   is
+      pragma Unreferenced (Object);
+      use type Glfw.Input.Mouse.Enter_Action;
+   begin
+      if Action = Glfw.Input.Mouse.Leaving then
+         Send_Event
+           ((Kind    => Editor.Bridge.Mouse_Leave,
+             Ch      => 0,
+             Shift   => 0,
+             Ctrl    => 0,
+             Alt     => 0,
+             X       => 0,
+             Y       => 0,
+             Wheel_X => 0,
+             Wheel_Y => 0));
+      end if;
+   end Mouse_Entered;
 
    overriding procedure Mouse_Button_Changed
      (Object : not null access Editor_Window;
@@ -678,6 +704,7 @@ package body Runtime_GLFW is
       Window.Enable_Callback (Glfw.Windows.Callbacks.Char);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Button);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Position);
+      Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Enter);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Scroll);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Framebuffer_Size);
 

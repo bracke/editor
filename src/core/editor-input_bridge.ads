@@ -79,6 +79,11 @@ package Editor.Input_Bridge is
       Delta_X : Integer;
       Delta_Y : Integer);
 
+   --  The pointer left the window: drop what is drawn hovered under it (the
+   --  gutter marker hover). Wayland reports no motion outside the window,
+   --  so without this the last hover inside it stays.
+   procedure Pointer_Left;
+
    procedure Handle_Key_Chord
      (Chord : Editor.Keybindings.Key_Chord);
 

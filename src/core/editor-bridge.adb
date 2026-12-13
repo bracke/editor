@@ -257,6 +257,9 @@ package body Editor.Bridge is
          when Mouse_Drag | Mouse_Move =>
             Editor.Input_Bridge.Handle (To_Command (Ev));
 
+         when Mouse_Leave =>
+            Editor.Input_Bridge.Pointer_Left;
+
          when Mouse_Wheel =>
             Editor.Input_Bridge.Handle_Wheel
               (X       => To_Natural (Ev.X),
