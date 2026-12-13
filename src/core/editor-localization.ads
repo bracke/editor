@@ -10,7 +10,12 @@ with Guikit.Localization;
 --  This package names the editor's catalogues to it as it is elaborated -- with
 --  the application's name, "Editor", as the {app} every message may use and no
 --  language translates -- and keeps the editor's names for its calls.
---  Main-thread only, like the rest of the interface: a task must not call Text.
+--
+--  The editor's code asks for its words here, by key, where it makes them: a
+--  status message, a panel's header, a prompt's error come out of the core in
+--  the user's language, with their values (a file's name, a count, a line)
+--  filled in. Guikit's localization is main-thread only; the editor's build
+--  worker makes messages on its own task, so every call here is serialized.
 package Editor.Localization is
    pragma Elaborate_Body;
 
@@ -65,7 +70,7 @@ package Editor.Localization is
    --  @param Key Stable localization key.
    --  @param Locale Requested locale identifier, or empty to use System_Locale.
    --  @return Localized text when known, otherwise Key.
-   function Text (Key : String; Locale : String := "") return String renames Guikit.Localization.Text;
+   function Text (Key : String; Locale : String := "") return String;
 
    --  A named value a message pattern fills in: {Name} in the pattern.
    subtype Argument is Guikit.Localization.Argument;
@@ -88,7 +93,7 @@ package Editor.Localization is
      (Key       : String;
       Arguments : Argument_List;
       Locale    : String := "")
-      return String renames Guikit.Localization.Text;
+      return String;
 
    --  Text (Key, Arguments) for a pattern with one placeholder.
    --
@@ -102,7 +107,7 @@ package Editor.Localization is
       Name   : String;
       Value  : String;
       Locale : String := "")
-      return String renames Guikit.Localization.Text;
+      return String;
 
    --  "Label: Value" in the locale's punctuation ("Label : Value" in French).
    --
@@ -114,7 +119,7 @@ package Editor.Localization is
      (Label  : String;
       Value  : String;
       Locale : String := "")
-      return String renames Guikit.Localization.Label_Value;
+      return String;
 
    --  Key's plural message rendered with Count as its {count} -- or "" when
    --  neither Locale nor its language has the message.
@@ -127,7 +132,51 @@ package Editor.Localization is
      (Key    : String;
       Count  : Natural;
       Locale : String := "")
-      return String renames Guikit.Localization.Count_Text;
+      return String;
+
+   --  A count, a line or a column as the locale writes its digits (no
+   --  grouping, so a line number reads as the code writes it in English).
+   --
+   --  @param Value The number.
+   --  @param Locale Requested locale identifier, or empty to use the number locale.
+   --  @return Value in the locale's digits, with a leading minus when negative.
+   function Number (Value : Long_Long_Integer; Locale : String := "") return String;
+
+   --  A count, a line or a column as the locale writes its digits.
+   --
+   --  @param Value The number.
+   --  @param Locale Requested locale identifier, or empty to use the number locale.
+   --  @return Value in the locale's digits.
+   function Number (Value : Natural; Locale : String := "") return String;
+
+   --  A counted message: One_Key's message when Count is 1, Many_Key's
+   --  otherwise, each given Count (in the locale's digits) as its {count}.
+   --  Two messages rather than one plural message, so the catalogue checks
+   --  compare every argument across languages.
+   --
+   --  @param One_Key Catalogue key of the message for exactly one.
+   --  @param Many_Key Catalogue key of the message for any other count.
+   --  @param Count The count.
+   --  @param Locale Locale identifier, or "" for the system locale.
+   --  @return The rendered message.
+   function Counted
+     (One_Key  : String;
+      Many_Key : String;
+      Count    : Natural;
+      Locale   : String := "")
+      return String;
+
+   --  The English a message shown in the interface locale says: for the code
+   --  that recognizes a message the editor made (the status bar groups its
+   --  messages by what they report, the message line folds variants of one
+   --  report into one wording). A message without values is found among the
+   --  catalogue's messages; one with values (a file's name, a count) among
+   --  the latest messages Text rendered, as it filled them in.
+   --
+   --  @param Shown A message as Text rendered it in the interface locale.
+   --  @return Its English, or Shown itself when the locale is English or no
+   --    message renders as Shown.
+   function English_Of (Shown : String) return String;
 
    --  Whether Key is a message of the default catalogue, so Text renders it
    --  rather than echo the key: for a caller that keeps its own English when
