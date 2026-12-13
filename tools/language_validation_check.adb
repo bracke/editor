@@ -3596,8 +3596,12 @@ procedure Language_Validation_Check is
       Require_Marker ("docs/outline.md", "`outline.refresh`", "canonical Outline command documentation");
       Require_Marker (Archived_Commands, "`outline.select-current-symbol`", "canonical Outline selection command documentation");
       Require_Marker ("docs/outline.md", "`outline.select-current-symbol`", "canonical Outline selection command documentation");
-      Require_Marker ("docs/release/RELEASE_CHECKLIST.md", "compatibility aliases `select-current-outline-symbol`, `select-next-outline-item`, and `select-previous-outline-item`", "outline keybinding compatibility alias release guard");
-      Require_Marker ("tests/src/editor-outline-tests.adb", "legacy select-next alias remains loadable", "outline selection compatibility alias regression");
+      --  b924d32 removed the select-*-outline-* keybinding aliases: they must now be rejected.
+      Require_Marker (Outline_Tests, "legacy select-current alias is not loadable", "outline selection legacy alias rejection regression");
+      Require_Marker (Outline_Tests, "legacy select-next alias is not loadable", "outline selection legacy alias rejection regression");
+      Require_Marker (Outline_Tests, "legacy select-previous alias is not loadable", "outline selection legacy alias rejection regression");
+      Forbid_Marker ("docs/commands.md", "select-next-outline-item", "legacy Outline selection alias documentation");
+      Forbid_Marker ("docs/outline.md", "select-next-outline-item", "legacy Outline selection alias documentation");
       Forbid_Marker ("docs/commands.md", "refresh-outline", "legacy Outline command documentation");
       Forbid_Marker ("docs/commands.md", "open-selected-outline-item", "legacy Outline command documentation");
       Forbid_Marker ("docs/outline.md", "refresh-outline", "legacy Outline command documentation");
