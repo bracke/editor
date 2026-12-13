@@ -25,6 +25,118 @@ procedure Language_Validation_Check is
    Semantics_Source    : constant String := "src/core/editor-syntax_semantics.adb";
    Validation_Check_Source : constant String := "tools/language_validation_check.adb";
 
+   --  Where the checked code went: the files the units above were split into.
+   Parser_Declaration_Collectors : constant String :=
+     "src/core/editor-ada_declaration_parser-declaration_collectors.adb";
+   Parser_Declaration_Projection_Metadata_Helpers : constant String :=
+     "src/core/editor-ada_declaration_parser-declaration_projection_metadata_helpers.adb";
+   Parser_Executable_Binding_Scanner_Text_Scan_Candidate_Classification : constant String :=
+     "src/core/editor-ada_declaration_parser-executable_binding_scanner-text_scan-candidate_classification.adb";
+   Parser_Legality_Diagnostics : constant String := "src/core/editor-ada_declaration_parser-legality_diagnostics.adb";
+   Parser_Lexical_Helpers : constant String := "src/core/editor-ada_declaration_parser-lexical_helpers.adb";
+   Parser_Line_Metadata : constant String := "src/core/editor-ada_declaration_parser-line_metadata.adb";
+   Parser_Metadata_Helpers : constant String := "src/core/editor-ada_declaration_parser-metadata_helpers.adb";
+   Parser_Parse_Line_Executable_Phase : constant String :=
+     "src/core/editor-ada_declaration_parser-parse_line_executable_phase.adb";
+   Parser_Parse_Line_Metadata_Phase : constant String :=
+     "src/core/editor-ada_declaration_parser-parse_line_metadata_phase.adb";
+   Parser_Parse_Line_Profile_Phase : constant String :=
+     "src/core/editor-ada_declaration_parser-parse_line_profile_phase.adb";
+   Parser_Parse_Line_Source_Recovery_Phase : constant String :=
+     "src/core/editor-ada_declaration_parser-parse_line_source_recovery_phase.adb";
+   Parser_Profile_Parameter_Collectors : constant String :=
+     "src/core/editor-ada_declaration_parser-profile_parameter_collectors.adb";
+   Parser_Representation_Application : constant String :=
+     "src/core/editor-ada_declaration_parser-representation_application.adb";
+   Parser_Representation_Metadata : constant String :=
+     "src/core/editor-ada_declaration_parser-representation_metadata.adb";
+   Parser_Same_Line_Emitters : constant String := "src/core/editor-ada_declaration_parser-same_line_emitters.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection_worker-parse.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection_worker-parse_line.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection_worker-statement_awareness.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection_Worker : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection_worker.adb";
+   Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection : constant String :=
+     "src/core/editor-ada_declaration_parser-semantic_phases_engine_layers_projection_worker_model_projection.adb";
+   Parser_Source_Awareness : constant String := "src/core/editor-ada_declaration_parser-source_awareness.adb";
+   Language_Model_Generic_Metadata : constant String := "src/core/editor-ada_language_model-generic_metadata.adb";
+   Language_Model_Representation_Metadata : constant String :=
+     "src/core/editor-ada_language_model-representation_metadata.adb";
+   Language_Model_Symbols : constant String := "src/core/editor-ada_language_model-symbols.adb";
+   Language_Model_Visibility : constant String := "src/core/editor-ada_language_model-visibility.adb";
+   Syntax_Tree_Add_Action_Sequence : constant String := "src/core/editor-ada_syntax_tree-add_action_sequence.adb";
+   Syntax_Tree_Add_Association_List_Nodes : constant String :=
+     "src/core/editor-ada_syntax_tree-add_association_list_nodes.adb";
+   Syntax_Tree_Attach_Statement_Details : constant String :=
+     "src/core/editor-ada_syntax_tree-attach_statement_details.adb";
+   Syntax_Tree_Attach_Syntax_Details : constant String := "src/core/editor-ada_syntax_tree-attach_syntax_details.adb";
+   Syntax_Tree_Detail_Nodes : constant String := "src/core/editor-ada_syntax_tree-detail_nodes.adb";
+   Syntax_Tree_Line_Classifier : constant String := "src/core/editor-ada_syntax_tree-line_classifier.adb";
+   Syntax_Tree_Parse : constant String := "src/core/editor-ada_syntax_tree-parse.adb";
+   Token_Cursor_Aggregate_Parsing : constant String := "src/core/editor-ada_token_cursor-aggregate_parsing.adb";
+   Token_Cursor_Aspect_Parsing : constant String := "src/core/editor-ada_token_cursor-aspect_parsing.adb";
+   Token_Cursor_Constraint_Parsing : constant String := "src/core/editor-ada_token_cursor-constraint_parsing.adb";
+   Token_Cursor_Context_Clause_Parsing : constant String :=
+     "src/core/editor-ada_token_cursor-context_clause_parsing.adb";
+   Token_Cursor_Contracts : constant String := "src/core/editor-ada_token_cursor-contracts.adb";
+   Token_Cursor_Entry_Parsing : constant String := "src/core/editor-ada_token_cursor-entry_parsing.adb";
+   Token_Cursor_Expression_Parsing : constant String := "src/core/editor-ada_token_cursor-expression_parsing.adb";
+   Token_Cursor_Generic_Actual_Parsing : constant String :=
+     "src/core/editor-ada_token_cursor-generic_actual_parsing.adb";
+   Token_Cursor_Generic_Formal_Parsing : constant String :=
+     "src/core/editor-ada_token_cursor-generic_formal_parsing.adb";
+   Token_Cursor_Generic_Instantiation_Parsing : constant String :=
+     "src/core/editor-ada_token_cursor-generic_instantiation_parsing.adb";
+   Token_Cursor_Parameter_Parsing : constant String := "src/core/editor-ada_token_cursor-parameter_parsing.adb";
+   Token_Cursor_Parsing_Phases : constant String := "src/core/editor-ada_token_cursor-parsing_phases.adb";
+   Token_Cursor_Parsing_Phases_Engine_Add_Package_Body_Part_Productions : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-add_package_body_part_productions.adb";
+   Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-add_package_declaration_part_productions.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_accept_return_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_declaration_or_statement.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_discriminant_part.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_exit_goto_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Generic_Formal_Declaration : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_generic_formal_declaration.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Declaration_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_identifier_statement_declaration_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_identifier_statement_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Primary : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_primary.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Raise_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_raise_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Statement_Phase : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_statement_phase.adb";
+   Token_Cursor_Parsing_Phases_Engine_Parse_Subprogram_Construct : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-parse_subprogram_construct.adb";
+   Token_Cursor_Parsing_Phases_Engine_Skip_Package_Declarative_Item : constant String :=
+     "src/core/editor-ada_token_cursor-parsing_phases_engine-skip_package_declarative_item.adb";
+   Token_Cursor_Parsing_Phases_Engine : constant String := "src/core/editor-ada_token_cursor-parsing_phases_engine.adb";
+   Token_Cursor_Pragma_Parsing : constant String := "src/core/editor-ada_token_cursor-pragma_parsing.adb";
+   Token_Cursor_Primary_Parsing : constant String := "src/core/editor-ada_token_cursor-primary_parsing.adb";
+   Token_Cursor_Renaming_Parsing : constant String := "src/core/editor-ada_token_cursor-renaming_parsing.adb";
+   Token_Cursor_Representation_Parsing : constant String :=
+     "src/core/editor-ada_token_cursor-representation_parsing.adb";
+   Token_Cursor_Selected_Name_Parsing : constant String := "src/core/editor-ada_token_cursor-selected_name_parsing.adb";
+   Token_Cursor_Type_Parsing : constant String := "src/core/editor-ada_token_cursor-type_parsing.adb";
+   Commands_Stable_Names : constant String := "src/core/editor-commands-stable_names.adb";
+   Executor_Semantic_Navigation_Commands : constant String :=
+     "src/core/editor-executor-semantic_navigation_commands.adb";
+   Outline_Line_Analysis : constant String := "src/core/editor-outline_extractor-line_analysis.adb";
+   Outline_Scan_Engine : constant String := "src/core/editor-outline_extractor-scan_engine.adb";
+   Outline_Symbols : constant String := "src/core/editor-outline_extractor-symbols.adb";
+
    procedure Fail (Tool : String; Message : String) is
    begin
       Tool_Failed := True;
@@ -88,10 +200,22 @@ procedure Language_Validation_Check is
         (Language_Model_Body, Marker, Category & " language-model body");
    end Require_Language_Model_Body;
 
+   procedure Require_Language_Model_Body
+     (Path : String; Marker : String; Category : String) is
+   begin
+      Require_Marker (Path, Marker, Category & " language-model body");
+   end Require_Language_Model_Body;
+
    procedure Require_Parser_Projection
      (Marker : String; Category : String) is
    begin
       Require_Marker (Parser_Body, Marker, Category & " parser projection");
+   end Require_Parser_Projection;
+
+   procedure Require_Parser_Projection
+     (Path : String; Marker : String; Category : String) is
+   begin
+      Require_Marker (Path, Marker, Category & " parser projection");
    end Require_Parser_Projection;
 
    procedure Require_Resolver_Body
@@ -496,7 +620,8 @@ procedure Language_Validation_Check is
 
       --  Case 726: formal-package actual projection into model symbols.
       Require_Parser_Projection
-        ("Node_Formal_Package_Declaration",
+        (Parser_Declaration_Projection_Metadata_Helpers,
+         "Node_Formal_Package_Declaration",
          "case 726 formal package syntax-tree projection");
       Require_Syntax_Test
         ("Test_Language_Model_Formal_Package_Actuals_Project_Into_Model",
@@ -510,7 +635,8 @@ procedure Language_Validation_Check is
       Require_Resolver_Body
         ("Use_Clause_Count", "case 727 resolver consumes use-clause metadata");
       Require_Parser_Projection
-        ("Segment_First", "case 727 comma-separated use-name ranges");
+        (Parser_Source_Awareness,
+         "Segment_First", "case 727 comma-separated use-name ranges");
       Require_Syntax_Test
         ("Test_Language_Model_Use_Clauses_Project_Individual_Metadata",
          "case 727 use-clause projection");
@@ -534,9 +660,11 @@ procedure Language_Validation_Check is
       Require_Language_Model_API
         ("Pragma_Metadata_At", "case 729 pragma metadata access");
       Require_Parser_Projection
-        ("Pragma_Placement_For_Node", "case 729 pragma placement projection");
+        (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection,
+         "Pragma_Placement_For_Node", "case 729 pragma placement projection");
       Require_Parser_Projection
-        ("Pragma_Metadata_Named_Argument_Count",
+        (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection,
+         "Pragma_Metadata_Named_Argument_Count",
          "case 729 pragma named argument projection");
       Require_Syntax_Test
         ("Test_Language_Model_Pragma_Placement_And_Target_Metadata",
@@ -575,7 +703,8 @@ procedure Language_Validation_Check is
         ("Representation_Source_Record_Component_Clause",
          "case 731 component clause source form");
       Require_Parser_Projection
-        ("Clause_Source_Form", "case 731 representation clause source form");
+        (Parser_Representation_Application,
+         "Representation_Metadata.Representation_Source_Form_For (Kind)", "case 731 representation clause source form");
       Require_Syntax_Test
         ("Test_Language_Model_Representation_Operational_Projection_Metadata",
          "case 731 representation operational projection");
@@ -591,7 +720,7 @@ procedure Language_Validation_Check is
         ("Production_Package_Body_Unexpected_Private_Boundary",
          "case 732 package body unexpected private boundary");
       Require_Marker
-        (Token_Cursor_Body, "Starts_Strong_Package_Declarative_Item",
+        (Token_Cursor_Generic_Instantiation_Parsing, "Starts_Strong_Package_Declarative_Item",
          "case 732 package-aware recovery synchronizer");
       Require_Syntax_Test
         ("Test_Language_Model_Token_Cursor_Package_Declarative_Item_Hostile_Recovery",
@@ -1017,7 +1146,8 @@ procedure Language_Validation_Check is
         ("Profile_Parameter_At",
          "case 744 profile parameter indexed metadata access");
       Require_Parser_Projection
-        ("Add_Profile_Parameter_Metadata",
+        (Parser_Profile_Parameter_Collectors,
+         "Add_Profile_Parameter_Metadata",
          "case 744 profile parameter parser projection");
       Require_Syntax_Test
         ("Test_Language_Model_Subprogram_Profile_Parameter_Mode_Metadata",
@@ -1037,7 +1167,8 @@ procedure Language_Validation_Check is
         ("Generic_Formal_Type_Metadata_At",
          "case 745 generic formal type indexed metadata access");
       Require_Parser_Projection
-        ("Add_Generic_Formal_Type_Metadata",
+        (Parser_Same_Line_Emitters,
+         "Add_Generic_Formal_Type_Metadata",
          "case 745 generic formal type parser projection");
       Require_Syntax_Test
         ("Test_Language_Model_Generic_Formal_Type_Detail_Metadata",
@@ -1057,7 +1188,8 @@ procedure Language_Validation_Check is
         ("Legality_Missing_Declaration_Terminator",
          "case 746 missing declaration terminator diagnostic kind");
       Require_Parser_Projection
-        ("Check_Syntax_Recovery_Diagnostics",
+        (Parser_Legality_Diagnostics,
+         "Check_Syntax_Recovery_Diagnostics",
          "case 746 syntax-recovery diagnostic projection");
       Require_Syntax_Test
         ("Test_Language_Model_Conservative_Syntax_Recovery_Diagnostics",
@@ -1291,10 +1423,12 @@ procedure Language_Validation_Check is
         ("Has_Limited_Modifier",
          "case 758 context-clause modifier metadata");
       Require_Language_Model_Body
-        ("Info.Is_Context_Clause",
+        (Language_Model_Visibility,
+         "Info.Is_Context_Clause",
          "case 758 context-clause projection body");
       Require_Parser_Projection
-        ("Saw_Limited, Saw_Private",
+        (Parser_Source_Awareness,
+         "Saw_Limited, Saw_Private",
          "case 758 context-clause modifier projection");
       Require_Syntax_Test
         ("context-clause projection must retain each root with/use name separately",
@@ -1303,10 +1437,12 @@ procedure Language_Validation_Check is
 
       --  Case 759: local duplicate representation-clause diagnostics.
       Require_Language_Model_Body
-        ("Info.Target_Symbol := Target_Symbol",
+        (Language_Model_Representation_Metadata,
+         "Info.Target_Symbol := Target_Symbol",
          "case 759 local duplicate representation target helper");
       Require_Language_Model_Body
-        ("Info.Normalized_Target_Name := To_Unbounded_String (Normalize_Name (Target_Name))",
+        (Language_Model_Generic_Metadata,
+         "Info.Normalized_Target_Name := To_Unbounded_String (Normalize_Name (Target_Name))",
          "case 759 local duplicate representation comment");
       Require_Syntax_Test
         ("duplicate representation diagnostics should be local to the resolved target symbol",
@@ -1365,8 +1501,8 @@ procedure Language_Validation_Check is
          "Binding_Call_Entry_Family_Candidate",
          "case 762 entry-family candidate binding kind");
       Require_Marker
-        ("src/core/editor-ada_declaration_parser.adb",
-         "Pass 762: retain syntax/model hints for call-shaped ambiguity",
+        (Parser_Executable_Binding_Scanner_Text_Scan_Candidate_Classification,
+         "retain syntax/model hints for call-shaped ambiguity",
          "case 762 call ambiguity hint scanner");
       Require_Syntax_Test
         ("language model projects call ambiguity resolver hints",
@@ -1378,11 +1514,11 @@ procedure Language_Validation_Check is
 
       --  Case 763: subprogram/entry body-stub aspect placement depth.
       Require_Marker
-        ("src/core/editor-ada_token_cursor.adb",
+        (Token_Cursor_Parsing_Phases_Engine_Parse_Subprogram_Construct,
          "Subprogram body stubs have body-stub aspect placement",
          "case 763 subprogram body-stub aspect placement parser path");
       Require_Marker
-        ("src/core/editor-ada_token_cursor.adb",
+        (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement,
          "Feed_Item body stubs share entry grammar before",
          "case 763 entry body-stub aspect placement parser path");
       Require_Syntax_Test
@@ -1591,12 +1727,12 @@ procedure Language_Validation_Check is
 
    procedure Check_Architecture is
    begin
-      Require_Marker (Outline_Source, "Editor.Ada_Declaration_Parser.Parse", "parser-backed Outline");
-      Require_Marker (Outline_Source, "Append_Analysis_Result", "language-model Outline projection");
-      Require_Marker (Outline_Source, "Append_Marker_Source_Line", "manual Outline marker fallback");
-      Require_Marker (Outline_Source, "Parser produced no Ada symbols", "marker-only fallback documentation");
-      Require_Marker ("src/core/editor-executor.adb", "Same_Target_Path", "normalized indexed navigation execution");
-      Require_Marker ("src/core/editor-executor.adb", "Pass 202: target-key validation already normalizes", "normalized indexed navigation execution");
+      Require_Marker (Outline_Scan_Engine, "Editor.Ada_Declaration_Parser.Parse", "parser-backed Outline");
+      Require_Marker (Outline_Scan_Engine, "Append_Analysis_Result", "language-model Outline projection");
+      Require_Marker (Outline_Line_Analysis, "Append_Marker_Source_Line", "manual Outline marker fallback");
+      Require_Marker (Outline_Scan_Engine, "Parser produced no Ada symbols", "marker-only fallback documentation");
+      Require_Marker (Executor_Semantic_Navigation_Commands, "Same_Target_Path", "normalized indexed navigation execution");
+      Require_Marker (Executor_Semantic_Navigation_Commands, "Editor.Recent_Projects.Normalized_Root_Path (Left) =", "normalized indexed navigation execution");
       Forbid_Marker (Outline_Source, "procedure Append_Ada_Line", "legacy Outline scanner");
       Forbid_Marker (Outline_Source, "Append_Source_Line", "legacy Outline scanner");
       Forbid_Marker (Outline_Source, "Append_Ada_Line (Result, State", "legacy Outline scanner");
@@ -1731,30 +1867,30 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Enumeration_Representation_Clause", "token-cursor enumeration representation-clause grammar productions");
       Require_Marker (Token_Cursor_Spec, "Production_Address_Clause", "token-cursor address-clause grammar productions");
       Require_Marker (Token_Cursor_Spec, "Production_Representation_Component_Clause", "token-cursor representation component grammar productions");
-      Require_Marker (Token_Cursor_Body, "Parse_Declaration_Or_Statement", "token-cursor declaration/statement grammar entry point");
-      Require_Marker (Token_Cursor_Body, "Parse_Context_Clause", "token-cursor context-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Limited_With_Clause", "token-cursor limited with-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Private_With_Clause", "token-cursor private with-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Simple_Expression", "token-cursor expression precedence grammar");
-      Require_Marker (Token_Cursor_Body, "Production_Membership_Choice", "token-cursor membership-choice grammar implementation");
-      Require_Marker (Token_Cursor_Body, "target name", "token-cursor Ada 2022 target-name implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Raise_Expression", "token-cursor raise-expression grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Reduction_Expression", "token-cursor reduction-expression grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Discriminant_Part", "token-cursor discriminant grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Record_Definition", "token-cursor record/variant grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Discrete_Choice_List", "token-cursor discrete choice-list grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Discrete_Choice", "token-cursor discrete choice grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Parse_Declaration_Or_Statement", "token-cursor declaration/statement grammar entry point");
+      Require_Marker (Token_Cursor_Context_Clause_Parsing, "Parse_Context_Clause", "token-cursor context-clause grammar implementation");
+      Require_Marker (Token_Cursor_Context_Clause_Parsing, "Production_Limited_With_Clause", "token-cursor limited with-clause grammar implementation");
+      Require_Marker (Token_Cursor_Context_Clause_Parsing, "Production_Private_With_Clause", "token-cursor private with-clause grammar implementation");
+      Require_Marker (Token_Cursor_Expression_Parsing, "Parse_Simple_Expression", "token-cursor expression precedence grammar");
+      Require_Marker (Token_Cursor_Expression_Parsing, "Production_Membership_Choice", "token-cursor membership-choice grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Phase, "target name", "token-cursor Ada 2022 target-name implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "Production_Raise_Expression", "token-cursor raise-expression grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "Production_Reduction_Expression", "token-cursor reduction-expression grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "Parse_Discriminant_Part", "token-cursor discriminant grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Parse_Record_Definition", "token-cursor record/variant grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Discrete_Choice_List", "token-cursor discrete choice-list grammar implementation");
+      Require_Marker (Token_Cursor_Expression_Parsing, "Production_Discrete_Choice", "token-cursor discrete choice grammar implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discrete_Choice_Grammar_Completeness", "token-cursor discrete choice grammar test coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Case_Statement_Choice_Depth_Grammar_Completeness", "token-cursor case statement choice depth test coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Range_Constraint_Depth_Grammar_Completeness", "token-cursor range/index constraint depth test coverage");
-      Require_Marker (Token_Cursor_Body, "Is_Statement_Starter_After_Label", "token-cursor statement-identifier disambiguation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Is_Statement_Starter_After_Label", "token-cursor statement-identifier disambiguation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Statement_Identifier_Grammar_Completeness", "token-cursor statement identifier grammar test coverage");
-      Require_Marker (Token_Cursor_Body, "Production_Selected_Name", "token-cursor selected-name grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parenthesized_Name_Suffix_Is_Slice", "token-cursor slice grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Explicit_Dereference", "token-cursor explicit dereference grammar implementation");
+      Require_Marker (Token_Cursor_Selected_Name_Parsing, "Production_Selected_Name", "token-cursor selected-name grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parenthesized_Name_Suffix_Is_Slice", "token-cursor slice grammar implementation");
+      Require_Marker (Token_Cursor_Selected_Name_Parsing, "Production_Explicit_Dereference", "token-cursor explicit dereference grammar implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Name_Target_Grammar_Completeness", "token-cursor name-target grammar test coverage");
-      Require_Marker (Token_Cursor_Body, "Production_Extended_Return_Statement", "token-cursor extended-return grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Entry_Call_Statement", "token-cursor entry-call grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "Production_Extended_Return_Statement", "token-cursor extended-return grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Phase, "Production_Entry_Call_Statement", "token-cursor entry-call grammar implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Statement_Name_Suffix", "token-cursor statement name suffix grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Assignment_Selected_Target", "token-cursor selected assignment target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Assignment_Indexed_Target", "token-cursor indexed assignment target grammar production");
@@ -1762,20 +1898,20 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Assignment_Dereference_Target", "token-cursor dereference assignment target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Call_Selected_Target", "token-cursor selected call target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Call_Actual_Association", "token-cursor call actual association grammar production");
-      Require_Marker (Token_Cursor_Body, "Add_Statement_Name_Suffix_Productions", "token-cursor assignment and call target suffix classification");
+      Require_Marker (Token_Cursor_Parsing_Phases, "Add_Statement_Name_Suffix_Productions", "token-cursor assignment and call target suffix classification");
       Require_Syntax_Test ("Test_Language_Model_Token_Cursor_Assignment_Call_Ambiguity_Grammar_Completeness", "token-cursor assignment call ambiguity grammar depth");
-      Require_Marker (Token_Cursor_Body, "Production_Task_Definition", "token-cursor task-definition grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Protected_Definition", "token-cursor protected-definition grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Entry_Family_Definition", "token-cursor entry-family grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Entry_Index_Specification", "token-cursor entry-index grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Task_Type_Declaration", "token-cursor task type grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Protected_Type_Declaration", "token-cursor protected type grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Entry_Parenthesized_Parts", "token-cursor entry parenthesized-part grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Entry_Barrier", "token-cursor entry-barrier grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Task_Definition", "token-cursor task-definition grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Protected_Definition", "token-cursor protected-definition grammar implementation");
+      Require_Marker (Token_Cursor_Entry_Parsing, "Production_Entry_Family_Definition", "token-cursor entry-family grammar implementation");
+      Require_Marker (Token_Cursor_Entry_Parsing, "Production_Entry_Index_Specification", "token-cursor entry-index grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Task_Type_Declaration", "token-cursor task type grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Protected_Type_Declaration", "token-cursor protected type grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases, "Parse_Entry_Parenthesized_Parts", "token-cursor entry parenthesized-part grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Declaration_Or_Statement, "Production_Entry_Barrier", "token-cursor entry-barrier grammar implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Operation_Declaration", "token-cursor protected operation grammar productions");
       Require_Marker (Token_Cursor_Spec, "Production_Entry_Family_Index_Subtype", "token-cursor entry-family index subtype grammar productions");
-      Require_Marker (Token_Cursor_Body, "Production_Accept_Do_Part", "token-cursor accept do-part grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Select_Or_Alternative", "token-cursor select-or alternative grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "Production_Accept_Do_Part", "token-cursor accept do-part grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Statement_Phase, "Production_Select_Or_Alternative", "token-cursor select-or alternative grammar implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Select_Entry_Call_Alternative", "token-cursor select entry-call alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Timed_Entry_Call_Alternative", "token-cursor timed entry-call alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Conditional_Entry_Call_Alternative", "token-cursor conditional entry-call alternative grammar production");
@@ -1785,68 +1921,68 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Task_Protected_Deep_Grammar_Pass", "token-cursor task/protected deep grammar test coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Entry_Select_Depth_Grammar_Completeness", "token-cursor entry/select depth grammar test coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Profile_Parameter", "profile parameter legality diagnostic kind");
-      Require_Marker (Parser_Body, "Profile_Parameter_Duplicate", "profile parameter duplicate legality helper");
+      Require_Marker (Parser_Profile_Parameter_Collectors, "Profile_Parameter_Duplicate", "profile parameter duplicate legality helper");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Profile_Parameter_Pass", "profile parameter legality regression coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Record_Component_Name", "record component duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Discriminant_Name", "discriminant duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Enumeration_Literal_Name", "enumeration literal duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Generic_Formal_Name", "generic formal duplicate diagnostic kind");
-      Require_Marker (Parser_Body, "Local declaration-family duplicates", "local duplicate declaration-family legality pass");
+      Require_Marker (Parser_Legality_Diagnostics, "Local declaration-family duplicates", "local duplicate declaration-family legality pass");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Local_Duplicate_Declarations_Pass", "local duplicate declaration-family regression coverage");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Case_Choice", "case choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Variant_Choice", "variant choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Exception_Choice", "exception choice duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Aggregate_Component_Choice", "aggregate component duplicate diagnostic kind");
       Require_Marker (Language_Model_Spec, "Legality_Duplicate_Delta_Aggregate_Component", "delta aggregate component duplicate diagnostic kind");
-      Require_Marker (Parser_Body, "Choice_Count_In_List", "local duplicate choice legality helper");
+      Require_Marker (Parser_Legality_Diagnostics, "Choice_Count_In_List", "local duplicate choice legality helper");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Legality_Local_Duplicate_Choice_Pass", "local duplicate choice regression coverage");
 
-      Require_Marker (Token_Cursor_Body, "Parse_Type_Definition", "token-cursor type-definition grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Subtype_Indication", "token-cursor subtype-indication grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Array_Index_Part", "token-cursor array index subtype grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Index_Subtype_Definition", "token-cursor unconstrained array index subtype grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Null_Exclusion", "token-cursor null-exclusion grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Null_Exclusion", "token-cursor null-exclusion grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Decimal_Fixed_Point_Definition", "token-cursor fixed-point type grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Pragma_Argument_List", "token-cursor pragma argument grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Representation_Clause", "token-cursor representation-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Attribute_Definition_Clause", "token-cursor attribute definition-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Attribute_Argument_List", "token-cursor attribute argument-list grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Enumeration_Representation_Clause", "token-cursor enumeration representation-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Address_Clause", "token-cursor address-clause grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Aspect_Specification", "token-cursor aspect grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Is_Contract_Aspect_Mark", "token-cursor contract aspect grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases, "Parse_Type_Definition", "token-cursor type-definition grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Parse_Subtype_Indication", "token-cursor subtype-indication grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Array_Index_Part", "token-cursor array index subtype grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Production_Index_Subtype_Definition", "token-cursor unconstrained array index subtype grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Parse_Null_Exclusion", "token-cursor null-exclusion grammar implementation");
+      Require_Marker (Token_Cursor_Constraint_Parsing, "Production_Null_Exclusion", "token-cursor null-exclusion grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Production_Decimal_Fixed_Point_Definition", "token-cursor fixed-point type grammar implementation");
+      Require_Marker (Token_Cursor_Pragma_Parsing, "Parse_Pragma_Argument_List", "token-cursor pragma argument grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Representation_Clause", "token-cursor representation-clause grammar implementation");
+      Require_Marker (Token_Cursor_Representation_Parsing, "Production_Attribute_Definition_Clause", "token-cursor attribute definition-clause grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases, "Parse_Attribute_Argument_List", "token-cursor attribute argument-list grammar implementation");
+      Require_Marker (Token_Cursor_Representation_Parsing, "Production_Enumeration_Representation_Clause", "token-cursor enumeration representation-clause grammar implementation");
+      Require_Marker (Token_Cursor_Representation_Parsing, "Production_Address_Clause", "token-cursor address-clause grammar implementation");
+      Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Aspect_Specification", "token-cursor aspect grammar implementation");
+      Require_Marker (Token_Cursor_Contracts, "Is_Contract_Aspect_Mark", "token-cursor contract aspect grammar implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subprogram_Contract_Aspect_Grammar_Completeness", "token-cursor contract aspect grammar test coverage");
-      Require_Marker (Token_Cursor_Body, "Add_Package_Declaration_Part_Productions", "token-cursor package declaration part grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Skip_Package_Declarative_Item", "token-cursor bounded package item recovery implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "Add_Package_Declaration_Part_Productions", "token-cursor package declaration part grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Skip_Package_Declarative_Item, "Skip_Package_Declarative_Item", "token-cursor bounded package item recovery implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery_Completeness", "token-cursor package declarative item test coverage");
-      Require_Marker (Token_Cursor_Body, "Production_Access_Subprogram_Profile", "token-cursor anonymous access-to-subprogram profile grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Access_Subprogram_Result_Profile", "token-cursor anonymous access-to-function result profile grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Profile", "token-cursor anonymous access-to-subprogram profile grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Result_Profile", "token-cursor anonymous access-to-function result profile grammar implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Grammar_Completeness", "token-cursor anonymous access-to-subprogram grammar test coverage");
-      Require_Marker (Token_Cursor_Body, "Production_Access_Subprogram_Parameter_Default", "token-cursor anonymous access-to-subprogram parameter default grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Access_Subprogram_Result_Constraint", "token-cursor anonymous access-to-subprogram result constraint grammar implementation");
+      Require_Marker (Token_Cursor_Parameter_Parsing, "Production_Access_Subprogram_Parameter_Default", "token-cursor anonymous access-to-subprogram parameter default grammar implementation");
+      Require_Marker (Token_Cursor_Type_Parsing, "Production_Access_Subprogram_Result_Constraint", "token-cursor anonymous access-to-subprogram result constraint grammar implementation");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Anonymous_Access_Subprogram_Edge_Recovery", "token-cursor anonymous access-to-subprogram edge recovery test coverage");
-      Require_Marker (Token_Cursor_Body, "Parse_Attached_Aspect_Or_Semicolon", "token-cursor attached aspect semicolon placement implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Attached_Aspect_Before_Keyword_Or_Semicolon", "token-cursor attached aspect before body keyword placement implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Generic_Actual_Part", "token-cursor generic actual grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Generic_Formal_Declaration", "token-cursor generic formal grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Subprogram_Construct", "token-cursor subprogram modifier grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Renaming_Tail", "token-cursor renaming declaration grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Defining_Program_Unit_Name", "token-cursor defining program-unit renaming-name grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Generic_Renaming_Declaration", "token-cursor generic renaming declaration grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Subprogram_Default", "token-cursor formal subprogram default implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Defining_Name", "token-cursor defining-name parser implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Defining_Operator_Symbol", "token-cursor operator-symbol parser implementation");
-      Require_Marker (Token_Cursor_Body, "Production_Formal_Derived_Type_Definition", "token-cursor formal derived type grammar implementation");
-      Require_Marker (Token_Cursor_Body, "Parse_Record_Representation_Clause", "token-cursor record representation grammar implementation");
-      Require_Marker (Syntax_Tree_Body, "Attach_Token_Cursor_Grammar", "syntax-tree token-cursor grammar consumption");
+      Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Attached_Aspect_Or_Semicolon", "token-cursor attached aspect semicolon placement implementation");
+      Require_Marker (Token_Cursor_Aspect_Parsing, "Parse_Attached_Aspect_Before_Keyword_Or_Semicolon", "token-cursor attached aspect before body keyword placement implementation");
+      Require_Marker (Token_Cursor_Generic_Instantiation_Parsing, "Parse_Generic_Actual_Part", "token-cursor generic actual grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Generic_Formal_Declaration, "Parse_Generic_Formal_Declaration", "token-cursor generic formal grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Subprogram_Construct, "Parse_Subprogram_Construct", "token-cursor subprogram modifier grammar implementation");
+      Require_Marker (Token_Cursor_Renaming_Parsing, "Parse_Renaming_Tail", "token-cursor renaming declaration grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Defining_Program_Unit_Name", "token-cursor defining program-unit renaming-name grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Generic_Renaming_Declaration", "token-cursor generic renaming declaration grammar implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Generic_Formal_Declaration, "Production_Subprogram_Default", "token-cursor formal subprogram default implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Parse_Defining_Name", "token-cursor defining-name parser implementation");
+      Require_Marker (Token_Cursor_Generic_Actual_Parsing, "Production_Defining_Operator_Symbol", "token-cursor operator-symbol parser implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "Production_Formal_Derived_Type_Definition", "token-cursor formal derived type grammar implementation");
+      Require_Marker (Token_Cursor_Representation_Parsing, "Parse_Record_Representation_Clause", "token-cursor record representation grammar implementation");
+      Require_Marker (Syntax_Tree_Parse, "Attach_Token_Cursor_Grammar", "syntax-tree token-cursor grammar consumption");
       Require_Marker (Syntax_Tree_Spec, "Node_Token_Cursor_Grammar", "syntax-tree token-cursor grammar ownership");
 
-      Require_Marker ("src/core/editor-commands.adb", "return ""outline.refresh""", "canonical Outline command surface");
-      Require_Marker ("src/core/editor-commands.adb", "return ""outline.clear""", "canonical Outline command surface");
-      Require_Marker ("src/core/editor-commands.adb", "return ""outline.show""", "canonical Outline command surface");
-      Require_Marker ("src/core/editor-commands.adb", "return ""outline.focus""", "canonical Outline command surface");
-      Require_Marker ("src/core/editor-commands.adb", "return ""outline.open-selected""", "canonical Outline command surface");
+      Require_Marker (Commands_Stable_Names, "return ""outline.refresh""", "canonical Outline command surface");
+      Require_Marker (Commands_Stable_Names, "return ""outline.clear""", "canonical Outline command surface");
+      Require_Marker (Commands_Stable_Names, "return ""outline.show""", "canonical Outline command surface");
+      Require_Marker (Commands_Stable_Names, "return ""outline.focus""", "canonical Outline command surface");
+      Require_Marker (Commands_Stable_Names, "return ""outline.open-selected""", "canonical Outline command surface");
    end Check_Architecture;
 
    procedure Check_Parser_And_Model_Features is
@@ -1895,9 +2031,9 @@ procedure Language_Validation_Check is
       Require_Marker (Language_Model_Spec, "Has_Child_Unit_Metadata", "child unit metadata");
       Require_Marker (Language_Model_Spec, "Has_Generic_Actual_Part_Metadata", "generic actual part metadata");
       Require_Marker (Language_Model_Spec, "Merge_Symbol_Flags", "syntax-tree-to-language-model metadata merge API");
-      Require_Marker (Parser_Body, "Project_Syntax_Tree_Into_Model", "syntax-tree-to-language-model projection pass");
-      Require_Marker (Parser_Body, "Syntax_Node_Symbol_Kind", "syntax-tree declaration kind projection");
-      Require_Marker (Parser_Body, "Segment_First", "precise comma-separated visibility-name projection ranges");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection, "Project_Syntax_Tree_Into_Model", "syntax-tree-to-language-model projection pass");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection, "Syntax_Node_Symbol_Kind", "syntax-tree declaration kind projection");
+      Require_Marker (Parser_Source_Awareness, "Segment_First", "precise comma-separated visibility-name projection ranges");
       Require_Marker (Language_Model_Spec, "Is_Abstract", "abstract declaration metadata");
       Require_Marker (Language_Model_Spec, "Is_Overriding", "overriding indicator metadata");
       Require_Marker (Language_Model_Spec, "Is_Not_Overriding", "not-overriding indicator metadata");
@@ -1908,11 +2044,11 @@ procedure Language_Validation_Check is
       Require_Marker (Language_Model_Spec, "Pragma_Placement_Kind", "pragma placement metadata model");
       Require_Marker (Language_Model_Spec, "Pragma_Metadata_Count", "pragma metadata projection access");
       Require_Marker (Language_Model_Spec, "Pragma_Metadata_At", "pragma metadata indexed access");
-      Require_Marker (Parser_Body, "Pragma_Placement_For_Node", "syntax-tree pragma placement projection");
-      Require_Marker (Parser_Body, "Pragma_Metadata_Named_Argument_Count", "pragma named argument metadata projection");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection, "Pragma_Placement_For_Node", "syntax-tree pragma placement projection");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Model_Projection, "Pragma_Metadata_Named_Argument_Count", "pragma named argument metadata projection");
       Require_Marker (Language_Model_Spec, "Representation_Source_Form", "representation source-form metadata model");
       Require_Marker (Language_Model_Spec, "Representation_Source_Record_Component_Clause", "record component representation source metadata");
-      Require_Marker (Parser_Body, "Clause_Source_Form", "representation clause source-form projection");
+      Require_Marker (Parser_Representation_Metadata, "function Representation_Source_Form_For", "representation clause source-form projection");
       Require_Marker (Token_Cursor_Spec, "Production_Generic_Formal_Aspect_Specification", "generic formal aspect placement production");
       Require_Marker (Token_Cursor_Spec, "Production_Concurrent_Type_Aspect_Specification", "concurrent type aspect placement production");
       Require_Marker (Token_Cursor_Spec, "Production_Entry_Aspect_Specification", "entry aspect placement production");
@@ -2066,7 +2202,7 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tree_Spec, "Node_Formal_Subprogram_Declaration", "Ada syntax tree generic formal subprogram declarations");
       Require_Marker (Syntax_Tree_Spec, "Node_Formal_Object_Declaration", "Ada syntax tree generic formal object declarations");
       Require_Marker (Syntax_Tree_Spec, "Node_Formal_Package_Declaration", "Ada syntax tree generic formal package declarations");
-      Require_Marker (Syntax_Tree_Body, "with package P is new G (A => B, others => <>);", "formal package actual projection parser path");
+      Require_Marker (Syntax_Tree_Attach_Syntax_Details, "with package P is new G (A => B, others => <>);", "formal package actual projection parser path");
       Require_Marker (Resolver_Body, "Inst.Kind /= Symbol_Generic_Formal_Package", "formal package selected generic-template resolver view");
       Require_Marker (Syntax_Tree_Spec, "Node_Incomplete_Type_Declaration", "Ada syntax tree incomplete type declarations");
       Require_Marker (Syntax_Tree_Spec, "Node_Private_Extension_Declaration", "Ada syntax tree private extension declarations");
@@ -2087,8 +2223,8 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tree_Spec, "Node_Variant", "Ada syntax tree record variants");
       Require_Marker (Syntax_Tree_Spec, "Node_Declaration_Target", "Ada syntax tree renaming declaration target child nodes");
       Require_Marker (Syntax_Tree_Spec, "Node_Private_Part", "Ada syntax tree private part nodes");
-      Require_Marker (Syntax_Tree_Body, "when Node_Private_Part =>", "Ada syntax tree private parts are scope-aware");
-      Require_Marker (Syntax_Tree_Body, "end private part", "Ada syntax tree private parts close structurally");
+      Require_Marker (Syntax_Tree_Line_Classifier, "when Node_Private_Part =>", "Ada syntax tree private parts are scope-aware");
+      Require_Marker (Syntax_Tree_Line_Classifier, "end private part", "Ada syntax tree private parts close structurally");
       Require_Marker (Syntax_Tree_Spec, "Node_Body_Stub", "Ada syntax tree body stub declarations");
       Require_Marker (Syntax_Tree_Spec, "Node_Declaration_Name", "Ada syntax tree declaration-name child nodes");
       Require_Marker (Syntax_Tree_Spec, "Node_Declaration_Subtype", "Ada syntax tree declaration-subtype child nodes");
@@ -2150,65 +2286,65 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tree_Spec, "Node_Statement_Condition", "structured statement condition nodes");
       Require_Marker (Syntax_Tree_Spec, "Node_Statement_Arguments", "structured statement argument nodes");
       Require_Marker (Syntax_Tree_Body, "function Parse", "Ada syntax tree parser foundation");
-      Require_Marker (Syntax_Tree_Body, "Scope_Stack", "Ada syntax tree nested ownership stack");
+      Require_Marker (Syntax_Tree_Parse, "Scope_Stack", "Ada syntax tree nested ownership stack");
       Require_Marker (Syntax_Tree_Body, "Opens_Scope", "Ada syntax tree source-shape scope tracking");
-      Require_Marker (Syntax_Tree_Body, "Push_Scope", "Ada syntax tree child ownership push");
-      Require_Marker (Syntax_Tree_Body, "Pop_Scope", "Ada syntax tree end-node scope pop");
+      Require_Marker (Syntax_Tree_Parse, "Push_Scope", "Ada syntax tree child ownership push");
+      Require_Marker (Syntax_Tree_Parse, "Pop_Scope", "Ada syntax tree end-node scope pop");
       Require_Marker (Syntax_Tree_Body, "Is_Alternative_Node", "Ada syntax tree alternative scope tracking");
-      Require_Marker (Syntax_Tree_Body, "Pop_Alternative_Scope", "Ada syntax tree sibling alternative ownership");
+      Require_Marker (Syntax_Tree_Parse, "Pop_Alternative_Scope", "Ada syntax tree sibling alternative ownership");
       Require_Marker (Syntax_Tree_Body, "Add_Expression_Nodes", "Ada syntax tree expression/name parsing");
-      Require_Marker (Syntax_Tree_Body, "Node_Declare_Expression", "declare expressions are attached to expression nodes");
-      Require_Marker (Syntax_Tree_Body, "Node_Delta_Aggregate", "delta aggregates are attached to expression nodes");
-      Require_Marker (Syntax_Tree_Body, "Node_Container_Aggregate", "container aggregates are attached to expression nodes");
-      Require_Marker (Syntax_Tree_Body, "Node_Reduction_Expression", "reduction expressions are attached to expression nodes");
-      Require_Marker (Syntax_Tree_Body, "Node_Target_Name", "target-name expressions are attached to expression nodes");
+      Require_Marker (Syntax_Tree_Detail_Nodes, "Node_Declare_Expression", "declare expressions are attached to expression nodes");
+      Require_Marker (Syntax_Tree_Detail_Nodes, "Node_Delta_Aggregate", "delta aggregates are attached to expression nodes");
+      Require_Marker (Syntax_Tree_Detail_Nodes, "Node_Container_Aggregate", "container aggregates are attached to expression nodes");
+      Require_Marker (Syntax_Tree_Detail_Nodes, "Node_Reduction_Expression", "reduction expressions are attached to expression nodes");
+      Require_Marker (Syntax_Tree_Detail_Nodes, "Node_Target_Name", "target-name expressions are attached to expression nodes");
       Require_Marker (Syntax_Tree_Body, "Add_Name_Tokens", "Ada syntax tree identifier-name parsing");
       Require_Marker (Syntax_Tree_Body, "Attach_Syntax_Details", "Ada syntax tree attaches expression/name children");
       Require_Marker (Syntax_Tree_Body, "Add_Structured_Statement_Node", "statement metadata converted into structured syntax-tree nodes");
       Require_Marker (Syntax_Tree_Body, "Attach_Statement_Details", "ordinary statements own structured details directly");
-      Require_Marker (Syntax_Tree_Body, "Add_Action_Segment", "compact alternatives split into structured statement actions");
+      Require_Marker (Syntax_Tree_Add_Action_Sequence, "Add_Action_Segment", "compact alternatives split into structured statement actions");
       Require_Marker (Syntax_Tree_Body, "Add_Action_Sequence", "compact statement sequence tree ownership");
       Require_Marker (Syntax_Tree_Body, "Add_Aspect_Specification_Nodes", "aspect specifications parse structurally");
       Require_Marker (Syntax_Tree_Body, "Add_Generic_Actual_Part_Nodes", "generic actual parts parse structurally");
       Require_Marker (Syntax_Tree_Body, "Add_Representation_Clause_Detail_Nodes", "representation clauses parse structurally");
       Require_Marker (Syntax_Tree_Body, "Add_Representation_Component_Clause_Detail_Nodes", "record representation component clauses parse structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Representation_Component_Clause", "record representation component clauses are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Recover_To_End_Boundary", "syntax tree performs grammar-aware end-boundary recovery");
-      Require_Marker (Syntax_Tree_Body, "Recover_Alternative_Owner", "syntax tree performs grammar-aware alternative-owner recovery");
-      Require_Marker (Syntax_Tree_Body, "Starts_Generic_Unit", "syntax tree closes generic formal parts at generic-unit boundaries");
-      Require_Marker (Syntax_Tree_Body, "implicit close of generic formal part", "syntax tree emits generic formal-part implicit recovery nodes");
-      Require_Marker (Syntax_Tree_Body, "Add_EOF_Recovery", "syntax tree inserts missing-end recovery nodes at EOF");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Representation_Component_Clause", "record representation component clauses are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Recover_To_End_Boundary", "syntax tree performs grammar-aware end-boundary recovery");
+      Require_Marker (Syntax_Tree_Parse, "Recover_Alternative_Owner", "syntax tree performs grammar-aware alternative-owner recovery");
+      Require_Marker (Syntax_Tree_Parse, "Starts_Generic_Unit", "syntax tree closes generic formal parts at generic-unit boundaries");
+      Require_Marker (Syntax_Tree_Parse, "implicit close of generic formal part", "syntax tree emits generic formal-part implicit recovery nodes");
+      Require_Marker (Syntax_Tree_Parse, "Add_EOF_Recovery", "syntax tree inserts missing-end recovery nodes at EOF");
       Require_Marker (Syntax_Tree_Body, "Add_Declaration_Detail_Nodes", "Ada declaration forms parse with structured declaration children");
       Require_Marker (Syntax_Tree_Body, "Add_Discriminant_Nodes", "Ada discriminant parts parse structurally");
       Require_Marker (Syntax_Tree_Body, "Add_Enumeration_Literal_Nodes", "Ada enumeration literal declarations parse structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Formal_Type_Declaration", "generic formal types are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Component_Declaration", "record components are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Variant_Part", "record variant parts are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Variant", "record variants are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "return Node_Abstract_Subprogram_Declaration", "abstract subprogram declarations are recognized structurally");
-      Require_Marker (Syntax_Tree_Body, "return Node_Null_Procedure_Declaration", "null procedure declarations are recognized structurally");
-      Require_Marker (Syntax_Tree_Body, "return Node_Expression_Function_Declaration", "expression function declarations are recognized structurally");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Formal_Type_Declaration", "generic formal types are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Component_Declaration", "record components are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Variant_Part", "record variant parts are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Variant", "record variants are reclassified structurally");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Abstract_Subprogram_Declaration", "abstract subprogram declarations are recognized structurally");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Null_Procedure_Declaration", "null procedure declarations are recognized structurally");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Expression_Function_Declaration", "expression function declarations are recognized structurally");
       Require_Marker (Syntax_Tree_Body, "Subprogram_Name_Text", "subprogram names parse before profile/default text");
       Require_Marker (Syntax_Tree_Body, "Subprogram_Profile_Text", "subprogram profiles parse into declaration child nodes");
       Require_Marker (Syntax_Tree_Body, "Subprogram_Result_Text", "function results parse into declaration child nodes");
-      Require_Marker (Syntax_Tree_Body, "return Node_Body_Stub", "body stubs are recognized as declarations");
-      Require_Marker (Syntax_Tree_Body, "return Node_Entry_Body", "entry bodies are recognized structurally");
-      Require_Marker (Syntax_Tree_Body, "return Node_Entry_Body_Stub", "entry body stubs are recognized structurally");
-      Require_Marker (Syntax_Tree_Body, "Node_Pragma_Argument", "pragma arguments parse structurally");
-      Require_Marker (Syntax_Tree_Body, "triggering", "select then-abort triggering statement sequence retention");
-      Require_Marker (Syntax_Tree_Body, "then abort", "select then-abort abortable statement sequence retention");
-      Require_Marker (Syntax_Tree_Body, "return Node_Select_Alternative", "select alternatives keep structured node kind");
-      Require_Marker (Syntax_Tree_Body, "Classified = Node_Else_Part", "line-level select else alternatives are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Classified = Node_Terminate_Statement", "line-level select terminate alternatives are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Kind := Node_Entry_Call_Statement", "line-level select entry calls are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "entry call", "select entry-call statement mode metadata");
-      Require_Marker (Syntax_Tree_Body, "Classified = Node_When_Alternative", "line-level exception handlers are reclassified structurally");
-      Require_Marker (Syntax_Tree_Body, "Current_Kind = Node_Exception_Section", "exception handlers are owned by exception sections");
-      Require_Marker (Syntax_Tree_Body, "not Contains (L, "" end select"")", "same-line select scopes close without stale stack ownership");
-      Require_Marker (Syntax_Tree_Body, "return Node_If_Statement", "compact embedded if actions keep structured node kind");
-      Require_Marker (Syntax_Tree_Body, "return Node_Case_Statement", "compact embedded case actions keep structured node kind");
-      Require_Marker (Syntax_Tree_Body, "return Node_Loop_Statement", "compact embedded loop actions keep structured node kind");
-      Require_Marker (Syntax_Tree_Body, "return Node_Select_Statement", "compact embedded select actions keep structured node kind");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Body_Stub", "body stubs are recognized as declarations");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Entry_Body", "entry bodies are recognized structurally");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Entry_Body_Stub", "entry body stubs are recognized structurally");
+      Require_Marker (Syntax_Tree_Add_Association_List_Nodes, "Node_Pragma_Argument", "pragma arguments parse structurally");
+      Require_Marker (Syntax_Tree_Attach_Syntax_Details, "triggering", "select then-abort triggering statement sequence retention");
+      Require_Marker (Syntax_Tree_Attach_Syntax_Details, "then abort", "select then-abort abortable statement sequence retention");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Select_Alternative", "select alternatives keep structured node kind");
+      Require_Marker (Syntax_Tree_Parse, "Classified = Node_Else_Part", "line-level select else alternatives are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Classified = Node_Terminate_Statement", "line-level select terminate alternatives are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Kind := Node_Entry_Call_Statement", "line-level select entry calls are reclassified structurally");
+      Require_Marker (Syntax_Tree_Attach_Statement_Details, "entry call", "select entry-call statement mode metadata");
+      Require_Marker (Syntax_Tree_Parse, "Classified = Node_When_Alternative", "line-level exception handlers are reclassified structurally");
+      Require_Marker (Syntax_Tree_Parse, "Current_Kind = Node_Exception_Section", "exception handlers are owned by exception sections");
+      Require_Marker (Syntax_Tree_Line_Classifier, "not Contains (L, "" end select"")", "same-line select scopes close without stale stack ownership");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_If_Statement", "compact embedded if actions keep structured node kind");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Case_Statement", "compact embedded case actions keep structured node kind");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Loop_Statement", "compact embedded loop actions keep structured node kind");
+      Require_Marker (Syntax_Tree_Line_Classifier, "return Node_Select_Statement", "compact embedded select actions keep structured node kind");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Expression_And_Name_Nodes", "syntax-tree expression/name regression coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Control_Statement_Nodes", "syntax-tree control-statement regression coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Syntax_Tree_Statement_Details_Are_Direct_Children", "direct statement-detail ownership regression coverage");
@@ -2223,201 +2359,201 @@ procedure Language_Validation_Check is
       Require_Marker (Language_Model_Spec, "Has_Generated_Source_Awareness", "generated-source awareness");
       Require_Marker (Language_Model_Spec, "Has_Conditional_Source_Awareness", "conditional-source awareness");
       Require_Marker (Language_Model_Spec, "Set_Symbol_Kind", "split-declaration kind refinement");
-      Require_Marker (Language_Model_Body, "Symbol_Separate_Body =>", "separate-body semantic kind mapping");
-      Require_Marker (Parser_Body, "Parent_Symbol => Parent", "symbol parent retention");
-      Require_Marker (Parser_Body, "Set_Syntax_Tree", "parser attaches syntax tree to analysis");
-      Require_Marker (Parser_Body, "Editor.Ada_Syntax_Tree.Parse", "parser consumes syntax tree foundation");
-      Require_Marker (Parser_Body, "Is_Scope_End", "balanced scope tracking");
-      Require_Marker (Parser_Body, "Add_Discriminant_Names", "discriminant parsing");
+      Require_Marker (Language_Model_Symbols, "Symbol_Separate_Body =>", "separate-body semantic kind mapping");
+      Require_Marker (Parser_Same_Line_Emitters, "Parent_Symbol => Parent", "symbol parent retention");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse, "Set_Syntax_Tree", "parser attaches syntax tree to analysis");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse, "Editor.Ada_Syntax_Tree.Parse", "parser consumes syntax tree foundation");
+      Require_Marker (Parser_Metadata_Helpers, "Is_Scope_End", "balanced scope tracking");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker, "Add_Discriminant_Names", "discriminant parsing");
       Require_Marker (Parser_Body, "Add_Record_Component_Names", "record component parsing");
-      Require_Marker (Parser_Body, "Statement_End_If", "structured statement terminator parsing");
-      Require_Marker (Parser_Body, "Add_Profile_Parameter_Names", "profile parameter parsing");
-      Require_Marker (Parser_Body, "Symbol_Generic_Formal_Object", "generic formal object parsing");
-      Require_Marker (Parser_Body, "Symbol_Generic_Formal_Type", "generic formal type parsing");
-      Require_Marker (Parser_Body, "Final_Kind := Symbol_Separate_Body", "separate-body parsing");
-      Require_Marker (Parser_Body, "Mark_Representation_Clause_Target", "representation-clause target binding");
-      Require_Marker (Parser_Body, "Has_Aspect_Specification", "aspect-specification detection");
-      Require_Marker (Parser_Body, "Pending_Aspect_Owner", "split aspect continuation ownership");
-      Require_Marker (Parser_Body, "Statement_When_Alternative", "executable when-alternative statement awareness");
-      Require_Marker (Parser_Body, "Strip_Leading_Statement_Labels", "labelled statement normalization");
-      Require_Marker (Parser_Body, "Leading_Statement_Label_Count", "stacked labelled statement counting");
-      Require_Marker (Parser_Body, "Mark_Leading_Statement_Labels", "stacked labelled statement metadata emission");
-      Require_Marker (Parser_Body, "Strip_Leading_Named_Statement_Prefix", "named block/loop statement normalization");
-      Require_Marker (Parser_Body, "Statement_Label", "statement label awareness");
-      Require_Marker (Parser_Body, "Statement_Named_Block", "named block statement awareness");
-      Require_Marker (Parser_Body, "Statement_Named_Loop", "named loop statement awareness");
-      Require_Marker (Parser_Body, "Statement_Exception_Handler", "exception-section statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Entry_Call", "conditional entry-call select statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Action", "conditional entry-call select else-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Null", "conditional entry-call select else-null statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Return", "conditional entry-call select else-return statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Raise", "conditional entry-call select else-raise statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Assignment", "conditional entry-call select else-assignment statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Call", "conditional entry-call select else-call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Code", "conditional entry-call select else-code statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Exit", "conditional entry-call select else-exit statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Goto", "conditional entry-call select else-goto statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Delay", "conditional entry-call select else-delay statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Delay_Until", "conditional entry-call select else-delay-until statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Delay_Relative", "conditional entry-call select else-relative-delay statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Requeue", "conditional entry-call select else-requeue statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Requeue_With_Abort", "conditional entry-call select else-requeue-with-abort statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Abort", "conditional entry-call select else-abort statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Pragma", "conditional entry-call select else-pragma statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Else_Pragma_With_Arguments", "conditional entry-call select else-pragma-arguments statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback", "timed entry-call select delay-fallback statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Action", "timed entry-call select delay-fallback action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Null", "timed entry-call select delay-fallback null-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call", "timed entry-call select delay-fallback call-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call_With_Arguments", "timed entry-call select delay-fallback argument-call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call_With_Named_Association", "timed entry-call select delay-fallback named-association call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call_Selected_Name", "timed entry-call select delay-fallback selected-call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call_Access_Dereference", "timed entry-call select delay-fallback access-call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Call_Entry_Family_Index", "timed entry-call select delay-fallback entry-family call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Assignment", "timed entry-call select delay-fallback assignment-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Return", "timed entry-call select delay-fallback return-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Raise", "timed entry-call select delay-fallback raise-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Code", "timed entry-call select delay-fallback code-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Exit", "timed entry-call select delay-fallback exit-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Goto", "timed entry-call select delay-fallback goto-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Delay", "timed entry-call select delay-fallback delay-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Requeue", "timed entry-call select delay-fallback requeue-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Abort", "timed entry-call select delay-fallback abort-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Pragma", "timed entry-call select delay-fallback pragma-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Delay_Fallback_Pragma_With_Arguments", "timed entry-call select delay-fallback pragma-argument statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Then_Abort_Fallback", "asynchronous select then-abort fallback statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Terminate_Fallback", "selective accept terminate fallback statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select_Abortable_Call", "asynchronous select abortable call statement awareness");
-      Require_Marker (Parser_Body, "Conditional entry-call statements", "conditional entry-call select parser comment");
-      Require_Marker (Parser_Body, "Statement_Then_Abort_Action", "same-line then-abort action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Loop_Action_Details", "same-line loop-body action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Loop_Action", "same-line loop-body action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Case_Alternative_Details", "same-line case alternative action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Case_Alternative_Action", "same-line case alternative action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Exception_Handler_Details", "same-line exception handler action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Begin_Action_Details", "same-line begin action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Declare_Action_Details", "same-line declare action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Exception_Handler_Action", "same-line exception handler action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Begin_Action", "same-line begin action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Declare_Action", "same-line declare action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Then_Action_Details", "same-line if-then action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Then_Action", "same-line if-then action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Goto_Details", "goto label-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Goto_Label_Target", "goto label-target statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Elsif_Action_Details", "same-line if-elsif action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Elsif_Action", "same-line if-elsif action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Compact_Else_Action_Details", "same-line if-else action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Else_Action", "same-line if-else action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Terminate_Alternative", "terminate-alternative statement awareness");
-      Require_Marker (Parser_Body, "Statement_End_Select", "structured statement terminator awareness");
-      Require_Marker (Parser_Body, "Statement_Extended_Return", "extended return statement awareness");
-      Require_Marker (Parser_Body, "Statement_End_Return", "structured end-return statement awareness");
-      Require_Marker (Parser_Body, "Statement_End_Block", "anonymous block terminator statement awareness");
-      Require_Marker (Parser_Body, "Statement_Accept_Alternative", "same-line selective accept alternative statement awareness");
-      Require_Marker (Parser_Body, "Statement_Accept_Body", "accept-body statement awareness");
-      Require_Marker (Parser_Body, "Mark_Accept_Details", "accept profile/family statement awareness");
-      Require_Marker (Parser_Body, "Statement_Accept_With_Profile", "accept-profile statement awareness");
-      Require_Marker (Parser_Body, "Statement_Accept_Entry_Family_Index", "accept entry-family statement awareness");
-      Require_Marker (Parser_Body, "Statement_Delay_Until", "delay-until statement awareness");
-      Require_Marker (Parser_Body, "Statement_Delay_Relative", "relative delay statement awareness");
-      Require_Marker (Parser_Body, "Mark_Delay_Details", "centralized delay statement awareness");
-      Require_Marker (Parser_Body, "Statement_Delay_Alternative", "selective-accept delay alternative statement awareness");
-      Require_Marker (Parser_Body, "Statement_Delay_Alternative_Until", "delay-until alternative statement awareness");
-      Require_Marker (Parser_Body, "Statement_Delay_Alternative_Relative", "relative delay alternative statement awareness");
-      Require_Marker (Parser_Body, "Statement_Exit_When", "conditional exit statement awareness");
-      Require_Marker (Parser_Body, "Mark_Exit_Details", "named-loop exit statement awareness");
-      Require_Marker (Parser_Body, "Statement_Exit_Named_Loop", "named-loop exit statement awareness");
-      Require_Marker (Parser_Body, "Mark_Raise_Details", "raise form statement awareness");
-      Require_Marker (Parser_Body, "Statement_Raise_Reraise", "reraise statement awareness");
-      Require_Marker (Parser_Body, "Statement_Raise_Exception_Name", "raise exception-name statement awareness");
-      Require_Marker (Parser_Body, "Statement_Raise_With_Message", "raise-with-message statement awareness");
-      Require_Marker (Parser_Body, "Statement_Requeue_With_Abort", "requeue-with-abort statement awareness");
-      Require_Marker (Parser_Body, "Mark_Requeue_Target_Details", "requeue target-shape statement awareness");
-      Require_Marker (Parser_Body, "Statement_Requeue_Selected_Target", "selected requeue-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Requeue_With_Arguments", "requeue argument target statement awareness");
-      Require_Marker (Parser_Body, "Looks_Like_Code_Statement", "Ada code-statement recognition");
-      Require_Marker (Parser_Body, "Statement_Call_With_Arguments", "procedure-call argument awareness");
-      Require_Marker (Parser_Body, "Statement_Call_With_Named_Association", "procedure-call named-association awareness");
-      Require_Marker (Parser_Body, "Statement_Call_Selected_Name", "selected-name call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Call_Access_Dereference", "access-dereference call statement awareness");
-      Require_Marker (Parser_Body, "Statement_Call_Attribute_Name", "attribute-name call statement awareness");
-      Require_Marker (Parser_Body, "Mark_Pragma_Details", "pragma statement awareness");
-      Require_Marker (Parser_Body, "Statement_Call_Entry_Family_Index", "entry-family call statement awareness");
-      Require_Marker (Parser_Body, "Call_Has_Access_Dereference", "access-dereference call detection");
-      Require_Marker (Parser_Body, "Call_Has_Entry_Family_Index", "entry-family call detection");
-      Require_Marker (Parser_Body, "Statement_Null_Alternative", "null alternative statement awareness");
-      Require_Marker (Parser_Body, "Mark_Alternative_Action", "alternative action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Raise", "alternative raise-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Return", "alternative return-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Return_With_Expression", "return-expression statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Return_With_Expression", "alternative return-expression statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Assignment", "alternative assignment-action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Assignment_Target_Details", "assignment target-shape statement awareness");
-      Require_Marker (Parser_Body, "Statement_Assignment_Selected_Target", "selected assignment-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Assignment_Access_Dereference", "access-dereference assignment-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Assignment_Indexed_Target", "indexed assignment-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Assignment_Slice_Target", "slice assignment-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Call", "alternative call-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Exit", "alternative exit-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Goto", "alternative goto-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Delay", "alternative delay-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Requeue", "alternative requeue-action statement awareness");
-      Require_Marker (Parser_Body, "Statement_Alternative_Abort", "alternative abort-action statement awareness");
-      Require_Marker (Parser_Body, "Mark_Abort_Target_Details", "abort target-shape statement awareness");
-      Require_Marker (Parser_Body, "Statement_Abort_Selected_Target", "selected abort-target statement awareness");
-      Require_Marker (Parser_Body, "Statement_Abort_Multiple_Targets", "multiple abort-target statement awareness");
-      Require_Marker (Parser_Body, "Call_Has_Named_Association", "procedure-call named-association recognition");
-      Require_Marker (Parser_Body, "Call_Has_Selected_Name", "selected-name call recognition");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_If", "structured statement terminator parsing");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker, "Add_Profile_Parameter_Names", "profile parameter parsing");
+      Require_Marker (Parser_Declaration_Projection_Metadata_Helpers, "Symbol_Generic_Formal_Object", "generic formal object parsing");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Symbol_Generic_Formal_Type", "generic formal type parsing");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Final_Kind := Symbol_Separate_Body", "separate-body parsing");
+      Require_Marker (Parser_Representation_Metadata, "Mark_Representation_Clause_Target", "representation-clause target binding");
+      Require_Marker (Parser_Metadata_Helpers, "Has_Aspect_Specification", "aspect-specification detection");
+      Require_Marker (Parser_Parse_Line_Source_Recovery_Phase, "Pending_Aspect_Owner", "split aspect continuation ownership");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_When_Alternative", "executable when-alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Strip_Leading_Statement_Labels", "labelled statement normalization");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Leading_Statement_Label_Count", "stacked labelled statement counting");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Leading_Statement_Labels", "stacked labelled statement metadata emission");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Strip_Leading_Named_Statement_Prefix", "named block/loop statement normalization");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Label", "statement label awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Named_Block", "named block statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Named_Loop", "named loop statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Exception_Handler", "exception-section statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Entry_Call", "conditional entry-call select statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Action", "conditional entry-call select else-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Null", "conditional entry-call select else-null statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Return", "conditional entry-call select else-return statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Raise", "conditional entry-call select else-raise statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Assignment", "conditional entry-call select else-assignment statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Call", "conditional entry-call select else-call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Code", "conditional entry-call select else-code statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Exit", "conditional entry-call select else-exit statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Goto", "conditional entry-call select else-goto statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Delay", "conditional entry-call select else-delay statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Delay_Until", "conditional entry-call select else-delay-until statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Delay_Relative", "conditional entry-call select else-relative-delay statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Requeue", "conditional entry-call select else-requeue statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Requeue_With_Abort", "conditional entry-call select else-requeue-with-abort statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Abort", "conditional entry-call select else-abort statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Pragma", "conditional entry-call select else-pragma statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Else_Pragma_With_Arguments", "conditional entry-call select else-pragma-arguments statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback", "timed entry-call select delay-fallback statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Action", "timed entry-call select delay-fallback action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Null", "timed entry-call select delay-fallback null-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call", "timed entry-call select delay-fallback call-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call_With_Arguments", "timed entry-call select delay-fallback argument-call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call_With_Named_Association", "timed entry-call select delay-fallback named-association call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call_Selected_Name", "timed entry-call select delay-fallback selected-call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call_Access_Dereference", "timed entry-call select delay-fallback access-call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Call_Entry_Family_Index", "timed entry-call select delay-fallback entry-family call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Assignment", "timed entry-call select delay-fallback assignment-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Return", "timed entry-call select delay-fallback return-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Raise", "timed entry-call select delay-fallback raise-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Code", "timed entry-call select delay-fallback code-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Exit", "timed entry-call select delay-fallback exit-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Goto", "timed entry-call select delay-fallback goto-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Delay", "timed entry-call select delay-fallback delay-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Requeue", "timed entry-call select delay-fallback requeue-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Abort", "timed entry-call select delay-fallback abort-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Pragma", "timed entry-call select delay-fallback pragma-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Delay_Fallback_Pragma_With_Arguments", "timed entry-call select delay-fallback pragma-argument statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Then_Abort_Fallback", "asynchronous select then-abort fallback statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Terminate_Fallback", "selective accept terminate fallback statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select_Abortable_Call", "asynchronous select abortable call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Looks_Like_Select_Entry_Call_Tail (Select_Tail)", "conditional entry-call select parser comment");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Then_Abort_Action", "same-line then-abort action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Loop_Action_Details", "same-line loop-body action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Loop_Action", "same-line loop-body action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Case_Alternative_Details", "same-line case alternative action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Case_Alternative_Action", "same-line case alternative action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Exception_Handler_Details", "same-line exception handler action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Begin_Action_Details", "same-line begin action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Declare_Action_Details", "same-line declare action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Exception_Handler_Action", "same-line exception handler action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Begin_Action", "same-line begin action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Declare_Action", "same-line declare action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Then_Action_Details", "same-line if-then action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Then_Action", "same-line if-then action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Goto_Details", "goto label-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Goto_Label_Target", "goto label-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Elsif_Action_Details", "same-line if-elsif action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Elsif_Action", "same-line if-elsif action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Compact_Else_Action_Details", "same-line if-else action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Else_Action", "same-line if-else action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Terminate_Alternative", "terminate-alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_Select", "structured statement terminator awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Extended_Return", "extended return statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_Return", "structured end-return statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_Block", "anonymous block terminator statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Accept_Alternative", "same-line selective accept alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Accept_Body", "accept-body statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Accept_Details", "accept profile/family statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Accept_With_Profile", "accept-profile statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Accept_Entry_Family_Index", "accept entry-family statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Delay_Until", "delay-until statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Delay_Relative", "relative delay statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Delay_Details", "centralized delay statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Delay_Alternative", "selective-accept delay alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Delay_Alternative_Until", "delay-until alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Delay_Alternative_Relative", "relative delay alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Exit_When", "conditional exit statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Exit_Details", "named-loop exit statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Exit_Named_Loop", "named-loop exit statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Raise_Details", "raise form statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Raise_Reraise", "reraise statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Raise_Exception_Name", "raise exception-name statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Raise_With_Message", "raise-with-message statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Requeue_With_Abort", "requeue-with-abort statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Requeue_Target_Details", "requeue target-shape statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Requeue_Selected_Target", "selected requeue-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Requeue_With_Arguments", "requeue argument target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Looks_Like_Code_Statement", "Ada code-statement recognition");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_With_Arguments", "procedure-call argument awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_With_Named_Association", "procedure-call named-association awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_Selected_Name", "selected-name call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_Access_Dereference", "access-dereference call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_Attribute_Name", "attribute-name call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Pragma_Details", "pragma statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Call_Entry_Family_Index", "entry-family call statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Call_Has_Access_Dereference", "access-dereference call detection");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Call_Has_Entry_Family_Index", "entry-family call detection");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Null_Alternative", "null alternative statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Alternative_Action", "alternative action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Raise", "alternative raise-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Return", "alternative return-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Return_With_Expression", "return-expression statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Return_With_Expression", "alternative return-expression statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Assignment", "alternative assignment-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Assignment_Target_Details", "assignment target-shape statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Assignment_Selected_Target", "selected assignment-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Assignment_Access_Dereference", "access-dereference assignment-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Assignment_Indexed_Target", "indexed assignment-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Assignment_Slice_Target", "slice assignment-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Call", "alternative call-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Exit", "alternative exit-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Goto", "alternative goto-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Delay", "alternative delay-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Requeue", "alternative requeue-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Alternative_Abort", "alternative abort-action statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Mark_Abort_Target_Details", "abort target-shape statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Abort_Selected_Target", "selected abort-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Abort_Multiple_Targets", "multiple abort-target statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Call_Has_Named_Association", "procedure-call named-association recognition");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Call_Has_Selected_Name", "selected-name call recognition");
 
-      Require_Marker (Parser_Body, "Statement_Code", "Ada code-statement awareness");
-      Require_Marker (Parser_Body, "Mark_Pragma_Target", "pragma target metadata binding");
-      Require_Marker (Parser_Body, "Mark_Context_Clause_Awareness", "context/use clause awareness binding");
-      Require_Marker (Parser_Body, "Has_Null_Exclusion", "null-exclusion metadata detection");
-      Require_Marker (Parser_Body, "Has_Aliased_Metadata", "aliased declaration metadata detection");
-      Require_Marker (Parser_Body, "Mark_Type_Qualifier_Metadata", "type qualifier metadata detection");
-      Require_Marker (Parser_Body, "Has_Task_Interface_Metadata", "task interface metadata detection");
-      Require_Marker (Parser_Body, "Has_Protected_Interface_Metadata", "protected interface metadata detection");
-      Require_Marker (Parser_Body, "Has_Task_Type_Metadata", "task type metadata detection");
-      Require_Marker (Parser_Body, "Has_Protected_Type_Metadata", "protected type metadata detection");
-      Require_Marker (Parser_Body, "Mark_Declaration_Form_Metadata", "access/array/derived declaration-form metadata detection");
-      Require_Marker (Parser_Body, "Has_Access_Protected_Metadata", "access protected subprogram metadata detection");
-      Require_Marker (Parser_Body, "Has_Token_Pair", "access mode token-pair detection");
-      Require_Marker (Parser_Body, "Has_Class_Wide_Metadata", "class-wide subtype-mark detection");
-      Require_Marker (Parser_Body, "Mark_Symbol_Variant_Record_Metadata", "variant record metadata binding");
-      Require_Marker (Parser_Body, "Has_Default_Expression_Metadata", "default expression metadata detection");
-      Require_Marker (Parser_Body, "Has_Entry_Family_Metadata", "entry-family metadata detection");
-      Require_Marker (Parser_Body, "Has_Incomplete_Type_Metadata", "incomplete type metadata detection");
-      Require_Marker (Parser_Body, "Has_Profile_Mode_Metadata", "profile mode metadata detection");
-      Require_Marker (Parser_Body, "Has_Entry_Barrier_Metadata", "entry barrier metadata detection");
-      Require_Marker (Parser_Body, "Has_Box_Metadata", "box metadata detection");
-      Require_Marker (Parser_Body, "Has_Named_Number_Metadata", "named-number metadata detection");
-      Require_Marker (Parser_Body, "Has_Deferred_Constant_Metadata", "deferred-constant metadata detection");
-      Require_Marker (Parser_Body, "Has_Null_Subprogram_Metadata", "null-subprogram metadata detection");
-      Require_Marker (Parser_Body, "Has_Expression_Function_Metadata", "expression-function metadata detection");
-      Require_Marker (Parser_Body, "Has_Null_Record_Metadata", "null-record metadata detection");
-      Require_Marker (Parser_Body, "Has_Discriminant_Part_Metadata", "discriminant-part metadata detection");
-      Require_Marker (Parser_Body, "Has_Body_Stub_Metadata", "body-stub metadata detection");
-      Require_Marker (Parser_Body, "Has_Constraint_Metadata", "constraint metadata detection");
-      Require_Marker (Parser_Body, "Has_Child_Unit_Metadata", "child unit metadata detection");
-      Require_Marker (Parser_Body, "Has_Generic_Actual_Part_Metadata", "generic actual part metadata detection");
-      Require_Marker (Parser_Body, "Is_Abstract", "abstract declaration retention");
-      Require_Marker (Parser_Body, "Is_Overriding", "overriding indicator retention");
-      Require_Marker (Parser_Body, "Is_Not_Overriding", "not-overriding indicator retention");
-      Require_Marker (Parser_Body, "Pending_Enumeration", "multiline enumeration parsing");
-      Require_Marker (Parser_Body, "Pending_Profile", "multiline profile parsing");
-      Require_Marker (Parser_Body, "Pending_Body_Owner", "split body owner parsing");
-      Require_Marker (Parser_Body, "Pending_Type_Header_Owner", "split type header parsing");
-      Require_Marker (Parser_Body, "Pending_Record_After_Is_Owner", "split record scope opening");
-      Require_Marker (Parser_Body, "Column_Base", "source-column range preservation");
-      Require_Marker (Parser_Body, "Mark_Statement_Awareness", "statement grammar awareness");
-      Require_Marker (Parser_Body, "Statement_If", "if statement awareness");
-      Require_Marker (Parser_Body, "Statement_For_In_Loop", "for-in loop statement awareness");
-      Require_Marker (Parser_Body, "Statement_For_Of_Loop", "for-of loop statement awareness");
-      Require_Marker (Parser_Body, "Statement_For_Reverse_Loop", "reverse for-loop statement awareness");
-      Require_Marker (Parser_Body, "Statement_While_Loop", "loop statement awareness");
-      Require_Marker (Parser_Body, "Statement_Select", "tasking select statement awareness");
-      Require_Marker (Parser_Body, "Statement_End_Loop", "structured loop terminator awareness");
-      Require_Marker (Parser_Body, "Statement_End_Named_Loop", "named loop terminator awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Code", "Ada code-statement awareness");
+      Require_Marker (Parser_Metadata_Helpers, "Mark_Pragma_Target", "pragma target metadata binding");
+      Require_Marker (Parser_Source_Awareness, "Mark_Context_Clause_Awareness", "context/use clause awareness binding");
+      Require_Marker (Parser_Lexical_Helpers, "Has_Null_Exclusion", "null-exclusion metadata detection");
+      Require_Marker (Parser_Declaration_Collectors, "Has_Aliased_Metadata", "aliased declaration metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Mark_Type_Qualifier_Metadata", "type qualifier metadata detection");
+      Require_Marker (Parser_Parse_Line_Metadata_Phase, "Has_Task_Interface_Metadata", "task interface metadata detection");
+      Require_Marker (Parser_Parse_Line_Metadata_Phase, "Has_Protected_Interface_Metadata", "protected interface metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Has_Task_Type_Metadata", "task type metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Has_Protected_Type_Metadata", "protected type metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Mark_Declaration_Form_Metadata", "access/array/derived declaration-form metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Has_Access_Protected_Metadata", "access protected subprogram metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Token_Pair", "access mode token-pair detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Class_Wide_Metadata", "class-wide subtype-mark detection");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Mark_Symbol_Variant_Record_Metadata", "variant record metadata binding");
+      Require_Marker (Parser_Line_Metadata, "Has_Default_Expression_Metadata", "default expression metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Entry_Family_Metadata", "entry-family metadata detection");
+      Require_Marker (Parser_Metadata_Helpers, "Has_Incomplete_Type_Metadata", "incomplete type metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Profile_Mode_Metadata", "profile mode metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Entry_Barrier_Metadata", "entry barrier metadata detection");
+      Require_Marker (Parser_Parse_Line_Metadata_Phase, "Has_Box_Metadata", "box metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Named_Number_Metadata", "named-number metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Deferred_Constant_Metadata", "deferred-constant metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Null_Subprogram_Metadata", "null-subprogram metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Expression_Function_Metadata", "expression-function metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Null_Record_Metadata", "null-record metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Discriminant_Part_Metadata", "discriminant-part metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Body_Stub_Metadata", "body-stub metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Constraint_Metadata", "constraint metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Child_Unit_Metadata", "child unit metadata detection");
+      Require_Marker (Parser_Line_Metadata, "Has_Generic_Actual_Part_Metadata", "generic actual part metadata detection");
+      Require_Marker (Parser_Same_Line_Emitters, "Is_Abstract", "abstract declaration retention");
+      Require_Marker (Parser_Same_Line_Emitters, "Is_Overriding", "overriding indicator retention");
+      Require_Marker (Parser_Same_Line_Emitters, "Is_Not_Overriding", "not-overriding indicator retention");
+      Require_Marker (Parser_Parse_Line_Executable_Phase, "Pending_Enumeration", "multiline enumeration parsing");
+      Require_Marker (Parser_Parse_Line_Profile_Phase, "Pending_Profile", "multiline profile parsing");
+      Require_Marker (Parser_Parse_Line_Executable_Phase, "Pending_Body_Owner", "split body owner parsing");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Pending_Type_Header_Owner", "split type header parsing");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Pending_Record_After_Is_Owner", "split record scope opening");
+      Require_Marker (Parser_Declaration_Collectors, "Column_Base", "source-column range preservation");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Parse_Line, "Mark_Statement_Awareness", "statement grammar awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_If", "if statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_For_In_Loop", "for-in loop statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_For_Of_Loop", "for-of loop statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_For_Reverse_Loop", "reverse for-loop statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_While_Loop", "loop statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_Select", "tasking select statement awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_Loop", "structured loop terminator awareness");
+      Require_Marker (Parser_Semantic_Phases_Engine_Layers_Projection_Worker_Statement_Awareness, "Statement_End_Named_Loop", "named loop terminator awareness");
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Mark", "subtype-indication explicit subtype-mark production");
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Null_Exclusion", "subtype-indication null-exclusion production");
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Range_Constraint", "subtype-indication range constraint production");
@@ -2425,8 +2561,8 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Delta_Constraint", "subtype-indication delta constraint production");
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Index_Constraint", "subtype-indication index constraint production");
       Require_Marker (Token_Cursor_Spec, "Production_Subtype_Discriminant_Constraint", "subtype-indication discriminant constraint production");
-      Require_Marker (Token_Cursor_Body, "subtype index constraint", "subtype-indication index parser path");
-      Require_Marker (Token_Cursor_Body, "subtype discriminant constraint", "subtype-indication discriminant parser path");
+      Require_Marker (Token_Cursor_Primary_Parsing, "subtype index constraint", "subtype-indication index parser path");
+      Require_Marker (Token_Cursor_Primary_Parsing, "subtype discriminant constraint", "subtype-indication discriminant parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subtype_Indication_Depth_Grammar_Completeness", "subtype-indication depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Number_Defining_Name", "number declaration defining-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Number_Constant_Keyword", "number declaration constant-keyword production");
@@ -2451,30 +2587,30 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_End_Name", "protected operation body end-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_End_Terminator", "protected operation body end terminator production");
       Require_Marker (Token_Cursor_Spec, "Production_Protected_Body_Operation_Missing_End_Terminator_Recovery_Boundary", "protected operation body missing end-terminator recovery production");
-      Require_Marker (Token_Cursor_Body, "Is_Nested_Statement_End_Follower", "protected operation body nested statement end guard");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Body_Part_Productions, "Is_Nested_Statement_End_Follower", "protected operation body nested statement end guard");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Protected_Operation_End_Detail", "protected operation body end detail regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice_Missing_Choice_Recovery_Boundary", "exception handler missing choice recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exception_Handler_Missing_Choice", "exception handler missing choice regression coverage");
-      Require_Marker (Token_Cursor_Body, "exception choice separator missing following choice", "exception handler missing choice parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Statement_Phase, "exception choice separator missing following choice", "exception handler missing choice parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Visible_Declarative_Item_Recovery_Boundary", "package visible declarative item recovery production");
       Require_Marker (Token_Cursor_Spec, "Production_Package_Private_Declarative_Item_Recovery_Boundary", "package private declarative item recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Package_Declarative_Item_Recovery", "package declarative item recovery regression coverage");
-      Require_Marker (Token_Cursor_Body, "package visible declarative item recovery boundary", "package visible declarative item recovery parser path");
-      Require_Marker (Token_Cursor_Body, "package private declarative item recovery boundary", "package private declarative item recovery parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "package visible declarative item recovery boundary", "package visible declarative item recovery parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Add_Package_Declaration_Part_Productions, "package private declarative item recovery boundary", "package private declarative item recovery parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Open_Delimiter", "parameter profile open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Close_Delimiter", "parameter profile close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Separator", "parameter profile separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Parameter_Profile_Missing_Close_Recovery_Boundary", "parameter profile missing close recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Parameter_Profile_Delimiters", "parameter profile delimiter regression coverage");
-      Require_Marker (Token_Cursor_Body, "parameter profile open delimiter", "parameter profile open delimiter parser path");
-      Require_Marker (Token_Cursor_Body, "parameter profile missing close recovery boundary", "parameter profile missing-close parser path");
+      Require_Marker (Token_Cursor_Parameter_Parsing, "parameter profile open delimiter", "parameter profile open delimiter parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "parameter profile missing close recovery boundary", "parameter profile missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Open_Delimiter", "discriminant part open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Close_Delimiter", "discriminant part close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Specification_Separator", "discriminant specification separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Part_Missing_Close_Recovery_Boundary", "discriminant part missing close recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Part_Delimiters", "discriminant part delimiter regression coverage");
-      Require_Marker (Token_Cursor_Body, "discriminant part open delimiter", "discriminant part open delimiter parser path");
-      Require_Marker (Token_Cursor_Body, "discriminant part missing close recovery boundary", "discriminant part missing-close parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "discriminant part open delimiter", "discriminant part open delimiter parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "discriminant part missing close recovery boundary", "discriminant part missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Index_Constraint_Open_Delimiter", "index constraint open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Index_Constraint_Close_Delimiter", "index constraint close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Index_Constraint_Item_Separator", "index constraint item separator production");
@@ -2484,30 +2620,30 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Association_Separator", "discriminant association separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Constraint_Missing_Close_Recovery_Boundary", "discriminant constraint missing close recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Constraint_Delimiters", "constraint delimiter regression coverage");
-      Require_Marker (Token_Cursor_Body, "index constraint open delimiter", "index constraint open delimiter parser path");
-      Require_Marker (Token_Cursor_Body, "index constraint missing close recovery boundary", "index constraint missing-close parser path");
-      Require_Marker (Token_Cursor_Body, "discriminant constraint open delimiter", "discriminant constraint open delimiter parser path");
-      Require_Marker (Token_Cursor_Body, "discriminant constraint missing close recovery boundary", "discriminant constraint missing-close parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "index constraint open delimiter", "index constraint open delimiter parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "index constraint missing close recovery boundary", "index constraint missing-close parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "discriminant constraint open delimiter", "discriminant constraint open delimiter parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "discriminant constraint missing close recovery boundary", "discriminant constraint missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Open_Delimiter", "aggregate open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Close_Delimiter", "aggregate close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Component_Separator", "aggregate component separator production");
       Require_Marker (Token_Cursor_Spec, "Production_Aggregate_Missing_Close_Recovery_Boundary", "aggregate missing close recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Delimiters", "aggregate delimiter regression coverage");
-      Require_Marker (Token_Cursor_Body, "aggregate component separator", "aggregate component separator parser path");
-      Require_Marker (Token_Cursor_Body, "missing aggregate or parenthesized expression close delimiter", "aggregate missing-close parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "aggregate component separator", "aggregate component separator parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Primary, "missing aggregate or parenthesized expression close delimiter", "aggregate missing-close parser path");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Open_Delimiter", "qualified-expression operand open delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Close_Delimiter", "qualified-expression operand close delimiter production");
       Require_Marker (Token_Cursor_Spec, "Production_Qualified_Expression_Operand_Missing_Close_Recovery_Boundary", "qualified-expression operand missing close recovery production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Qualified_Expression_Delimiters", "qualified-expression operand delimiter regression coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Parenthesized_Expression_Delimiters", "parenthesized-expression delimiter regression coverage");
-      Require_Marker (Token_Cursor_Body, "qualified-expression operand open delimiter", "qualified-expression operand open delimiter parser path");
-      Require_Marker (Token_Cursor_Body, "missing qualified-expression operand close delimiter", "qualified-expression operand missing-close parser path");
-      Require_Marker (Token_Cursor_Body, "number defining name separator", "number declaration defining-name separator parser path");
+      Require_Marker (Token_Cursor_Aggregate_Parsing, "qualified-expression operand open delimiter", "qualified-expression operand open delimiter parser path");
+      Require_Marker (Token_Cursor_Aggregate_Parsing, "missing qualified-expression operand close delimiter", "qualified-expression operand missing-close parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Declaration_Phase, "number defining name separator", "number declaration defining-name separator parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Number_Declaration_Depth_Grammar_Completeness", "number declaration depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Defining_Name", "object declaration defining-name production");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Access_Definition", "object declaration access-definition production");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Declaration_Recovery_Boundary", "object declaration recovery-boundary production");
-      Require_Marker (Token_Cursor_Body, "object access definition", "object declaration access-definition parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "object access definition", "object declaration access-definition parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Object_Declaration_Depth_Grammar_Completeness", "object declaration depth regression coverage");
    end Check_Parser_And_Model_Features;
 
@@ -2534,7 +2670,7 @@ procedure Language_Validation_Check is
       Require_Marker (Index_Spec, "Resolve_Unit_Family", "validated unit-family target listing API");
       Require_Marker (Index_Spec, "Index_Resolution_Result", "bounded index resolution result");
       Require_Marker (Index_Body, "Key_Is_Current", "stale index rejection");
-      Require_Marker (Index_Body, "Pass 200: indexed navigation targets carry", "target-key revalidation implementation");
+      Require_Marker (Index_Body, "indexed navigation targets carry the exact parser-owned", "target-key revalidation implementation");
       Require_Marker (Index_Body, "Qualified_Name", "qualified project-index lookup");
       Require_Marker (Index_Body, "Qualified project-index lookup must not devolve to leaf-only", "qualified lookup guard");
       Require_Marker (Index_Body, "Rebuild_Units", "cross-file Ada unit table rebuild");
@@ -2816,13 +2952,13 @@ procedure Language_Validation_Check is
       Require_Marker (Semantics_Source, "Binding_Generic_Actual_Selector", "semantic-colouring generic actual selector degradation");
       Require_Marker (Semantics_Source, "Binding_Aggregate_Component_Selector", "semantic-colouring aggregate component selector degradation");
       Require_Marker (Semantics_Source, "Binding_Return_Object_Defining_Name", "semantic-colouring extended-return object defining name precision");
-      Require_Marker (Outline_Source, "variant record type", "outline variant-record label precision");
-      Require_Marker (Outline_Source, "entry family", "outline entry-family label precision");
+      Require_Marker (Outline_Symbols, "variant record type", "outline variant-record label precision");
+      Require_Marker (Outline_Line_Analysis, "entry family", "outline entry-family label precision");
       Require_Marker (Outline_Tests, "Test_Ada_Outline_Precision_For_Expanded_Constructs", "outline precision regression coverage");
-      Require_Marker (Outline_Source, "Type_Label_Prefix", "outline type-family label precision helper");
-      Require_Marker (Outline_Source, "Formal_Type_Label_Prefix", "outline formal type-family label precision helper");
-      Require_Marker (Outline_Source, "access subprogram type", "outline access-subprogram type label precision");
-      Require_Marker (Outline_Source, "formal array type", "outline formal array type label precision");
+      Require_Marker (Outline_Symbols, "Type_Label_Prefix", "outline type-family label precision helper");
+      Require_Marker (Outline_Symbols, "Formal_Type_Label_Prefix", "outline formal type-family label precision helper");
+      Require_Marker (Outline_Symbols, "access subprogram type", "outline access-subprogram type label precision");
+      Require_Marker (Outline_Scan_Engine, "formal array type", "outline formal array type label precision");
       Require_Marker (Outline_Tests, "Test_Ada_Outline_Type_Family_Label_Precision", "outline type family label precision regression coverage");
       Require_Marker (Syntax_Tests, "Values'First (1)", "token-cursor attribute argument regression source");
       Require_Marker (Syntax_Tests, "Production_Record_Definition", "token-cursor record grammar regression coverage");
@@ -2855,7 +2991,7 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Extended_Return_Do_Keyword", "token-cursor extended return do-boundary grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Extended_Return_End_Return", "token-cursor extended return end-boundary grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Extended_Return_Missing_Do_Recovery_Boundary", "token-cursor extended return missing-do recovery grammar production");
-      Require_Marker (Token_Cursor_Body, "Production_Extended_Return_Missing_Do_Recovery_Boundary", "token-cursor extended return missing-do recovery implementation");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Accept_Return_Phase, "Production_Extended_Return_Missing_Do_Recovery_Boundary", "token-cursor extended return missing-do recovery implementation");
       Require_Marker (Token_Cursor_Spec, "Production_Return_Recovery_Boundary", "token-cursor return recovery-boundary grammar production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Extended_Return_Grammar_Completeness", "token-cursor extended return object regression coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Return_Statement_Depth_Grammar_Completeness", "token-cursor return statement depth regression coverage");
@@ -2899,17 +3035,17 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Exception_Choice", "token-cursor exception choice grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Reraise_Statement", "token-cursor bare raise grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Raise_With_Message", "token-cursor raise-with-message grammar production");
-      Require_Marker (Token_Cursor_Body, "bare raise statement", "token-cursor bare raise statement parser path");
-      Require_Marker (Token_Cursor_Body, "raise with message", "token-cursor raise-with-message parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Raise_Phase, "bare raise statement", "token-cursor bare raise statement parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Raise_Phase, "raise with message", "token-cursor raise-with-message parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Raise_Statement_Grammar_Completeness", "token-cursor raise statement grammar coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_Target", "token-cursor exit target grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_When_Condition", "token-cursor exit when-condition grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Exit_When_Missing_Condition_Recovery_Boundary", "token-cursor exit-when missing-condition recovery grammar production");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exit_When_Condition_Recovery", "token-cursor exit-when missing-condition regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Goto_Target", "token-cursor goto target grammar production");
-      Require_Marker (Token_Cursor_Body, "exit loop name", "token-cursor exit target parser path");
-      Require_Marker (Token_Cursor_Body, "exit when condition", "token-cursor exit condition parser path");
-      Require_Marker (Token_Cursor_Body, "goto target", "token-cursor goto target parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "exit loop name", "token-cursor exit target parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "exit when condition", "token-cursor exit condition parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Exit_Goto_Phase, "goto target", "token-cursor goto target parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Exit_Goto_Grammar_Completeness", "token-cursor exit/goto statement grammar coverage");
       Require_Marker (Syntax_Tests, "exit Main when Done", "token-cursor exit target regression source");
       Require_Marker (Syntax_Tests, "goto Finished", "token-cursor goto target regression source");
@@ -2917,7 +3053,7 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Select_Else_Part", "token-cursor select else grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Terminate_Alternative", "token-cursor terminate alternative grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Abortable_Part", "token-cursor abortable part grammar production");
-      Require_Marker (Token_Cursor_Body, "select guard", "token-cursor select guard parser path");
+      Require_Marker (Token_Cursor_Expression_Parsing, "select guard", "token-cursor select guard parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Select_Alternative_Grammar_Completeness", "token-cursor select alternative grammar coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Box_Expression_Grammar_Completeness", "token-cursor box-expression grammar coverage");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Incomplete_Type_Grammar_Completeness", "token-cursor incomplete type grammar coverage");
@@ -2936,43 +3072,43 @@ procedure Language_Validation_Check is
       Require_Marker (Syntax_Tests, "Production_Aliased_Part", "token-cursor aliased profile production coverage");
       Require_Marker (Syntax_Tests, "Production_Default_Expression", "token-cursor profile default-expression production coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Object_Qualifier", "token-cursor object qualifier grammar production");
-      Require_Marker (Token_Cursor_Body, "aliased object", "token-cursor aliased object qualifier parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Identifier_Statement_Declaration_Phase, "aliased object", "token-cursor aliased object qualifier parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Object_Qualifier_Grammar_Completeness", "token-cursor object qualifier regression coverage");
       Require_Marker (Syntax_Tests, "aliased constant Item", "token-cursor aliased constant object regression source");
       Require_Marker (Syntax_Tests, "aliased not null access Item", "token-cursor aliased access object regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Unknown_Discriminant_Part", "token-cursor unknown discriminant grammar production");
-      Require_Marker (Token_Cursor_Body, "unknown discriminant part", "token-cursor unknown discriminant parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine_Parse_Discriminant_Part, "unknown discriminant part", "token-cursor unknown discriminant parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Unknown_Discriminant_Grammar_Completeness", "token-cursor unknown discriminant regression coverage");
       Require_Marker (Syntax_Tests, "type Visible (<>) is private", "token-cursor private type unknown discriminant regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Digits_Constraint", "token-cursor digits constraint grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Delta_Constraint", "token-cursor delta constraint grammar production");
-      Require_Marker (Token_Cursor_Body, "digits constraint", "token-cursor digits constraint parser path");
-      Require_Marker (Token_Cursor_Body, "delta constraint", "token-cursor delta constraint parser path");
+      Require_Marker (Token_Cursor_Constraint_Parsing, "digits constraint", "token-cursor digits constraint parser path");
+      Require_Marker (Token_Cursor_Constraint_Parsing, "delta constraint", "token-cursor delta constraint parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Subtype_Constraint_Grammar_Completeness", "token-cursor subtype numeric constraint regression coverage");
       Require_Marker (Syntax_Tests, "subtype Small_Money is Money delta", "token-cursor fixed-point subtype constraint regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Component_Definition", "token-cursor component definition grammar production");
-      Require_Marker (Token_Cursor_Body, "component definition", "token-cursor component-definition parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "component definition", "token-cursor component-definition parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Component_Definition_Grammar_Completeness", "token-cursor component definition regression coverage");
       Require_Marker (Syntax_Tests, "Left, Right : aliased not null access Node", "token-cursor aliased access component regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Constraint", "token-cursor discriminant constraint grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Association", "token-cursor discriminant association grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Discriminant_Selector_Name", "token-cursor discriminant selector-name grammar production");
-      Require_Marker (Token_Cursor_Body, "Parse_Discriminant_Selector_Name_List", "token-cursor discriminant selector-name-list parser path");
-      Require_Marker (Token_Cursor_Body, "discriminant constraint", "token-cursor discriminant-constraint parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "Parse_Discriminant_Selector_Name_List", "token-cursor discriminant selector-name-list parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "discriminant constraint", "token-cursor discriminant-constraint parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Discriminant_Constraint_Grammar_Completeness", "token-cursor discriminant constraint regression coverage");
       Require_Marker (Syntax_Tests, "Low | High => 1", "token-cursor discriminant selector-list regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Aspect_Mark", "token-cursor aspect mark grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Classwide_Aspect_Mark", "token-cursor class-wide aspect mark grammar production");
-      Require_Marker (Token_Cursor_Body, "Aspect'Class", "token-cursor class-wide aspect mark parser path");
+      Require_Marker (Token_Cursor_Aspect_Parsing, "(Result, Production_Classwide_Aspect_Mark, Tok,", "token-cursor class-wide aspect mark parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aspect_Mark_Grammar_Completeness", "token-cursor aspect mark regression coverage");
       Require_Marker (Syntax_Tests, "Type_Invariant'Class", "token-cursor class-wide aspect mark regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Mod_Clause", "token-cursor record representation mod clause grammar production");
-      Require_Marker (Token_Cursor_Body, "record representation mod clause", "token-cursor record representation mod-clause parser path");
+      Require_Marker (Token_Cursor_Representation_Parsing, "record representation mod clause", "token-cursor record representation mod-clause parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Record_Representation_Mod_Clause_Grammar_Completeness", "token-cursor record representation mod-clause regression coverage");
       Require_Marker (Syntax_Tests, "at mod 8", "token-cursor record representation mod-clause regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Object_Mode", "token-cursor generic formal object mode grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Object_Default", "token-cursor generic formal object default grammar production");
-      Require_Marker (Token_Cursor_Body, "formal object declaration", "token-cursor generic formal object parser path");
+      Require_Marker (Token_Cursor_Generic_Formal_Parsing, "formal object declaration", "token-cursor generic formal object parser path");
       Require_Marker (Syntax_Tests, "Defaulted, Second : in out Element := <>", "token-cursor generic formal object default regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Box", "token-cursor formal subprogram box default grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Formal_Subprogram_Default_Null", "token-cursor formal subprogram null default grammar production");
@@ -2991,14 +3127,14 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Unconstrained_Array_Index_Part", "token-cursor unconstrained array index part grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Constrained_Array_Index_Part", "token-cursor constrained array index part grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Array_Component_Access_Definition", "token-cursor anonymous access array component grammar production");
-      Require_Marker (Token_Cursor_Body, "array component access definition", "token-cursor array component access parser path");
+      Require_Marker (Token_Cursor_Parsing_Phases_Engine, "array component access definition", "token-cursor array component access parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Array_Type_Depth_Grammar_Completeness", "token-cursor array type depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Pool_Specific_Object", "token-cursor pool-specific access object grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_General_Object", "token-cursor general access object grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Object_Subtype_Mark", "token-cursor access object subtype-mark grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Named_Subprogram_Definition", "token-cursor named access-to-subprogram grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Access_Type_Recovery_Boundary", "token-cursor access type recovery-boundary grammar production");
-      Require_Marker (Token_Cursor_Body, "access object subtype mark", "token-cursor access object subtype parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "access object subtype mark", "token-cursor access object subtype parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Access_Type_Depth_Grammar_Completeness", "token-cursor access type depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Abstract_Type_Modifier", "token-cursor abstract type modifier grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Tagged_Type_Modifier", "token-cursor tagged type modifier grammar production");
@@ -3006,14 +3142,14 @@ procedure Language_Validation_Check is
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Record_Extension", "token-cursor derived record extension grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Null_Record_Extension", "token-cursor derived null record extension grammar production");
       Require_Marker (Token_Cursor_Spec, "Production_Derived_Type_Recovery_Boundary", "token-cursor derived type recovery-boundary grammar production");
-      Require_Marker (Token_Cursor_Body, "derived null record extension", "token-cursor derived null record extension parser path");
+      Require_Marker (Token_Cursor_Type_Parsing, "derived null record extension", "token-cursor derived null record extension parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Derived_Tagged_Extension_Depth_Grammar_Completeness", "token-cursor derived/tagged extension depth regression coverage");
       Require_Marker (Token_Cursor_Spec, "Production_Pragma_Argument_Identifier", "token-cursor pragma argument identifier grammar production");
-      Require_Marker (Token_Cursor_Body, "pragma_argument_identifier", "token-cursor named pragma argument parser path");
+      Require_Marker (Token_Cursor_Pragma_Parsing, "(Result, Production_Pragma_Argument_Identifier,", "token-cursor named pragma argument parser path");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Pragma_Argument_Identifier_Grammar_Completeness", "token-cursor named pragma argument regression coverage");
       Require_Marker (Syntax_Tests, "Condition => Is_Ready", "token-cursor named pragma argument regression source");
       Require_Marker (Token_Cursor_Spec, "Production_Component_Association", "token-cursor aggregate component association grammar production");
-      Require_Marker (Token_Cursor_Body, "Has_Top_Level_Arrow_Before_Association_End", "token-cursor aggregate association choice-list detection");
+      Require_Marker (Token_Cursor_Primary_Parsing, "Has_Top_Level_Arrow_Before_Association_End", "token-cursor aggregate association choice-list detection");
       Require_Marker (Syntax_Tests, "Test_Language_Model_Token_Cursor_Aggregate_Component_Association_Grammar_Completeness", "token-cursor aggregate component association regression coverage");
       Require_Marker (Syntax_Tests, "A | B => 1", "token-cursor aggregate choice-list regression source");
       Require_Marker (Syntax_Tests, "with procedure No_Op is null", "token-cursor formal subprogram null default regression source");
