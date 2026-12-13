@@ -1604,19 +1604,19 @@ procedure Language_Validation_Check is
       --  Case 760: refreshed coverage matrix after case 737-case 759.
       Require_Marker
         (Archived_Coverage_Matrix,
-         "Pass876 adds",
+         "876 adds",
          "case 761 refreshed coverage matrix title");
       Require_Marker
         (Archived_Coverage_Matrix,
-         "Pass866 adds",
+         "866 adds",
          "case 760 alternatives matrix row");
       Require_Marker
         (Archived_Coverage_Matrix,
-         "Pass912 adds",
+         "912 adds",
          "case 760 loop scheme matrix row");
       Require_Marker
         (Archived_Coverage_Matrix,
-         "Pass941 deepens tasking/protected",
+         "941 deepens tasking/protected",
          "case 760 entry tasking matrix row");
       Require_Marker
         (Archived_Coverage_Matrix,
@@ -3542,7 +3542,7 @@ procedure Language_Validation_Check is
       Require_Marker
         ("docs/release/RELEASE_CHECKLIST.md", Release_Validation_History, "release checklist history pointer");
       Require_Marker ("README.md", "language_validation_check", "case 736 coverage matrix documentation");
-      Require_Marker (Archived_Coverage_Matrix, "Pass876 adds", "case 736 coverage matrix title");
+      Require_Marker (Archived_Coverage_Matrix, "876 adds", "case 736 coverage matrix title");
       Require_Marker (Archived_Coverage_Matrix, "token cursor", "case 736 matrix token-cursor column");
       Require_Marker (Archived_Coverage_Matrix, "parser-owned", "case 736 matrix parser column");
       Require_Marker (Archived_Coverage_Matrix, "Language_Model", "case 736 matrix language-model column");
@@ -3569,8 +3569,8 @@ procedure Language_Validation_Check is
       Require_Marker (Archived_Syntax_Colouring, "exception-handler statement-sequence recovery", "case 739 semantic-colouring exception handler note");
       Require_Marker (Release_Validation_History, "case 739", "case 739 release checklist exception handler note");
       Require_Marker ("README.md", "language_validation_check", "case 760 README coverage matrix refresh note");
-      Require_Marker (Archived_Coverage_Matrix, "Pass876 adds", "case 763 coverage matrix title");
-      Require_Marker (Archived_Coverage_Matrix, "Pass941 deepens tasking/protected", "case 760 matrix entry tasking row");
+      Require_Marker (Archived_Coverage_Matrix, "876 adds", "case 763 coverage matrix title");
+      Require_Marker (Archived_Coverage_Matrix, "941 deepens tasking/protected", "case 760 matrix entry tasking row");
       Require_Marker (Archived_Coverage_Matrix, "separate bodies and stubs", "case 760 matrix separate subunit row");
       Require_Marker (Archived_Coverage_Matrix, "representation clauses", "case 760 matrix local representation diagnostics note");
       Require_Marker ("docs/outline.md", "case 760 coverage-matrix refresh", "case 760 Outline matrix refresh note");
