@@ -1,8 +1,14 @@
 with Ada.Command_Line;
+with Ada.Text_IO;
 
 with Interfaces.C.Strings;
 
 with System;
+
+with Editor_Config;
+with Guikit.Error_Log;
+with Hostkit.Console;
+with Hostkit.Fs;
 
 --  These two export the C entry points main.c calls -- runtime_glfw_run_with_options and
 --  render_backend_validate_required_shader_assets. Naming them here is what puts them in
@@ -46,6 +52,21 @@ procedure Editor_Main is
    Arguments : Argument_Vector;
    Status    : Interfaces.C.int;
 begin
+   --  A windowed program on Windows (linked for the GUI subsystem, so no console window
+   --  opens beside its own): its standard streams go to the console of the shell that
+   --  started it, if one did. Nothing changes elsewhere.
+   Hostkit.Console.Attach_To_Parent_Console;
+
+   if Count = 1 and then Ada.Command_Line.Argument (1) = "--version" then
+      Ada.Text_IO.Put_Line ("editor " & Editor_Config.Crate_Version);
+      return;
+   end if;
+
+   --  What goes wrong is also written to the editor's log file
+   --  (Folder/editor/editor.log, made on the first write): started from a menu, the
+   --  window has no visible standard error on Windows or macOS.
+   Guikit.Error_Log.Open (Hostkit.Fs.Log_Directory, "editor");
+
    Arguments (0) := Interfaces.C.Strings.New_String (Ada.Command_Line.Command_Name);
 
    for Index in 1 .. Count loop
@@ -62,4 +83,11 @@ begin
    end loop;
 
    Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Exit_Status (Status));
+exception
+   --  A crash: written to the log, where a window started from a menu can still be asked
+   --  what happened, then raised on to end the program as before. (main.c is compiled
+   --  with -fexceptions, so an exception from the runtime crosses it to here.)
+   when Error : others =>
+      Guikit.Error_Log.Write_Exception (Error, "editor stopped");
+      raise;
 end Editor_Main;

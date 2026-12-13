@@ -29,3 +29,4 @@
 /tests/*_debug
 /tests/recent_debug
 /tests/**/recent_debug
+/packaging/windows/editor-icon.o

@@ -1,0 +1,26 @@
+with "config/editor_packaging_config.gpr";
+
+--  The editor's icons and installers: make_icons draws packaging/windows/editor.ico and
+--  packaging/macos/editor.icns from the SVG, icons_check fails while they differ from it
+--  (tools/release_check runs it), and package_installers builds the .deb, .rpm, Windows
+--  setup program and .dmg in CI. Its own crate, so the editor itself depends on neither
+--  project_tools nor the packaging mechanics.
+project Editor_Packaging is
+
+   for Source_Dirs use ("src", "config");
+   for Object_Dir use "obj/" & Editor_Packaging_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("make_icons.adb", "icons_check.adb", "package_installers.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        Editor_Packaging_Config.Ada_Compiler_Switches & ("-gnat2022", "-gnatyM120", "-gnatX", "-gnatwU");
+   end Compiler;
+
+   --  Bytes out as bytes in, as in the editor's other projects.
+   package Binder is
+      for Switches ("Ada") use ("-Es", "-Wb");
+   end Binder;
+
+end Editor_Packaging;

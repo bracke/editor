@@ -46,3 +46,21 @@ archived under `docs/archive/`; current release gates are documented in
 `docs/release/RELEASE_CHECKLIST.md`. Editor workflow contracts for status
 surfaces, pending transitions, render packets, focused smokes, and test
 selection are documented in `docs/editor_workflow_contracts.md`.
+
+## Install
+
+CI builds the editor for Linux, Windows and macOS (Intel) on every push to
+`main`: a plain archive, a `.deb` and an `.rpm`, a Windows setup program and a
+macOS `.dmg`, downloadable from the CI run's Artifacts. A `v*` tag matching
+`alire.toml`'s version publishes them as a GitHub release.
+[`packaging/INSTALL.md`](packaging/INSTALL.md) says what each system needs,
+why the Linux packages leave `/usr/bin/editor` (the system's `editor`
+alternative) alone, and where the editor writes its error log.
+
+The packages are made by `tools/packaging`, an Alire crate of its own
+(`alr -C tools/packaging build`): `package_installers` builds the installers
+with project_tools, and `make_icons` draws `packaging/windows/editor.ico` and
+`packaging/macos/editor.icns` from `share/icons/hicolor/scalable/apps/editor.svg`.
+After changing the drawing, run `tools/packaging/bin/make_icons` from the
+repository root: `tools/bin/release_check` and CI fail while the icons differ
+from it.

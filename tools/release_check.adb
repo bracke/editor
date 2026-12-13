@@ -187,6 +187,42 @@ procedure Release_Check is
    end Require_Program_Error_Guard;
 
 
+   --  The icons the packages ship must be what the drawing gives: an edit to the SVG
+   --  without tools/packaging/bin/make_icons would ship the old picture on Windows and
+   --  macOS only. icons_check lives in the tools/packaging crate (imagelib draws the
+   --  icons), which is built here first.
+   procedure Run_Icons_Check is
+      Checker : constant String := "tools/packaging/bin/icons_check";
+      Status  : Integer;
+   begin
+      Require_File (Tool, "tools/packaging/alire.toml");
+      if Command_Exists ("alr") then
+         Info (Tool, "building the packaging tools");
+         declare
+            Args : GNAT.OS_Lib.Argument_List (1 .. 4) :=
+              (new String'("-C"),
+               new String'("tools/packaging"),
+               new String'("--non-interactive"),
+               new String'("build"));
+         begin
+            Status := Run ("alr", Args);
+         end;
+         if Status /= 0 then
+            Fail (Tool, "failed to build the packaging tools (tools/packaging)");
+         end if;
+      end if;
+
+      if not Ada.Directories.Exists (Checker) then
+         Fail (Tool, Checker & " is not built; the icons cannot be compared with their drawing");
+      end if;
+
+      Info (Tool, "running the icon parity check");
+      if Run0 (Checker) /= 0 then
+         Fail (Tool, "packaging/windows/editor.ico or packaging/macos/editor.icns differs from "
+               & "share/icons/hicolor/scalable/apps/editor.svg; run tools/packaging/bin/make_icons");
+      end if;
+   end Run_Icons_Check;
+
    procedure Require_Not_Contains (Path : String; Needle : String; Message : String) is
    begin
       if File_Contains (Path, Needle) then
@@ -311,6 +347,14 @@ begin
    Require_File (Tool, "src/runtime/shaders/text.vert.spv");
    Require_File (Tool, "src/runtime/shaders/text.frag.spv");
 
+   Require_File (Tool, "share/icons/hicolor/scalable/apps/editor.svg");
+   Require_File (Tool, "packaging/INSTALL.md");
+   Require_File (Tool, "packaging/linux/editor.desktop");
+   Require_File (Tool, "packaging/windows/editor.rc");
+   Require_File (Tool, "packaging/windows/editor.iss");
+   Require_File (Tool, "tools/packaging/src/package_installers.adb");
+   Run_Icons_Check;
+
    Check_No_Glob (".");
    Check_No_Generated_Ada_Build_Artifacts (".", True);
    Check_No_Generated_Ada_Build_Artifacts ("lib", False);
@@ -319,8 +363,8 @@ begin
       Fail (Tool, "old editor_app.gpr must not reappear");
    end if;
 
-   if not File_Contains ("editor.gpr", "for Main use (""main.c"")") then
-      Fail (Tool, "editor.gpr must build the runtime main.c entry point");
+   if not File_Contains ("editor.gpr", "for Main use (""editor_main.adb"")") then
+      Fail (Tool, "editor.gpr must build the runtime editor_main.adb entry point");
    end if;
 
    if not File_Contains ("tests/tests.gpr", "../editor_core.gpr") then

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Editor
+GenericName=Text Editor
+Comment=Edit the files of a project folder, Ada sources above all
+Exec=/opt/editor/bin/editor
+Icon=editor
+Terminal=false
+Categories=Development;TextEditor;
+Keywords=text;editor;code;ada;source;

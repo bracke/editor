@@ -15,7 +15,7 @@ int render_backend_validate_required_shader_assets(void);
 static void print_usage(const char *program)
 {
     fprintf(stderr,
-            "usage: %s [PROJECT_PATH | --project PROJECT_PATH | --project=PROJECT_PATH] [--runtime-smoke] [--runtime-smoke-frames=N] [--runtime-smoke-resize] [--runtime-smoke-resize-count=N] [--runtime-smoke-zero-framebuffer] [--runtime-smoke-visual-contract] [--runtime-smoke-visual-min-rects=N] [--runtime-smoke-visual-min-glyphs=N] [--runtime-smoke-atlas-min-nonzero=N] [--runtime-smoke-max-seconds=N] [--runtime-check-shaders]\n",
+            "usage: %s [PROJECT_PATH | --project PROJECT_PATH | --project=PROJECT_PATH] [--runtime-smoke] [--runtime-smoke-frames=N] [--runtime-smoke-resize] [--runtime-smoke-resize-count=N] [--runtime-smoke-zero-framebuffer] [--runtime-smoke-visual-contract] [--runtime-smoke-visual-min-rects=N] [--runtime-smoke-visual-min-glyphs=N] [--runtime-smoke-atlas-min-nonzero=N] [--runtime-smoke-max-seconds=N] [--runtime-check-shaders] [--version]\n",
             program ? program : "editor");
 }
 

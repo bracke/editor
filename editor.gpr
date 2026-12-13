@@ -7,7 +7,8 @@ project Editor is
    --  in two projects at once, and it was only done because a C main forced every unit
    --  of every withed project into the link. The Ada main fixed that; the crate is a
    --  plain dependency now.
-   for Source_Dirs use ("src/runtime");
+   --  config/ for Editor_Config, whose Crate_Version --version prints.
+   for Source_Dirs use ("src/runtime", "config");
    for Object_Dir use "obj/app";
    for Exec_Dir use "bin";
    for Create_Missing_Dirs use "True";
@@ -17,6 +18,9 @@ project Editor is
       "main.c",
       "glfw-windows-no_api.ads",
       "glfw-windows-no_api.adb",
+      "editor_config.ads",
+      "editor_window_icon.ads",
+      "editor_window_icon.adb",
       "runtime_glfw.ads",
       "runtime_glfw.adb",
       "render_backend_vulkan.ads",
@@ -31,11 +35,15 @@ project Editor is
    package Compiler is
       for Default_Switches ("Ada") use ("-gnat2022", "-gnatyM120", "-gnatX", "-gnata");
       for Default_Switches ("C") use
-        ("-O0", "-g", "-Isrc/runtime", "-Isrc/third_party");
+        ("-O0", "-g", "-fexceptions", "-Isrc/runtime", "-Isrc/third_party");
    end Compiler;
 
    --  Indexed by the language of the *main*, which is Ada now -- switches under "C" were
    --  simply not applied any more, and the Vulkan loader went unlinked.
+   --  The editor's icon on Windows, compiled from packaging/windows/editor.rc by
+   --  alire.toml's pre-build action.
+   Icon := Editor'Project_Dir & "packaging/windows/editor-icon.o";
+
    package Linker is
       case Editor_Config.Alire_Host_OS is
          when "windows" =>
@@ -43,7 +51,12 @@ project Editor is
             --  vulkan-1, not vulkan -- asking for -lvulkan there does not link at all.
             --  And dl, pthread and m are POSIX libraries: mingw has no separate ones,
             --  they are part of the C runtime.
-            for Default_Switches ("Ada") use ("-lvulkan-1");
+            --
+            --  Linked for the GUI subsystem (-mwindows), so Windows opens no console
+            --  window beside the editor's own; Editor_Main connects the standard
+            --  streams to the console of a shell that started it (Hostkit.Console),
+            --  so --help, --version and the smoke modes still print there.
+            for Default_Switches ("Ada") use ("-lvulkan-1", Icon, "-mwindows");
          when others =>
             for Default_Switches ("Ada") use
               ("-lvulkan", "-ldl", "-lpthread", "-lm");

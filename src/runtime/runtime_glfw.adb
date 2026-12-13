@@ -1,3 +1,4 @@
+with Ada.Directories;
 with Ada.Text_IO;
 with Interfaces.C;
 with Interfaces.C.Strings;
@@ -6,6 +7,8 @@ with System;
 with Editor.Bridge;
 with Editor.C_API;
 with Editor.Cursor;
+with Editor.Font_Config;
+with Editor_Window_Icon;
 with Glfw;
 with Glfw.Errors;
 with Glfw.Input;
@@ -14,6 +17,7 @@ with Glfw.Input.Mouse;
 with Glfw.Windows;
 with Glfw.Windows.Hints;
 with Glfw.Windows.No_API;
+with Guikit.Error_Log;
 
 package body Runtime_GLFW is
    package C renames Interfaces.C;
@@ -199,10 +203,25 @@ package body Runtime_GLFW is
    function To_C_Int (Value : Boolean) return C.int is
      (if Value then 1 else 0);
 
+   --  Standard error, and the editor's log file (Guikit.Error_Log, opened by
+   --  Editor_Main): started from a menu, the window has no visible standard error on
+   --  Windows or macOS.
    procedure Put_Error (Message : String) is
    begin
       Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error, Message);
+      Guikit.Error_Log.Write (Message);
    end Put_Error;
+
+   --  Whether the font Editor.Fonts will load is there: Font_Path names its first
+   --  candidate even when none exists, and the load's own check is an assertion, which
+   --  a release build does not make.
+   function Font_Is_Available return Boolean is
+   begin
+      return Ada.Directories.Exists (Editor.Font_Config.Font_Path);
+   exception
+      when others =>
+         return False;
+   end Font_Is_Available;
 
    procedure GLFW_Error (Error : Glfw.Errors.Kind; Description : String) is
    begin
@@ -620,6 +639,15 @@ package body Runtime_GLFW is
 
       Glfw.Errors.Set_Callback (GLFW_Error'Access);
 
+      --  With no font there is nothing to draw text with: say so and fail, rather than
+      --  open a window that shows nothing.
+      if not Font_Is_Available then
+         Put_Error
+           ("editor: no usable font was found (tried " & Editor.Font_Config.Font_Path
+            & "); set EDITOR_FONT_PATH to a monospace TrueType font");
+         return 1;
+      end if;
+
       begin
          Glfw.Init;
       exception
@@ -643,6 +671,8 @@ package body Runtime_GLFW is
             Glfw.Shutdown;
             return 1;
       end;
+
+      Editor_Window_Icon.Set (Window'Access);
 
       Window.Enable_Callback (Glfw.Windows.Callbacks.Key);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Char);

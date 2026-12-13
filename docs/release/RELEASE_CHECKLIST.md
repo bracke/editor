@@ -60,6 +60,28 @@ can otherwise skip when host dependencies are missing:
 external timeout utility. Release-tool evidence uses merged stdout/stderr
 capture through the Ada release-tool helpers.
 
+## Packages
+
+CI (`.github/workflows/ci.yml`) packages the release-profile build on main, `v*`
+tags and manual runs, per platform (`linux-x86_64`, `windows-x86_64`,
+`macos-x86_64`): `editor-VERSION-PLATFORM.tar.gz` (`.zip` on Windows) holding
+`bin/editor`, `share/editor/shaders`, the icon, `README.md` and
+`packaging/INSTALL.md`; on Linux `editor-VERSION-linux-x86_64.deb` and `.rpm`
+(installed in `/opt/editor` with a menu entry, nothing on PATH, since
+`/usr/bin/editor` is Debian's `editor` alternative); on Windows
+`editor-VERSION-windows-x86_64-setup.exe` (`packaging/windows/editor.iss`); on
+macOS `editor-VERSION-macos-x86_64.dmg`. `tools/packaging/bin/package_installers`
+builds the installers with project_tools' `Project_Tools.Packaging`.
+
+The icons the packages carry are drawn from
+`share/icons/hicolor/scalable/apps/editor.svg`: after changing it, run
+`tools/packaging/bin/make_icons` from the repository root, since
+`tools/bin/release_check` (and CI) fail while `packaging/windows/editor.ico` or
+`packaging/macos/editor.icns` differ from what the drawing gives.
+
+A release is a `v*` tag naming the version in `alire.toml`; CI then publishes
+the packages and their SHA-256 sums as a GitHub release.
+
 ## Required Confirmation
 
 - `tools/bin/release_commands` matches the actual release-check gate surface.
