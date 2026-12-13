@@ -7,6 +7,8 @@ procedure Release_Check is
    use type Ada.Directories.File_Kind;
 
    Tool : constant String := "release_check";
+   Supervisor_Body : constant String :=
+     "src/core/editor-external_producers-build_command_execution-real_process.adb";
 
    Tools_Build_Attempted : Boolean := False;
    Tools_Build_Ok        : Boolean := False;
@@ -776,11 +778,12 @@ begin
    end if;
 
 
-   if not File_Contains ("src/core/editor-external_producers.adb", "C_Fork")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "C_Waitpid")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "C_Kill")
-     or else not File_Contains ("src/core/editor-external_producers.adb", "Execute_With_Native_Process_Supervisor")
-     or else File_Contains ("src/core/editor-external_producers.adb", "/usr/bin/timeout")
+   --  The supervisor lives in Real_Process since the external producers were split
+   --  (12bd098), and runs the build through Hostkit.Process, which waits, kills on a
+   --  deadline or cancellation, and reaps -- the fork/waitpid/kill it once spelled out.
+   if not File_Contains (Supervisor_Body, "Execute_With_Native_Process_Supervisor")
+     or else not File_Contains (Supervisor_Body, "Hostkit.Process.Run_Captured")
+     or else File_Contains (Supervisor_Body, "/usr/bin/timeout")
      or else File_Contains ("tests/e2e/editor_real_build_runner_smoke.adb", "/usr/bin/timeout")
      or else File_Contains ("README.md", "/usr/bin/timeout")
      or else File_Contains ("docs/release/BUILD_RUNNER_PROCESS_MANAGEMENT.md", "/usr/bin/timeout")
