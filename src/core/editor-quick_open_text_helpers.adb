@@ -1,4 +1,5 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Name_Folding;
 with Editor.Path_Helpers;
 with Editor.Text_Helpers;
 
@@ -6,7 +7,9 @@ package body Editor.Quick_Open_Text_Helpers is
 
    function Normalize_For_Compare (Text : String) return String is
    begin
-      return Editor.Path_Helpers.Normalize_For_Compare (Text, Lowercase => True);
+      --  File names in any script: folded as files and the launcher fold
+      --  names, not by Latin-1 case mapping applied to UTF-8 bytes.
+      return Editor.Name_Folding.Fold_Case (Editor.Path_Helpers.Normalize_For_Compare (Text));
    end Normalize_For_Compare;
 
    function Base_Name (Path : String) return String is

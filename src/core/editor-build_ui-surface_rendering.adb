@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -136,21 +137,21 @@ package body Editor.Build_UI.Surface_Rendering is
       Push_Text
         (Text,
          Truncate_To_Columns
-           ("Build UI  " & To_String (Snapshot.Candidate_Count_Label),
+           (Shown ("Build UI") & "  " & Shown (To_String (Snapshot.Candidate_Count_Label)),
             Text_Columns),
          Text_X, Y, Guikit.Draw.Text_Color);
       Push_Text
         (Text,
          Truncate_To_Columns
-           (To_String (Snapshot.Request_Status_Label)
+           (Shown (To_String (Snapshot.Request_Status_Label))
             & "  "
-            & To_String (Snapshot.Run_Command_Status_Label),
+            & Shown (To_String (Snapshot.Run_Command_Status_Label)),
             Text_Columns),
          Text_X, Y + Float (Cell_H), Guikit.Draw.Text_Color);
 
       if Row_Count = 0 and then Suppressed_Count = 0 then
          Push_Text
-           (Text, "No build actions", Text_X, Y + Float (2 * Cell_H),
+           (Text, Shown ("No build actions"), Text_X, Y + Float (2 * Cell_H),
             Guikit.Draw.Text_Color);
       elsif Length (Snapshot.Diagnostics_View.Quick_Fix_Label) > 0
         or else Length (Snapshot.Diagnostics_View.Quick_Fix_Detail) > 0
@@ -158,13 +159,13 @@ package body Editor.Build_UI.Surface_Rendering is
          Push_Text
            (Text,
             Truncate_To_Columns
-              (To_String (Snapshot.Diagnostics_View.Quick_Fix_Label),
+              (Shown (To_String (Snapshot.Diagnostics_View.Quick_Fix_Label)),
                Text_Columns),
             Text_X, Y + Float (2 * Cell_H), Guikit.Draw.Text_Color);
          Push_Text
            (Text,
             Truncate_To_Columns
-              (To_String (Snapshot.Diagnostics_View.Quick_Fix_Detail),
+              (Shown (To_String (Snapshot.Diagnostics_View.Quick_Fix_Detail)),
                Text_Columns),
             Text_X, Y + Float (3 * Cell_H), Guikit.Draw.Text_Color);
       elsif Visible_Action_Rows > 0 then
@@ -184,16 +185,16 @@ package body Editor.Build_UI.Surface_Rendering is
                   Offset : constant Natural := Action_Top_Row - 1 + Visible_Offset;
                   Row : constant Editor.Build_UI.Build_UI_Action_Row :=
                     Snapshot.Actions.Element (Offset);
-                  Reason : constant String := To_String (Row.Disabled_Reason);
+                  Reason : constant String := Shown (To_String (Row.Disabled_Reason));
                   Base_Text : constant String :=
-                    (if Row.Enabled or else Reason'Length = 0 then To_String (Row.Label)
-                     else To_String (Row.Label) & " - " & Reason);
+                    (if Row.Enabled or else Reason'Length = 0 then Shown (To_String (Row.Label))
+                     else Shown (To_String (Row.Label)) & " - " & Reason);
                   Detail_Text : constant String :=
                     (if To_String (Row.Command_Name) = "ada.diagnostic.apply-quick-fix"
                        and then
                          To_String (Snapshot.Diagnostics_View.Quick_Fix_Detail)'Length > 0
                      then Base_Text & " - " &
-                       To_String (Snapshot.Diagnostics_View.Quick_Fix_Detail)
+                       Shown (To_String (Snapshot.Diagnostics_View.Quick_Fix_Detail))
                      else Base_Text);
                begin
                   Rows.Append
@@ -242,7 +243,7 @@ package body Editor.Build_UI.Surface_Rendering is
          Push_Text
            (Text,
             Truncate_To_Columns
-              ("Suppressed diagnostics"
+              (Shown ("Suppressed diagnostics")
                & (if Suppressed_Count > Displayed_Suppressed_Count
                   then " "
                     & Natural'Image (Suppressed_Top_Row)

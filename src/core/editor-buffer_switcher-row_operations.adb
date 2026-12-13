@@ -1,3 +1,4 @@
+with Editor.Name_Folding;
 with Editor.Buffer_Switcher.Audits;
 with Editor.Buffer_Switcher.Config;
 with Editor.Buffer_Switcher.Filters;
@@ -38,8 +39,10 @@ package body Editor.Buffer_Switcher.Row_Operations is
      (Index_Type   => Natural,
       Element_Type => Switcher_Candidate);
 
+   --  Buffer names are names a person reads: the filter folds them as Quick
+   --  Open does, the name sort orders them accent-folded.
    function Lower (Text : String) return String
-     renames Editor.Text_Helpers.Lower;
+     renames Editor.Name_Folding.Fold_Case;
 
    function Contains (Text, Part : String) return Boolean
      renames Editor.Text_Helpers.Contains;
@@ -181,14 +184,14 @@ package body Editor.Buffer_Switcher.Row_Operations is
      (Left, Right : Switcher_Candidate;
       Mode        : Switcher_Sort_Mode) return Boolean
    is
-      Left_Name  : constant String := Lower (To_String (Left.Summary.Display_Name));
-      Right_Name : constant String := Lower (To_String (Right.Summary.Display_Name));
-      Left_Base  : constant String := Lower (Candidate_Base_Name (Left));
-      Right_Base : constant String := Lower (Candidate_Base_Name (Right));
-      Left_Group : constant String := Lower (To_String (Left.Summary.Group_Name));
-      Right_Group : constant String := Lower (To_String (Right.Summary.Group_Name));
-      Left_Label : constant String := Lower (To_String (Left.Summary.Label_Text));
-      Right_Label : constant String := Lower (To_String (Right.Summary.Label_Text));
+      Left_Name  : constant String := Editor.Name_Folding.Sort_Key (To_String (Left.Summary.Display_Name));
+      Right_Name : constant String := Editor.Name_Folding.Sort_Key (To_String (Right.Summary.Display_Name));
+      Left_Base  : constant String := Editor.Name_Folding.Sort_Key (Candidate_Base_Name (Left));
+      Right_Base : constant String := Editor.Name_Folding.Sort_Key (Candidate_Base_Name (Right));
+      Left_Group : constant String := Editor.Name_Folding.Sort_Key (To_String (Left.Summary.Group_Name));
+      Right_Group : constant String := Editor.Name_Folding.Sort_Key (To_String (Right.Summary.Group_Name));
+      Left_Label : constant String := Editor.Name_Folding.Sort_Key (To_String (Left.Summary.Label_Text));
+      Right_Label : constant String := Editor.Name_Folding.Sort_Key (To_String (Right.Summary.Label_Text));
    begin
       case Mode is
          when Default_Sort =>

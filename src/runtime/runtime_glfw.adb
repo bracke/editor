@@ -8,6 +8,7 @@ with Editor.Bridge;
 with Editor.C_API;
 with Editor.Cursor;
 with Editor.Font_Config;
+with Editor.Localization;
 with Editor_Window_Icon;
 with Glfw;
 with Glfw.Errors;
@@ -226,10 +227,10 @@ package body Runtime_GLFW is
    procedure GLFW_Error (Error : Glfw.Errors.Kind; Description : String) is
    begin
       Put_Error
-        ("runtime GLFW error:"
-         & Glfw.Errors.Kind'Image (Error)
-         & ": "
-         & Description);
+        (Editor.Localization.Text
+           ("log.glfw_error",
+            Editor.Localization.Argument_List'[Editor.Localization.Argument_Of ("kind", Glfw.Errors.Kind'Image (Error)),
+             Editor.Localization.Argument_Of ("description", Description)]));
    end GLFW_Error;
 
    procedure Send_Event (Ev : Editor.Bridge.Platform_Event) is
@@ -643,8 +644,7 @@ package body Runtime_GLFW is
       --  open a window that shows nothing.
       if not Font_Is_Available then
          Put_Error
-           ("editor: no usable font was found (tried " & Editor.Font_Config.Font_Path
-            & "); set EDITOR_FONT_PATH to a monospace TrueType font");
+           (Editor.Localization.Text ("log.no_font", "path", Editor.Font_Config.Font_Path));
          return 1;
       end if;
 
@@ -652,7 +652,7 @@ package body Runtime_GLFW is
          Glfw.Init;
       exception
          when Glfw.Initialization_Exception =>
-            Put_Error ("runtime error: GLFW init failed");
+            Put_Error (Editor.Localization.Text ("log.glfw_init_failed"));
             return 1;
       end;
 
@@ -664,10 +664,10 @@ package body Runtime_GLFW is
 
       begin
          Glfw.Windows.No_API.Init_No_API
-           (Window'Access, 800, 600, "Editor");
+           (Window'Access, 800, 600, Editor.Localization.Text ("window.title"));
       exception
          when Glfw.Windows.Creation_Error =>
-            Put_Error ("runtime error: GLFW window creation failed");
+            Put_Error (Editor.Localization.Text ("log.window_failed"));
             Glfw.Shutdown;
             return 1;
       end;
@@ -698,8 +698,7 @@ package body Runtime_GLFW is
           (Glfw.Windows.No_API.Raw_Handle (Window'Access));
 
       if Window.Backend = System.Null_Address then
-         return Fail
-           ("runtime error: Vulkan render backend creation failed");
+         return Fail (Editor.Localization.Text ("log.vulkan_failed"));
       end if;
 
       Smoke_Recreate_Baseline :=
@@ -832,7 +831,7 @@ package body Runtime_GLFW is
                           or else Render_Backend_End_Frame
                              (Window.Backend) = 0
                         then
-                           return Fail ("runtime error: render frame failed");
+                           return Fail (Editor.Localization.Text ("log.frame_failed"));
                         end if;
                      end if;
                   end;

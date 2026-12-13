@@ -9,6 +9,8 @@ with All_Suites;
 with Editor.Build_Command;
 with Editor.Fonts.Init;
 with Editor.Recent_Projects;
+with Test_English;
+pragma Unreferenced (Test_English);
 
 --  Test_Runner exits zero whatever happens, so this suite could not fail: a failing
 --  test reported success, "alr test" was green over it, and nothing would ever have

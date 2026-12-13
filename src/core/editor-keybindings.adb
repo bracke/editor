@@ -7,6 +7,7 @@ with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
 
 with Editor.Commands.Name_Metadata;
+with Editor.Interface_Text;
 with Editor.Commands.Build_Terminal_Ids;
 
 package body Editor.Keybindings is
@@ -490,6 +491,46 @@ package body Editor.Keybindings is
       return To_String (Result);
    end Format_Chord;
 
+   function Display_Chord
+     (Chord : Key_Chord) return String
+   is
+      use Editor.Interface_Text;
+      Result : Unbounded_String := Null_Unbounded_String;
+
+      --  The key names files' catalogues give the same keys.
+      function Shown_Key (Key : Key_Code) return String is
+        (case Key is
+            when Key_Left      => Keyed ("key.name.left", Key_Name (Key)),
+            when Key_Right     => Keyed ("key.name.right", Key_Name (Key)),
+            when Key_Up        => Keyed ("key.name.up", Key_Name (Key)),
+            when Key_Down      => Keyed ("key.name.down", Key_Name (Key)),
+            when Key_Home      => Keyed ("key.name.home", Key_Name (Key)),
+            when Key_End       => Keyed ("key.name.end", Key_Name (Key)),
+            when Key_Page_Up   => Keyed ("key.name.pageup", Key_Name (Key)),
+            when Key_Page_Down => Keyed ("key.name.pagedown", Key_Name (Key)),
+            when Key_Backspace => Keyed ("key.name.backspace", Key_Name (Key)),
+            when Key_Delete    => Keyed ("key.name.delete", Key_Name (Key)),
+            when Key_Enter     => Keyed ("key.name.return", Key_Name (Key)),
+            when Key_Escape    => Keyed ("key.name.escape", Key_Name (Key)),
+            when Key_Tab       => Keyed ("key.name.tab", Key_Name (Key)),
+            when others        => Key_Name (Key));
+   begin
+      if Chord.Modifiers.Ctrl then
+         Append_Part (Result, Keyed ("key.modifier.control", "Ctrl"));
+      end if;
+      if Chord.Modifiers.Alt then
+         Append_Part (Result, Keyed ("key.modifier.alt", "Alt"));
+      end if;
+      if Chord.Modifiers.Shift then
+         Append_Part (Result, Keyed ("key.modifier.shift", "Shift"));
+      end if;
+      if Chord.Modifiers.Meta then
+         Append_Part (Result, Keyed ("key.modifier.meta", "Meta"));
+      end if;
+      Append_Part (Result, Shown_Key (Chord.Key));
+      return To_String (Result);
+   end Display_Chord;
+
    function Binding_Count_For_Command
      (Command : Editor.Command_Ids.Command_Id) return Natural
    is
@@ -633,7 +674,7 @@ package body Editor.Keybindings is
          if Bindings (I).Used and then Bindings (I).Id = Command then
             return
               (Has_Binding => True,
-               Display     => To_Unbounded_String (Format_Chord (Bindings (I).Chord)));
+               Display     => To_Unbounded_String (Display_Chord (Bindings (I).Chord)));
          end if;
       end loop;
 

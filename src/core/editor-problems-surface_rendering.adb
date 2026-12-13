@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Diagnostics;
@@ -148,16 +149,19 @@ package body Editor.Problems.Surface_Rendering is
                Color  => Guikit.Draw.Input_Color));
          Push_Text
            (Text,
-            Editor.Problems.Format_Header
-              (Config,
-               Editor.Input_Bridge.Problems_Total_Count_For_Render,
-               Editor.Problems.Severity_Filter (View))
-            & " | filter: "
-            & Editor.Problems.Severity_Filter_Label
-                (Editor.Problems.Severity_Filter (View))
-            & " | sort: " & Editor.Problems.Sort_Mode_Label (View.Sort_Mode)
-            & " | group: " & Editor.Problems.Group_Mode_Label (View.Group_Mode)
-            & " | " & Editor.Problems.Header_Action_Hint (View),
+            Shown
+              (Editor.Problems.Format_Header
+                 (Config,
+                  Editor.Input_Bridge.Problems_Total_Count_For_Render,
+                  Editor.Problems.Severity_Filter (View)))
+            & " | "
+            & Shown
+                ("filter: "
+                 & Editor.Problems.Severity_Filter_Label
+                     (Editor.Problems.Severity_Filter (View)))
+            & " | " & Shown ("sort: " & Editor.Problems.Sort_Mode_Label (View.Sort_Mode))
+            & " | " & Shown ("group: " & Editor.Problems.Group_Mode_Label (View.Group_Mode))
+            & " | " & Shown (Editor.Problems.Header_Action_Hint (View)),
             Float (Geometry.X + Cell_W),
             Float (Geometry.Y),
             Guikit.Draw.Text_Color);
@@ -177,10 +181,11 @@ package body Editor.Problems.Surface_Rendering is
             Push_Text
               (Text,
                Editor.Problems.Truncate_Text
-                 (Editor.Problems.Empty_State_Message
-                    (Visible_Count => Editor.Problems.Row_Count (Snapshot),
-                     Total_Count   =>
-                       Editor.Input_Bridge.Problems_Total_Count_For_Render),
+                 (Shown
+                    (Editor.Problems.Empty_State_Message
+                       (Visible_Count => Editor.Problems.Row_Count (Snapshot),
+                        Total_Count   =>
+                          Editor.Input_Bridge.Problems_Total_Count_For_Render)),
                   Text_Columns),
                Float (Geometry.X + Cell_W),
                First_Row_Y,

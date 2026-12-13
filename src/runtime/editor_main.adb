@@ -5,6 +5,7 @@ with Interfaces.C.Strings;
 
 with System;
 
+with Editor.Localization;
 with Editor_Config;
 with Guikit.Error_Log;
 with Hostkit.Console;
@@ -14,8 +15,11 @@ with Hostkit.Fs;
 --  render_backend_validate_required_shader_assets. Naming them here is what puts them in
 --  the binder's closure. That is the point of an Ada main: the closure is computed, so
 --  what is used gets linked and what is not, does not.
+--  Editor_Cli exports the command line's text main.c prints, in the user's language.
+with Editor_Cli;
 with Render_Backend_Vulkan;
 with Runtime_Glfw;
+pragma Unreferenced (Editor_Cli);
 pragma Unreferenced (Render_Backend_Vulkan);
 pragma Unreferenced (Runtime_Glfw);
 
@@ -57,6 +61,12 @@ begin
    --  started it, if one did. Nothing changes elsewhere.
    Hostkit.Console.Attach_To_Parent_Console;
 
+   --  The i18n data the editor bundles (share/i18n, beside the program): the
+   --  number forms its text uses and the NFC its name filters fold over.
+   Editor.Localization.Locate_Locale_Data;
+
+   --  The version line is for tools as much as people: like files' and
+   --  archive's, it is the program's name and version, untranslated.
    if Count = 1 and then Ada.Command_Line.Argument (1) = "--version" then
       Ada.Text_IO.Put_Line ("editor " & Editor_Config.Crate_Version);
       return;
@@ -88,6 +98,6 @@ exception
    --  what happened, then raised on to end the program as before. (main.c is compiled
    --  with -fexceptions, so an exception from the runtime crosses it to here.)
    when Error : others =>
-      Guikit.Error_Log.Write_Exception (Error, "editor stopped");
+      Guikit.Error_Log.Write_Exception (Error, Editor.Localization.Text ("log.stopped"));
       raise;
 end Editor_Main;

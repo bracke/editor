@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Commands.Availability_Metadata;
 with Ada.Strings.Fixed;
@@ -316,7 +317,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
          Push_Text
            (Summary_Text,
             Truncate_To_Columns
-              (Editor.Pending_Transition_Bar.Display_Text (Snapshot), Max_Cols),
+              (Shown_Parts (Editor.Pending_Transition_Bar.Display_Text (Snapshot), " - "), Max_Cols),
             Text_X, Float (Editor.Pending_Transition_Bar.Bar_Y (Bar_Layout)),
             Guikit.Draw.Text_Color);
       end;
@@ -330,7 +331,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
             Label_Cols : constant Natural :=
               (if Rect.W > Integer (2 * Cell_W) then Natural (Rect.W) / Cell_W - 2 else 0);
             Label : constant String :=
-              Truncate_To_Columns (To_String (Info.Label), Label_Cols);
+              Truncate_To_Columns (Shown (To_String (Info.Label)), Label_Cols);
          begin
             Push_Text
               (Action_Text, Label,

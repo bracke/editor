@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -140,12 +141,12 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Query_Snap : constant Editor.Input_Field.Field_Snapshot :=
         Snapshot.Active_Find_Field;
       Query_Text : constant String := To_String (Snapshot.Active_Find_Field.Visible_Text);
-      Match_Text_Value : constant String := Match_Text (Snapshot);
+      Match_Text_Value : constant String := Shown (Match_Text (Snapshot));
       Case_Text  : constant String :=
         (if Snapshot.Find_Visible then
-           (if Snapshot.Find_Case_Sensitive then "Case: sensitive" else "Case: insensitive")
+           Shown (if Snapshot.Find_Case_Sensitive then "Case: sensitive" else "Case: insensitive")
            & "     "
-           & (if Snapshot.Find_Whole_Word then "Whole word: on" else "Whole word: off")
+           & Shown (if Snapshot.Find_Whole_Word then "Whole word: on" else "Whole word: off")
          else "");
       Active_Renderable : constant Boolean :=
         Snapshot.Find_Visible
@@ -211,7 +212,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       Push_Text (Text, "X", Float (G.X + 2 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, "<", Float (G.X + 7 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, ">", Float (G.X + 11 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
-      Push_Text (Text, "Find", Float (G.X + 15 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
+      Push_Text (Text, Head (Shown ("Find"), 8), Float (G.X + 15 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -248,7 +249,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
 
       if Snapshot.Replace_Visible then
          Push_Text
-           (Text, "Replace", Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
+           (Text, Head (Shown ("Replace"), 8), Float (G.X + 15 * Cell_W), Float (G.Y + Cell_H),
             Guikit.Draw.Text_Color);
          declare
             Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;

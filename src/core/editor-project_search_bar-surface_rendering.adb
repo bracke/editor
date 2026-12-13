@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Input_Field;
@@ -194,7 +195,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
       end;
 
       Push_Text
-        (Text, "Search Project", Text_X, Y, Guikit.Draw.Text_Color);
+        (Text, Shown ("Search Project"), Text_X, Y, Guikit.Draw.Text_Color);
 
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
@@ -220,7 +221,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
         (Text, To_String (Q_Snap.Visible_Text), Field_X + Float (Cell_W), Y,
          Guikit.Draw.Text_Color);
       Push_Text
-        (Text, "Replace", Text_X, Replace_Y,
+        (Text, Shown ("Replace"), Text_X, Replace_Y,
          Guikit.Draw.Text_Color);
 
       declare
@@ -270,20 +271,20 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
 
       if Total_Cols > 24 then
          Push_Text
-           (Text, "Run", Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
+           (Text, Head (Shown ("Run"), 6), Float (G.X + Integer ((Total_Cols - 22) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, "Clear", Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
+           (Text, Head (Shown ("Clear"), 7), Float (G.X + Integer ((Total_Cols - 15) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
          Push_Text
-           (Text, "Close", Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
+           (Text, Head (Shown ("Close"), 6), Float (G.X + Integer ((Total_Cols - 7) * Cell_W)), Y,
             Guikit.Draw.Text_Color);
       end if;
 
       if Config.Show_Status_Text and then G.Height >= Cell_H then
          declare
             Status_Cols : constant Natural := (if Total_Cols > 2 then Total_Cols - 2 else 1);
-            Status_Text : constant String := Truncate_To_Columns (Status, Status_Cols);
+            Status_Text : constant String := Truncate_To_Columns (Shown (Status), Status_Cols);
          begin
             Push_Text
               (Text, Status_Text, Text_X, Y + Float (Cell_H),

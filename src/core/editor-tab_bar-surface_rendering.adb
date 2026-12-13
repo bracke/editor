@@ -1,3 +1,5 @@
+with Editor.Contextual_Help;
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Buffers;
@@ -106,7 +108,7 @@ package body Editor.Tab_Bar.Surface_Rendering is
          Push_Text
            (Inactive_Text,
             Fit_Text
-              (Editor.Tab_Bar.Empty_Display_Text (Bar_W / Cell_W),
+              (Shown (Editor.Contextual_Help.Empty_Open_Buffers_Text),
                Bar_W / Cell_W),
             Float (Layout_Config.Origin_X + Padding_Cols * Cell_W),
             Float (Editor.Layout.Tab_Bar_Y (Layout_Config)),

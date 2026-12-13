@@ -226,6 +226,14 @@ package Editor.Keybindings is
    function Format_Chord
      (Chord : Key_Chord) return String;
 
+   --  A key chord as the user's locale names its keys (Strg+Umschalt+F in
+   --  German), in Format_Chord's order: for showing only. Keybinding files and
+   --  comparisons keep Format_Chord's names, which never change.
+   --  @param Chord Key chord to show.
+   --  @return Its keys as the locale names them, joined with +.
+   function Display_Chord
+     (Chord : Key_Chord) return String;
+
 private
 
    type Keybinding_Validation_Result is record

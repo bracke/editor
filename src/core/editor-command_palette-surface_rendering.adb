@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -75,9 +76,9 @@ package body Editor.Command_Palette.Surface_Rendering is
          Placeholder    =>
            To_Unbounded_String
              (if Config.Show_Help_Row and then Length (Palette.Query) = 0
-              then "Type to search commands"
+              then Shown ("Type to search commands")
               else ""),
-         Empty_State    => To_Unbounded_String ("No matching commands"),
+         Empty_State    => To_Unbounded_String (Shown ("No matching commands")),
          Title          => Null_Unbounded_String,
          others         => <>);
       Editor.Executor.Command_Palette_Projection.Project_Guikit_Commands

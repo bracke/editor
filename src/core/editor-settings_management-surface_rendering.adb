@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Settings;
@@ -43,7 +44,7 @@ package body Editor.Settings_Management.Surface_Rendering is
       Field : Guikit.Settings_Panel.Field;
    begin
       Field.Key := To_Unbounded_String (To_String (Row.Key));
-      Field.Label := To_Unbounded_String (To_String (Row.Display_Name));
+      Field.Label := To_Unbounded_String (Shown (To_String (Row.Display_Name)));
       Field.Kind := Field_Kind_For (Row);
       Field.Value := To_Unbounded_String (To_String (Row.Current_Value));
       Field.Enabled := Row.Editable;
@@ -134,8 +135,8 @@ package body Editor.Settings_Management.Surface_Rendering is
       Guikit.Settings_Panel.Set_Configuration
         (Panel,
          (Line_Height    => Cell_H,
-          Title          => To_Unbounded_String ("Settings"),
-          Status         => To_Unbounded_String (Status_Text (Snapshot)),
+          Title          => To_Unbounded_String (Shown ("Settings")),
+          Status         => To_Unbounded_String (Shown_Parts (Status_Text (Snapshot), " — ")),
           Status_Is_Error => Snapshot.Invalid_Count > 0,
           Switch_Tooltip  => Null_Unbounded_String,
           others          => <>));

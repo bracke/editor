@@ -5,6 +5,8 @@ with AUnit.Run;
 with AUnit.Test_Filters;
 with Ada.Command_Line;
 with Ada_Language_Suite;
+with Test_English;
+pragma Unreferenced (Test_English);
 
 --  AUnit's plain Test_Runner reports success however many assertions
 --  failed, so a build server ticks a job green over a failing suite.

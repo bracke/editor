@@ -2164,3 +2164,9 @@ editor-ada_legality-generics.ads
 editor-ada_legality-representation.ads
 editor-ada_legality-tasking.ads
 editor-ada_legality-visibility.ads
+editor-localization.ads
+editor-localization.adb
+editor-interface_text.ads
+editor-interface_text.adb
+editor-name_folding.ads
+editor-name_folding.adb

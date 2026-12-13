@@ -2,6 +2,7 @@ with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Command_Kinds;
 with Ada.Command_Line;
 with Ada.Directories;
+with Ada.Environment_Variables;
 with Ada.Exceptions;
 with Ada.Streams;
 with Ada.Streams.Stream_IO;
@@ -32,6 +33,7 @@ with Editor.External_Producers.Build_Types;
 with Editor.External_Producers.Execution_Policy;
 with Editor.External_Producers.Build_Requests;
 with Editor.Feature_Diagnostics;
+with Editor.Localization;
 with Editor.Feature_Panel;
 with Editor.File_Tree;
 with Editor.File_Tree_View;
@@ -867,6 +869,10 @@ procedure Editor_Product_Smoke is
    end Run_Dirty_Lifecycle_Persistence_Scenario;
 
 begin
+   --  The smoke checks the editor's English, whatever locale the shell speaks.
+   Ada.Environment_Variables.Set ("LC_ALL", "C.UTF-8");
+   Editor.Localization.Reread_Locale_Environment;
+
    Check
      (Scenario = "all"
       or else Scenario = "quick_open_file_tree"

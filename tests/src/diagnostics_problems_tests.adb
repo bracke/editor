@@ -5,6 +5,8 @@ with AUnit.Test_Filters;
 with Ada.Command_Line;
 with Diagnostics_Problems_Suite;
 with Editor.Fonts.Init;
+with Test_English;
+pragma Unreferenced (Test_English);
 
 procedure Diagnostics_Problems_Tests is
    procedure Runner is new AUnit.Run.Test_Runner

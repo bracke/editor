@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Layout;
@@ -80,9 +81,9 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          then To_String (Snapshot.Captured_Chord_Label)
          else To_String (Snapshot.Input_Text));
       Header : constant String :=
-        To_String (Snapshot.Title) & " [" & To_String (Snapshot.Target_Domain_Label) & "]";
+        Shown (To_String (Snapshot.Title)) & " [" & Shown (To_String (Snapshot.Target_Domain_Label)) & "]";
       Action : constant String :=
-        To_String (Snapshot.Confirm_Label) & " / " & To_String (Snapshot.Cancel_Label);
+        Shown (To_String (Snapshot.Confirm_Label)) & " / " & Shown (To_String (Snapshot.Cancel_Label));
    begin
       Background_Rectangles.Clear;
       Button_Rectangles.Clear;
@@ -133,7 +134,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
       Push_Text
         (Text, Header, Float (G.X + Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text
-        (Text, "Input", Float (G.X + Cell_W), Float (G.Y + Cell_H),
+        (Text, Shown ("Input"), Float (G.X + Cell_W), Float (G.Y + Cell_H),
          Guikit.Draw.Text_Color);
 
       declare
@@ -159,7 +160,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Guikit.Draw.Text_Color);
 
       Push_Text
-        (Text, To_String (Snapshot.Validation_Label),
+        (Text, Shown (To_String (Snapshot.Validation_Label)),
          Float (G.X + Cell_W), Float (G.Y + 2 * Cell_H),
          (if Snapshot.Validation = Editor.Guided_Prompts.Validation_Ready
           then Guikit.Draw.Text_Color
@@ -173,7 +174,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Push_Text
            (Text,
             Tail_Text
-              ("Dir " & To_String (Snapshot.File_Picker_Current_Directory),
+              (Shown ("Dir") & " " & To_String (Snapshot.File_Picker_Current_Directory),
                Natural'Max (1, G.Width / Cell_W - 2)),
             Float (G.X + Cell_W), Float (G.Y + 3 * Cell_H),
             Guikit.Draw.Muted_Text_Color);

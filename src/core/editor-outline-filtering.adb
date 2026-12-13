@@ -1,7 +1,7 @@
-with Ada.Characters.Handling;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Editor.Name_Folding;
 with Editor.Outline.Projection; use Editor.Outline.Projection;
 with Editor.Outline.Selection; use Editor.Outline.Selection;
 
@@ -11,8 +11,7 @@ package body Editor.Outline.Filtering is
 
    function Normalize_Filter_Text (Text : String) return String is
    begin
-      return Ada.Characters.Handling.To_Lower
-        (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+      return Editor.Name_Folding.Fold_Case (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
    end Normalize_Filter_Text;
 
    function Normalize_History_Filter_Text (Text : String) return String is
@@ -54,8 +53,8 @@ package body Editor.Outline.Filtering is
    is
       Query : constant String := To_String (Outline.Filter_Text_Value);
       Item  : constant Outline_Item := Outline.Items (Index - 1);
-      Label  : constant String := Ada.Characters.Handling.To_Lower (To_String (Item.Label));
-      Detail : constant String := Ada.Characters.Handling.To_Lower (To_String (Item.Detail));
+      Label  : constant String := Editor.Name_Folding.Fold_Case (To_String (Item.Label));
+      Detail : constant String := Editor.Name_Folding.Fold_Case (To_String (Item.Detail));
       Kind   : constant String := Kind_Text (Item.Kind);
    begin
       return (not Outline.Filter_Active)

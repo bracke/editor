@@ -3,6 +3,8 @@ with AUnit;
 with AUnit.Run;
 with AUnit.Reporter.Text;
 with Ada_RM_Validation_Suite;
+with Test_English;
+pragma Unreferenced (Test_English);
 
 --  AUnit's plain Test_Runner reports success however many assertions
 --  failed, so a build server ticks a job green over a failing suite.

@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Layout;
@@ -34,12 +35,12 @@ package body Editor.Status_Bar.Surface_Rendering is
       Columns : Natural) return String
    is
    begin
-      if Text'Length <= Columns then
+      if Editor.Interface_Text.Columns (Text) <= Columns then
          return Text;
       elsif Columns <= 3 then
-         return Text (Text'First .. Text'First + Columns - 1);
+         return Head (Text, Columns);
       else
-         return Text (Text'First .. Text'First + Columns - 4) & "...";
+         return Head (Text, Columns - 3) & "...";
       end if;
    end Truncate_To_Columns;
 
@@ -55,8 +56,8 @@ package body Editor.Status_Bar.Surface_Rendering is
       Text           : out Guikit.Draw.Text_Command_Vectors.Vector;
       Accessibility  : out Guikit.Draw.Accessibility_Node_Vectors.Vector)
    is
-      Left_Text  : constant String := Editor.Status_Bar.Format_Left (Snapshot);
-      Right_Text : constant String := Editor.Status_Bar.Format_Right (Snapshot);
+      Left_Text  : constant String := Shown_Parts (Editor.Status_Bar.Format_Left (Snapshot));
+      Right_Text : constant String := Shown_Parts (Editor.Status_Bar.Format_Right (Snapshot));
       Bar_H : constant Natural := Editor.Layout.Status_Bar_Height (Layout_Config);
       Bar_Y : constant Float := Float (Editor.Layout.Status_Bar_Y (Layout_Config, Viewport_Height));
       Bar_W : constant Natural := Editor.Layout.Status_Bar_Width (Layout_Config, Viewport_Width);
@@ -100,19 +101,19 @@ package body Editor.Status_Bar.Surface_Rendering is
            (Snapshot, Max_Cols);
          if Use_Compact then
             Compact_Text := To_Unbounded_String
-              (Editor.Status_Bar.Status_Layout_Compact (Snapshot, Max_Cols));
+              (Shown_Parts (Editor.Status_Bar.Status_Layout_Compact (Snapshot, Max_Cols)));
             Left_Cols := Length (Compact_Text);
          elsif Max_Cols >= 24 then
-            Right_Cols := Natural'Min (Right_Text'Length, Max_Cols / 2);
+            Right_Cols := Natural'Min (Columns (Right_Text), Max_Cols / 2);
          elsif Max_Cols >= 8 then
-            Right_Cols := Natural'Min (Right_Text'Length, Max_Cols / 3);
+            Right_Cols := Natural'Min (Columns (Right_Text), Max_Cols / 3);
          end if;
 
          if not Use_Compact then
             if Right_Cols > 0 and then Max_Cols > Right_Cols + 1 then
-               Left_Cols := Natural'Min (Left_Text'Length, Max_Cols - Right_Cols - 1);
+               Left_Cols := Natural'Min (Columns (Left_Text), Max_Cols - Right_Cols - 1);
             else
-               Left_Cols := Natural'Min (Left_Text'Length, Max_Cols);
+               Left_Cols := Natural'Min (Columns (Left_Text), Max_Cols);
                Right_Cols := 0;
             end if;
          end if;
@@ -140,7 +141,7 @@ package body Editor.Status_Bar.Surface_Rendering is
             Push_Text
               (Text,
                Left_Display (Left_Display'Last .. Left_Display'Last),
-               Left_X + Float ((Left_Display'Length - 1) * Cell_W),
+               Left_X + Float ((Columns (Left_Display) - 1) * Cell_W),
                Bar_Y, Guikit.Draw.Accent_Orange_Color);
          else
             Push_Text
@@ -149,11 +150,11 @@ package body Editor.Status_Bar.Surface_Rendering is
          end if;
 
          if Right_Display'Length > 0
-           and then Bar_W > Padding + Right_Display'Length * Cell_W
+           and then Bar_W > Padding + Columns (Right_Display) * Cell_W
          then
             Right_X := Float
-              (Layout_Config.Origin_X + Bar_W - Padding - Right_Display'Length * Cell_W);
-            if Right_X > Left_X + Float ((Left_Display'Length + 1) * Cell_W) then
+              (Layout_Config.Origin_X + Bar_W - Padding - Columns (Right_Display) * Cell_W);
+            if Right_X > Left_X + Float ((Columns (Left_Display) + 1) * Cell_W) then
                Push_Text
                  (Text, Right_Display, Right_X, Bar_Y,
                   Guikit.Draw.Text_Color);

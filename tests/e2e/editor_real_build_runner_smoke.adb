@@ -1,5 +1,6 @@
 with Ada.Command_Line;
 with Ada.Directories;
+with Ada.Environment_Variables;
 with Ada.Exceptions;
 with Ada.Streams;
 with Ada.Streams.Stream_IO;
@@ -12,6 +13,7 @@ with Editor.External_Producers.Build_Types;
 with Editor.External_Producers.Execution_Policy;
 with Editor.External_Producers.Build_Requests;
 with Editor.Feature_Diagnostics;
+with Editor.Localization;
 with Editor.State;
 
 procedure Editor_Real_Build_Runner_Smoke is
@@ -237,6 +239,10 @@ procedure Editor_Real_Build_Runner_Smoke is
    Failure_Result : Editor.External_Producers.Build_Requests.Build_Command_Result;
 
 begin
+   --  The smoke checks the editor's English, whatever locale the shell speaks.
+   Ada.Environment_Variables.Set ("LC_ALL", "C.UTF-8");
+   Editor.Localization.Reread_Locale_Environment;
+
    Editor.State.Init (S);
 
    Build_Fixture (Valid => True);

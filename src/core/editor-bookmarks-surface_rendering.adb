@@ -1,3 +1,4 @@
+with Editor.Interface_Text; use Editor.Interface_Text;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Bookmarks;
@@ -20,9 +21,9 @@ package body Editor.Bookmarks.Surface_Rendering is
         & (if Row.Has_Column then ":"
            & Editor.Image_Helpers.Trim_Image (Row.Column) else "");
       Markers : constant String :=
-        (if Row.Is_Open then " [open]" else "") &
-        (if Row.Is_Active then " [active]" else "") &
-        (if Row.Is_Dirty then " [dirty]" else "");
+        (if Row.Is_Open then " [" & Shown ("open") & "]" else "") &
+        (if Row.Is_Active then " [" & Shown ("active") & "]" else "") &
+        (if Row.Is_Dirty then " [" & Shown ("dirty") & "]" else "");
    begin
       return (if Row.Is_Selected then "> " else "  ") & Location & Markers;
    end Row_Text;
@@ -48,8 +49,8 @@ package body Editor.Bookmarks.Surface_Rendering is
       Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Texts      : Guikit.Draw.Text_Command_Vectors.Vector;
       Config : constant Guikit.List_Panel.List_Panel_Configuration :=
-        (Title               => To_Unbounded_String ("Bookmarks"),
-         Empty_State         => To_Unbounded_String (To_String (Snapshot.Bookmark_Empty_Message)),
+        (Title               => To_Unbounded_String (Shown ("Bookmarks")),
+         Empty_State         => To_Unbounded_String (Shown (To_String (Snapshot.Bookmark_Empty_Message))),
          Line_Height         => Cell_H,
          Text_Padding        => Cell_W,
          Show_Alternate_Rows => True);
