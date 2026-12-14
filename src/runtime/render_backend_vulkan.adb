@@ -16,6 +16,8 @@ with Editor.Font_Bridge;
 with Editor.Fonts;
 with Editor.Render_Layers;
 with Editor.Render_Packet;
+with Guikit.Error_Log;
+with Guikit.Frame_Analysis;
 with Vk;
 
 package body Render_Backend_Vulkan is
@@ -250,6 +252,16 @@ package body Render_Backend_Vulkan is
       Prev_Geometry_Checksum : C.unsigned := 0;
       Prev_Color_Checksum : C.unsigned := 0;
       Has_Presented_Once : Boolean := False;
+      --  The first-picture check: the first frame with anything in it is
+      --  copied back once and logged when it holds a single colour, as an
+      --  empty window on a real GPU says nothing otherwise.
+      Can_Read_Back : Boolean := False;
+      Picture_Check_Done : Boolean := False;
+      Picture_Check_Recorded : Boolean := False;
+      Check_Buffer : Vk.Buffer_T := System.Null_Address;
+      Check_Memory : Vk.Device_Memory_T := System.Null_Address;
+      Check_Width : Natural := 0;
+      Check_Height : Natural := 0;
    end record;
 
    type Backend_Access is access all Backend_Record;
@@ -1806,7 +1818,8 @@ package body Render_Backend_Vulkan is
          application_Version => 0,
          p_Engine_Name       => System.Null_Address,
          engine_Version      => 0,
-         api_Version         => 0);
+         --  VK_API_VERSION_1_1; drivers treat 0 as 1.0.
+         api_Version         => 2 ** 22 + 2 ** 12);
       Info : aliased Vk.Instance_Create_Info_T :=
         (s_Type                     => Vk.STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
          p_Next                     => System.Null_Address,
@@ -2089,6 +2102,18 @@ package body Render_Backend_Vulkan is
          p_Depth_Stencil_Attachment => System.Null_Address,
          preserve_Attachment_Count => 0,
          p_Preserve_Attachments    => System.Null_Address);
+      --  Colour is written only once the acquire semaphore -- waited on at
+      --  the colour-output stage -- says the swapchain image is free; the
+      --  implicit dependency would start at the top of the pipe, so the
+      --  image's layout change could run before the image is handed over.
+      Acquire_Dependency : aliased Vk.Subpass_Dependency_T :=
+        (src_Subpass      => UINT32_MAX,  --  VK_SUBPASS_EXTERNAL
+         dst_Subpass      => 0,
+         src_Stage_Mask   => Vk.PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+         dst_Stage_Mask   => Vk.PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+         src_Access_Mask  => 0,
+         dst_Access_Mask  => Vk.ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+         dependency_Flags => 0);
       Info : aliased Vk.Render_Pass_Create_Info_T :=
         (s_Type           => Vk.STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
          p_Next           => System.Null_Address,
@@ -2097,8 +2122,8 @@ package body Render_Backend_Vulkan is
          p_Attachments    => Color_Attachment'Address,
          subpass_Count    => 1,
          p_Subpasses      => Subpass'Address,
-         dependency_Count => 0,
-         p_Dependencies   => System.Null_Address);
+         dependency_Count => 1,
+         p_Dependencies   => Acquire_Dependency'Address);
       Res : Vk.Result_T;
    begin
       if Backend.Render_Pass /= System.Null_Address then
@@ -2167,6 +2192,8 @@ package body Render_Backend_Vulkan is
       end if;
 
       Backend.Swapchain_Extent := Choose_Extent (Caps, Width, Height);
+      Backend.Can_Read_Back :=
+        (Caps.supported_Usage_Flags and Vk.IMAGE_USAGE_TRANSFER_SRC_BIT) /= 0;
       if Backend.Swapchain_Extent.width = 0
         or else Backend.Swapchain_Extent.height = 0
       then
@@ -2190,7 +2217,9 @@ package body Render_Backend_Vulkan is
             image_Color_Space        => Vk.COLOR_SPACE_SRGB_NONLINEAR_KHR,
             image_Extent             => Backend.Swapchain_Extent,
             image_Array_Layers       => 1,
-            image_Usage              => Vk.IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+            image_Usage              =>
+              Vk.IMAGE_USAGE_COLOR_ATTACHMENT_BIT
+              or (if Backend.Can_Read_Back then Vk.IMAGE_USAGE_TRANSFER_SRC_BIT else 0),
             image_Sharing_Mode       => Vk.SHARING_MODE_EXCLUSIVE,
             queue_Family_Index_Count => 0,
             p_Queue_Family_Indices   => System.Null_Address,
@@ -2423,6 +2452,177 @@ package body Render_Backend_Vulkan is
       Count := Count + 1;
    end Push_Glyph;
 
+   PRESENT_SRC_LAYOUT : constant Vk.Image_Layout_T := 1_000_001_002;
+
+   procedure Release_Picture_Copy (Backend : in out Backend_Record) is
+   begin
+      if Backend.Check_Buffer /= System.Null_Address then
+         Vk.Destroy_Buffer (Backend.Device, Backend.Check_Buffer, System.Null_Address);
+         Backend.Check_Buffer := System.Null_Address;
+      end if;
+      if Backend.Check_Memory /= System.Null_Address then
+         Vk.Free_Memory (Backend.Device, Backend.Check_Memory, System.Null_Address);
+         Backend.Check_Memory := System.Null_Address;
+      end if;
+      Backend.Picture_Check_Recorded := False;
+   end Release_Picture_Copy;
+
+   --  Wait for the frame with the copy, and log it when it holds a single
+   --  colour although the packet drew rectangles or glyphs.
+   procedure Check_Picture (Backend : in out Backend_Record) is
+      Mapped : aliased System.Address := System.Null_Address;
+      Length : constant Natural := Backend.Check_Width * Backend.Check_Height * 4;
+      Res    : Vk.Result_T;
+
+      function Hex (V : Interfaces.Unsigned_32) return String is
+         Hex_Digits : constant String := "0123456789abcdef";
+         Text : String (1 .. 8);
+         Rest : Interfaces.Unsigned_32 := V;
+      begin
+         for I in reverse Text'Range loop
+            Text (I) := Hex_Digits (Natural (Rest mod 16) + 1);
+            Rest := Rest / 16;
+         end loop;
+         return "#" & Text;
+      end Hex;
+
+      function Img (N : Long_Long_Integer) return String is
+         S : constant String := Long_Long_Integer'Image (N);
+      begin
+         return S (S'First + 1 .. S'Last);
+      end Img;
+   begin
+      Backend.Picture_Check_Done := True;
+      Res := Vk.Wait_For_Fences
+        (Backend.Device, 1, Backend.In_Flight_Fence'Address, VK_TRUE, Interfaces.Unsigned_64'Last);
+      if Res /= Vk.SUCCESS then
+         Release_Picture_Copy (Backend);
+         return;
+      end if;
+      Res := Vk.Map_Memory
+        (Backend.Device, Backend.Check_Memory, 0, Interfaces.Unsigned_64 (Length), 0, Mapped'Address);
+      if Res /= Vk.SUCCESS or else Mapped = System.Null_Address then
+         Release_Picture_Copy (Backend);
+         return;
+      end if;
+      declare
+         Pixels : constant Guikit.Frame_Analysis.Byte_Array (1 .. Length)
+           with Import, Address => Mapped;
+         M : constant Guikit.Frame_Analysis.Frame_Metrics :=
+           Guikit.Frame_Analysis.Analyze (Pixels, Backend.Check_Width, Backend.Check_Height);
+
+         function Pixel (X, Y : Natural) return Interfaces.Unsigned_32 is
+            Base  : constant Natural := (Y * Backend.Check_Width + X) * 4;
+            Value : Interfaces.Unsigned_32 := 0;
+         begin
+            for Offset in 1 .. 4 loop
+               Value := Value * 256 + Interfaces.Unsigned_32 (Pixels (Base + Offset));
+            end loop;
+            return Value;
+         end Pixel;
+      begin
+         if M.Analyzed and then (M.Distinct_Colors <= 1 or else M.Ink_Pixels = 0) then
+            Guikit.Error_Log.Write
+              ("The first frame read back holds one colour only: "
+               & Img (Long_Long_Integer (Backend.Last_Visual_Rect_Count_Value)) & " rectangles and "
+               & Img (Long_Long_Integer (Backend.Last_Visual_Glyph_Count_Value)) & " glyphs drawn; read back "
+               & Img (Long_Long_Integer (M.Width)) & "x" & Img (Long_Long_Integer (M.Height)) & " in format "
+               & Img (Long_Long_Integer (Backend.Swapchain_Format)) & ", "
+               & Img (Long_Long_Integer (M.Distinct_Colors)) & " colours; pixels "
+               & Hex (Pixel (2, 2)) & " top left, "
+               & Hex (Pixel (Backend.Check_Width / 2, Backend.Check_Height / 2)) & " centre");
+         end if;
+      end;
+      Vk.Unmap_Memory (Backend.Device, Backend.Check_Memory);
+      Release_Picture_Copy (Backend);
+   end Check_Picture;
+
+   --  Copy the frame just drawn into a host-visible buffer, for
+   --  Check_Picture to look at once the frame has finished.
+   procedure Record_Picture_Copy
+     (Backend : in out Backend_Record;
+      Cmd     : Vk.Command_Buffer_T)
+   is
+      Width  : constant Interfaces.Unsigned_32 := Backend.Swapchain_Extent.width;
+      Height : constant Interfaces.Unsigned_32 := Backend.Swapchain_Extent.height;
+      Image  : constant Vk.Image_T := Backend.Images (Integer (Backend.Current_Image_Index) + 1);
+      Size   : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Width) * Interfaces.Unsigned_64 (Height) * 4;
+
+      procedure Barrier
+        (Old_Layout, New_Layout : Vk.Image_Layout_T;
+         Src_Access, Dst_Access : Vk.Access_Flags_T;
+         Src_Stage, Dst_Stage   : Vk.Pipeline_Stage_Flags_T)
+      is
+         B : aliased Vk.Image_Memory_Barrier_T :=
+           (s_Type                 => Vk.STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+            p_Next                 => System.Null_Address,
+            src_Access_Mask        => Src_Access,
+            dst_Access_Mask        => Dst_Access,
+            old_Layout             => Old_Layout,
+            new_Layout             => New_Layout,
+            src_Queue_Family_Index => UINT32_MAX,
+            dst_Queue_Family_Index => UINT32_MAX,
+            image                  => Image,
+            subresource_Range      =>
+              (aspect_Mask      => Vk.IMAGE_ASPECT_COLOR_BIT,
+               base_Mip_Level   => 0,
+               level_Count      => 1,
+               base_Array_Layer => 0,
+               layer_Count      => 1));
+      begin
+         Vk.Cmd_Pipeline_Barrier
+           (Cmd, Src_Stage, Dst_Stage, 0, 0, System.Null_Address,
+            0, System.Null_Address, 1, B'Address);
+      end Barrier;
+
+      Region : aliased Vk.Buffer_Image_Copy_T :=
+        (buffer_Offset       => 0,
+         buffer_Row_Length   => 0,
+         buffer_Image_Height => 0,
+         image_Subresource   =>
+           (aspect_Mask      => Vk.IMAGE_ASPECT_COLOR_BIT,
+            mip_Level        => 0,
+            base_Array_Layer => 0,
+            layer_Count      => 1),
+         image_Offset        => (x => 0, y => 0, z => 0),
+         image_Extent        => (width => Width, height => Height, depth => 1));
+   begin
+      if Width = 0 or else Height = 0 or else Backend.Images = null then
+         return;
+      end if;
+      declare
+         Buffer : Vk.Buffer_T := System.Null_Address;
+         Memory : Vk.Device_Memory_T := System.Null_Address;
+         Made   : constant Boolean :=
+           Create_Buffer
+             (Backend, Size, Vk.BUFFER_USAGE_TRANSFER_DST_BIT,
+              Vk.MEMORY_PROPERTY_HOST_VISIBLE_BIT or Vk.MEMORY_PROPERTY_HOST_COHERENT_BIT,
+              Buffer, Memory);
+      begin
+         Backend.Check_Buffer := Buffer;
+         Backend.Check_Memory := Memory;
+         if not Made then
+            Release_Picture_Copy (Backend);
+            Backend.Picture_Check_Done := True;
+            return;
+         end if;
+      end;
+      Barrier
+        (PRESENT_SRC_LAYOUT, Vk.IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         Vk.ACCESS_COLOR_ATTACHMENT_WRITE_BIT, Vk.ACCESS_TRANSFER_READ_BIT,
+         Vk.PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, Vk.PIPELINE_STAGE_TRANSFER_BIT);
+      Vk.Cmd_Copy_Image_To_Buffer
+        (Cmd, Image, Vk.IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, Backend.Check_Buffer, 1, Region'Address);
+      Barrier
+        (Vk.IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, PRESENT_SRC_LAYOUT,
+         Vk.ACCESS_TRANSFER_READ_BIT, 0,
+         Vk.PIPELINE_STAGE_TRANSFER_BIT, Vk.PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT);
+      Backend.Check_Width := Natural (Width);
+      Backend.Check_Height := Natural (Height);
+      Backend.Picture_Check_Recorded := True;
+   end Record_Picture_Copy;
+
    function Record_Command_Buffer
      (Backend : in out Backend_Record;
       Packet  : Editor.Render_Packet.Render_Packet) return Boolean
@@ -2634,6 +2834,13 @@ package body Render_Backend_Vulkan is
       end;
 
       Vk.Cmd_End_Render_Pass (Cmd);
+
+      if not Backend.Picture_Check_Done
+        and then Backend.Can_Read_Back
+        and then Backend.Last_Visual_Rect_Count_Value + Backend.Last_Visual_Glyph_Count_Value > 0
+      then
+         Record_Picture_Copy (Backend, Cmd);
+      end if;
 
       Res := Vk.End_Command_Buffer (Cmd);
       return not Failed ("vkEndCommandBuffer", Res);
@@ -2891,8 +3098,12 @@ package body Render_Backend_Vulkan is
          Res := Vk.Queue_Submit
            (B.Graphics_Queue, 1, Submit'Address, B.In_Flight_Fence);
          if Failed ("vkQueueSubmit", Res) then
+            Release_Picture_Copy (B.all);
             B.Frame_Active := False;
             return 0;
+         end if;
+         if B.Picture_Check_Recorded then
+            Check_Picture (B.all);
          end if;
 
          Res := Vk.Queue_Present_KHR (B.Graphics_Queue, Present'Address);
