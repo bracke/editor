@@ -231,6 +231,7 @@ jobs:
           # left the two that need a fixed advance). Courier New sits in the same Supplemental
           # directory Arial proved is populated; Windows Consolas is likewise monospace. Linux
           # finds DejaVu Sans Mono on its own.
+          MATRIX_OS: ${{ matrix.os }}
           EDITOR_FONT_PATH: >-
             ${{ runner.os == 'macOS' && '/System/Library/Fonts/Supplemental/Courier New.ttf'
             || runner.os == 'Windows' && 'C:/Windows/Fonts/consola.ttf'
@@ -244,7 +245,23 @@ jobs:
           # letting Alire generate the crate config (config/tests_config.gpr) that a bare
           # gprbuild would not.
           # Retry once for the same cold-openglada `with "opengl"` race as above.
-          alr --non-interactive build -- tests.adb || alr --non-interactive build -- tests.adb
+          #
+          # On Apple silicon the test binary's code (136 MiB) is past the 128 MiB an arm64
+          # branch reaches, and ld cannot bridge a call from it into the runtime's
+          # startup section, so the link fails. -dead_strip drops what nothing calls,
+          # which only relinks; should that still leave too much, the tests are compiled
+          # for size (-Os) as a last resort, which a warning records.
+          link=()
+          if [ "$MATRIX_OS" = macos-latest ]; then
+            link=(-largs -Wl,-dead_strip)
+          fi
+          alr --non-interactive build -- tests.adb "${link[@]}" \
+            || alr --non-interactive build -- tests.adb "${link[@]}" \
+            || {
+              [ "$MATRIX_OS" = macos-latest ] || exit 1
+              echo "::warning::the dead-stripped test binary still did not link; compiling the tests with -Os"
+              alr --non-interactive build -- tests.adb -cargs -Os "${link[@]}"
+            }
 
           # Through "alr exec", because the suite runs the compiler: the external-producer
           # tests drive gnat to get real diagnostics, and Alire's toolchain is only on PATH
