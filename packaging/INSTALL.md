@@ -19,8 +19,8 @@ Each build offers installers as well as plain archives:
   alone. From a terminal, run `/opt/editor/bin/editor`, or add an alias.
 - **Windows:** `editor-VERSION-windows-x86_64-setup.exe` installs it, for you
   alone or for everyone, with a Start menu entry and an uninstaller.
-- **macOS:** `editor-VERSION-macos-x86_64.dmg` (Intel; it also runs on Apple
-  silicon under Rosetta). Drag Editor to Applications. It carries every
+- **macOS:** `editor-VERSION-macos-arm64.dmg` (Apple silicon) or
+  `macos-x86_64.dmg` (Intel). Drag Editor to Applications. It carries every
   library it needs, so Homebrew is not required.
 
 None of them is signed by a paid certificate, so Windows and macOS ask once
@@ -58,7 +58,7 @@ GLFW and the other DLLs it needs are in `bin\`. The Vulkan loader
 (`vulkan-1.dll`) comes with the graphics driver from AMD, Intel or NVIDIA;
 update the driver if the editor reports that Vulkan is missing.
 
-## macOS (Intel)
+## macOS (Apple silicon or Intel)
 
 Install the libraries from Homebrew: `brew install glfw vulkan-loader molten-vk`.
 The program is not signed by an Apple developer ID, so macOS blocks a
@@ -66,7 +66,8 @@ downloaded copy. Clear the quarantine flag once, in the unpacked folder:
 
     xattr -dr com.apple.quarantine .
 
-The build needs Homebrew in `/usr/local`, its default place on Intel Macs.
+The Apple silicon build needs Homebrew in `/opt/homebrew`, the Intel build in
+`/usr/local`: their default places.
 
 ## When something goes wrong
 
