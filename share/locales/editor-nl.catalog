@@ -4918,3 +4918,7 @@ nl.ui.files.rename_error = fout bij hernoemen
 nl.ui.files.delete_error = fout bij verwijderen
 nl.ui.files.copy_error = fout bij kopiëren
 nl.ui.workspace.restore_details = herstelgegevens: bestanden {restored}/{requested}, overgeslagen bestanden {skipped}, uitgevouwen paden {expanded}/{expansions}, overgeslagen uitgevouwen paden {expanded_skipped}, begrensde panelen {clamped}
+nl.accessibility.caret = Regel {line}, kolom {column}
+nl.accessibility.caret_selection = Regel {line}, kolom {column}, geselecteerde tekens: {count}
+nl.accessibility.folder_expanded = Map, uitgevouwen
+nl.accessibility.folder_collapsed = Map, samengevouwen

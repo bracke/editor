@@ -11,6 +11,7 @@ with Guikit.Widgets;
 with Editor.Localization;
 
 use type Editor.Overlay_Focus.Overlay_Target;
+with Editor.Screen_Reader;
 
 package body Editor.Active_Find_Prompt.Surface_Rendering is
 
@@ -204,6 +205,49 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
          end loop;
       end;
 
+      --  For the screen reader: the find bar, its query field (holding the
+      --  focus while the bar does), the match count and, when shown, the
+      --  replacement field.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role   => Guikit.Draw.Role_Toolbar,
+            X      => G.X,
+            Y      => G.Y,
+            Width  => G.Width,
+            Height => G.Height,
+            Name   => Localization.Text ("ui.find")));
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Text_Input,
+            X           => Integer (Field_X),
+            Y           => G.Y,
+            Width       => Field_Pixels,
+            Height      => Cell_H,
+            Name        => Localization.Text ("ui.find"),
+            Description => To_String (Query_Snap.Text),
+            Focused     => Active));
+      if Match_Text_Value'Length > 0 then
+         Accessibility.Append
+           (Editor.Screen_Reader.Node
+              (Role   => Guikit.Draw.Role_Status,
+               X      => G.X + Integer (G.Width) - Integer (12 * Cell_W),
+               Y      => G.Y,
+               Width  => Natural'Min (12 * Cell_W, G.Width),
+               Height => Cell_H,
+               Name   => Match_Text_Value));
+      end if;
+      if Snapshot.Replace_Visible then
+         Accessibility.Append
+           (Editor.Screen_Reader.Node
+              (Role        => Guikit.Draw.Role_Text_Input,
+               X           => Integer (Field_X),
+               Y           => G.Y + Cell_H,
+               Width       => Field_Pixels,
+               Height      => Cell_H,
+               Name        => Localization.Text ("ui.replace"),
+               Description => To_String (Snapshot.Replace_Text)));
+      end if;
+
       Push_Text (Text, "X", Float (G.X + 2 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, "<", Float (G.X + 7 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
       Push_Text (Text, ">", Float (G.X + 11 * Cell_W), Float (G.Y), Guikit.Draw.Text_Color);
@@ -316,6 +360,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
          Caret_Rectangles      => Caret,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

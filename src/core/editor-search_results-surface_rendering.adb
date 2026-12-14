@@ -10,6 +10,7 @@ with Editor.Search_Results;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Search_Results.Surface_Rendering is
 
@@ -188,6 +189,8 @@ package body Editor.Search_Results.Surface_Rendering is
          Row_Rectangles        => Rows,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.search_results"));
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

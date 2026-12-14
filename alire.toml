@@ -38,6 +38,11 @@ textrender = { path='../textrender' }
 [[depends-on]]
 guikit = "*"
 
+# The runtime answers the screen reader's requests (A11y.Hosts.Request) that
+# guikit's accessibility session hands back.
+[[depends-on]]
+a11y = "*"
+
 [[pins]]
 guikit = { path='../guikit' }
 

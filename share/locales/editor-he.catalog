@@ -4918,3 +4918,7 @@ he.ui.files.rename_error = שגיאת שינוי שם
 he.ui.files.delete_error = שגיאת מחיקה
 he.ui.files.copy_error = שגיאת העתקה
 he.ui.workspace.restore_details = פרטי שחזור: קבצים {restored}/{requested}, קבצים שדולגו {skipped}, נתיבים מורחבים {expanded}/{expansions}, נתיבים מורחבים שדולגו {expanded_skipped}, לוחות שהותאמו {clamped}
+he.accessibility.caret = שורה {line}, עמודה {column}
+he.accessibility.caret_selection = שורה {line}, עמודה {column}, תווים נבחרים: {count}
+he.accessibility.folder_expanded = תיקייה, מורחבת
+he.accessibility.folder_collapsed = תיקייה, מכווצת

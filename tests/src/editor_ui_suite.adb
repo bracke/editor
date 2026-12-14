@@ -32,6 +32,7 @@ with Editor.Panels.Tests;
 with Editor.Product_Surface_Cleanup.Tests;
 with Editor.Render_Model.Tests;
 with Editor.Scrollbars.Tests;
+with Editor.Screen_Reader.Tests;
 with Editor.Startup_Readiness.Tests;
 with Editor.Status_Bar.Tests;
 with Editor.Syntax_Overlays.Tests;
@@ -54,6 +55,7 @@ package body Editor_UI_Suite is
       Ret.Add_Test (new Editor.Status_Bar.Tests.Status_Bar_Test_Case);
       Ret.Add_Test (new Editor.Messages.Tests.Messages_Test_Case);
       Ret.Add_Test (new Editor.Tab_Bar.Tests.Tab_Bar_Test_Case);
+      Ret.Add_Test (new Editor.Screen_Reader.Tests.Screen_Reader_Test_Case);
       Ret.Add_Test (new Editor.Panels.Tests.Panels_Test_Case);
       Ret.Add_Test (new Editor.Panel_Focus.Tests.Panel_Focus_Test_Case);
       Ret.Add_Test (new Editor.Overlay_Focus.Tests.Overlay_Focus_Test_Case);

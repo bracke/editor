@@ -12,6 +12,7 @@ with Editor.Theme;
 with Guikit.Draw;
 with Guikit.Widgets;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Project_Search_Bar.Surface_Rendering is
 
@@ -327,6 +328,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
          Caret_Rectangles      => Caret,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

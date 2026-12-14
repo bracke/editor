@@ -2038,10 +2038,14 @@ editor-render_packet-panel_surfaces.adb
 editor-render_packet-panel_surfaces.ads
 editor-render_packet-render_context.adb
 editor-render_packet-render_context.ads
+editor-render_packet-screen_reader_nodes.adb
+editor-render_packet-screen_reader_nodes.ads
 editor-render_packet-surface_registry.adb
 editor-render_packet-surface_registry.ads
 editor-scrollbars.adb
 editor-scrollbars.ads
+editor-screen_reader.adb
+editor-screen_reader.ads
 editor-search.adb
 editor-search.ads
 editor-search_results.adb

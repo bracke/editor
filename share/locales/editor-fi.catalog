@@ -4918,3 +4918,7 @@ fi.ui.files.rename_error = uudelleennimeämisvirhe
 fi.ui.files.delete_error = poistovirhe
 fi.ui.files.copy_error = kopiointivirhe
 fi.ui.workspace.restore_details = palautuksen tiedot: tiedostot {restored}/{requested}, ohitetut tiedostot {skipped}, laajennetut polut {expanded}/{expansions}, ohitetut laajennetut polut {expanded_skipped}, rajatut paneelit {clamped}
+fi.accessibility.caret = Rivi {line}, sarake {column}
+fi.accessibility.caret_selection = Rivi {line}, sarake {column}, valittuja merkkejä: {count}
+fi.accessibility.folder_expanded = Kansio, laajennettu
+fi.accessibility.folder_collapsed = Kansio, supistettu

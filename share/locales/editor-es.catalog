@@ -4918,3 +4918,7 @@ es.ui.files.rename_error = error al cambiar el nombre
 es.ui.files.delete_error = error al eliminar
 es.ui.files.copy_error = error al copiar
 es.ui.workspace.restore_details = detalles de la restauración: archivos {restored}/{requested}, archivos omitidos {skipped}, rutas expandidas {expanded}/{expansions}, rutas expandidas omitidas {expanded_skipped}, paneles ajustados {clamped}
+es.accessibility.caret = Línea {line}, columna {column}
+es.accessibility.caret_selection = Línea {line}, columna {column}, caracteres seleccionados: {count}
+es.accessibility.folder_expanded = Carpeta, expandida
+es.accessibility.folder_collapsed = Carpeta, contraída

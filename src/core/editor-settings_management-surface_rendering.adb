@@ -7,6 +7,7 @@ with Guikit.Layout;
 with Guikit.Settings_Panel;
 with Editor.Localization;
 use type Guikit.Settings_Panel.Field_Kind;
+with Editor.Screen_Reader;
 
 package body Editor.Settings_Management.Surface_Rendering is
 
@@ -154,6 +155,7 @@ package body Editor.Settings_Management.Surface_Rendering is
           Status         => To_Unbounded_String (Status_Text (Snapshot)),
           Status_Is_Error => Snapshot.Invalid_Count > 0,
           Switch_Tooltip  => Null_Unbounded_String,
+          Close_Label     => To_Unbounded_String (Localization.Text ("ui.close")),
           others          => <>));
       Guikit.Settings_Panel.Set_Fields (Panel, Fields);
       if Selected_Field_Index > 1 then
@@ -199,6 +201,7 @@ package body Editor.Settings_Management.Surface_Rendering is
          Rectangles        => Rectangles,
          Text              => Text,
          Accessibility     => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Rectangles loop

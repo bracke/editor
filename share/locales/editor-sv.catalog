@@ -4918,3 +4918,7 @@ sv.ui.files.rename_error = fel vid namnbyte
 sv.ui.files.delete_error = fel vid borttagning
 sv.ui.files.copy_error = fel vid kopiering
 sv.ui.workspace.restore_details = återställningsdetaljer: filer {restored}/{requested}, överhoppade filer {skipped}, expanderade sökvägar {expanded}/{expansions}, överhoppade expanderade sökvägar {expanded_skipped}, anpassade paneler {clamped}
+sv.accessibility.caret = Rad {line}, kolumn {column}
+sv.accessibility.caret_selection = Rad {line}, kolumn {column}, markerade tecken: {count}
+sv.accessibility.folder_expanded = Mapp, expanderad
+sv.accessibility.folder_collapsed = Mapp, hopfälld

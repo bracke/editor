@@ -4918,3 +4918,7 @@ ar.ui.files.rename_error = خطأ في إعادة التسمية
 ar.ui.files.delete_error = خطأ في الحذف
 ar.ui.files.copy_error = خطأ في النسخ
 ar.ui.workspace.restore_details = تفاصيل الاستعادة: الملفات {restored}/{requested}، الملفات المتخطاة {skipped}، المسارات الموسّعة {expanded}/{expansions}، المسارات الموسّعة المتخطاة {expanded_skipped}، اللوحات المقيّدة {clamped}
+ar.accessibility.caret = السطر {line}، العمود {column}
+ar.accessibility.caret_selection = السطر {line}، العمود {column}، الأحرف المحددة: {count}
+ar.accessibility.folder_expanded = مجلد، موسَّع
+ar.accessibility.folder_collapsed = مجلد، مطوي

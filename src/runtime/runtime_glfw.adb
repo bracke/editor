@@ -4,11 +4,13 @@ with Interfaces.C;
 with Interfaces.C.Strings;
 with System;
 
+with A11y.Hosts;
 with Editor.Bridge;
 with Editor.C_API;
 with Editor.Cursor;
 with Editor.Font_Config;
 with Editor.Localization;
+with Editor.Screen_Reader;
 with Editor_Window_Icon;
 with Glfw;
 with Glfw.Errors;
@@ -17,7 +19,11 @@ with Glfw.Input.Keys;
 with Glfw.Input.Mouse;
 with Glfw.Windows;
 with Glfw.Windows.Hints;
+with Glfw.Windows.Native;
 with Glfw.Windows.No_API;
+with Guikit.Accessibility;
+with Guikit.Accessibility.Session;
+with Guikit.Draw;
 with Guikit.Error_Log;
 
 package body Runtime_GLFW is
@@ -245,6 +251,102 @@ package body Runtime_GLFW is
       Input_Grace := Present_Grace_Frames;
       Editor.C_API.Editor_Handle_Platform_Event (Ev);
    end Send_Event;
+
+   --  The editor's one window, as the screen-reader session knows it.
+   Window_Id : constant Guikit.Accessibility.Window_Id := 1;
+
+   --  The frame nodes last handed to the session: a request names a node by
+   --  its index in them.
+   Published_Nodes : Editor.Screen_Reader.Node_Vector;
+
+   --  Hand the last built frame's nodes to the screen-reader session; it
+   --  publishes them when they changed (at most once a second while no
+   --  assistive technology listens).
+   procedure Publish_Frame_Nodes is
+      Nodes : constant Editor.Screen_Reader.Node_Vector := Editor.Screen_Reader.Frame_Nodes;
+   begin
+      if not Nodes.Is_Empty then
+         Published_Nodes := Nodes;
+         Guikit.Accessibility.Session.Publish (Window_Id, Published_Nodes);
+      end if;
+   end Publish_Frame_Nodes;
+
+   --  Carry out a screen reader's request as the input it stands for
+   --  (Editor.Screen_Reader.Action_For). A request for a node that is no
+   --  longer where it was published is dropped.
+   procedure Perform_Request (Item : A11y.Hosts.Request) is
+      use type Guikit.Accessibility.Pixel_Box;
+      Kind : constant Editor.Screen_Reader.Request_Kind :=
+        (case Item.Kind is
+            when A11y.Hosts.Activate_Request => Editor.Screen_Reader.Activate_Request,
+            when A11y.Hosts.Focus_Request    => Editor.Screen_Reader.Focus_Request,
+            when A11y.Hosts.Select_Request   => Editor.Screen_Reader.Select_Request);
+      Plan : Editor.Screen_Reader.Action;
+
+      procedure Send_Key (Event : Editor.Bridge.Event_Kind; Ch : C.unsigned := 0) is
+      begin
+         Send_Event
+           ((Kind    => Event,
+             Ch      => Ch,
+             Shift   => 0,
+             Ctrl    => 0,
+             Alt     => 0,
+             X       => 0,
+             Y       => 0,
+             Wheel_X => 0,
+             Wheel_Y => 0));
+      end Send_Key;
+   begin
+      if Item.Node = 0 or else Item.Node > Published_Nodes.Last_Index then
+         return;
+      end if;
+      declare
+         Node : constant Guikit.Draw.Accessibility_Node := Published_Nodes (Item.Node);
+      begin
+         if Guikit.Accessibility.Box_Of (Item) /=
+           (X => Node.X, Y => Node.Y, Width => Node.Width, Height => Node.Height)
+         then
+            return;
+         end if;
+      end;
+      Plan := Editor.Screen_Reader.Action_For (Published_Nodes, Item.Node, Kind);
+      case Plan.Kind is
+         when Editor.Screen_Reader.No_Action =>
+            return;
+         when Editor.Screen_Reader.Click =>
+            Send_Event
+              ((Kind    => Editor.Bridge.Mouse_Down,
+                Ch      => 0,
+                Shift   => 0,
+                Ctrl    => 0,
+                Alt     => 0,
+                X       => C.int (Plan.X),
+                Y       => C.int (Plan.Y),
+                Wheel_X => 0,
+                Wheel_Y => 0));
+         when Editor.Screen_Reader.Move_Selection =>
+            for Step in 1 .. abs Plan.Steps loop
+               Send_Key (if Plan.Steps > 0 then Editor.Bridge.Key_Down else Editor.Bridge.Key_Up);
+            end loop;
+      end case;
+      if Plan.Then_Enter then
+         Send_Key (Editor.Bridge.Char_Input, C.unsigned (Character'Pos (ASCII.LF)));
+      end if;
+   end Perform_Request;
+
+   --  One pass of the screen reader's session: answer its queries, report
+   --  whether the window has the focus, and carry out what it asked.
+   procedure Serve_Screen_Reader (Window : not null access Editor_Window) is
+      Target : Guikit.Accessibility.Window_Id;
+      Item   : A11y.Hosts.Request;
+   begin
+      Guikit.Accessibility.Session.Service;
+      Guikit.Accessibility.Session.Set_Active
+        (if Window.Focused then Window_Id else Guikit.Accessibility.No_Window);
+      while Guikit.Accessibility.Session.Next_Request (Target, Item) loop
+         Perform_Request (Item);
+      end loop;
+   end Serve_Screen_Reader;
 
    procedure Prime_Smoke_Text is
       Smoke_Text : constant String :=
@@ -612,6 +714,12 @@ package body Runtime_GLFW is
 
       procedure Cleanup is
       begin
+         --  The screen reader forgets the window before it goes, on every
+         --  way out: a normal close, a failure and a crash.
+         Guikit.Accessibility.Session.Forget (Window_Id);
+         Guikit.Accessibility.Session.Stop;
+         Published_Nodes.Clear;
+
          if Window.Backend /= System.Null_Address then
             Render_Backend_Destroy (Window.Backend);
             Window.Backend := System.Null_Address;
@@ -699,6 +807,12 @@ package body Runtime_GLFW is
       end;
 
       Editor_Window_Icon.Set (Window'Access);
+
+      --  The screen reader's session, answered at the window itself where the
+      --  host looks there; the first frame's nodes register the editor.
+      Guikit.Accessibility.Session.Start;
+      Guikit.Accessibility.Session.Attach_Window
+        (Window_Id, Glfw.Windows.Native.Handle (Glfw.Windows.Window (Window)'Access));
 
       Window.Enable_Callback (Glfw.Windows.Callbacks.Key);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Char);
@@ -1079,6 +1193,12 @@ package body Runtime_GLFW is
                end if;
             end if;
          end;
+
+         --  The frame's nodes (built with its render packet, drawn or not:
+         --  the present gate skips unchanged pictures, not changed structure),
+         --  then whatever the screen reader asked.
+         Publish_Frame_Nodes;
+         Serve_Screen_Reader (Window'Access);
 
          --  Outside smoke, wait just a frame's worth instead of spinning: present
          --  is now skipped for unchanged frames, so nothing paces the poll loop

@@ -11,6 +11,7 @@ with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Terminal_Tasks.Surface_Rendering is
 
@@ -295,6 +296,8 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
          Row_Rectangles        => Rows,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.terminal"));
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

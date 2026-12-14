@@ -10,6 +10,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Problems.Surface_Rendering is
 
@@ -250,6 +251,10 @@ package body Editor.Problems.Surface_Rendering is
                   Config        => Config_Panel,
                   Rows          => Rows,
                   Draw_Chrome   => False);
+               Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.problems"));
+               if Focused then
+                  Editor.Screen_Reader.Focus_Selected_Item (Accessibility);
+               end if;
 
                for R of Rectangles loop
                   Row_Rectangles.Append (R);
@@ -301,6 +306,7 @@ package body Editor.Problems.Surface_Rendering is
          Row_Rectangles        => Rows,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

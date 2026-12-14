@@ -4919,3 +4919,7 @@ en.ui.files.rename_error = rename error
 en.ui.files.delete_error = delete error
 en.ui.files.copy_error = copy error
 en.ui.workspace.restore_details = restore details: files {restored}/{requested}, skipped files {skipped}, expanded paths {expanded}/{expansions}, skipped expanded paths {expanded_skipped}, clamped panels {clamped}
+en.accessibility.caret = Line {line}, column {column}
+en.accessibility.caret_selection = Line {line}, column {column}, selected characters: {count}
+en.accessibility.folder_expanded = Folder, expanded
+en.accessibility.folder_collapsed = Folder, collapsed

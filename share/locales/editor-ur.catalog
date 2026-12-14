@@ -4918,3 +4918,7 @@ ur.ui.files.rename_error = نام بدلنے میں خرابی
 ur.ui.files.delete_error = حذف کرنے میں خرابی
 ur.ui.files.copy_error = کاپی کرنے میں خرابی
 ur.ui.workspace.restore_details = بحالی کی تفصیلات: فائلیں {restored}/{requested}، چھوڑی گئی فائلیں {skipped}، پھیلائے گئے پاتھ {expanded}/{expansions}، چھوڑے گئے پھیلائے گئے پاتھ {expanded_skipped}، محدود کیے گئے پینلز {clamped}
+ur.accessibility.caret = سطر {line}، کالم {column}
+ur.accessibility.caret_selection = سطر {line}، کالم {column}، منتخب حروف: {count}
+ur.accessibility.folder_expanded = فولڈر، کھلا ہوا
+ur.accessibility.folder_collapsed = فولڈر، بند

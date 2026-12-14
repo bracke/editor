@@ -4918,3 +4918,7 @@ da.ui.files.rename_error = omdøbningsfejl
 da.ui.files.delete_error = sletningsfejl
 da.ui.files.copy_error = kopieringsfejl
 da.ui.workspace.restore_details = gendannelsesdetaljer: filer {restored}/{requested}, sprungne filer {skipped}, udvidede stier {expanded}/{expansions}, sprungne udvidede stier {expanded_skipped}, tilpassede paneler {clamped}
+da.accessibility.caret = Linje {line}, kolonne {column}
+da.accessibility.caret_selection = Linje {line}, kolonne {column}, markerede tegn: {count}
+da.accessibility.folder_expanded = Mappe, udvidet
+da.accessibility.folder_collapsed = Mappe, foldet sammen

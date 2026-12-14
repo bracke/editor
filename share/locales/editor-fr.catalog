@@ -4918,3 +4918,7 @@ fr.ui.files.rename_error = erreur de renommage
 fr.ui.files.delete_error = erreur de suppression
 fr.ui.files.copy_error = erreur de copie
 fr.ui.workspace.restore_details = détails de la restauration : fichiers {restored}/{requested}, fichiers ignorés {skipped}, chemins dépliés {expanded}/{expansions}, chemins dépliés ignorés {expanded_skipped}, panneaux ajustés {clamped}
+fr.accessibility.caret = Ligne {line}, colonne {column}
+fr.accessibility.caret_selection = Ligne {line}, colonne {column}, caractères sélectionnés : {count}
+fr.accessibility.folder_expanded = Dossier, développé
+fr.accessibility.folder_collapsed = Dossier, réduit

@@ -4918,3 +4918,7 @@ pt.ui.files.rename_error = erro ao mudar o nome
 pt.ui.files.delete_error = erro ao eliminar
 pt.ui.files.copy_error = erro ao copiar
 pt.ui.workspace.restore_details = detalhes do restauro: ficheiros {restored}/{requested}, ficheiros ignorados {skipped}, caminhos expandidos {expanded}/{expansions}, caminhos expandidos ignorados {expanded_skipped}, painéis ajustados {clamped}
+pt.accessibility.caret = Linha {line}, coluna {column}
+pt.accessibility.caret_selection = Linha {line}, coluna {column}, caracteres selecionados: {count}
+pt.accessibility.folder_expanded = Pasta, expandida
+pt.accessibility.folder_collapsed = Pasta, recolhida

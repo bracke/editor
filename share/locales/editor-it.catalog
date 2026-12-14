@@ -4918,3 +4918,7 @@ it.ui.files.rename_error = errore di ridenominazione
 it.ui.files.delete_error = errore di eliminazione
 it.ui.files.copy_error = errore di copia
 it.ui.workspace.restore_details = dettagli del ripristino: file {restored}/{requested}, file saltati {skipped}, percorsi espansi {expanded}/{expansions}, percorsi espansi saltati {expanded_skipped}, pannelli adattati {clamped}
+it.accessibility.caret = Riga {line}, colonna {column}
+it.accessibility.caret_selection = Riga {line}, colonna {column}, caratteri selezionati: {count}
+it.accessibility.folder_expanded = Cartella, espansa
+it.accessibility.folder_collapsed = Cartella, compressa

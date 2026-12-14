@@ -6,14 +6,18 @@ with Editor.File_Tree;
 with Editor.File_Tree_View;
 with Editor.Input_Bridge;
 with Editor.Layout;
+with Editor.Localization;
 with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Panels;
 with Editor.View;
 with Guikit.Draw;
 with Guikit.Tree_Panel;
+with Editor.Screen_Reader;
 
 package body Editor.File_Tree.Surface_Rendering is
+
+   use type Guikit.Draw.Accessibility_Role;
 
    use Editor.Render_Packet.Guikit_Adapters;
 
@@ -142,6 +146,15 @@ package body Editor.File_Tree.Surface_Rendering is
                Text_Columns),
             X + Float (Cell_W), Y,
             Guikit.Draw.Muted_Text_Color);
+         Accessibility.Append
+           (Editor.Screen_Reader.Node
+              (Role        => Guikit.Draw.Role_List,
+               X           => Geometry.X,
+               Y           => Geometry.Y,
+               Width       => W,
+               Height      => H,
+               Name        => Localization.Text ("ui.file_tree"),
+               Description => Editor.Contextual_Help.Empty_File_Tree_Text (Snapshot.Has_Project)));
          return;
       end if;
 
@@ -149,6 +162,11 @@ package body Editor.File_Tree.Surface_Rendering is
         (View_State, Tree, Max_Rows);
 
       declare
+         --  Each emitted row's name and kind, for the screen reader: the
+         --  drawn row text carries indentation, markers and truncation.
+         type Row_Words is array (1 .. Max_Rows) of Unbounded_String;
+         Row_Names : Row_Words;
+         Row_Kinds : Row_Words;
          Rows : Guikit.Tree_Panel.Tree_Panel_Row_Vectors.Vector;
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
          Texts : Guikit.Draw.Text_Command_Vectors.Vector;
@@ -199,6 +217,18 @@ package body Editor.File_Tree.Surface_Rendering is
                               Shortcut_Color   => Guikit.Draw.Muted_Text_Color),
                            Depth => Display_Node.Depth));
                      Emitted_Row := Emitted_Row + 1;
+                     Row_Names (Emitted_Row) :=
+                       (if Length (Display_Node.Name) > 0 then Display_Node.Name
+                        elsif Display_Node.Kind = Editor.File_Tree.Directory_Node
+                        then To_Unbounded_String (Localization.Text ("ui.file_tree_view.unnamed_folder"))
+                        else To_Unbounded_String (Localization.Text ("ui.file_tree_view.unnamed_file")));
+                     Row_Kinds (Emitted_Row) :=
+                       To_Unbounded_String
+                         (if Display_Node.Kind /= Editor.File_Tree.Directory_Node
+                          then Localization.Text ("ui.file")
+                          elsif Display_Node.Is_Expanded
+                          then Localization.Text ("accessibility.folder_expanded")
+                          else Localization.Text ("accessibility.folder_collapsed"));
                   end;
                end if;
             end;
@@ -218,6 +248,22 @@ package body Editor.File_Tree.Surface_Rendering is
                Config        => Config_Panel,
                Rows          => Rows,
                Draw_Chrome   => False);
+
+            declare
+               Row : Natural := 0;
+            begin
+               for Node of Accessibility loop
+                  if Node.Role = Guikit.Draw.Role_List_Item and then Row < Emitted_Row then
+                     Row := Row + 1;
+                     Node.Name := Row_Names (Row);
+                     Node.Description := Row_Kinds (Row);
+                  end if;
+               end loop;
+            end;
+            Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.file_tree"));
+            if Editor.Input_Bridge.File_Tree_Focused_For_Render then
+               Editor.Screen_Reader.Focus_Selected_Item (Accessibility);
+            end if;
 
             for R of Rectangles loop
                Row_Rectangles.Append (R);
@@ -260,6 +306,7 @@ package body Editor.File_Tree.Surface_Rendering is
          Row_Rectangles        => Rows,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

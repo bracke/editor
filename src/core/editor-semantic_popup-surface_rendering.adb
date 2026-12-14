@@ -9,6 +9,7 @@ with Editor.State;
 with Guikit.Draw;
 with Guikit.Widgets;
 use type Editor.State_Semantic.Semantic_Popup_Kind;
+with Editor.Screen_Reader;
 
 package body Editor.Semantic_Popup.Surface_Rendering is
 
@@ -215,6 +216,7 @@ package body Editor.Semantic_Popup.Surface_Rendering is
          Row_Rectangles        => Rows,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

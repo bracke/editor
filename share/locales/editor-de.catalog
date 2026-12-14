@@ -4918,3 +4918,7 @@ de.ui.files.rename_error = Fehler beim Umbenennen
 de.ui.files.delete_error = Fehler beim Löschen
 de.ui.files.copy_error = Fehler beim Kopieren
 de.ui.workspace.restore_details = Wiederherstellungsdetails: Dateien {restored}/{requested}, übersprungene Dateien {skipped}, aufgeklappte Pfade {expanded}/{expansions}, übersprungene aufgeklappte Pfade {expanded_skipped}, angepasste Bereiche {clamped}
+de.accessibility.caret = Zeile {line}, Spalte {column}
+de.accessibility.caret_selection = Zeile {line}, Spalte {column}, ausgewählte Zeichen: {count}
+de.accessibility.folder_expanded = Ordner, aufgeklappt
+de.accessibility.folder_collapsed = Ordner, zugeklappt

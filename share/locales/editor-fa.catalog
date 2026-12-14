@@ -4918,3 +4918,7 @@ fa.ui.files.rename_error = خطای تغییر نام
 fa.ui.files.delete_error = خطای حذف
 fa.ui.files.copy_error = خطای کپی
 fa.ui.workspace.restore_details = جزئیات بازیابی: فایل‌ها {restored}/{requested}، فایل‌های ردشده {skipped}، مسیرهای بازشده {expanded}/{expansions}، مسیرهای بازشدهٔ ردشده {expanded_skipped}، پنل‌های محدودشده {clamped}
+fa.accessibility.caret = خط {line}، ستون {column}
+fa.accessibility.caret_selection = خط {line}، ستون {column}، نویسه‌های انتخاب‌شده: {count}
+fa.accessibility.folder_expanded = پوشه، باز
+fa.accessibility.folder_collapsed = پوشه، بسته

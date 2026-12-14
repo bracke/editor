@@ -7,12 +7,14 @@ with Editor.Buffers;
 with Editor.Buffer_Switcher.Surface_Projection;
 with Editor.Input_Field;
 with Editor.Layout;
+with Editor.Localization;
 with Editor.Overlay_Focus;
 with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
+with Editor.Screen_Reader;
 
 package body Editor.Buffer_Switcher.Surface_Rendering is
 
@@ -176,6 +178,28 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
          end loop;
       end;
 
+      --  For the screen reader: the dialog, its filter field (holding the
+      --  focus while the dialog does) and, below, the open buffers' list.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Dialog,
+            X           => G.X,
+            Y           => G.Y,
+            Width       => G.Width,
+            Height      => G.Height,
+            Name        => Localization.Text ("ui.open_buffers"),
+            Description => To_String (Projection.Header_Text)));
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Text_Input,
+            X           => Integer (Float'Floor (Text_X)),
+            Y           => Integer (Float'Floor (Field_Y)),
+            Width       => Natural (G.Width - 2 * Config.Result_Padding_Columns * Cell_W),
+            Height      => Cell_H,
+            Name        => Localization.Text ("ui.open_buffers"),
+            Description => To_String (Projection.Query_Snapshot.Text),
+            Focused     => Active));
+
       Push_Field_Selection
         (Projection.Query_Snapshot, Cell_W, Cell_H, Text_X + Float (Cell_W), Field_Y, Field_Rectangles);
       Push_Text
@@ -221,6 +245,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
             Region_Height => Projection.Row_Height,
             Config        => Config_Panel,
             Rows          => Projection.Rows);
+         Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.open_buffers"));
 
          for R of Rectangles loop
             Result_Rectangles.Append (R);
@@ -300,6 +325,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
          Caret_Rectangles      => Caret,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

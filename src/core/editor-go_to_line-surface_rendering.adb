@@ -12,6 +12,7 @@ with Guikit.Widgets;
 with Editor.Localization;
 
 use type Editor.Overlay_Focus.Overlay_Target;
+with Editor.Screen_Reader;
 
 package body Editor.Go_To_Line.Surface_Rendering is
 
@@ -156,6 +157,36 @@ package body Editor.Go_To_Line.Surface_Rendering is
         (Text, Localization.Text ("ui.go_to_line"),
          Text_X, Float (G_Y),
          Guikit.Draw.Text_Color);
+      --  For the screen reader: the dialog, its line field (holding the focus
+      --  while the dialog does) and the error, when there is one.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role   => Guikit.Draw.Role_Dialog,
+            X      => G_X,
+            Y      => G_Y,
+            Width  => Width * Cell_W,
+            Height => 3 * Cell_H,
+            Name   => Localization.Text ("ui.go_to_line")));
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Text_Input,
+            X           => Integer (Float'Floor (Text_X)),
+            Y           => Integer (Float'Floor (Field_Y)),
+            Width       => (Width - 2) * Cell_W,
+            Height      => Cell_H,
+            Name        => Localization.Text ("ui.go_to_line"),
+            Description => To_String (Field_Snap.Text),
+            Focused     => Active));
+      if Error_Text'Length > 0 then
+         Accessibility.Append
+           (Editor.Screen_Reader.Node
+              (Role   => Guikit.Draw.Role_Status,
+               X      => Integer (Float'Floor (Text_X)),
+               Y      => Integer (Float'Floor (Error_Y)),
+               Width  => (Width - 2) * Cell_W,
+               Height => Cell_H,
+               Name   => Error_Text));
+      end if;
       Field_Rectangles.Append
         (Guikit.Draw.Rectangle_Command'
            (X      => Natural (Float'Floor (Text_X)),
@@ -214,6 +245,7 @@ package body Editor.Go_To_Line.Surface_Rendering is
          Caret_Rectangles      => Caret,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

@@ -8,6 +8,7 @@ with Guikit.Draw;
 with Guikit.List_Panel;
 with Guikit.Widgets;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Guided_Prompts.Surface_Rendering is
 
@@ -277,6 +278,7 @@ package body Editor.Guided_Prompts.Surface_Rendering is
          Field_Rectangles      => Field,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

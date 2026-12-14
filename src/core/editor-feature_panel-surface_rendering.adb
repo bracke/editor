@@ -6,6 +6,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Theme;
 with Guikit.List_Panel;
+with Editor.Screen_Reader;
 
 package body Editor.Feature_Panel.Surface_Rendering is
 
@@ -93,6 +94,9 @@ package body Editor.Feature_Panel.Surface_Rendering is
                Region_Height => Natural (H),
                Config        => Config,
                Rows          => Rows);
+            if Editor.Feature_Panel.Is_Focused (Panel) then
+               Editor.Screen_Reader.Focus_Selected_Item (Accessibility);
+            end if;
 
             for R of Local_Rectangles loop
                Rectangles.Append (R);
@@ -129,6 +133,7 @@ package body Editor.Feature_Panel.Surface_Rendering is
          Rectangles        => Rectangles,
          Text              => Text,
          Accessibility     => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Rectangles loop

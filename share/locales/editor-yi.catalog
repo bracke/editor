@@ -4918,3 +4918,7 @@ yi.ui.files.rename_error = טעות בײַם איבערהייסן
 yi.ui.files.delete_error = טעות בײַם אויסמעקן
 yi.ui.files.copy_error = טעות בײַם קאָפּירן
 yi.ui.workspace.restore_details = צוריקשטעל־פּרטים: טעקעס {restored}/{requested}, איבערגעהיפּטע טעקעס {skipped}, אויסגעשפּרייטע וועגן {expanded}/{expansions}, איבערגעהיפּטע אויסגעשפּרייטע וועגן {expanded_skipped}, צוגעפּאַסטע פּאַנעלן {clamped}
+yi.accessibility.caret = שורה {line}, שפּאַלט {column}
+yi.accessibility.caret_selection = שורה {line}, שפּאַלט {column}, אויסגעקליבענע צייכנס: {count}
+yi.accessibility.folder_expanded = טעקע, אויסגעשפּרייט
+yi.accessibility.folder_collapsed = טעקע, צונויפֿגעלייגט

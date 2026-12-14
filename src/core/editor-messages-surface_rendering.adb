@@ -5,6 +5,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Theme;
 with Guikit.Draw;
+with Editor.Screen_Reader;
 
 package body Editor.Messages.Surface_Rendering is
 
@@ -135,6 +136,7 @@ package body Editor.Messages.Surface_Rendering is
          Background_Rectangles => Background,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

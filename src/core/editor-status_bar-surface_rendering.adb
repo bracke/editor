@@ -6,6 +6,7 @@ with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Status_Bar;
 with Editor.Theme;
+with Editor.Screen_Reader;
 
 package body Editor.Status_Bar.Surface_Rendering is
 
@@ -95,6 +96,16 @@ package body Editor.Status_Bar.Surface_Rendering is
             Width  => Bar_W,
             Height => 1,
             Color  => Guikit.Draw.Border_Color));
+      --  The whole status, untruncated, for the screen reader.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Status,
+            X           => Layout_Config.Origin_X,
+            Y           => Integer (Bar_Y),
+            Width       => Bar_W,
+            Height      => Bar_H,
+            Name        => Left_Text,
+            Description => Right_Text));
 
       if Max_Cols > 0 then
          Use_Compact := Editor.Status_Bar.Status_Layout_Should_Use_Compact
@@ -188,6 +199,7 @@ package body Editor.Status_Bar.Surface_Rendering is
          Background_Rectangles => Background,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

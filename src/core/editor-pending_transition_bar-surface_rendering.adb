@@ -13,6 +13,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Editor.State;
 with Editor.Theme;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Pending_Transition_Bar.Surface_Rendering is
 
@@ -372,6 +373,7 @@ package body Editor.Pending_Transition_Bar.Surface_Rendering is
          Summary_Text          => Summary,
          Action_Text           => Action,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

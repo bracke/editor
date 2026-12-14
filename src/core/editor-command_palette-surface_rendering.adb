@@ -8,6 +8,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Theme;
 with Guikit.Command_Palette;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Command_Palette.Surface_Rendering is
 
@@ -80,11 +81,12 @@ package body Editor.Command_Palette.Surface_Rendering is
               else ""),
          Empty_State    => To_Unbounded_String (Localization.Text ("ui.no_matching_commands")),
          Title          => Null_Unbounded_String,
-         others         => <>);
+         Close_Label    => To_Unbounded_String (Localization.Text ("ui.close")));
       Editor.Executor.Command_Palette_Projection.Project_Guikit_Commands
         (State, Commands);
 
       Guikit.Command_Palette.Set_Configuration (Guikit_Palette, Guikit_Config);
+      Guikit.Command_Palette.Set_Results_Name (Guikit_Palette, Localization.Text ("ui.command_palette"));
       Guikit.Command_Palette.Set_Commands (Guikit_Palette, Commands);
       Guikit.Command_Palette.Set_Query (Guikit_Palette, To_String (Palette.Query));
       declare
@@ -152,6 +154,7 @@ package body Editor.Command_Palette.Surface_Rendering is
          Text          => Text,
          Icons         => Icons,
          Accessibility => Accessibility);
+      Editor.Screen_Reader.Name_Unnamed_Dialogs (Accessibility, Localization.Text ("ui.command_palette"));
    end Build_Frame;
 
    procedure Build_Packet
@@ -189,6 +192,7 @@ package body Editor.Command_Palette.Surface_Rendering is
          Text            => Text,
          Icons           => Icons,
          Accessibility   => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Rectangles loop

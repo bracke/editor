@@ -13,6 +13,7 @@ with Editor.Render_Packet.Guikit_Adapters;
 with Guikit.List_Panel;
 with Guikit.Widgets;
 with Editor.Localization;
+with Editor.Screen_Reader;
 
 package body Editor.Quick_Open.Surface_Rendering is
 
@@ -231,6 +232,31 @@ package body Editor.Quick_Open.Surface_Rendering is
          end loop;
       end;
 
+      --  For the screen reader: the dialog, its query field (holding the
+      --  focus while Quick Open does) and, below, the results list.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Dialog,
+            X           => G.X,
+            Y           => G.Y,
+            Width       => G.Width,
+            Height      => G.Height,
+            Name        => Localization.Text ("ui.quick_open"),
+            Description => To_String (Snapshot.Header_Text)));
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role        => Guikit.Draw.Role_Text_Input,
+            X           => Integer (Float'Floor (Text_X)),
+            Y           => Integer (Float'Floor (Field_Y)),
+            Width       =>
+              (if G.Width > 2 * Config.Result_Padding_Columns * Cell_W
+               then G.Width - 2 * Config.Result_Padding_Columns * Cell_W
+               else 0),
+            Height      => Cell_H,
+            Name        => Localization.Text ("ui.quick_open_query_text"),
+            Description => To_String (Q_Snap.Text),
+            Focused     => Active));
+
       Push_Field_Selection
         (Q_Snap, Cell_W, Cell_H, Text_X + Float (Cell_W), Field_Y, Field_Rectangles);
       Text.Append
@@ -310,6 +336,7 @@ package body Editor.Quick_Open.Surface_Rendering is
                Region_Height => Rows_Height,
                Config        => Config_Panel,
                Rows          => Rows_Draw);
+            Editor.Screen_Reader.Name_Unnamed_Lists (Accessibility, Localization.Text ("ui.quick_open"));
 
             for R of Rects loop
                Result_Rectangles.Append (R);
@@ -352,6 +379,7 @@ package body Editor.Quick_Open.Surface_Rendering is
          Caret_Rectangles      => Caret,
          Text                  => Text,
          Accessibility         => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop

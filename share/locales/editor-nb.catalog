@@ -4918,3 +4918,7 @@ nb.ui.files.rename_error = feil ved endring av navn
 nb.ui.files.delete_error = feil ved sletting
 nb.ui.files.copy_error = feil ved kopiering
 nb.ui.workspace.restore_details = gjenopprettingsdetaljer: filer {restored}/{requested}, hoppet over filer {skipped}, utvidede stier {expanded}/{expansions}, hoppet over utvidede stier {expanded_skipped}, tilpassede paneler {clamped}
+nb.accessibility.caret = Linje {line}, kolonne {column}
+nb.accessibility.caret_selection = Linje {line}, kolonne {column}, merkede tegn: {count}
+nb.accessibility.folder_expanded = Mappe, utvidet
+nb.accessibility.folder_collapsed = Mappe, skjult

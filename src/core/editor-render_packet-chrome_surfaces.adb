@@ -16,6 +16,7 @@ with Editor.Render_Packet.Debug_Support;
 with Editor.Render_Packet.Geometry;
 with Editor.Render_Packet.Render_Context;
 with Editor.Render_Packet.Surface_Registry; use Editor.Render_Packet.Surface_Registry;
+with Editor.Screen_Reader;
 with Editor.State;
 with Editor.Tab_Bar.Surface_Rendering;
 with Editor.Theme;
@@ -140,6 +141,7 @@ package body Editor.Render_Packet.Chrome_Surfaces is
             Row_Rectangles        => Row_Rectangles,
             Text                  => Text,
             Accessibility         => Accessibility);
+         Editor.Screen_Reader.Add (Accessibility);
          for T of Text loop
             Editor.Render_Packet.Debug_Support.Record_Debug_Text_For_Test
               (To_String (T.Text));

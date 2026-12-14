@@ -4,11 +4,13 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 with Editor.Buffers;
 with Editor.Layout;
+with Editor.Localization;
 with Editor.Render_Layers;
 with Editor.Render_Packet.Guikit_Adapters;
 with Editor.Tab_Bar;
 with Editor.View;
 with Guikit.Draw;
+with Editor.Screen_Reader;
 
 package body Editor.Tab_Bar.Surface_Rendering is
 
@@ -104,6 +106,17 @@ package body Editor.Tab_Bar.Surface_Rendering is
             Color => Guikit.Draw.Border_Color,
             others => <>));
 
+      --  The open documents, for the screen reader: a tab list whose tabs
+      --  are named by their documents, the active one selected.
+      Accessibility.Append
+        (Editor.Screen_Reader.Node
+           (Role   => Guikit.Draw.Role_Tab_List,
+            X      => Layout_Config.Origin_X,
+            Y      => Editor.Layout.Tab_Bar_Y (Layout_Config),
+            Width  => Bar_W,
+            Height => Bar_H,
+            Name   => Localization.Text ("ui.open_buffers")));
+
       if Count = 0 then
          Push_Text
            (Inactive_Text,
@@ -130,6 +143,17 @@ package body Editor.Tab_Bar.Surface_Rendering is
             Text_Cols : Natural := 0;
          begin
             exit when not Rect.Visible;
+
+            Accessibility.Append
+              (Editor.Screen_Reader.Node
+                 (Role        => Guikit.Draw.Role_Tab,
+                  X           => Rect.X,
+                  Y           => Rect.Y,
+                  Width       => Rect.W,
+                  Height      => Rect.H,
+                  Name        => To_String (Summary.Display_Name),
+                  Description => (if Summary.Is_Dirty then Localization.Text ("ui.modified") else ""),
+                  Selected    => State_Kind in Editor.Tab_Bar.Active_Tab | Editor.Tab_Bar.Dirty_Active_Tab));
 
             if State_Kind = Editor.Tab_Bar.Active_Tab
               or else State_Kind = Editor.Tab_Bar.Dirty_Active_Tab
@@ -261,6 +285,7 @@ package body Editor.Tab_Bar.Surface_Rendering is
          Active_Text            => Active_Text,
          Inactive_Text          => Inactive_Text,
          Accessibility          => Accessibility);
+      Editor.Screen_Reader.Add (Accessibility);
 
       if Visible then
          for R of Background loop
