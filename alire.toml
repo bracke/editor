@@ -48,6 +48,9 @@ guikit = { path='../guikit' }
 messages = { path = "../messages" }
 i18n = { path = "../i18n" }
 humanize = { path = "../humanize" }
+# guikit publishes its frames to the screen reader through a11y (repository
+# a11ykit); Alire takes pins from the root only, so it is pinned here too.
+a11y = { path = "../a11ykit" }
 
 [[depends-on]]
 openglada_glfw = "~0.9.0"

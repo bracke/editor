@@ -38,6 +38,8 @@ guikit = { path="../../guikit" }
 messages = { path = "../../messages" }
 i18n = { path = "../../i18n" }
 humanize = { path = "../../humanize" }
+# guikit's accessibility brings a11y (repository a11ykit); pinned as the root does.
+a11y = { path = "../../a11ykit" }
 
 # Build dependencies in the development profile (-Og) too, not the default release
 # (-O3). -O3 is a lot of optimisation for code we are about to run a test suite over,
