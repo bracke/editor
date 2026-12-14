@@ -526,7 +526,9 @@ jobs:
         run: |
           set -euo pipefail
           ls -l
-          sha256sum editor-* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" editor-* SHA256SUMS \
+          # The Linux packages are called bracke-editor-* ("editor" is a Debian
+          # virtual package), so the pattern takes both names.
+          sha256sum editor-* bracke-editor-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" editor-* bracke-editor-* SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "editor $GITHUB_REF_NAME"
