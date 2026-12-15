@@ -45,6 +45,14 @@ package Editor.Fonts is
    function Ascent return Float;
    function Descent return Float;
 
+   --  Where the baseline sits below the top of a row Cell_H pixels tall:
+   --  the font's capitals centred in it, whatever the font
+   --  (Textrender.Baseline_In_Cell).
+   --
+   --  @param Cell_H The row's height, in pixels.
+   --  @return The baseline's offset from the row's top, in pixels.
+   function Baseline_In_Cell (Cell_H : Float) return Float;
+
    function Get_Glyph
      (Ch     : Character;
       Metric : out Glyph_Metric) return Boolean;

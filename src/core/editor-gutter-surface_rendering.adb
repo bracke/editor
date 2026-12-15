@@ -73,12 +73,8 @@ package body Editor.Gutter.Surface_Rendering is
       Cell_H        : Positive;
       Visible_Row   : Natural) return Float
    is
-      Text_Height : constant Float := Editor.Fonts.Ascent - Editor.Fonts.Descent;
-      Extra       : constant Float := Float (Cell_H) - Text_Height;
    begin
-      return Screen_Y (Layout_Config, Visible_Row)
-        + Float'Max (0.0, Extra / 2.0)
-        + Editor.Fonts.Ascent;
+      return Screen_Y (Layout_Config, Visible_Row) + Editor.Fonts.Baseline_In_Cell (Float (Cell_H));
    end Baseline_Y;
 
    function Glyph_Y

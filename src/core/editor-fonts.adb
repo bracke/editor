@@ -137,6 +137,11 @@ package body Editor.Fonts is
       return Textrender.Descent (The_Backend);
    end Descent;
 
+   function Baseline_In_Cell (Cell_H : Float) return Float is
+   begin
+      return Textrender.Baseline_In_Cell (The_Backend, Cell_H);
+   end Baseline_In_Cell;
+
    function Monospace_Cell_Width return Float is
       M : Glyph_Metric;
    begin

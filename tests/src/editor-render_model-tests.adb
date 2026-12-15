@@ -4184,11 +4184,7 @@ package body Editor.Render_Model.Tests is
       Expected_Y :=
         Float'Floor
           (Editor.View.Visual_Screen_Y (Layout, 0)
-           + Float'Max
-             (0.0,
-              (Float (Editor.Layout.Cell_H)
-               - (Editor.Fonts.Ascent - Editor.Fonts.Descent)) / 2.0)
-           + Editor.Fonts.Ascent
+           + Editor.Fonts.Baseline_In_Cell (Float (Editor.Layout.Cell_H))
            - M.Bearing_Y
            + 0.5);
 

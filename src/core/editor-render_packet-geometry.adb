@@ -350,11 +350,8 @@ package body Editor.Render_Packet.Geometry is
      (Value : Context;
       Row   : Natural) return Float
    is
-      Text_Height : constant Float := Editor.Fonts.Ascent - Editor.Fonts.Descent;
-      Extra : constant Float := Float (Value.Cell_H) - Text_Height;
    begin
-      return Screen_Y (Value, Row) + Float'Max (0.0, Extra / 2.0) +
-        Editor.Fonts.Ascent;
+      return Screen_Y (Value, Row) + Editor.Fonts.Baseline_In_Cell (Float (Value.Cell_H));
    end Baseline_Y;
 
    function Glyph_Y

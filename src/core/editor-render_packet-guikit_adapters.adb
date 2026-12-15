@@ -84,12 +84,7 @@ package body Editor.Render_Packet.Guikit_Adapters is
                     Editor.Render_Packet.C_Float
                       (Float'Floor
                          (Float (Cmd.Y)
-                          + Float'Max
-                              (0.0,
-                               (Float (Cell_H)
-                                - (Editor.Fonts.Ascent - Editor.Fonts.Descent))
-                               / 2.0)
-                          + Editor.Fonts.Ascent
+                          + Editor.Fonts.Baseline_In_Cell (Float (Cell_H))
                           - M.Bearing_Y
                           + 0.5));
                   Packet.Glyphs (Integer (Packet.Glyph_Count)).W := Editor.Render_Packet.C_Float (M.W);
