@@ -187,7 +187,7 @@ package body Editor.Render_Packet.Guikit_Adapters is
          Cell            => Cell,
          Kind            => Kind,
          Selection_Color => Guikit.Draw.Selection_Color,
-         Hover_Color     => Guikit.Draw.Hover_Color,
+         Hover_Color     => Guikit.Draw.Hovered_Item_Color,
          Selected_Color  => Guikit.Draw.Selected_Item_Color,
          Alternate_Color => Guikit.Draw.Alternate_Row_Color);
 
