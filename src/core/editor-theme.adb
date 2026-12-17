@@ -110,7 +110,9 @@ package body Editor.Theme is
          when TC_Minimap_Text_Density =>
             return RGB (0.42, 0.42, 0.48);
          when TC_Minimap_Viewport =>
-            return RGB (0.28, 0.32, 0.40);
+            --  A quiet band: over a short file it covers the whole minimap,
+            --  and a strong one read as a solid block beside the text.
+            return RGB (0.17, 0.19, 0.24);
          when TC_Scrollbar_Track =>
             return RGB (0.11, 0.11, 0.14);
          when TC_Scrollbar_Thumb =>
@@ -174,7 +176,8 @@ package body Editor.Theme is
          when TC_File_Tree_Separator =>
             return RGB (0.24, 0.24, 0.30);
          when TC_File_Tree_Splitter =>
-            return RGB (0.28, 0.28, 0.34);
+            --  A hairline between the panel and the text, not a bar.
+            return RGB (0.18, 0.18, 0.22);
          when TC_File_Tree_Splitter_Active =>
             return RGB (0.40, 0.40, 0.48);
          when TC_File_Tree_Indent_Guide =>
