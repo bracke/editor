@@ -5,6 +5,8 @@ with Editor.File_Tree_View;
 with Editor.Panels;
 with Editor.Font_Config;
 
+with Guikit.Layout;
+
 package body Editor.Layout is
 
    use type Editor.Panels.Panel_Id;
@@ -821,4 +823,8 @@ package body Editor.Layout is
       return Right - Left;
    end Text_Viewport_Width;
 
+begin
+   --  The panels' text is fitted by guikit and drawn here, a cell a letter:
+   --  guikit is told the cell, so what it fits to a width is what is drawn.
+   Guikit.Layout.Set_Cell_Shape (Editor.Font_Config.Cell_W, Editor.Font_Config.Cell_H);
 end Editor.Layout;

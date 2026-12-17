@@ -47,9 +47,8 @@ package body Editor.Keybinding_Management.Surface_Projection is
    begin
       Segments.Append
         (Guikit.Segmented.Segment'
-           (Label   => To_Unbounded_String (Label),
-            Tooltip => Null_Unbounded_String,
-            Enabled => True));
+           (Label  => To_Unbounded_String (Label),
+            others => <>));
    end Append_Segment;
 
    function Status_Line
