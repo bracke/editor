@@ -176,7 +176,16 @@ package body Runtime_GLFW is
       Last_Click_X    : C.int := 0;
       Last_Click_Y    : C.int := 0;
       Click_Count     : Natural := 0;
+      Waiting         : Boolean := False;
+      --  Whether the loop is inside its wait for events: the only time
+      --  Refresh may draw.
    end record;
+
+   --  Draw the window when the window system asks for it. A resize by
+   --  dragging runs inside the wait for events on Windows and macOS, so the
+   --  loop draws nothing until the drag ends and the system stretches the
+   --  last frame meanwhile; drawing here keeps the content at its size.
+   overriding procedure Refresh (Object : not null access Editor_Window);
 
    overriding procedure Framebuffer_Size_Changed
      (Object : not null access Editor_Window;
@@ -376,6 +385,34 @@ package body Runtime_GLFW is
          Render_Backend_Request_Swapchain_Recreate (Object.Backend);
       end if;
    end Framebuffer_Size_Changed;
+
+   overriding procedure Refresh (Object : not null access Editor_Window) is
+      Width  : Glfw.Size := 0;
+      Height : Glfw.Size := 0;
+   begin
+      if not Object.Waiting or else Object.Backend = System.Null_Address then
+         return;
+      end if;
+      Object.Get_Framebuffer_Size (Width, Height);
+      if Width <= 0 or else Height <= 0 then
+         return;
+      end if;
+      --  Not re-entered: drawing may itself pump the window system.
+      Object.Waiting := False;
+      Editor.C_API.Editor_Set_Viewport_Size (C.int (Width), C.int (Height));
+      Editor.C_API.Editor_Set_Time_Seconds (C.double (Glfw.Time));
+      Editor.C_API.Editor_Tick;
+      if Render_Backend_Begin_Frame (Object.Backend, C.int (Width), C.int (Height)) /= 0
+        and then Render_Backend_Draw_Editor (Object.Backend) /= 0
+        and then Render_Backend_End_Frame (Object.Backend) /= 0
+      then
+         null;
+      end if;
+      Object.Waiting := True;
+   exception
+      when others =>
+         Object.Waiting := True;
+   end Refresh;
 
    overriding procedure Mouse_Position_Changed
      (Object : not null access Editor_Window;
@@ -821,6 +858,7 @@ package body Runtime_GLFW is
       Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Enter);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Mouse_Scroll);
       Window.Enable_Callback (Glfw.Windows.Callbacks.Framebuffer_Size);
+      Window.Enable_Callback (Glfw.Windows.Callbacks.Refresh);
 
       Editor.C_API.Editor_Init;
       if Options /= null
@@ -849,7 +887,9 @@ package body Runtime_GLFW is
       Smoke_Start_Time := (if Smoke_Mode then Glfw.Time else 0.0);
 
       while not Window.Should_Close loop
+         Window.Waiting := not Smoke_Mode;
          Glfw.Input.Poll_Events;
+         Window.Waiting := False;
 
          if Editor.C_API.Editor_Should_Quit /= 0 then
             Window.Set_Should_Close (True);
@@ -1209,7 +1249,9 @@ package body Runtime_GLFW is
          --  gate redraws on the toggle; the between frames are skipped). Smoke
          --  keeps its fast bounded poll loop.
          if not Smoke_Mode then
+            Window.Waiting := True;
             Glfw_Wait_Events_Timeout (C.double (0.016));
+            Window.Waiting := False;
          end if;
       end loop;
 
