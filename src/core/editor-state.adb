@@ -1,3 +1,4 @@
+with Editor.Fonts.Init;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Text_Buffer;
 with Ada.Containers; use Ada.Containers;
@@ -205,6 +206,7 @@ package body Editor.State is
       Editor.Settings.Normalize (Normalized);
       S.Configuration.Settings := Normalized;
       Editor.Settings.Apply (S.Configuration.Settings, Summary);
+      Editor.Fonts.Init.Use_Font (Editor.Settings.Font_Path (Normalized));
       Editor.Render_Cache.Invalidate_All;
    end Apply_Settings;
 

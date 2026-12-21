@@ -1,3 +1,5 @@
+with Guikit.Fonts;
+
 package Editor.Font_Config is
 
    --  The monospace font to render with.
@@ -10,6 +12,25 @@ package Editor.Font_Config is
    --  EDITOR_FONT_PATH overrides it, which is how a test or a packager names a font
    --  directly rather than hoping one of these is installed.
    function Font_Path return String;
+
+   --  Choose the font from the settings: Font_Path then answers it, when the
+   --  renderer can load it, ahead of the probe (EDITOR_FONT_PATH still first).
+   --
+   --  @param Path A font file (perhaps File#N), or "" for automatic.
+   procedure Set_Chosen (Path : String);
+
+   --  The installed monospaced families the font setting offers, found once.
+   --
+   --  @return The families by name.
+   function Monospace_Families return Guikit.Fonts.Font_Family_Vectors.Vector;
+
+   --  A font setting's name to show: its family's, its file's when the
+   --  family is not installed, Automatic for "".
+   --
+   --  @param Path The setting's font file.
+   --  @param Automatic The word for "".
+   --  @return The name.
+   function Font_Name (Path : String; Automatic : String) return String;
 
    --  The colour emoji font for this host, or "" when it has none.
    --

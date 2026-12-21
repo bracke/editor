@@ -204,6 +204,7 @@ package body Editor.Settings is
    procedure Toggle_Format_On_Save is begin Set_Format_On_Save (not State.Format_On_Save); end Toggle_Format_On_Save;
 
    function Setting_Name_Theme return String is ("theme");
+   function Setting_Name_Font return String is ("font");
    function Setting_Name_Line_Numbers return String is ("line-numbers");
    function Setting_Name_Cursor_Style return String is ("cursor-style");
    function Setting_Name_Cursor_Blink return String is ("cursor-blink");
@@ -239,6 +240,8 @@ package body Editor.Settings is
    begin
       if Key = Setting_Name_Theme then
          return Localization.Text ("ui.theme");
+      elsif Key = Setting_Name_Font then
+         return Localization.Text ("ui.font");
       elsif Key = Setting_Name_Line_Numbers then
          return Localization.Text ("ui.line_numbers");
       elsif Key = Setting_Name_Cursor_Style then
@@ -281,6 +284,9 @@ package body Editor.Settings is
    begin
       if Localization.English_Of (Settings_Display_Label (Key)) = "Unknown setting" then
          return Localization.Text ("ui.unknown_setting_sentence");
+      elsif Key = Setting_Name_Font then
+         --  Any file: one that will not load is drawn with the default.
+         return Localization.Text ("ui.setting_is_valid");
       elsif Key = Setting_Name_Theme then
          if Editor.Text_Helpers.Trim (Value)'Length = 0
            or else Editor.Theme.Is_Valid_Theme_Id
@@ -360,6 +366,14 @@ package body Editor.Settings is
            To_Unbounded_String (Editor.Text_Helpers.Lower (Editor.Text_Helpers.Trim (Id)));
       end if;
    end Set_Theme_Id;
+
+   function Font_Path (Settings : Settings_Model) return String is
+     (To_String (Settings.Font_Path_Value));
+
+   procedure Set_Font_Path (Settings : in out Settings_Model; Path : String) is
+   begin
+      Settings.Font_Path_Value := To_Unbounded_String (Editor.Text_Helpers.Trim (Path));
+   end Set_Font_Path;
 
    function Has_Line_Number_Mode (Settings : Settings_Model) return Boolean is
    begin
@@ -508,6 +522,7 @@ package body Editor.Settings is
       return L.Format_Version = R.Format_Version
         and then L.Theme_Mode_Value = R.Theme_Mode_Value
         and then To_String (L.Theme_Id_Value) = To_String (R.Theme_Id_Value)
+        and then To_String (L.Font_Path_Value) = To_String (R.Font_Path_Value)
         and then L.Has_Line_Number_Mode_Value = R.Has_Line_Number_Mode_Value
         and then To_String (L.Line_Number_Mode_Value) = To_String (R.Line_Number_Mode_Value)
         and then To_String (L.Cursor_Style_Value) = To_String (R.Cursor_Style_Value)
@@ -702,6 +717,7 @@ package body Editor.Settings is
       Ada.Text_IO.Put_Line (File, "editor-settings-version=1");
       Ada.Text_IO.Put_Line (File, "[appearance]");
       Ada.Text_IO.Put_Line (File, "theme=" & Theme_Id (S));
+      Ada.Text_IO.Put_Line (File, "font=" & Font_Path (S));
       Ada.Text_IO.Put_Line (File, "[editor]");
       Ada.Text_IO.Put_Line (File, "line-numbers=" & Line_Number_Mode_Name (S));
       Ada.Text_IO.Put_Line (File, "cursor-style=" & Cursor_Style_Name (S));
@@ -895,7 +911,9 @@ package body Editor.Settings is
                        Editor.Text_Helpers.Trim (L (Eq + 1 .. L'Last));
                      Sec : constant String := To_String (Section);
                   begin
-                     if Sec = "appearance" and then Key = "theme" then
+                     if Sec = "appearance" and then Key = "font" then
+                        Set_Font_Path (Settings, Val);
+                     elsif Sec = "appearance" and then Key = "theme" then
                         Set_Theme_Id (Settings, Val);
                         if not Editor.Theme.Is_Valid_Theme_Id (Val) then
                            Set_Theme_Id (Settings, "dark");

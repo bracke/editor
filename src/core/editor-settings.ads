@@ -99,6 +99,10 @@ package Editor.Settings is
    --  Stable persisted setting identifiers.  These are file-format keys, not
    --  user-facing command labels.
    function Setting_Name_Theme return String;
+   --  The font setting's key.
+   --
+   --  @return "font".
+   function Setting_Name_Font return String;
    function Setting_Name_Line_Numbers return String;
    function Setting_Name_Cursor_Style return String;
    function Setting_Name_Cursor_Blink return String;
@@ -143,6 +147,19 @@ package Editor.Settings is
    function Theme_Mode (Settings : Settings_Model) return Theme_Setting_Kind;
    function Theme_Id (Settings : Settings_Model) return String;
    procedure Set_Theme_Id (Settings : in out Settings_Model; Id : String);
+
+   --  The font text is drawn with: a font file (perhaps File#N, a face of a
+   --  collection), or "" for the one the editor finds itself.
+   --
+   --  @param Settings The settings.
+   --  @return The chosen font file, or "".
+   function Font_Path (Settings : Settings_Model) return String;
+
+   --  Choose the font.
+   --
+   --  @param Settings The settings.
+   --  @param Path A font file, or "" for automatic.
+   procedure Set_Font_Path (Settings : in out Settings_Model; Path : String);
 
    function Has_Line_Number_Mode (Settings : Settings_Model) return Boolean;
    function Line_Number_Mode_Name (Settings : Settings_Model) return String;
@@ -251,6 +268,7 @@ private
       Command_Palette_Show_Unavailable  : Boolean := True;
       Command_Palette_Show_Keybindings  : Boolean := True;
       Command_Palette_Show_Selected_Description : Boolean := True;
+      Font_Path_Value                   : Unbounded_String;
    end record;
 
 end Editor.Settings;

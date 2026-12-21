@@ -18,6 +18,7 @@ with Glfw.Input;
 with Glfw.Input.Keys;
 with Glfw.Input.Mouse;
 with Glfw.Windows;
+with Glfw.Windows.Full_Screen;
 with Glfw.Windows.Hints;
 with Glfw.Windows.Native;
 with Glfw.Windows.No_API;
@@ -168,6 +169,8 @@ package body Runtime_GLFW is
 
    type Editor_Window is new Glfw.Windows.Window with record
       Backend         : System.Address := System.Null_Address;
+      --  Where the window was before F11 made it full screen.
+      Windowed        : Glfw.Windows.Full_Screen.Windowed_Place;
       Left_Mouse_Down : Boolean := False;
       Drag_Shift      : Boolean := False;
       Drag_Ctrl       : Boolean := False;
@@ -563,7 +566,8 @@ package body Runtime_GLFW is
       Action   : Glfw.Input.Keys.Action;
       Mods     : Glfw.Input.Keys.Modifiers)
    is
-      pragma Unreferenced (Object, Scancode);
+      pragma Unreferenced (Scancode);
+      use type Glfw.Input.Keys.Key;
       Ev : Editor.Bridge.Platform_Event :=
         (Kind    => Editor.Bridge.Char_Input,
          Ch      => 0,
@@ -578,6 +582,20 @@ package body Runtime_GLFW is
       if Action /= Glfw.Input.Keys.Press
         and then Action /= Glfw.Input.Keys.Repeat
       then
+         return;
+      end if;
+
+      --  F11 shows the window over the whole screen, and again brings it back.
+      if Key = Glfw.Input.Keys.F11
+        and then not (Mods.Shift or else Mods.Control or else Mods.Alt or else Mods.Super)
+      then
+         if Action = Glfw.Input.Keys.Press then
+            if Glfw.Windows.Full_Screen.Is_Full_Screen (Glfw.Windows.Window_Reference (Object)) then
+               Glfw.Windows.Full_Screen.Leave (Glfw.Windows.Window_Reference (Object), Object.Windowed);
+            else
+               Glfw.Windows.Full_Screen.Enter (Glfw.Windows.Window_Reference (Object), Object.Windowed);
+            end if;
+         end if;
          return;
       end if;
 

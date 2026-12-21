@@ -389,6 +389,8 @@ package body Editor.Settings.Tests is
       Editor.Settings.Set_Cursor_Blink (Model, True);
       Editor.Settings.Set_Minimap_Visible (Model, True);
       Editor.Settings.Set_Scrollbars_Visible (Model, True);
+      --  A chosen font keeps its case and its blank, and a collection's face.
+      Editor.Settings.Set_Font_Path (Model, "/Fonts/My Mono.ttc#2");
 
       Editor.Settings.Save_To_File (Model, Path, Status);
       Assert (Status = Editor.Settings.Settings_Ok,
@@ -398,6 +400,8 @@ package body Editor.Settings.Tests is
               "Load_From_File must round-trip deterministic settings");
       Assert (Editor.Settings.Equivalent (Model, Loaded),
               "Loaded settings must be semantically equivalent to saved settings");
+      Assert (Editor.Settings.Font_Path (Loaded) = "/Fonts/My Mono.ttc#2",
+              "a chosen font is saved and read back");
 
       Editor.Settings.Save_To_File (Loaded, Path_2, Status2);
       Assert (Status2 = Editor.Settings.Settings_Ok,

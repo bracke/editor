@@ -1,3 +1,5 @@
+with Editor.Font_Config;
+with Guikit.Fonts;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Commands.Classification;
 with Editor.Commands.Descriptors; use Editor.Commands.Descriptors;
@@ -29,12 +31,17 @@ package body Editor.Settings_Management is
       Description  : Unbounded_String;
    end record;
 
-   Descriptors : constant array (Positive range 1 .. 10) of Setting_Descriptor :=
+   Descriptors : constant array (Positive range 1 .. 11) of Setting_Descriptor :=
      ((To_Unbounded_String (Editor.Settings.Setting_Name_Theme),
        Appearance_Setting,
        Setting_Enum,
        To_Unbounded_String ("dark"),
        To_Unbounded_String ("ui.settings_management.description_theme")),
+      (To_Unbounded_String (Editor.Settings.Setting_Name_Font),
+       Appearance_Setting,
+       Setting_Enum,
+       To_Unbounded_String (""),
+       To_Unbounded_String ("ui.settings_management.description_font")),
       (To_Unbounded_String (Editor.Settings.Setting_Name_Line_Numbers),
        Editor_Setting,
        Setting_Enum,
@@ -311,6 +318,8 @@ package body Editor.Settings_Management is
    begin
       if K = Editor.Settings.Setting_Name_Theme then
          return Editor.Settings.Theme_Id (Settings);
+      elsif K = Editor.Settings.Setting_Name_Font then
+         return Editor.Settings.Font_Path (Settings);
       elsif K = Editor.Settings.Setting_Name_Line_Numbers then
          return Editor.Settings.Line_Number_Mode_Name (Settings);
       elsif K = Editor.Settings.Setting_Name_Cursor_Style then
@@ -363,8 +372,15 @@ package body Editor.Settings_Management is
         (Key                => Desc.Key,
          Display_Name       => To_Unbounded_String (Editor.Settings.Settings_Display_Label (Key)),
          Category_Name      => To_Unbounded_String (Category_Label (Desc.Category)),
-         Current_Value      => To_Unbounded_String (Val),
-         Default_Value      => Desc.Default,
+         Current_Value      =>
+           To_Unbounded_String
+             (if Key = Editor.Settings.Setting_Name_Font
+              then Editor.Font_Config.Font_Name (Val, Localization.Text ("ui.font.automatic"))
+              else Val),
+         Default_Value      =>
+           (if Key = Editor.Settings.Setting_Name_Font
+            then To_Unbounded_String (Localization.Text ("ui.font.automatic"))
+            else Desc.Default),
          Description        => To_Unbounded_String (Localization.Text (To_String (Desc.Description))),
          Source_Label       =>
            To_Unbounded_String
@@ -518,6 +534,24 @@ package body Editor.Settings_Management is
    begin
       if Index_For_Key (K) = 0 then
          Status := Setting_Update_Unknown;
+      elsif K = Editor.Settings.Setting_Name_Font then
+         --  Automatic, then each installed monospaced family, and round.
+         declare
+            Families : constant Guikit.Fonts.Font_Family_Vectors.Vector := Editor.Font_Config.Monospace_Families;
+            Now      : constant String := Editor.Settings.Font_Path (Settings);
+            Next     : Unbounded_String;
+            Take     : Boolean := Now = "";
+         begin
+            for Family of Families loop
+               if Take then
+                  Next := Family.Path;
+                  exit;
+               end if;
+               Take := To_String (Family.Path) = Now;
+            end loop;
+            Editor.Settings.Set_Font_Path (Settings, To_String (Next));
+         end;
+         Status := Setting_Update_Ok;
       elsif K = Editor.Settings.Setting_Name_Line_Numbers then
          if Cur = "absolute" then
             Editor.Settings.Set_Line_Number_Mode_Name (Settings, "relative");
@@ -562,6 +596,10 @@ package body Editor.Settings_Management is
    begin
       if Index_For_Key (K) = 0 then
          Status := Setting_Update_Unknown;
+      elsif K = Editor.Settings.Setting_Name_Font then
+         --  A file name keeps its case.
+         Editor.Settings.Set_Font_Path (Settings, Trimmed (Value));
+         Status := Setting_Update_Ok;
       elsif K = Editor.Settings.Setting_Name_Theme then
          if V'Length = 0 or else Editor.Theme.Is_Valid_Theme_Id (V) then
             Editor.Settings.Set_Theme_Id (Settings, (if V'Length = 0 then "dark" else V));
@@ -609,7 +647,10 @@ package body Editor.Settings_Management is
          Status := Setting_Update_Already_Default;
          return;
       end if;
-      Set_Setting_Value (Settings, Key, To_String (Row.Default_Value), Status);
+      Set_Setting_Value
+        (Settings, Key,
+         (if Lower (Trimmed (Key)) = Editor.Settings.Setting_Name_Font then "" else To_String (Row.Default_Value)),
+         Status);
       end;
    end Reset_Setting;
 
@@ -691,7 +732,7 @@ package body Editor.Settings_Management is
       S : constant String := Lower (Trimmed (Section));
       K : constant String := Lower (Trimmed (Key));
    begin
-      return (S = "appearance" and then K = "theme")
+      return (S = "appearance" and then (K = "theme" or else K = "font"))
         or else (S = "editor" and then
                    (K = "line-numbers" or else K = "cursor-style"
                     or else K = "cursor-blink" or else K = "format-on-save"))
@@ -706,7 +747,9 @@ package body Editor.Settings_Management is
       V : constant String := Lower (Trimmed (Value));
       B : Boolean := False;
    begin
-      if S = "appearance" and then K = "theme" then
+      if S = "appearance" and then K = "font" then
+         return True;
+      elsif S = "appearance" and then K = "theme" then
          return V'Length = 0 or else Editor.Theme.Is_Valid_Theme_Id (V);
       elsif S = "editor" and then K = "line-numbers" then
          return Is_Valid_Line_Mode (V);
@@ -2107,7 +2150,7 @@ package body Editor.Settings_Management is
       Status   : Setting_Update_Status;
    begin
       Editor.Settings.Set_Defaults (Settings);
-      if Setting_Count /= 10 then
+      if Setting_Count /= 11 then
          return False;
       end if;
       if not Assert_Settings_Surface_Render_Is_Observational then

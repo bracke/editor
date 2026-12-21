@@ -1,3 +1,5 @@
+with Editor.Font_Config;
+with Guikit.Fonts;
 with Editor.Command_Ids; use Editor.Command_Ids;
 with Editor.Test_Temp;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -183,6 +185,29 @@ package body Editor.Settings_Management.Tests is
       Assert (Status = Editor.Settings_Management.Setting_Update_Ok, "reset selected should restore default");
       Assert (Editor.Settings.Line_Number_Mode_Name (Settings) = "absolute",
               "reset selected should restore default line-number mode");
+
+      --  The font: automatic by default, set to a file keeping its case,
+      --  stepped to the next choice, and reset to automatic.
+      Assert (Editor.Settings.Font_Path (Settings) = "", "the font is automatic by default");
+      Editor.Settings_Management.Set_Setting_Value
+        (Settings, Editor.Settings.Setting_Name_Font, " /Fonts/Gone Mono.TTF ", Status);
+      Assert (Status = Editor.Settings_Management.Setting_Update_Ok
+              and then Editor.Settings.Font_Path (Settings) = "/Fonts/Gone Mono.TTF",
+              "a font file is accepted as given");
+      Editor.Settings_Management.Cycle_Setting (Settings, Editor.Settings.Setting_Name_Font, Status);
+      Assert (Status = Editor.Settings_Management.Setting_Update_Ok
+              and then Editor.Settings.Font_Path (Settings) = "",
+              "stepping on from a font not installed comes round to automatic");
+      Editor.Settings_Management.Cycle_Setting (Settings, Editor.Settings.Setting_Name_Font, Status);
+      declare
+         Families : constant Guikit.Fonts.Font_Family_Vectors.Vector := Editor.Font_Config.Monospace_Families;
+      begin
+         Assert (Editor.Settings.Font_Path (Settings)
+                 = (if Families.Is_Empty then "" else To_String (Families.First_Element.Path)),
+                 "stepping from automatic gives the first installed monospaced family");
+      end;
+      Editor.Settings_Management.Reset_Setting (Settings, Editor.Settings.Setting_Name_Font, Status);
+      Assert (Editor.Settings.Font_Path (Settings) = "", "resetting the font makes it automatic");
    end Test_Typed_Edit_Reset_And_Validation;
 
    procedure Test_Save_Load_Audit_Reports_Unknown_Invalid_Forbidden
