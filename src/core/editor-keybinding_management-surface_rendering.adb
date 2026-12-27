@@ -42,7 +42,6 @@ package body Editor.Keybinding_Management.Surface_Rendering is
         (Title               => Null_Unbounded_String,
          Empty_State         => Null_Unbounded_String,
          Line_Height         => Cell_H,
-         Text_Padding        => Cell_W,
          Show_Alternate_Rows => True);
       Rows : constant Guikit.List_Panel.List_Panel_Row_Vectors.Vector :=
         Projection.Command_Rows;

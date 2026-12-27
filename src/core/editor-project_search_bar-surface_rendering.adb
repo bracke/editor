@@ -192,9 +192,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
             X            => G.X,
             Y            => G.Y,
             Width        => G.Width,
-            Height       => G.Height,
-            Fill_Color   => Guikit.Draw.Pane_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => G.Height);
          for R of Rectangles loop
             Background_Rectangles.Append (R);
          end loop;
@@ -213,9 +211,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
             X            => Natural (Field_X),
             Y            => G.Y,
             Width        => Field_Cols * Cell_W,
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Input_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Rectangles loop
             Field_Rectangles.Append (R);
          end loop;
@@ -240,9 +236,7 @@ package body Editor.Project_Search_Bar.Surface_Rendering is
             X            => Natural (Field_X),
             Y            => Natural (Replace_Y),
             Width        => Field_Cols * Cell_W,
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Input_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Rectangles loop
             Field_Rectangles.Append (R);
          end loop;

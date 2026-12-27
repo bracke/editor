@@ -53,7 +53,6 @@ package body Editor.Bookmarks.Surface_Rendering is
         (Title               => To_Unbounded_String (Localization.Text ("ui.bookmarks")),
          Empty_State         => To_Unbounded_String (To_String (Snapshot.Bookmark_Empty_Message)),
          Line_Height         => Cell_H,
-         Text_Padding        => Cell_W,
          Show_Alternate_Rows => True);
    begin
       Background_Rectangles.Clear;

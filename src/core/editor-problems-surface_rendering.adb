@@ -202,7 +202,6 @@ package body Editor.Problems.Surface_Rendering is
                  (Title               => Null_Unbounded_String,
                   Empty_State         => Null_Unbounded_String,
                   Line_Height         => Cell_H,
-                  Text_Padding        => 2 * Cell_W,
                   Show_Alternate_Rows => True);
             begin
                for I in 1 .. Editor.Problems.Row_Count (Snapshot) loop

@@ -178,7 +178,6 @@ package body Editor.Build_UI.Surface_Rendering is
               (Title               => Null_Unbounded_String,
                Empty_State         => Null_Unbounded_String,
                Line_Height         => Cell_H,
-               Text_Padding        => Cell_W,
                Show_Alternate_Rows => False);
          begin
             for Visible_Offset in 0 .. Visible_Action_Rows - 1 loop
@@ -269,7 +268,6 @@ package body Editor.Build_UI.Surface_Rendering is
               (Title               => Null_Unbounded_String,
                Empty_State         => Null_Unbounded_String,
                Line_Height         => Cell_H,
-               Text_Padding        => Cell_W,
                Show_Alternate_Rows => True);
          begin
             for Visible_Row in 1 .. Displayed_Suppressed_Count loop

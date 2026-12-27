@@ -47,7 +47,6 @@ package body Editor.Feature_Panel.Surface_Rendering is
            (Title               => To_Unbounded_String (Editor.Feature_Panel.Snapshot_Header_Text (Snapshot)),
             Empty_State         => To_Unbounded_String (Editor.Feature_Panel.Snapshot_Empty_Message (Snapshot)),
             Line_Height         => Cell_H,
-            Text_Padding        => Cell_W,
             Show_Alternate_Rows => True);
       begin
          for I in 1 .. Editor.Feature_Panel.Snapshot_Row_Count (Snapshot) loop

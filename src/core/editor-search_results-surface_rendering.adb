@@ -79,7 +79,6 @@ package body Editor.Search_Results.Surface_Rendering is
            (Title               => Null_Unbounded_String,
             Empty_State         => To_Unbounded_String (Localization.Text ("ui.no_search_results")),
             Line_Height         => Cell_H,
-            Text_Padding        => Cell_W,
             Show_Alternate_Rows => False);
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
          Texts      : Guikit.Draw.Text_Command_Vectors.Vector;

@@ -74,6 +74,7 @@ package body Editor.Command_Palette.Surface_Rendering is
          Show_Shortcuts => Config.Show_Keybindings,
          Overlay        => True,
          Wrap_Selection => False,
+         Filter         => True,
          Placeholder    =>
            To_Unbounded_String
              (if Config.Show_Help_Row and then Length (Palette.Query) = 0

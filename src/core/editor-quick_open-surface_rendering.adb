@@ -189,9 +189,7 @@ package body Editor.Quick_Open.Surface_Rendering is
             X            => G.X,
             Y            => G.Y,
             Width        => G.Width,
-            Height       => G.Height,
-            Fill_Color   => Guikit.Draw.Pane_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => G.Height);
          for R of Panel_Rectangles loop
             Background_Rectangles.Append (R);
          end loop;
@@ -224,9 +222,7 @@ package body Editor.Quick_Open.Surface_Rendering is
             X            => Natural (Float'Floor (Text_X)),
             Y            => Natural (Float'Floor (Field_Y)),
             Width        => Field_Width,
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Input_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Input_Rectangles loop
             Field_Rectangles.Append (R);
          end loop;
@@ -285,7 +281,6 @@ package body Editor.Quick_Open.Surface_Rendering is
               (Title               => Null_Unbounded_String,
                Empty_State         => To_Unbounded_String (Empty_Text (Snapshot, State)),
                Line_Height         => Cell_H,
-               Text_Padding        => Cell_W,
                Show_Alternate_Rows => True);
             Rects : Guikit.Draw.Rectangle_Command_Vectors.Vector;
             Texts : Guikit.Draw.Text_Command_Vectors.Vector;

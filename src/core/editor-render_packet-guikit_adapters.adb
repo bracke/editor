@@ -185,11 +185,7 @@ package body Editor.Render_Packet.Guikit_Adapters is
          Clip_Width      => Clip_Width,
          Clip_Height     => Clip_Height,
          Cell            => Cell,
-         Kind            => Kind,
-         Selection_Color => Guikit.Draw.Selection_Color,
-         Hover_Color     => Guikit.Draw.Hovered_Item_Color,
-         Selected_Color  => Guikit.Draw.Selected_Item_Color,
-         Alternate_Color => Guikit.Draw.Alternate_Row_Color);
+         Kind            => Kind);
 
       for R of Rects loop
          Push_Guikit_Rectangle (Packet, Layer, R);

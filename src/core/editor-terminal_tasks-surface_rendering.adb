@@ -171,7 +171,6 @@ package body Editor.Terminal_Tasks.Surface_Rendering is
               (Title               => Null_Unbounded_String,
                Empty_State         => Null_Unbounded_String,
                Line_Height         => Cell_H,
-               Text_Padding        => Cell_W,
                Show_Alternate_Rows => True);
          begin
             for I in 1 .. Task_Rows loop

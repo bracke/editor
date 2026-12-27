@@ -145,9 +145,7 @@ package body Editor.Go_To_Line.Surface_Rendering is
             X            => G_X,
             Y            => G_Y,
             Width        => Width * Cell_W,
-            Height       => 3 * Cell_H,
-            Fill_Color   => Guikit.Draw.Pane_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => 3 * Cell_H);
          for R of Panel_Rectangles loop
             Background_Rectangles.Append (R);
          end loop;

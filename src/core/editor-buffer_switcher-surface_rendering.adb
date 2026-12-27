@@ -146,9 +146,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
             X            => G.X,
             Y            => G.Y,
             Width        => G.Width,
-            Height       => G.Height,
-            Fill_Color   => Guikit.Draw.Pane_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => G.Height);
          for R of Rectangles loop
             Background_Rectangles.Append (R);
          end loop;
@@ -170,9 +168,7 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
             X            => Natural (Float'Floor (Text_X)),
             Y            => Natural (Float'Floor (Field_Y)),
             Width        => Natural (G.Width - 2 * Config.Result_Padding_Columns * Cell_W),
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Input_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Rectangles loop
             Field_Rectangles.Append (R);
          end loop;
@@ -228,7 +224,6 @@ package body Editor.Buffer_Switcher.Surface_Rendering is
                 (Editor.Buffer_Switcher.Buffer_List_Empty_State_Label
                       (State.Surface.Buffer_Switcher, Editor.Buffers.Global_Count)),
             Line_Height         => Cell_H,
-            Text_Padding        => Cell_W,
             Show_Alternate_Rows => False);
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
          Texts      : Guikit.Draw.Text_Command_Vectors.Vector;

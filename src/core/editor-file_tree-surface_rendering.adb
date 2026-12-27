@@ -174,11 +174,9 @@ package body Editor.File_Tree.Surface_Rendering is
            (Title               => Null_Unbounded_String,
             Empty_State         => Null_Unbounded_String,
             Line_Height         => Cell_H,
-            Text_Padding        => Cell_W,
             Show_Alternate_Rows => False,
             Indent_In_Columns   => Layout_Config.File_Tree_View.Indent_In_Columns,
-            Show_Indent_Guides  => Layout_Config.File_Tree_View.Show_Indent_Guides,
-            Guide_Color         => Guikit.Draw.Muted_Text_Color);
+            Show_Indent_Guides  => Layout_Config.File_Tree_View.Show_Indent_Guides);
       begin
          for Row_Index in View_State.Top_Row .. Editor.File_Tree.Visible_Row_Count (Tree) loop
             exit when Emitted_Row >= Max_Rows;

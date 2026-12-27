@@ -180,9 +180,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
             X            => G.X,
             Y            => G.Y,
             Width        => G.Width,
-            Height       => G.Height,
-            Fill_Color   => Guikit.Draw.Pane_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => G.Height);
          for R of Rectangles loop
             Background_Rectangles.Append (R);
          end loop;
@@ -190,16 +188,15 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
       declare
          Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       begin
-         Guikit.Widgets.Draw_Menu_Panel
+         --  The highlight behind the prompt's name.
+         Guikit.Widgets.Draw_Text_Selection
            (Rectangles,
             Clip_Width   => Viewport_Width,
             Clip_Height  => Viewport_Height,
             X            => G.X + Cell_W,
             Y            => G.Y,
             Width        => 4 * Cell_W,
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Selection_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Rectangles loop
             Button_Rectangles.Append (R);
          end loop;
@@ -264,9 +261,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
             X            => Natural (Field_X),
             Y            => G.Y,
             Width        => Field_Pixels,
-            Height       => Cell_H,
-            Fill_Color   => Guikit.Draw.Input_Color,
-            Border_Color => Guikit.Draw.Border_Color);
+            Height       => Cell_H);
          for R of Rectangles loop
             Field_Rectangles.Append (R);
          end loop;
@@ -301,9 +296,7 @@ package body Editor.Active_Find_Prompt.Surface_Rendering is
                X            => Natural (Field_X),
                Y            => Natural (G.Y + Cell_H),
                Width        => Field_Pixels,
-               Height       => Cell_H,
-               Fill_Color   => Guikit.Draw.Input_Color,
-               Border_Color => Guikit.Draw.Border_Color);
+               Height       => Cell_H);
             for R of Rectangles loop
                Field_Rectangles.Append (R);
             end loop;
